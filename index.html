@@ -77,9 +77,10 @@
     footer { text-align: center; margin-top: 32px; color: #94a3b8; font-size: 13px; }
   </style>
 
-<style id="adminLockStyle">
-  #roiSanohPanelSection { display: none !important; }
-  body.admin-unlocked #roiSanohPanelSection { display: block !important; }
+
+<style id="ultraAdminLockStyle">
+  #roiSanohPanelSection { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
+  body.roi-admin-active #roiSanohPanelSection { display: block !important; visibility: visible !important; height: auto !important; overflow: visible !important; margin: revert !important; padding: revert !important; }
 </style>
 </head>
 <body>
@@ -335,47 +336,64 @@
 
 
 
-<script id="adminSessionWatcher">
+
+<script id="ultraAdminLockScript">
 (function(){
-  function checkAdmin(){
-    var unlocked = false;
-    var btns = Array.from(document.querySelectorAll("button, a, input[type='button']"));
-    var hasLogout = btns.some(function(el){
-      var t = (el.innerText || el.value || "").trim().toLowerCase();
+  function isRealAdmin(){
+    // Détecte uniquement si une session admin est réellement ouverte
+    var logoutEl = Array.from(document.querySelectorAll("button, a, span, div")).find(function(el){
+      if(el.children && el.children.length > 2) return false;
+      var t = (el.innerText || "").trim().toLowerCase();
       var st = window.getComputedStyle(el);
-      return (t === "déconnexion" || t === "deconnexion" || t === "logout") && st.display !== "none" && st.visibility !== "hidden" && el.offsetParent !== null;
+      return (t === "déconnexion" || t === "deconnexion" || t === "se déconnecter") && st.display !== "none" && st.visibility !== "hidden";
     });
-    if(hasLogout){
-      unlocked = true;
-    } else {
-      var box = document.getElementById("adminBox");
-      if(box){
-        var bst = window.getComputedStyle(box);
-        if(bst.display !== "none" && bst.visibility !== "hidden" && box.offsetParent !== null){
-          unlocked = true;
-        }
+    if(logoutEl) return true;
+
+    var adminPanel = document.getElementById("adminPanel") || document.getElementById("adminContent") || document.getElementById("adminBox");
+    if(adminPanel){
+      var st = window.getComputedStyle(adminPanel);
+      if(st.display !== "none" && st.visibility !== "hidden" && adminPanel.offsetHeight > 40){
+        return true;
       }
     }
-    if(unlocked){
-      document.body.classList.add("admin-unlocked");
+    return false;
+  }
+
+  function enforce(){
+    var active = isRealAdmin();
+    var sec = document.getElementById("roiSanohPanelSection");
+    if(active){
+      document.body.classList.add("roi-admin-active");
+      if(sec){
+        sec.style.setProperty("display", "block", "important");
+        sec.style.setProperty("visibility", "visible", "important");
+        sec.style.setProperty("height", "auto", "important");
+        sec.style.setProperty("overflow", "visible", "important");
+      }
     } else {
-      document.body.classList.remove("admin-unlocked");
+      document.body.classList.remove("roi-admin-active");
+      if(sec){
+        sec.style.setProperty("display", "none", "important");
+        sec.style.setProperty("visibility", "hidden", "important");
+        sec.style.setProperty("height", "0", "important");
+        sec.style.setProperty("overflow", "hidden", "important");
+      }
     }
 
     document.querySelectorAll(".card, a, button").forEach(function(el){
       if(el.closest && el.closest("#roiSanohPanelSection")) return;
       var txt = (el.innerText || "").toLowerCase();
       if(txt.includes("bot & statuts") || txt.includes("commandes & statuts") || txt.includes("panel local")){
-        el.style.setProperty("display", unlocked ? "" : "none", "important");
+        el.style.setProperty("display", active ? "" : "none", "important");
       }
     });
   }
 
-  checkAdmin();
-  document.addEventListener("DOMContentLoaded", checkAdmin);
+  enforce();
+  document.addEventListener("DOMContentLoaded", enforce);
   window.addEventListener("load", function(){
-    checkAdmin();
-    setInterval(checkAdmin, 250);
+    enforce();
+    setInterval(enforce, 200);
   });
 })();
 </script>
