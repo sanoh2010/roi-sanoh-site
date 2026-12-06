@@ -88,6 +88,71 @@
         <button id="logoutBtn" class="btn btn-ghost" type="button" style="display:none">Déconnexion</button>
       </div>
     </div>
+    <section class="hero">
+      <div class="pill">✦ SITE OFFICIEL • ✂️ 𝐎𝐭𝐚𝐤𝐮 👹</div>
+      <h1>⚡ 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉 • 𝐌𝐞́𝐝𝐢𝐚+𝟐𝟐𝟒</h1>
+      <p class="sub">Bienvenue dans l'univers officiel dédié à la motivation, aux paroles fortes, à la langue française et aux actualités.</p>
+      <div class="links">
+        <a class="btn btn-ghost" href="https://www.tiktok.com/@roisanoh6" target="_blank" rel="noopener">🎵 TikTok (@roisanoh6)</a>
+        <a class="btn btn-ghost" href="https://www.snapchat.com/add/lepatronat224" target="_blank" rel="noopener">👻 Snapchat (lepatronat224)</a>
+        <a class="btn btn-ghost" href="https://whatsapp.com/channel/0029Vb72s3T8F2pA3wQ8fF" target="_blank" rel="noopener">💬 WhatsApp (𝐋𝐀 𝐆𝐔𝐈𝐍𝐄́𝐄 𝐁𝐋𝐀𝐆𝐔𝐄)</a>
+      </div>
+    </section>
+    <section id="privPanel" class="priv-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 style="margin:0;color:#fbbf24">🛡️ Espace Privé Administrateur</h2>
+        <span style="font-size:12px;font-weight:700;color:#34d399">CONNECTÉ • SANOH2010</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="vCount">1</b><span>Visites enregistrées</span></div>
+        <div class="stat"><b id="pCount">0</b><span>Publications privées</span></div>
+        <div class="stat"><b>ACTIF</b><span>Session Admin</span></div>
+      </div>
+      <h3 style="margin:0 0 8px;font-size:16px">➕ Ajouter une publication</h3>
+      <input id="pubTitle" type="text" placeholder="Titre de la publication..." />
+      <textarea id="pubBody" rows="3" placeholder="Écris ton message ou ton actualité..."></textarea>
+      <button id="addPub" class="btn btn-warn" type="button">Publier sur la page</button>
+      <div id="privList"></div>
+    </section>
+    <h2>Nos univers &amp; rubriques</h2>
+    <section class="grid">
+      <article class="card active" data-cat="motivation">
+        <span class="icon">⚡</span><h3>Motivation</h3>
+        <p>Des pensées positives, des messages de courage et des paroles pour avancer chaque jour.</p>
+        <span class="tag">LIRE MOTIVATION</span>
+      </article>
+      <article class="card" data-cat="joker">
+        <span class="icon">🎭</span><h3>Parole de Joker</h3>
+        <p>Des phrases directes, des réflexions lucides et des citations au caractère affirmé.</p>
+        <span class="tag">LIRE PAROLES DE JOKER</span>
+      </article>
+      <article class="card" data-cat="francais">
+        <span class="icon">📚</span><h3>Français &amp; Style</h3>
+        <p>Découvre de beaux mots français, des expressions percutantes et des tournures soignées.</p>
+        <span class="tag">LIRE FRANÇAIS</span>
+      </article>
+      <article class="card" data-cat="bot">
+        <span class="icon">🤖</span><h3>Bot &amp; Statuts</h3>
+        <p>Commandes statuts (.status, .gcstatus, .antigcstatus), groupes, chaînes et IA.</p>
+        <span class="tag">VOIR BOT &amp; STATUTS</span>
+      </article>
+    </section>
+    <section class="viewer-box">
+      <h2 id="catTitle" style="margin-top:0">⚡ Mots de Motivation</h2>
+      <div id="catList"></div>
+    </section>
+    <section class="assistant-box">
+      <h2 style="margin-top:0">🤖 Assistant 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉</h2>
+      <p style="margin:0 0 12px;color:#cbd5e1;font-size:14px">Demande une motivation, une parole de Joker, un mot en français ou les liens officiels.</p>
+      <div id="chatLog" class="chat-log">
+        <div class="msg msg-bot">Bonjour ! Tape <em>motivation</em>, <em>joker</em>, <em>français</em>, <em>bot</em> ou <em>liens</em>.</div>
+      </div>
+      <div class="chat-row">
+        <input id="chatInput" type="text" placeholder="Écris ton message à l'assistant..." />
+        <button id="chatSend" class="btn btn-primary" type="button">Envoyer</button>
+      </div>
+    </section>
+    
     <section class="box">
       <h2 style="margin-top:0">À propos de 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉 &amp; 𝐌𝐞́𝐝𝐢𝐚+𝟐𝟐𝟒</h2>
       <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.6">Un espace officiel dédié à la motivation, aux paroles de Joker, à la richesse de la langue française et au partage de contenus avec la communauté.</p>
@@ -182,34 +247,13 @@
 
 
 
-
-<script id="roiMutationAdminGuard">
+<script id="roiDomAdminGuard">
 (function(){
   var PANEL_ID = "roiSanohPanelSection";
   var MOUNT_ID = "roiSanohAdminMount";
 
   var PANEL_HTML = ''
-    + '<section class="box" id="' + PANEL_ID + '" style="border-color:rgba(16,185,129,.45)">'
-    +   '<div style="font-size:11px;font-weight:700;color:#34d399;letter-spacing:.4px;margin-bottom:6px">✦ NOUVELLE INTERFACE • ROI SANOH</div>'
-    +   '<h2 style="margin:0 0 4px">⚡ ROI_SANOH PANEL</h2>'
-    +   '<p style="margin:0 0 14px;color:#cbd5e1;font-size:13px">Espace de pilotage • 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉 &amp; 𝐌𝐞́𝐝𝐢𝐚+𝟐𝟐𝟒</p>'
-    +   '<div style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:.6px;margin-bottom:10px">MODULES DU PANNEAU</div>'
-    +   '<div class="grid">'
-    +     '<div class="card" onclick="renderCat(\'bot\')"><span class="icon">🤖</span><h3>WhatsApp Bot</h3><p>État de connexion, session et contrôle du bot.</p></div>'
-    +     '<div class="card" onclick="renderCat(\'bot\')"><span class="icon">🧩</span><h3>Commandes</h3><p>Explorer et consulter le catalogue de commandes.</p></div>'
-    +     '<div class="card"><span class="icon">🛡️</span><h3>Utilisateurs</h3><p>Accès, rôles et gestion des comptes.</p></div>'
-    +     '<div class="card"><span class="icon">📊</span><h3>Statistiques</h3><p>Audience, visites et activité du site.</p></div>'
-    +     '<div class="card" onclick="renderCat(\'bot\')"><span class="icon">⚙️</span><h3>Sliders &amp; Réglages</h3><p>Paramètres généraux et préférences du panel.</p></div>'
-    +     '<div class="card"><span class="icon">📰</span><h3>Publications</h3><p>Créer, publier et gérer les actus et photos.</p></div>'
-    +     '<div class="card" onclick="renderCat(\'bot\')"><span class="icon">🎨</span><h3>Mise à jour &amp; Photo fond</h3><p>Changer les couleurs, photo d\'arrière-plan et publier.</p></div>'
-    +   '</div>'
-    +   '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">'
-    +     '<a class="btn btn-ghost" href="http://127.0.0.1:3000/admin" target="_blank" rel="noopener">🖥️ Ouvrir Panel Local (:3000/admin)</a>'
-    +     '<button class="btn btn-primary" type="button" onclick="renderCat(\'bot\')">📌 Voir Commandes &amp; Statuts</button>'
-    +   '</div>'
-    + '</section>';
-
-  var injecting = false;
+    + '';
 
   function isAdminSessionActive(){
     var elements = Array.from(document.querySelectorAll("button, a, span, div"));
@@ -233,58 +277,122 @@
     return false;
   }
 
-  function purgeVisitorForbiddenNodes(){
-    // Supprime tout bloc contenant ROI_SANOH PANEL ou MODULES DU PANNEAU hors mode admin
+  function syncDom(){
+    var active = isAdminSessionActive();
+    var existing = document.getElementById(PANEL_ID);
+    var mount = document.getElementById(MOUNT_ID);
+
+    if(active){
+      if(!existing && mount){
+        mount.insertAdjacentHTML("afterend", PANEL_HTML);
+      }
+    } else {
+      if(existing){
+        existing.remove();
+      }
+    }
+  }
+
+  syncDom();
+  document.addEventListener("DOMContentLoaded", syncDom);
+  window.addEventListener("load", function(){
+    syncDom();
+    setInterval(syncDom, 300);
+  });
+})();
+</script>
+
+<script id="roiCleanAdminGuard">
+(function(){
+  var PANEL_ID = "roiSanohPanelSection";
+  var MOUNT_ID = "roiSanohAdminMount";
+
+  var PANEL_HTML = ''
+    + '<section class="box" id="' + PANEL_ID + '" style="border-color:rgba(16,185,129,.45)">'
+    +   '<div style="font-size:11px;font-weight:700;color:#34d399;letter-spacing:.4px;margin-bottom:6px">✦ NOUVELLE INTERFACE • ROI SANOH</div>'
+    +   '<h2 style="margin:0 0 4px">⚡ ROI_SANOH PANEL</h2>'
+    +   '<p style="margin:0 0 14px;color:#cbd5e1;font-size:13px">Espace de pilotage • 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉 &amp; 𝐌𝐞́𝐝𝐢𝐚+𝟐𝟐𝟒</p>'
+    +   '<div style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:.6px;margin-bottom:10px">MODULES DU PANNEAU</div>'
+    +   '<div class="grid">'
+    +     '<div class="card" onclick="if(typeof renderCat===\'function\')renderCat(\'bot\')"><span class="icon">🤖</span><h3>WhatsApp Bot</h3><p>État de connexion, session et contrôle du bot.</p></div>'
+    +     '<div class="card" onclick="if(typeof renderCat===\'function\')renderCat(\'bot\')"><span class="icon">🧩</span><h3>Commandes</h3><p>Explorer et consulter le catalogue de commandes.</p></div>'
+    +     '<div class="card"><span class="icon">🛡️</span><h3>Utilisateurs</h3><p>Accès, rôles et gestion des comptes.</p></div>'
+    +     '<div class="card"><span class="icon">📊</span><h3>Statistiques</h3><p>Audience, visites et activité du site.</p></div>'
+    +     '<div class="card" onclick="if(typeof renderCat===\'function\')renderCat(\'bot\')"><span class="icon">⚙️</span><h3>Sliders &amp; Réglages</h3><p>Paramètres généraux et préférences du panel.</p></div>'
+    +     '<div class="card"><span class="icon">📰</span><h3>Publications</h3><p>Créer, publier et gérer les actus et photos.</p></div>'
+    +     '<div class="card" onclick="if(typeof renderCat===\'function\')renderCat(\'bot\')"><span class="icon">🎨</span><h3>Mise à jour &amp; Photo fond</h3><p>Changer les couleurs, photo d\'arrière-plan et publier.</p></div>'
+    +   '</div>'
+    +   '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">'
+    +     '<a class="btn btn-ghost" href="http://127.0.0.1:3000/admin" target="_blank" rel="noopener">🖥️ Ouvrir Panel Local (:3000/admin)</a>'
+    +     '<button class="btn btn-primary" type="button" onclick="if(typeof renderCat===\'function\')renderCat(\'bot\')">📌 Voir Commandes &amp; Statuts</button>'
+    +   '</div>'
+    + '</section>';
+
+  var busy = false;
+
+  function isAdmin(){
+    var els = Array.from(document.querySelectorAll("button, a, span, div"));
+    var logout = els.some(function(el){
+      if(el.id === PANEL_ID || (el.closest && el.closest("#" + PANEL_ID))) return false;
+      if(el.children && el.children.length > 2) return false;
+      var t = (el.innerText || "").trim().toLowerCase();
+      var st = window.getComputedStyle(el);
+      return (t === "déconnexion" || t === "deconnexion" || t === "se déconnecter")
+        && st.display !== "none" && st.visibility !== "hidden" && el.offsetParent !== null;
+    });
+    if(logout) return true;
+
+    var box = document.getElementById("adminBox");
+    if(box){
+      var bst = window.getComputedStyle(box);
+      if(bst.display !== "none" && bst.visibility !== "hidden" && box.offsetHeight > 40){
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function purgeForbidden(){
     document.querySelectorAll("section, div.box").forEach(function(sec){
       if(sec.id === PANEL_ID) return;
       var t = sec.innerText || "";
-      if(t.includes("ROI_SANOH PANEL") && t.includes("MODULES DU PANNEAU")){
+      if(t.indexOf("ROI_SANOH PANEL") !== -1 && t.indexOf("MODULES DU PANNEAU") !== -1){
         sec.remove();
       }
     });
-
-    // Supprime la carte Bot & Statuts hors mode admin
     document.querySelectorAll(".card").forEach(function(card){
       if(card.closest && card.closest("#" + PANEL_ID)) return;
       var ct = (card.innerText || "").toLowerCase();
-      if(ct.includes("bot & statuts") || ct.includes("commandes statuts")){
+      if(ct.indexOf("bot & statuts") !== -1){
         card.remove();
       }
     });
   }
 
-  function syncState(){
-    if(injecting) return;
-    injecting = true;
+  function run(){
+    if(busy) return;
+    busy = true;
     try {
-      var active = isAdminSessionActive();
+      var active = isAdmin();
       var existing = document.getElementById(PANEL_ID);
       var mount = document.getElementById(MOUNT_ID);
-
       if(active){
         if(!existing && mount){
           mount.insertAdjacentHTML("afterend", PANEL_HTML);
         }
       } else {
         if(existing) existing.remove();
-        purgeVisitorForbiddenNodes();
+        purgeForbidden();
       }
     } finally {
-      injecting = false;
+      busy = false;
     }
   }
 
-  syncState();
-  document.addEventListener("DOMContentLoaded", syncState);
-  window.addEventListener("load", syncState);
-
-  var obs = new MutationObserver(function(){
-    syncState();
-  });
-  obs.observe(document.documentElement || document.body, {
-    childList: true,
-    subtree: true
-  });
+  run();
+  document.addEventListener("DOMContentLoaded", run);
+  window.addEventListener("load", run);
+  new MutationObserver(run).observe(document.documentElement || document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
