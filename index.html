@@ -129,6 +129,11 @@
         <p>Découvre de beaux mots français, des expressions percutantes et des tournures soignées.</p>
         <span class="tag">LIRE FRANÇAIS</span>
       </article>
+      <article class="card" data-cat="bot">
+        <span class="icon">🤖</span><h3>Bot &amp; Statuts</h3>
+        <p>Commandes statuts (.status, .gcstatus, .antigcstatus), groupes, chaînes et IA.</p>
+        <span class="tag">VOIR BOT &amp; STATUTS</span>
+      </article>
     </section>
     <section class="viewer-box">
       <h2 id="catTitle" style="margin-top:0">⚡ Mots de Motivation</h2>
@@ -138,7 +143,7 @@
       <h2 style="margin-top:0">🤖 Assistant 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉</h2>
       <p style="margin:0 0 12px;color:#cbd5e1;font-size:14px">Demande une motivation, une parole de Joker, un mot en français ou les liens officiels.</p>
       <div id="chatLog" class="chat-log">
-        <div class="msg msg-bot">Bonjour ! Tape <em>motivation</em>, <em>joker</em>, <em>français</em> ou <em>liens</em>.</div>
+        <div class="msg msg-bot">Bonjour ! Tape <em>motivation</em>, <em>joker</em>, <em>français</em>, <em>bot</em> ou <em>liens</em>.</div>
       </div>
       <div class="chat-row">
         <input id="chatInput" type="text" placeholder="Écris ton message à l'assistant..." />
@@ -173,7 +178,8 @@
       const cats={
         motivation:{t:"⚡ Mots de Motivation",i:["Reste constant dans l'ombre : le jour où la lumière arrive, ton travail parle pour toi.","Ne baisse pas les bras quand le chemin est raide ; c'est là que se forge ta force.","Chaque journée est une nouvelle chance de faire mieux qu'hier, avec discipline et calme."]},
         joker:{t:"🎭 Paroles de Joker",i:["Les sourires calmes cachent souvent les esprits les plus lucides.","Quand tout le monde joue un rôle, garder sa propre vérité est déjà une victoire.","Ne cherche pas à convaincre ceux qui ont décidé de ne pas comprendre."]},
-        francais:{t:"📚 Français & Style",i:["« Résilience » : capacité à se relever et à rebondir après une épreuve.","« Éloquence » : l'art de s'exprimer avec clarté, justesse et impact.","« Sagacité » : finesse d'esprit et clairvoyance face aux situations."]}
+        francais:{t:"📚 Français & Style",i:["« Résilience » : capacité à se relever et à rebondir après une épreuve.","« Éloquence » : l'art de s'exprimer avec clarté, justesse et impact.","« Sagacité » : finesse d'esprit et clairvoyance face aux situations."]},
+        bot:{t:"🤖 Bot & Statuts WhatsApp",i:["📌 Statuts : .status • .status2 • .statusemoji • .gcstatus • .gcstatus2 • .delgcstatus • .antigcstatus • .antigroupstatus","🛡️ Groupe & Chaîne : gestion membres, modération, liens, sondages et partage de contenus.","🧠 IA & Outils : commandes rapides avec le préfixe point (.) sur ton bot."]}
       };
       const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
       function renderCat(k){
@@ -188,10 +194,11 @@
       function addMsg(h,u){const d=document.createElement("div");d.className="msg "+(u?"msg-user":"msg-bot");d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight;}
       function sendC(){
         const v=inp.value.trim();if(!v)return;addMsg(esc(v),true);inp.value="";
-        const q=v.toLowerCase();let r="Essaie <em>motivation</em>, <em>joker</em>, <em>français</em> ou <em>liens</em>.";
+        const q=v.toLowerCase();let r="Essaie <em>motivation</em>, <em>joker</em>, <em>français</em>, <em>bot</em> ou <em>liens</em>.";
         if(q.includes("joker")){renderCat("joker");r="🎭 "+esc(cats.joker.i[0]);}
         else if(q.includes("motiv")){renderCat("motivation");r="⚡ "+esc(cats.motivation.i[0]);}
         else if(q.includes("fran")){renderCat("francais");r="📚 "+esc(cats.francais.i[0]);}
+        else if(q.includes("bot")||q.includes("statut")||q.includes("status")||q.includes("commande")){renderCat("bot");r="🤖 "+esc(cats.bot.i[0]);}
         else if(q.includes("lien")||q.includes("tiktok")||q.includes("snap")||q.includes("whatsapp")){r="TikTok @roisanoh6 • Snapchat lepatronat224 • WhatsApp 𝐋𝐀 𝐆𝐔𝐈𝐍𝐄́𝐄 𝐁𝐋𝐀𝐆𝐔𝐄";}
         setTimeout(()=>addMsg(r,false),120);
       }
