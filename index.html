@@ -198,7 +198,7 @@
     </section>
     
     
-    <section class="box" id="roiSanohPanelSection" style="display:none;border-color:rgba(16,185,129,.45)">
+    <section class="box" id="roiSanohPanelSection" style="display:none !important;border-color:rgba(16,185,129,.45)">
       <div style="font-size:11px;font-weight:700;color:#34d399;letter-spacing:.4px;margin-bottom:6px">✦ NOUVELLE INTERFACE • ROI SANOH (ADMIN)</div>
       <h2 style="margin:0 0 4px">⚡ ROI_SANOH PANEL</h2>
       <p style="margin:0 0 14px;color:#cbd5e1;font-size:13px">Espace de pilotage • 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉 &amp; 𝐌𝐞́𝐝𝐢𝐚+𝟐𝟐𝟒</p>
@@ -328,40 +328,54 @@
   </script>
 
 
+
 <script>
 (function(){
-  function isAdminConnected(){
-    var adminBox = document.getElementById("adminBox") || document.querySelector("[id*='admin']");
+  function hasActiveAdminSession(){
+    // Vérifie si le bouton "Déconnexion" est visible ou si la box admin est réellement ouverte
+    var btns = Array.from(document.querySelectorAll("button, a"));
+    var hasLogout = btns.some(function(el){
+      var txt = (el.innerText || "").trim().toLowerCase();
+      var st = window.getComputedStyle(el);
+      return (txt === "déconnexion" || txt === "deconnexion") && st.display !== "none" && el.offsetParent !== null;
+    });
+    if(hasLogout) return true;
+
+    var adminBox = document.getElementById("adminBox");
     if(adminBox){
-      var st = window.getComputedStyle(adminBox);
-      if(st.display !== "none" && st.visibility !== "hidden" && adminBox.offsetParent !== null){
+      var bst = window.getComputedStyle(adminBox);
+      if(bst.display !== "none" && bst.visibility !== "hidden" && adminBox.offsetParent !== null){
         return true;
       }
     }
-    return /CONNECT[EÉ]\s*[•-]\s*SANOH/i.test(document.body.innerText || "");
+    return false;
   }
 
-  function applyVisitorRules(){
-    var isAdmin = isAdminConnected();
-
-    var panelSec = document.getElementById("roiSanohPanelSection");
-    if(panelSec){
-      panelSec.style.display = isAdmin ? "" : "none";
+  function applyStrictRules(){
+    var admin = hasActiveAdminSession();
+    var sec = document.getElementById("roiSanohPanelSection");
+    if(sec){
+      if(admin){
+        sec.style.setProperty("display", "block", "important");
+      } else {
+        sec.style.setProperty("display", "none", "important");
+      }
     }
 
-    // Masquer les éléments liés au bot/statuts hors connexion admin
     document.querySelectorAll(".card, a, button").forEach(function(el){
       if(el.closest && el.closest("#roiSanohPanelSection")) return;
       var txt = (el.innerText || "").toLowerCase();
       if(txt.includes("bot & statuts") || txt.includes("commandes & statuts") || txt.includes("panel local")){
-        el.style.display = isAdmin ? "" : "none";
+        el.style.setProperty("display", admin ? "" : "none", "important");
       }
     });
   }
 
+  applyStrictRules();
+  document.addEventListener("DOMContentLoaded", applyStrictRules);
   window.addEventListener("load", function(){
-    applyVisitorRules();
-    setInterval(applyVisitorRules, 400);
+    applyStrictRules();
+    setInterval(applyStrictRules, 300);
   });
 })();
 </script>
