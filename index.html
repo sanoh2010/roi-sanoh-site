@@ -381,3 +381,114 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉 • 𝐌𝐞́𝐝𝐢𝐚+𝟐𝟐𝟒</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,sans-serif;background:radial-gradient(circle at top,rgba(16,185,129,.22),#060913 58%);color:#f8fafc;min-height:100vh;padding:18px 14px 60px}
+    .wrap{max-width:820px;margin:0 auto}
+    .box,.card,.top,.hero,.priv{background:rgba(15,23,42,.94);border:1px solid rgba(148,163,184,.22);border-radius:16px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;margin-bottom:14px}
+    .btn{border:none;border-radius:10px;padding:9px 13px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+    .p{background:#10b981;color:#04130d}.w{background:#f59e0b;color:#1c1202}.g{background:#1e293b;color:#f8fafc;border:1px solid rgba(148,163,184,.25)}
+    .hero{padding:22px 16px;text-align:center;margin-bottom:14px;border-color:rgba(16,185,129,.35)}
+    h1{margin:6px 0;font-size:26px}.sub{margin:0 auto 14px;max-width:560px;color:#cbd5e1;font-size:14px}
+    .links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+    .card{padding:16px;cursor:pointer}.card.on{border-color:#10b981}.card h3{margin:4px 0;color:#fbbf24}
+    .box{padding:16px;margin-top:12px}.quote{background:#060b16;border-left:3px solid #f59e0b;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}
+    .log{background:#060b16;border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:10px;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+    .m{padding:8px 11px;border-radius:10px;font-size:13px;max-width:88%}.mb{background:rgba(16,185,129,.15);align-self:flex-start}.mu{background:rgba(245,158,11,.18);align-self:flex-end}
+    .row{display:flex;gap:8px}input,textarea{width:100%;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:#060b16;color:#f8fafc;padding:9px 11px;margin-bottom:8px;font-family:inherit}.row input{margin-bottom:0;flex:1}
+    .priv{display:none;padding:16px;margin-top:14px;border-color:rgba(245,158,11,.45)}.priv.on{display:block}
+    .pub{background:#060b16;border:1px solid rgba(148,163,184,.2);border-radius:10px;padding:10px;margin-top:8px}
+    .bg{display:none;position:fixed;inset:0;background:rgba(2,6,15,.8);align-items:center;justify-content:center;padding:16px;z-index:99}.bg.on{display:flex}
+    .mod{width:100%;max-width:360px;background:#0f172a;border:1px solid rgba(16,185,129,.4);border-radius:16px;padding:18px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <b style="color:#34d399">⚡ 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉 • 𝐌𝐞́𝐝𝐢𝐚+𝟐𝟐𝟒</b>
+      <div>
+        <button id="openL" class="btn p" type="button">🔐 Connexion admin</button>
+        <button id="outL" class="btn g" type="button" style="display:none">Déconnexion</button>
+      </div>
+    </div>
+    <section class="hero">
+      <div style="font-size:12px;color:#34d399;font-weight:700">✦ SITE OFFICIEL • ✂️ 𝐎𝐭𝐚𝐤𝐮 👹</div>
+      <h1>⚡ 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉 • 𝐌𝐞́𝐝𝐢𝐚+𝟐𝟐𝟒</h1>
+      <p class="sub">Motivation, paroles de Joker, langue française et publications officielles.</p>
+      <div class="links">
+        <a class="btn g" href="https://www.tiktok.com/@roisanoh6" target="_blank" rel="noopener">🎵 TikTok</a>
+        <a class="btn g" href="https://www.snapchat.com/add/lepatronat224" target="_blank" rel="noopener">👻 Snapchat</a>
+        <a class="btn g" href="https://whatsapp.com/channel/0029Vb72s3T8F2pA3wQ8fF" target="_blank" rel="noopener">💬 WhatsApp</a>
+      </div>
+    </section>
+    <section id="priv" class="priv">
+      <h2 style="margin:0 0 8px;color:#fbbf24">🛡️ Espace Privé (<span id="vc">1</span> visites • <span id="pc">0</span> pubs)</h2>
+      <input id="pt" type="text" placeholder="Titre..." />
+      <textarea id="pb" rows="2" placeholder="Texte de publication..."></textarea>
+      <button id="addP" class="btn w" type="button">Publier</button>
+      <div id="pList"></div>
+    </section>
+    <section class="grid">
+      <div class="card on" data-k="m"><div>⚡</div><h3>Motivation</h3><p style="margin:0;color:#cbd5e1;font-size:13px">Clique pour lire.</p></div>
+      <div class="card" data-k="j"><div>🎭</div><h3>Parole de Joker</h3><p style="margin:0;color:#cbd5e1;font-size:13px">Clique pour lire.</p></div>
+      <div class="card" data-k="f"><div>📚</div><h3>Français &amp; Style</h3><p style="margin:0;color:#cbd5e1;font-size:13px">Clique pour lire.</p></div>
+    </section>
+    <section class="box">
+      <h2 id="ct" style="margin:0 0 6px">⚡ Motivation</h2>
+      <div id="cl"></div>
+    </section>
+    <section class="box">
+      <h2 style="margin:0 0 8px">🤖 Assistant</h2>
+      <div id="log" class="log"><div class="m mb">Tape <em>motivation</em>, <em>joker</em>, <em>français</em> ou <em>liens</em>.</div></div>
+      <div class="row"><input id="ci" type="text" placeholder="Écris ici..." /><button id="cs" class="btn p" type="button">Envoyer</button></div>
+    </section>
+    <section class="box">
+      <h2 style="margin:0 0 8px">📰 Publications récentes</h2>
+      <div id="feed"><p style="margin:0;color:#cbd5e1;font-size:14px">Aucune publication pour l'instant.</p></div>
+    </section>
+  </div>
+  <div id="bg" class="bg"><div class="mod">
+    <h3 style="margin:0 0 8px">🔐 Mot de passe</h3>
+    <input id="pw" type="password" placeholder="Mot de passe..." />
+    <div id="er" style="color:#f87171;font-size:13px;min-height:18px;margin-bottom:8px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button id="ca" class="btn g" type="button">Annuler</button>
+      <button id="ok" class="btn p" type="button">Valider</button>
+    </div>
+  </div></div>
+  <script>
+    (function(){
+      const H="U2Fub2gyMDEw",KP="rs_p1",KV="rs_v1",KA="rs_a1";
+      const D={m:{t:"⚡ Motivation",i:["Reste constant dans l'ombre, les résultats parleront.","Ne lâche rien quand la route monte."]},j:{t:"🎭 Parole de Joker",i:["Les sourires calmes cachent souvent les esprits les plus lucides.","Garde ta propre vérité quand tout le monde joue un rôle."]},f:{t:"📚 Français & Style",i:["« Résilience » : capacité à rebondir après une épreuve.","« Éloquence » : l'art de parler avec clarté et force."]}
+      };
+      const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      function showC(k){const x=D[k]||D.m;document.querySelectorAll(".card").forEach(e=>e.classList.toggle("on",e.dataset.k===k));ct.textContent=x.t;cl.innerHTML=x.i.map(z=>'<div class="quote">'+esc(z)+'</div>').join("");}
+      document.querySelectorAll(".card").forEach(e=>e.onclick=()=>showC(e.dataset.k));showC("m");
+      function say(txt,u){const d=document.createElement("div");d.className="m "+(u?"mu":"mb");d.innerHTML=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+      function send(){const v=ci.value.trim();if(!v)return;say(esc(v),true);ci.value="";const q=v.toLowerCase();let r="Tape <em>motivation</em>, <em>joker</em>, <em>français</em> ou <em>liens</em>.";if(q.includes("joker")){showC("j");r=esc(D.j.i[0]);}else if(q.includes("motiv")){showC("m");r=esc(D.m.i[0]);}else if(q.includes("fran")){showC("f");r=esc(D.f.i[0]);}else if(q.includes("lien")||q.includes("tiktok")||q.includes("snap")||q.includes("whatsapp")){r="TikTok @roisanoh6 • Snapchat lepatronat224 • WhatsApp 𝐋𝐀 𝐆𝐔𝐈𝐍𝐄́𝐄 𝐁𝐋𝐀𝐆𝐔𝐄";}setTimeout(()=>say(r,false),100);}
+      cs.onclick=send;ci.onkeydown=e=>{if(e.key==="Enter")send();};
+      let v=+localStorage.getItem(KV)||0;v++;localStorage.setItem(KV,v);vc.textContent=v;
+      const gp=()=>{try{return JSON.parse(localStorage.getItem(KP)||"[]")||[]}catch(_){return[]}};
+      const sp=a=>{localStorage.setItem(KP,JSON.stringify(a));draw()};
+      window.dp=i=>{const a=gp();a.splice(i,1);sp(a)};
+      function draw(){const a=gp();pc.textContent=a.length;feed.innerHTML=a.length?a.map(o=>'<div class="pub"><b>'+esc(o.t)+'</b><div style="color:#cbd5e1;font-size:13px">'+esc(o.b)+'</div></div>').join(""):
+        '<p style="margin:0;color:#cbd5e1;font-size:14px">Aucune publication pour l\'instant.</p>';pList.innerHTML=a.map((o,i)=>'<div class="pub"><b>'+esc(o.t)+'</b><div style="color:#cbd5e1;font-size:13px">'+esc(o.b)+'</div><button class="btn g" style="margin-top:6px;padding:5px 9px;font-size:11px" onclick="dp('+i+')">Supprimer</button></div>').join("");}
+      draw();
+      function auth(s){sessionStorage.setItem(KA,s?"1":"0");priv.classList.toggle("on",s);openL.style.display=s?"none":"inline-flex";outL.style.display=s?"inline-flex":"none";}
+      openL.onclick=()=>{er.textContent="";pw.value="";bg.classList.add("on");};ca.onclick=()=>bg.classList.remove("on");
+      function logIn(){if(btoa(pw.value)===H){bg.classList.remove("on");auth(true);}else er.textContent="Mot de passe incorrect.";}
+      ok.onclick=logIn;pw.onkeydown=e=>{if(e.key==="Enter")logIn();};outL.onclick=()=>auth(false);
+      addP.onclick=()=>{const t=pt.value.trim(),b=pb.value.trim();if(!t&&!b)return;const a=gp();a.unshift({t:t||"Publication",b});sp(a);pt.value="";pb.value="";};
+      if(sessionStorage.getItem(KA)==="1")auth(true);
+    })();
+  </script>
+</body>
+</html>
