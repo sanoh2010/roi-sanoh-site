@@ -327,25 +327,41 @@
     })();
   </script>
 
+
 <script>
 (function(){
-  function syncPanelVisibility(){
-    var sec = document.getElementById("roiSanohPanelSection");
-    if(!sec) return;
+  function isAdminConnected(){
     var adminBox = document.getElementById("adminBox") || document.querySelector("[id*='admin']");
-    var isLogged = false;
     if(adminBox){
       var st = window.getComputedStyle(adminBox);
-      isLogged = st.display !== "none" && st.visibility !== "hidden" && adminBox.offsetParent !== null;
+      if(st.display !== "none" && st.visibility !== "hidden" && adminBox.offsetParent !== null){
+        return true;
+      }
     }
-    if(!isLogged){
-      isLogged = /CONNECT[EÉ]s*[•-]s*SANOH/i.test(document.body.innerText || "");
-    }
-    sec.style.display = isLogged ? "" : "none";
+    return /CONNECT[EÉ]\s*[•-]\s*SANOH/i.test(document.body.innerText || "");
   }
+
+  function applyVisitorRules(){
+    var isAdmin = isAdminConnected();
+
+    var panelSec = document.getElementById("roiSanohPanelSection");
+    if(panelSec){
+      panelSec.style.display = isAdmin ? "" : "none";
+    }
+
+    // Masquer les éléments liés au bot/statuts hors connexion admin
+    document.querySelectorAll(".card, a, button").forEach(function(el){
+      if(el.closest && el.closest("#roiSanohPanelSection")) return;
+      var txt = (el.innerText || "").toLowerCase();
+      if(txt.includes("bot & statuts") || txt.includes("commandes & statuts") || txt.includes("panel local")){
+        el.style.display = isAdmin ? "" : "none";
+      }
+    });
+  }
+
   window.addEventListener("load", function(){
-    syncPanelVisibility();
-    setInterval(syncPanelVisibility, 500);
+    applyVisitorRules();
+    setInterval(applyVisitorRules, 400);
   });
 })();
 </script>
