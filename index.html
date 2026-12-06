@@ -197,8 +197,9 @@
       <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.6">Un espace officiel dédié à la motivation, aux paroles de Joker, à la richesse de la langue française et au partage de contenus avec la communauté.</p>
     </section>
     
-    <section class="box" id="roiSanohPanelSection" style="border-color:rgba(16,185,129,.45)">
-      <div style="font-size:11px;font-weight:700;color:#34d399;letter-spacing:.4px;margin-bottom:6px">✦ NOUVELLE INTERFACE • ROI SANOH</div>
+    
+    <section class="box" id="roiSanohPanelSection" style="display:none;border-color:rgba(16,185,129,.45)">
+      <div style="font-size:11px;font-weight:700;color:#34d399;letter-spacing:.4px;margin-bottom:6px">✦ NOUVELLE INTERFACE • ROI SANOH (ADMIN)</div>
       <h2 style="margin:0 0 4px">⚡ ROI_SANOH PANEL</h2>
       <p style="margin:0 0 14px;color:#cbd5e1;font-size:13px">Espace de pilotage • 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉 &amp; 𝐌𝐞́𝐝𝐢𝐚+𝟐𝟐𝟒</p>
       <div style="font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:.6px;margin-bottom:10px">MODULES DU PANNEAU</div>
@@ -213,12 +214,12 @@
           <h3>Commandes</h3>
           <p>Explorer et consulter le catalogue de commandes.</p>
         </div>
-        <div class="card" onclick="document.getElementById('openLogin').click()">
+        <div class="card">
           <span class="icon">🛡️</span>
           <h3>Utilisateurs</h3>
           <p>Accès, rôles et gestion des comptes.</p>
         </div>
-        <div class="card" onclick="document.getElementById('openLogin').click()">
+        <div class="card">
           <span class="icon">📊</span>
           <h3>Statistiques</h3>
           <p>Audience, visites et activité du site.</p>
@@ -228,7 +229,7 @@
           <h3>Sliders &amp; Réglages</h3>
           <p>Paramètres généraux et préférences du panel.</p>
         </div>
-        <div class="card" onclick="document.getElementById('openLogin').click()">
+        <div class="card">
           <span class="icon">📰</span>
           <h3>Publications</h3>
           <p>Créer, publier et gérer les actus et photos.</p>
@@ -325,5 +326,28 @@
       if(sessionStorage.getItem(KA)==="1")setAuth(true);
     })();
   </script>
+
+<script>
+(function(){
+  function syncPanelVisibility(){
+    var sec = document.getElementById("roiSanohPanelSection");
+    if(!sec) return;
+    var adminBox = document.getElementById("adminBox") || document.querySelector("[id*='admin']");
+    var isLogged = false;
+    if(adminBox){
+      var st = window.getComputedStyle(adminBox);
+      isLogged = st.display !== "none" && st.visibility !== "hidden" && adminBox.offsetParent !== null;
+    }
+    if(!isLogged){
+      isLogged = /CONNECT[EÉ]s*[•-]s*SANOH/i.test(document.body.innerText || "");
+    }
+    sec.style.display = isLogged ? "" : "none";
+  }
+  window.addEventListener("load", function(){
+    syncPanelVisibility();
+    setInterval(syncPanelVisibility, 500);
+  });
+})();
+</script>
 </body>
 </html>
