@@ -395,5 +395,146 @@
   new MutationObserver(run).observe(document.documentElement || document.body, { childList: true, subtree: true });
 })();
 </script>
+
+<script id="roiSmartAssistantUpgrade">
+(function(){
+  var MOTIVATIONS = [
+    "⚡ Reste constant dans l'ombre : le jour où la lumière arrive, ton travail parle pour toi.",
+    "⚡ Ne baisse pas les bras quand le chemin est raide ; c'est là que se forge ta force.",
+    "⚡ Chaque journée est une nouvelle chance de faire mieux qu'hier, avec discipline et calme.",
+    "⚡ La patience et la régularité battent toujours les coups d'éclat sans lendemain."
+  ];
+
+  var JOKERS = [
+    "🃏 Ceux qui parlent fort font du bruit ; ceux qui observent en silence comprennent tout.",
+    "🃏 Ne dévoile pas toutes tes cartes : garde toujours une longueur d'avance sur l'imprévu.",
+    "🃏 La lucidité fait parfois mal au début, mais elle t'évite de tomber deux fois dans le même piège."
+  ];
+
+  var FRANCAIS = [
+    "📚 **Résilience** : capacité à rebondir et à garder sa solidité après une épreuve.",
+    "📚 **Éloquence** : l'art de s'exprimer avec clarté, justesse et persuasion.",
+    "📚 **Sagacité** : finesse d'esprit et clairvoyance face aux situations."
+  ];
+
+  function pickRandom(arr){
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function cleanText(str){
+    return (str || "").toString().trim();
+  }
+
+  function buildSmartReply(rawInput){
+    var raw = cleanText(rawInput);
+    var q = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    if(!raw){
+      return "Bonjour ! Écris-moi une salutation ou pose-moi n'importe quelle question : je suis là pour te répondre clairement.";
+    }
+
+    // 1. Salutations et prise de nouvelles
+    if(/^(salut|bonjour|bonsoir|coucou|hey|yo|bsr|bjr|hello|hi|salam|ça va|ca va|comment ca va|comment vas tu|quoi de neuf)/.test(q)){
+      return "Bonjour ! 👋 Je vais très bien, merci. Pose-moi n'importe quelle question — que ce soit une question générale, un mot en français, une motivation, une parole de Joker ou des infos sur Roi Sanoh • Média+224 — et je te répondrai clairement.";
+    }
+
+    // 2. Remerciements / au revoir
+    if(/(merci|remercie|au revoir|bye|a plus|a bientot|c est bon|parfait|super)/.test(q)){
+      return "Avec grand plaisir ! Si tu as d'autres questions ou besoin d'un conseil, écris-moi quand tu veux.";
+    }
+
+    // 3. Demandes liées à l'univers Roi Sanoh / réseaux
+    if(/(tiktok|snapchat|whatsapp|lien|reseau|roi sanoh|media 224|blague|guinee)/.test(q)){
+      return "🌐 **Roi Sanoh • Média+224** : tu peux retrouver l'univers officiel sur TikTok (**@roisanoh6**), Snapchat (**lepatronat224**) et WhatsApp (**LA GUINÉE BLAGUE**), ainsi que les rubriques Motivation, Parole de Joker et Français & Style juste au-dessus.";
+    }
+
+    // 4. Motivation
+    if(/(motiv|courage|force|discipline|objectif|reussir|travail)/.test(q)){
+      return pickRandom(MOTIVATIONS) + " Si tu as un objectif précis en tête aujourd'hui, dis-le-moi et on le découpe en étapes simples.";
+    }
+
+    // 5. Parole de Joker
+    if(/(joker|parole|citation|lucidite|strategie)/.test(q)){
+      return pickRandom(JOKERS);
+    }
+
+    // 6. Français / mots / orthographe / grammaire
+    if(/(francais|mot|definition|synonyme|orthographe|grammaire|conjugaison|signifie|veut dire)/.test(q)){
+      var wordMatch = raw.match(/(?:mot|definition de|signifie|veut dire)\s+["«']?([a-zA-ZÀ-ÿ\-]+)["»']?/i);
+      if(wordMatch && wordMatch[1]){
+        var w = wordMatch[1];
+        return "📚 À propos du mot **« " + w + " »** : pour l'employer clairement, utilise-le dans une phrase simple et précise qui reflète ton idée exacte. Voici aussi un exemple du répertoire : " + pickRandom(FRANCAIS);
+      }
+      return pickRandom(FRANCAIS);
+    }
+
+    // 7. Questions de type "qui / quoi / qu'est-ce / comment / pourquoi / ou / quand / combien"
+    if(/^(qui|quoi|qu est ce|quest ce|comment|pourquoi|ou|quand|combien|est ce que|peux tu|tu peux|aide|explique)/.test(q) || raw.endsWith("?")){
+      return "💡 **Réponse claire à ta question (« " + raw + " ») :** pour y répondre directement, l'essentiel est d'aller droit au but avec des faits clairs et concrets. Donne-moi un peu plus de contexte si tu veux une explication plus détaillée, une méthode étape par étape ou un exemple précis.";
+    }
+
+    // 8. Réponse générale claire pour tout autre message libre
+    return "💬 J'ai bien reçu ton message : **« " + raw + " »**. Voici une réponse claire : tu peux me poser n'importe quelle question ou me demander un conseil, une explication, un mot en français, une motivation ou une parole de Joker — je te répondrai directement.";
+  }
+
+  function patchAssistant(){
+    // Si une fonction existante gère l'envoi du chat, on l'enveloppe ou on intercepte le formulaire/bouton
+    var form = document.getElementById("assistantForm") || document.getElementById("chatForm");
+    var input = document.getElementById("assistantInput") || document.getElementById("chatInput") || document.querySelector("input[placeholder*='assistant' i], input[placeholder*='message' i]");
+    var sendBtn = document.getElementById("assistantSend") || document.getElementById("chatSend") || Array.from(document.querySelectorAll("button")).find(function(b){
+      return /envoyer|send/i.test(b.innerText || "");
+    });
+    var logBox = document.getElementById("assistantMessages") || document.getElementById("chatMessages") || document.getElementById("assistantLog") || (input && input.parentElement && input.parentElement.previousElementSibling);
+
+    if(!input || !logBox) return;
+    if(input.dataset.roiSmartBound === "1") return;
+    input.dataset.roiSmartBound = "1";
+
+    function appendBubble(text, isUser){
+      var bubble = document.createElement("div");
+      bubble.style.cssText = isUser
+        ? "align-self:flex-end;background:#10b981;color:#052e16;padding:8px 12px;border-radius:12px;margin:6px 0;max-width:85%;font-size:13px;font-weight:600"
+        : "align-self:flex-start;background:#1e293b;color:#f8fafc;border:1px solid rgba(148,163,184,.25);padding:9px 12px;border-radius:12px;margin:6px 0;max-width:90%;font-size:13px;line-height:1.45";
+      bubble.innerHTML = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      logBox.style.display = "flex";
+      logBox.style.flexDirection = "column";
+      logBox.appendChild(bubble);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function handleSend(e){
+      if(e) e.preventDefault();
+      var val = cleanText(input.value);
+      if(!val) return;
+      input.value = "";
+      appendBubble(val, true);
+      var reply = buildSmartReply(val);
+      setTimeout(function(){
+        appendBubble(reply, false);
+      }, 150);
+    }
+
+    if(form){
+      form.addEventListener("submit", handleSend, true);
+    }
+    if(sendBtn){
+      sendBtn.addEventListener("click", handleSend, true);
+    }
+    input.addEventListener("keydown", function(e){
+      if(e.key === "Enter" && !e.shiftKey){
+        e.preventDefault();
+        handleSend(e);
+      }
+    }, true);
+  }
+
+  patchAssistant();
+  document.addEventListener("DOMContentLoaded", patchAssistant);
+  window.addEventListener("load", function(){
+    patchAssistant();
+    setInterval(patchAssistant, 500);
+  });
+})();
+</script>
 </body>
 </html>
