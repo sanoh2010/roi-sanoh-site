@@ -864,5 +864,157 @@
   });
 })();
 </script>
+
+<script id="roiPublicQuoteGenerator">
+(function(){
+  var WIDGET_ID = "roiPublicQuoteStudio";
+
+  var BANK = {
+    otaku: [
+      "✂️ 𝐎𝐭𝐚𝐤𝐮 👹 : Ce n'est pas le nombre de chutes qui définit le shinobi ou le guerrier, c'est la vitesse à laquelle il se relève.",
+      "✂️ 𝐎𝐭𝐚𝐤𝐮 👹 : Quand le monde entier doute de ta voie, avance avec le calme d'un personnage qui connaît déjà la fin du chapitre.",
+      "✂️ 𝐎𝐭𝐚𝐤𝐮 👹 : Le vrai pouvoir ne fait pas de bruit avant d'être déchaîné ; garde ton énergie jusqu'au bon moment.",
+      "✂️ 𝐎𝐭𝐚𝐤𝐮 👹 : Chaque épreuve est un arc d'entraînement : sois patient, le power-up arrive toujours après le combat."
+    ],
+    paroles: [
+      "🎤 Paroles : Parfois on ne cherche pas à avoir raison, on cherche juste la paix de l'esprit et la clarté.",
+      "🎤 Paroles : Les promesses s'envolent comme la fumée, seuls les actes constants laissent une vraie trace.",
+      "🎤 Paroles : Garde ton cœur solide quand le vent tourne et ta parole droite même quand personne ne regarde.",
+      "🎤 Paroles : On grandit le jour où l'on comprend que le temps perdu ne se rachète jamais."
+    ],
+    clashs: [
+      "🔥 Clash : Tu fais beaucoup de cinéma pour un rôle secondaire — moi j'écris le scénario et je choisis la fin.",
+      "🔥 Clash : Beaucoup parlent fort dans le vide, mais dès que le niveau monte, il n'y a plus personne sur la ligne.",
+      "🔥 Clash : Tu imites le style sans avoir la posture ; la copie reste toujours une étape derrière l'original.",
+      "🔥 Clash : Pendant que tu cherches des excuses pour justifier ton retard, le chrono a déjà tourné en notre faveur."
+    ],
+    motivation: [
+      "⚡ Reste constant dans l'ombre : le jour où la lumière arrive, ton travail parle pour toi.",
+      "⚡ Ne baisse pas les bras quand le chemin est raide ; c'est là que se forge ta force.",
+      "⚡ Chaque journée est une nouvelle chance de faire mieux qu'hier, avec discipline et calme.",
+      "⚡ Le silence de ta préparation fera plus de bruit que les critiques du moment."
+    ],
+    joker: [
+      "🃏 Ceux qui parlent fort font du bruit ; ceux qui observent en silence comprennent tout.",
+      "🃏 Ne dévoile pas toutes tes cartes : garde toujours une longueur d'avance sur l'imprévu.",
+      "🃏 La lucidité fait parfois mal au début, mais elle t'évite de tomber deux fois dans le même piège.",
+      "🃏 Quand les règles du jeu changent, seuls ceux qui gardent leur sang-froid dictent la suite."
+    ],
+    francais: [
+      "📚 Résilience : la force tranquille de se relever et d'avancer après chaque épreuve.",
+      "📚 Éloquence : l'art de dire l'essentiel avec clarté, élégance et impact.",
+      "📚 Sagacité : la finesse d'esprit qui voit clair là où d'autres hésitent.",
+      "📚 Panache : cette touche d'audace et de style qui rend chaque parole inoubliable."
+    ]
+  };
+
+  var currentCat = "otaku";
+  var currentText = BANK.otaku[0];
+
+  function pickRandom(cat){
+    var list = BANK[cat] || BANK.otaku;
+    if(list.length === 1) return list[0];
+    var next = list[Math.floor(Math.random() * list.length)];
+    if(next === currentText){
+      next = list[(list.indexOf(next) + 1) % list.length];
+    }
+    return next;
+  }
+
+  function findAnchorSection(){
+    var headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, div"));
+    var aboutEl = headings.find(function(el){
+      return el.children.length === 0 && /à propos de roi sanoh/i.test((el.innerText || "").trim());
+    });
+    if(aboutEl){
+      return aboutEl.closest("section, article, .box, div");
+    }
+    return null;
+  }
+
+  function paintActiveTabs(box){
+    box.querySelectorAll("[data-qcat]").forEach(function(btn){
+      var isActive = btn.getAttribute("data-qcat") === currentCat;
+      btn.style.background = isActive ? "#10b981" : "#0f172a";
+      btn.style.color = isActive ? "#052e16" : "#e2e8f0";
+      btn.style.borderColor = isActive ? "#10b981" : "rgba(148,163,184,.3)";
+    });
+    var out = box.querySelector("#roiQuoteOutputText");
+    if(out) out.textContent = currentText;
+  }
+
+  function ensureWidget(){
+    if(document.getElementById(WIDGET_ID)) return;
+    var anchor = findAnchorSection();
+    if(!anchor || !anchor.parentElement) return;
+
+    var box = document.createElement("section");
+    box.id = WIDGET_ID;
+    box.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:rgba(15,23,42,.88);border:1px solid rgba(148,163,184,.25);color:#f8fafc";
+
+    box.innerHTML = ''
+      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
+      +   '<div style="font-weight:800;font-size:15px;color:#f8fafc">✨ Studio de Citations, Paroles &amp; Clashs</div>'
+      +   '<span style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,.16);color:#34d399;font-weight:700">PUBLIC • 1 CLIC</span>'
+      + '</div>'
+      + '<div style="font-size:12px;color:#94a3b8;margin-bottom:10px">Choisis une catégorie (Otaku &amp; Manga, Paroles, Clashs, Motivation, Joker, Français), génère et copie en un clic.</div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">'
+      +   '<button type="button" data-qcat="otaku" style="padding:6px 10px;border-radius:8px;border:1px solid;font-size:12px;font-weight:700;cursor:pointer">✂️ Otaku &amp; Manga</button>'
+      +   '<button type="button" data-qcat="paroles" style="padding:6px 10px;border-radius:8px;border:1px solid;font-size:12px;font-weight:700;cursor:pointer">🎤 Paroles</button>'
+      +   '<button type="button" data-qcat="clashs" style="padding:6px 10px;border-radius:8px;border:1px solid;font-size:12px;font-weight:700;cursor:pointer">🔥 Clashs</button>'
+      +   '<button type="button" data-qcat="motivation" style="padding:6px 10px;border-radius:8px;border:1px solid;font-size:12px;font-weight:700;cursor:pointer">⚡ Motivation</button>'
+      +   '<button type="button" data-qcat="joker" style="padding:6px 10px;border-radius:8px;border:1px solid;font-size:12px;font-weight:700;cursor:pointer">🃏 Joker</button>'
+      +   '<button type="button" data-qcat="francais" style="padding:6px 10px;border-radius:8px;border:1px solid;font-size:12px;font-weight:700;cursor:pointer">📚 Français</button>'
+      + '</div>'
+      + '<div id="roiQuoteOutputText" style="background:#020617;border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:12px;font-size:14px;line-height:1.5;color:#f8fafc;margin-bottom:10px"></div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
+      +   '<button type="button" id="roiQuoteNextBtn" style="padding:8px 14px;border-radius:8px;border:none;background:#10b981;color:#052e16;font-weight:800;font-size:12px;cursor:pointer">🎲 Nouvelle phrase</button>'
+      +   '<button type="button" id="roiQuoteCopyBtn" style="padding:8px 14px;border-radius:8px;border:1px solid rgba(148,163,184,.35);background:#0f172a;color:#f8fafc;font-weight:700;font-size:12px;cursor:pointer">📋 Copier</button>'
+      +   '<span id="roiQuoteCopyStatus" style="font-size:12px;color:#34d399;font-weight:600"></span>'
+      + '</div>';
+
+    anchor.parentElement.insertBefore(box, anchor);
+
+    box.querySelectorAll("[data-qcat]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        currentCat = btn.getAttribute("data-qcat");
+        currentText = pickRandom(currentCat);
+        paintActiveTabs(box);
+        var st = box.querySelector("#roiQuoteCopyStatus");
+        if(st) st.textContent = "";
+      });
+    });
+
+    box.querySelector("#roiQuoteNextBtn").addEventListener("click", function(){
+      currentText = pickRandom(currentCat);
+      paintActiveTabs(box);
+      var st = box.querySelector("#roiQuoteCopyStatus");
+      if(st) st.textContent = "";
+    });
+
+    box.querySelector("#roiQuoteCopyBtn").addEventListener("click", function(){
+      var st = box.querySelector("#roiQuoteCopyStatus");
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(currentText).then(function(){
+          if(st) st.textContent = "Copié !";
+        }).catch(function(){
+          if(st) st.textContent = "Prêt à copier";
+        });
+      } else if(st){
+        st.textContent = "Prêt à copier";
+      }
+    });
+
+    paintActiveTabs(box);
+  }
+
+  ensureWidget();
+  document.addEventListener("DOMContentLoaded", ensureWidget);
+  window.addEventListener("load", function(){
+    ensureWidget();
+    setInterval(ensureWidget, 600);
+  });
+})();
+</script>
 </body>
 </html>
