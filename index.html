@@ -559,11 +559,12 @@
 })();
 </script>
 
-<script id="roiAdminLiveWorkspace">
+
+<script id="roiAdminConsoleFixV2">
 (function(){
-  var PANEL_ID = "roiSanohPanelSection";
-  var WORKSPACE_ID = "roiAdminLiveConsole";
   var STORAGE_KEY = "roiSanohAdminState_v1";
+  var WORKSPACE_ID = "roiAdminLiveConsoleV2";
+  var activeTab = "bot";
 
   var defaultState = {
     botConnected: true,
@@ -574,7 +575,6 @@
     autoReact: true,
     visits: 1482,
     activeUsers: 39,
-    accentColor: "#10b981",
     bgUrl: "",
     posts: [
       {
@@ -591,311 +591,276 @@
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if(!raw) return JSON.parse(JSON.stringify(defaultState));
-      var parsed = JSON.parse(raw);
-      return Object.assign({}, JSON.parse(JSON.stringify(defaultState)), parsed, {
-        posts: Array.isArray(parsed.posts) ? parsed.posts : defaultState.posts.slice()
+      var p = JSON.parse(raw);
+      return Object.assign({}, JSON.parse(JSON.stringify(defaultState)), p, {
+        posts: Array.isArray(p.posts) ? p.posts : defaultState.posts.slice()
       });
-    } catch (e) {
+    } catch(e){
       return JSON.parse(JSON.stringify(defaultState));
     }
   }
 
   function saveState(st){
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-    } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch(e){}
   }
 
   var state = loadState();
-  var activeTab = "bot";
 
-  function applyThemeAndPosts(){
-    // Appliquer couleur de fond / image si définie
-    if(state.bgUrl && state.bgUrl.trim()){
-      document.body.style.backgroundImage = "url('" + state.bgUrl.trim().replace(/'/g, "%27") + "')";
-      document.body.style.backgroundSize = "cover";
-      document.body.style.backgroundAttachment = "fixed";
-    }
-
-    // Mettre à jour "Publications récentes" si présente sur la page
-    var pubHeadings = Array.from(document.querySelectorAll("h1, h2, h3, h4, div"));
-    var pubTitle = pubHeadings.find(function(el){
-      return el.children.length === 0 && /publications récentes/i.test((el.innerText || "").trim());
-    });
-    if(pubTitle){
-      var pubBox = pubTitle.closest("section, .box, article, div");
-      if(pubBox){
-        var targetList = pubBox.querySelector("#roiLivePublicationsFeed");
-        if(!targetList){
-          targetList = document.createElement("div");
-          targetList.id = "roiLivePublicationsFeed";
-          targetList.style.cssText = "margin-top:10px;display:grid;gap:10px";
-          pubBox.appendChild(targetList);
-        }
-        // Masquer le texte vide par défaut s'il y a des publications
-        Array.from(pubBox.querySelectorAll("p")).forEach(function(p){
-          if(/aucune publication supplémentaire/i.test(p.innerText || "")){
-            p.style.display = state.posts.length ? "none" : "block";
-          }
-        });
-        targetList.innerHTML = state.posts.map(function(post){
-          return '<div style="background:rgba(15,23,42,.85);border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:12px">'
-            + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px">'
-            + '<strong style="color:#f8fafc;font-size:14px">' + escapeHtml(post.title) + '</strong>'
-            + '<span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.18);color:#34d399;font-weight:700">' + escapeHtml(post.category || "Publication") + '</span>'
-            + '</div>'
-            + '<div style="color:#cbd5e1;font-size:13px;line-height:1.45">' + escapeHtml(post.content) + '</div>'
-            + '<div style="color:#94a3b8;font-size:11px;margin-top:6px">🕒 ' + escapeHtml(post.date || "Récemment") + '</div>'
-            + '</div>';
-        }).join("");
-      }
-    }
-  }
-
-  function escapeHtml(str){
-    return (str || "").toString()
+  function esc(s){
+    return (s || "").toString()
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
 
-  function renderWorkspaceContent(container){
+  function syncFeed(){
+    if(state.bgUrl && state.bgUrl.trim()){
+      document.body.style.backgroundImage = "url('" + state.bgUrl.trim().replace(/'/g, "%27") + "')";
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundAttachment = "fixed";
+    }
+    var headings = Array.from(document.querySelectorAll("h1,h2,h3,h4,div"));
+    var pubTitle = headings.find(function(el){
+      return el.children.length === 0 && /publications récentes/i.test((el.innerText || "").trim());
+    });
+    if(!pubTitle) return;
+    var pubBox = pubTitle.closest("section, article, .box, div");
+    if(!pubBox) return;
+    var feed = pubBox.querySelector("#roiLivePublicationsFeed");
+    if(!feed){
+      feed = document.createElement("div");
+      feed.id = "roiLivePublicationsFeed";
+      feed.style.cssText = "margin-top:10px;display:grid;gap:10px";
+      pubBox.appendChild(feed);
+    }
+    Array.from(pubBox.querySelectorAll("p")).forEach(function(p){
+      if(/aucune publication supplémentaire/i.test(p.innerText || "")){
+        p.style.display = state.posts.length ? "none" : "block";
+      }
+    });
+    feed.innerHTML = state.posts.map(function(post){
+      return '<div style="background:rgba(15,23,42,.9);border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:12px">'
+        + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px">'
+        + '<strong style="color:#f8fafc;font-size:14px">' + esc(post.title) + '</strong>'
+        + '<span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.2);color:#34d399;font-weight:700">' + esc(post.category || "Actu") + '</span>'
+        + '</div>'
+        + '<div style="color:#cbd5e1;font-size:13px;line-height:1.45">' + esc(post.content) + '</div>'
+        + '<div style="color:#94a3b8;font-size:11px;margin-top:6px">🕒 ' + esc(post.date || "Récemment") + '</div>'
+        + '</div>';
+    }).join("");
+  }
+
+  function renderBody(body){
+    var htmlBody = "";
     if(activeTab === "bot"){
-      container.innerHTML = ''
-        + '<div style="display:grid;gap:12px">'
-        +   '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:rgba(15,23,42,.75);padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,.2)">'
+      htmlBody = ''
+        + '<div style="display:grid;gap:10px">'
+        +   '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#0f172a;padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,.2)">'
         +     '<div>'
-        +       '<div style="font-weight:700;color:#f8fafc;font-size:14px">🤖 Statut du Bot : ' + (state.botConnected ? '<span style="color:#34d399">EN LIGNE</span>' : '<span style="color:#f87171">HORS LIGNE</span>') + '</div>'
-        +       '<div style="color:#94a3b8;font-size:12px">Uptime : ' + escapeHtml(state.botUptime) + ' • Préfixe : <strong>' + escapeHtml(state.prefix) + '</strong></div>'
+        +       '<div style="font-weight:700;color:#f8fafc;font-size:14px">🤖 WhatsApp Bot : ' + (state.botConnected ? '<span style="color:#34d399">EN LIGNE</span>' : '<span style="color:#f87171">EN PAUSE</span>') + '</div>'
+        +       '<div style="color:#94a3b8;font-size:12px">Uptime : ' + esc(state.botUptime) + ' • Préfixe : <strong>' + esc(state.prefix) + '</strong></div>'
         +     '</div>'
-        +     '<button type="button" id="roiToggleBotBtn" style="padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:700;background:' + (state.botConnected ? '#ef4444' : '#10b981') + ';color:#fff">'
+        +     '<button type="button" id="roiBtnToggleBot" style="padding:8px 14px;border-radius:8px;border:none;font-weight:700;cursor:pointer;background:' + (state.botConnected ? '#ef4444' : '#10b981') + ';color:#fff">'
         +       (state.botConnected ? 'Mettre en pause' : 'Activer le bot')
         +     '</button>'
         +   '</div>'
-        +   '<div style="background:rgba(15,23,42,.75);padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,.2)">'
-        +     '<div style="font-weight:700;color:#f8fafc;font-size:13px;margin-bottom:8px">📌 Statuts &amp; Commandes rapides</div>'
-        +     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;font-size:12px;color:#cbd5e1">'
-        +       '<div style="background:#0f172a;padding:8px;border-radius:8px"><code>.status</code> — État complet &amp; ping</div>'
-        +       '<div style="background:#0f172a;padding:8px;border-radius:8px"><code>.gcstatus</code> — Statut des groupes</div>'
-        +       '<div style="background:#0f172a;padding:8px;border-radius:8px"><code>.antigostatus</code> — Protection &amp; alertes</div>'
-        +       '<div style="background:#0f172a;padding:8px;border-radius:8px"><code>.prefix ' + escapeHtml(state.prefix) + '</code> — Préfixe actif</div>'
-        +     '</div>'
+        +   '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;font-size:12px;color:#e2e8f0">'
+        +     '<div style="background:#0f172a;padding:9px;border-radius:8px"><strong>.status</strong> — État &amp; ping</div>'
+        +     '<div style="background:#0f172a;padding:9px;border-radius:8px"><strong>.gcstatus</strong> — Statut groupes</div>'
+        +     '<div style="background:#0f172a;padding:9px;border-radius:8px"><strong>.antigostatus</strong> — Sécurité &amp; anti-go</div>'
+        +     '<div style="background:#0f172a;padding:9px;border-radius:8px"><strong>.prefix ' + esc(state.prefix) + '</strong> — Préfixe actif</div>'
         +   '</div>'
         + '</div>';
-
-      var tBtn = container.querySelector("#roiToggleBotBtn");
-      if(tBtn){
-        tBtn.onclick = function(){
-          state.botConnected = !state.botConnected;
-          saveState(state);
-          renderWorkspaceContent(container);
-        };
-      }
-      return;
-    }
-
-    if(activeTab === "commands"){
-      container.innerHTML = ''
-        + '<div style="display:grid;gap:10px;font-size:13px;color:#e2e8f0">'
-        +   '<div style="font-weight:700;color:#34d399">🧩 Catalogue des commandes &amp; statuts</div>'
-        +   '<div style="background:rgba(15,23,42,.8);padding:10px;border-radius:8px"><strong>.prefix</strong> : définit le préfixe des commandes du bot (actuel : <code>' + escapeHtml(state.prefix) + '</code>).</div>'
-        +   '<div style="background:rgba(15,23,42,.8);padding:10px;border-radius:8px"><strong>.description</strong> : met à jour la description officielle (max 200 caractères).</div>'
-        +   '<div style="background:rgba(15,23,42,.8);padding:10px;border-radius:8px"><strong>.status / .gcstatus / .antigostatus</strong> : affiche les statuts système, groupes et sécurité.</div>'
+    } else if(activeTab === "commands"){
+      htmlBody = ''
+        + '<div style="display:grid;gap:8px;font-size:13px;color:#e2e8f0">'
+        +   '<div style="background:#0f172a;padding:10px;border-radius:8px"><strong>.prefix</strong> : change le préfixe des commandes (actuel : <code>' + esc(state.prefix) + '</code>).</div>'
+        +   '<div style="background:#0f172a;padding:10px;border-radius:8px"><strong>.description</strong> : définit la description (max 200 caractères).</div>'
+        +   '<div style="background:#0f172a;padding:10px;border-radius:8px"><strong>.status / .gcstatus / .antigostatus</strong> : vérifie les statuts en direct.</div>'
         + '</div>';
-      return;
-    }
-
-    if(activeTab === "users"){
-      container.innerHTML = ''
-        + '<div style="display:grid;gap:10px;font-size:13px;color:#e2e8f0">'
-        +   '<div style="font-weight:700;color:#34d399">🛡️ Utilisateurs &amp; Droits d'accès</div>'
-        +   '<div style="background:rgba(15,23,42,.8);padding:10px;border-radius:8px;display:flex;justify-content:space-between"><span>👑 Roi Sanoh (Propriétaire Admin)</span><span style="color:#34d399;font-weight:700">Accès Complet</span></div>'
-        +   '<div style="background:rgba(15,23,42,.8);padding:10px;border-radius:8px;display:flex;justify-content:space-between"><span>🌐 Visiteurs publics</span><span style="color:#94a3b8">Motivation • Joker • Français • Assistant</span></div>'
+    } else if(activeTab === "users"){
+      htmlBody = ''
+        + '<div style="display:grid;gap:8px;font-size:13px;color:#e2e8f0">'
+        +   '<div style="background:#0f172a;padding:10px;border-radius:8px;display:flex;justify-content:space-between"><span>👑 Roi Sanoh (Admin)</span><span style="color:#34d399;font-weight:700">Propriétaire</span></div>'
+        +   '<div style="background:#0f172a;padding:10px;border-radius:8px;display:flex;justify-content:space-between"><span>👥 Utilisateurs publics</span><span style="color:#94a3b8">Accès rubriques &amp; assistant</span></div>'
         + '</div>';
-      return;
-    }
-
-    if(activeTab === "stats"){
-      container.innerHTML = ''
-        + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">'
-        +   '<div style="background:rgba(15,23,42,.85);padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,.2)"><div style="font-size:11px;color:#94a3b8">VISITES TOTALES</div><div style="font-size:20px;font-weight:800;color:#34d399">' + state.visits + '</div></div>'
-        +   '<div style="background:rgba(15,23,42,.85);padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,.2)"><div style="font-size:11px;color:#94a3b8">ACTIFS EN LIGNE</div><div style="font-size:20px;font-weight:800;color:#60a5fa">' + state.activeUsers + '</div></div>'
-        +   '<div style="background:rgba(15,23,42,.85);padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,.2)"><div style="font-size:11px;color:#94a3b8">PUBLICATIONS</div><div style="font-size:20px;font-weight:800;color:#f59e0b">' + state.posts.length + '</div></div>'
+    } else if(activeTab === "stats"){
+      htmlBody = ''
+        + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'
+        +   '<div style="background:#0f172a;padding:10px;border-radius:8px"><div style="font-size:11px;color:#94a3b8">VISITES</div><div style="font-size:18px;font-weight:800;color:#34d399">' + state.visits + '</div></div>'
+        +   '<div style="background:#0f172a;padding:10px;border-radius:8px"><div style="font-size:11px;color:#94a3b8">ACTIFS</div><div style="font-size:18px;font-weight:800;color:#60a5fa">' + state.activeUsers + '</div></div>'
+        +   '<div style="background:#0f172a;padding:10px;border-radius:8px"><div style="font-size:11px;color:#94a3b8">POSTS</div><div style="font-size:18px;font-weight:800;color:#f59e0b">' + state.posts.length + '</div></div>'
         + '</div>';
-      return;
-    }
-
-    if(activeTab === "settings"){
-      container.innerHTML = ''
-        + '<div style="display:grid;gap:10px;font-size:13px">'
-        +   '<div style="font-weight:700;color:#34d399">⚙️ Sliders &amp; Réglages du Bot / Panel</div>'
-        +   '<label style="color:#cbd5e1">Préfixe : <input id="roiSetPrefix" value="' + escapeHtml(state.prefix) + '" style="margin-left:8px;padding:6px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;width:80px"></label>'
-        +   '<label style="color:#cbd5e1">Description (max 200 car.) : <input id="roiSetDesc" maxlength="200" value="' + escapeHtml(state.description) + '" style="margin-top:4px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569"></label>'
-        +   '<div style="display:flex;gap:14px;flex-wrap:wrap;color:#e2e8f0">'
-        +     '<label><input type="checkbox" id="roiSetOwnerOnly" ' + (state.ownerOnly ? "checked" : "") + '> Mode propriétaire exclusif</label>'
-        +     '<label><input type="checkbox" id="roiSetAutoReact" ' + (state.autoReact ? "checked" : "") + '> Réactions automatiques</label>'
+    } else if(activeTab === "settings"){
+      htmlBody = ''
+        + '<div style="display:grid;gap:8px;font-size:13px;color:#e2e8f0">'
+        +   '<label>Préfixe : <input id="roiV2Prefix" value="' + esc(state.prefix) + '" style="padding:6px 8px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;width:70px"></label>'
+        +   '<label>Description (max 200 car.) : <input id="roiV2Desc" maxlength="200" value="' + esc(state.description) + '" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;margin-top:4px"></label>'
+        +   '<div style="display:flex;gap:12px;flex-wrap:wrap">'
+        +     '<label><input type="checkbox" id="roiV2Owner" ' + (state.ownerOnly ? "checked" : "") + '> Propriétaire seul</label>'
+        +     '<label><input type="checkbox" id="roiV2React" ' + (state.autoReact ? "checked" : "") + '> Réactions auto</label>'
         +   '</div>'
-        +   '<button type="button" id="roiSaveSettingsBtn" style="align-self:flex-start;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;background:#10b981;color:#052e16;font-weight:700">Enregistrer les réglages</button>'
+        +   '<button type="button" id="roiV2SaveSet" style="justify-self:start;padding:8px 14px;border-radius:8px;border:none;background:#10b981;color:#052e16;font-weight:700;cursor:pointer">Enregistrer</button>'
         + '</div>';
-
-      var sBtn = container.querySelector("#roiSaveSettingsBtn");
-      if(sBtn){
-        sBtn.onclick = function(){
-          state.prefix = (container.querySelector("#roiSetPrefix").value || ".").trim() || ".";
-          state.description = (container.querySelector("#roiSetDesc").value || "").slice(0, 200);
-          state.ownerOnly = !!container.querySelector("#roiSetOwnerOnly").checked;
-          state.autoReact = !!container.querySelector("#roiSetAutoReact").checked;
-          saveState(state);
-          alert("Réglages enregistrés !");
-        };
-      }
-      return;
-    }
-
-    if(activeTab === "posts"){
-      container.innerHTML = ''
-        + '<div style="display:grid;gap:10px">'
-        +   '<div style="font-weight:700;color:#34d399;font-size:13px">📰 Créer et publier une actu / statut / photo</div>'
-        +   '<input id="roiPostTitle" placeholder="Titre de la publication ou du statut..." style="padding:8px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;font-size:13px">'
-        +   '<input id="roiPostCat" placeholder="Catégorie (ex: Statut Bot, Motivation, Actu)" value="Statut & Actu" style="padding:8px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;font-size:13px">'
-        +   '<textarea id="roiPostContent" rows="3" placeholder="Écris ton message, statut ou annonce ici..." style="padding:8px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;font-size:13px"></textarea>'
-        +   '<div style="display:flex;gap:10px;flex-wrap:wrap">'
-        +     '<button type="button" id="roiPublishPostBtn" style="padding:8px 16px;border-radius:8px;border:none;cursor:pointer;background:#10b981;color:#052e16;font-weight:700">Publier maintenant</button>'
-        +     '<button type="button" id="roiClearPostsBtn" style="padding:8px 14px;border-radius:8px;border:1px solid #ef4444;cursor:pointer;background:transparent;color:#f87171;font-weight:600">Vider les publications</button>'
+    } else if(activeTab === "posts"){
+      htmlBody = ''
+        + '<div style="display:grid;gap:8px">'
+        +   '<input id="roiV2PostTitle" placeholder="Titre de la publication / statut..." style="padding:8px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;font-size:13px">'
+        +   '<input id="roiV2PostCat" value="Statut & Actu" placeholder="Catégorie..." style="padding:8px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;font-size:13px">'
+        +   '<textarea id="roiV2PostBody" rows="2" placeholder="Contenu à publier en direct..." style="padding:8px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;font-size:13px"></textarea>'
+        +   '<button type="button" id="roiV2Publish" style="justify-self:start;padding:8px 14px;border-radius:8px;border:none;background:#10b981;color:#052e16;font-weight:700;cursor:pointer">Publier en direct</button>'
+        + '</div>';
+    } else if(activeTab === "theme"){
+      htmlBody = ''
+        + '<div style="display:grid;gap:8px;font-size:13px;color:#e2e8f0">'
+        +   '<label>URL photo de fond : <input id="roiV2Bg" value="' + esc(state.bgUrl) + '" placeholder="https://..." style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;margin-top:4px"></label>'
+        +   '<div style="display:flex;gap:8px">'
+        +     '<button type="button" id="roiV2ApplyBg" style="padding:8px 14px;border-radius:8px;border:none;background:#10b981;color:#052e16;font-weight:700;cursor:pointer">Appliquer</button>'
+        +     '<button type="button" id="roiV2ResetBg" style="padding:8px 12px;border-radius:8px;border:1px solid #64748b;background:transparent;color:#fff;cursor:pointer">Réinitialiser</button>'
         +   '</div>'
         + '</div>';
-
-      var pBtn = container.querySelector("#roiPublishPostBtn");
-      if(pBtn){
-        pBtn.onclick = function(){
-          var title = (container.querySelector("#roiPostTitle").value || "").trim();
-          var cat = (container.querySelector("#roiPostCat").value || "Publication").trim();
-          var content = (container.querySelector("#roiPostContent").value || "").trim();
-          if(!title && !content) return;
-          state.posts.unshift({
-            id: "post-" + Date.now(),
-            title: title || "Nouvelle publication",
-            category: cat || "Publication",
-            content: content || title,
-            date: new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})
-          });
-          saveState(state);
-          applyThemeAndPosts();
-          container.querySelector("#roiPostTitle").value = "";
-          container.querySelector("#roiPostContent").value = "";
-          alert("Publication ajoutée et affichée sur le site !");
-        };
-      }
-
-      var cBtn = container.querySelector("#roiClearPostsBtn");
-      if(cBtn){
-        cBtn.onclick = function(){
-          state.posts = [];
-          saveState(state);
-          applyThemeAndPosts();
-          alert("Publications effacées.");
-        };
-      }
-      return;
     }
 
-    if(activeTab === "theme"){
-      container.innerHTML = ''
-        + '<div style="display:grid;gap:10px;font-size:13px">'
-        +   '<div style="font-weight:700;color:#34d399">🎨 Mise à jour &amp; Photo de fond</div>'
-        +   '<label style="color:#cbd5e1">URL d'une image de fond (optionnel) : <input id="roiBgInput" value="' + escapeHtml(state.bgUrl) + '" placeholder="https://..." style="margin-top:4px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569"></label>'
-        +   '<div style="display:flex;gap:10px;flex-wrap:wrap">'
-        +     '<button type="button" id="roiApplyBgBtn" style="padding:8px 16px;border-radius:8px;border:none;cursor:pointer;background:#10b981;color:#052e16;font-weight:700">Appliquer le fond</button>'
-        +     '<button type="button" id="roiResetBgBtn" style="padding:8px 14px;border-radius:8px;border:1px solid #64748b;cursor:pointer;background:transparent;color:#e2e8f0">Réinitialiser le fond</button>'
-        +   '</div>'
-        + '</div>';
+    body.innerHTML = htmlBody;
 
-      var bBtn = container.querySelector("#roiApplyBgBtn");
-      if(bBtn){
-        bBtn.onclick = function(){
-          state.bgUrl = (container.querySelector("#roiBgInput").value || "").trim();
-          saveState(state);
-          applyThemeAndPosts();
-          alert("Fond mis à jour !");
-        };
-      }
-      var rBtn = container.querySelector("#roiResetBgBtn");
-      if(rBtn){
-        rBtn.onclick = function(){
-          state.bgUrl = "";
-          document.body.style.backgroundImage = "";
-          saveState(state);
-          alert("Fond réinitialisé.");
-        };
-      }
-    }
+    var tBot = body.querySelector("#roiBtnToggleBot");
+    if(tBot) tBot.onclick = function(){
+      state.botConnected = !state.botConnected;
+      saveState(state);
+      renderBody(body);
+    };
+
+    var sSet = body.querySelector("#roiV2SaveSet");
+    if(sSet) sSet.onclick = function(){
+      state.prefix = (body.querySelector("#roiV2Prefix").value || ".").trim() || ".";
+      state.description = (body.querySelector("#roiV2Desc").value || "").slice(0, 200);
+      state.ownerOnly = !!body.querySelector("#roiV2Owner").checked;
+      state.autoReact = !!body.querySelector("#roiV2React").checked;
+      saveState(state);
+      alert("Réglages sauvegardés !");
+    };
+
+    var pubBtn = body.querySelector("#roiV2Publish");
+    if(pubBtn) pubBtn.onclick = function(){
+      var t = (body.querySelector("#roiV2PostTitle").value || "").trim();
+      var c = (body.querySelector("#roiV2PostCat").value || "Actu").trim();
+      var m = (body.querySelector("#roiV2PostBody").value || "").trim();
+      if(!t && !m) return;
+      state.posts.unshift({
+        id: "p-" + Date.now(),
+        title: t || "Nouvelle publication",
+        category: c,
+        content: m || t,
+        date: new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})
+      });
+      saveState(state);
+      syncFeed();
+      body.querySelector("#roiV2PostTitle").value = "";
+      body.querySelector("#roiV2PostBody").value = "";
+      alert("Publication ajoutée !");
+    };
+
+    var appBg = body.querySelector("#roiV2ApplyBg");
+    if(appBg) appBg.onclick = function(){
+      state.bgUrl = (body.querySelector("#roiV2Bg").value || "").trim();
+      saveState(state);
+      syncFeed();
+      alert("Fond appliqué !");
+    };
+
+    var rstBg = body.querySelector("#roiV2ResetBg");
+    if(rstBg) rstBg.onclick = function(){
+      state.bgUrl = "";
+      document.body.style.backgroundImage = "";
+      saveState(state);
+      alert("Fond réinitialisé !");
+    };
   }
 
-  function ensureWorkspace(panel){
+  function ensureConsole(panel){
     var ws = document.getElementById(WORKSPACE_ID);
     if(!ws){
       ws = document.createElement("div");
       ws.id = WORKSPACE_ID;
-      ws.style.cssText = "margin-top:16px;padding:14px;border-radius:12px;background:rgba(2,6,23,.72);border:1px solid rgba(52,211,153,.35)";
+      ws.style.cssText = "margin-top:14px;padding:12px;border-radius:12px;background:#020617;border:1px solid #34d399;user-select:none;-webkit-user-select:none";
+      var tabs = [
+        ["bot", "🤖 Bot & Statuts"],
+        ["commands", "🧩 Commandes"],
+        ["users", "🛡️ Utilisateurs"],
+        ["stats", "📊 Stats"],
+        ["settings", "⚙️ Réglages"],
+        ["posts", "📰 Publications"],
+        ["theme", "🎨 Fond"]
+      ];
       ws.innerHTML = ''
-        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">'
-        +   '<span style="font-size:12px;font-weight:800;color:#34d399;letter-spacing:.4px">⚡ CONSOLE ADMIN INTERACTIVE</span>'
-        +   '<button type="button" id="roiCloseWsBtn" style="background:transparent;border:1px solid #475569;color:#cbd5e1;border-radius:6px;padding:3px 9px;font-size:11px;cursor:pointer">Fermer</button>'
+        + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'
+        + tabs.map(function(t){
+            return '<button type="button" data-roiv2tab="' + t[0] + '" style="padding:6px 10px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:#0f172a;color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer">' + t[1] + '</button>';
+          }).join("")
         + '</div>'
-        + '<div id="roiWsBody"></div>';
+        + '<div id="roiV2ConsoleBody"></div>';
       panel.appendChild(ws);
-      ws.querySelector("#roiCloseWsBtn").onclick = function(){
-        ws.style.display = "none";
-      };
+      ws.querySelectorAll("[data-roiv2tab]").forEach(function(btn){
+        btn.onclick = function(ev){
+          ev.preventDefault();
+          ev.stopPropagation();
+          activeTab = btn.getAttribute("data-roiv2tab");
+          renderBody(ws.querySelector("#roiV2ConsoleBody"));
+        };
+      });
     }
     ws.style.display = "block";
-    renderWorkspaceContent(ws.querySelector("#roiWsBody"));
+    renderBody(ws.querySelector("#roiV2ConsoleBody"));
   }
 
-  function bindPanelCards(){
-    var panel = document.getElementById(PANEL_ID);
+  function bindCards(){
+    var panel = document.getElementById("roiSanohPanelSection");
     if(!panel) return;
+    ensureConsole(panel);
 
-    var mapping = [
-      { match: /whatsapp bot/i, tab: "bot" },
-      { match: /commandes/i, tab: "commands" },
-      { match: /utilisateurs/i, tab: "users" },
-      { match: /statistiques/i, tab: "stats" },
-      { match: /sliderss*&s*réglages/i, tab: "settings" },
-      { match: /publications/i, tab: "posts" },
-      { match: /mise à jours*&s*photo fond/i, tab: "theme" },
-      { match: /voir commandess*&s*statuts/i, tab: "bot" }
+    var map = [
+      { re: /whatsapp bot|voir commandess*&s*statuts/i, tab: "bot" },
+      { re: /commandes/i, tab: "commands" },
+      { re: /utilisateurs/i, tab: "users" },
+      { re: /statistiques/i, tab: "stats" },
+      { re: /sliderss*&s*réglages/i, tab: "settings" },
+      { re: /publications/i, tab: "posts" },
+      { re: /mise à jours*&s*photo fond/i, tab: "theme" }
     ];
 
     panel.querySelectorAll(".card, button").forEach(function(el){
-      if(el.dataset.roiLiveBound === "1") return;
+      if(el.closest("#" + WORKSPACE_ID)) return;
+      el.style.userSelect = "none";
+      el.style.webkitUserSelect = "none";
+      el.style.cursor = "pointer";
+      if(el.dataset.roiv2Bound === "1") return;
       var txt = (el.innerText || "").trim();
-      var found = mapping.find(function(m){ return m.match.test(txt); });
-      if(found){
-        el.dataset.roiLiveBound = "1";
-        el.style.cursor = "pointer";
-        el.addEventListener("click", function(e){
-          e.preventDefault();
-          activeTab = found.tab;
-          ensureWorkspace(panel);
-          var ws = document.getElementById(WORKSPACE_ID);
-          if(ws) ws.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      var hit = map.find(function(m){ return m.re.test(txt); });
+      if(hit){
+        el.dataset.roiv2Bound = "1";
+        el.addEventListener("click", function(ev){
+          ev.preventDefault();
+          ev.stopPropagation();
+          activeTab = hit.tab;
+          ensureConsole(panel);
+          var c = document.getElementById(WORKSPACE_ID);
+          if(c) c.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }, true);
       }
     });
   }
 
-  function runAll(){
-    applyThemeAndPosts();
-    bindPanelCards();
+  function init(){
+    syncFeed();
+    bindCards();
   }
 
-  runAll();
-  document.addEventListener("DOMContentLoaded", runAll);
+  init();
+  document.addEventListener("DOMContentLoaded", init);
   window.addEventListener("load", function(){
-    runAll();
-    setInterval(runAll, 500);
+    init();
+    setInterval(init, 500);
   });
 })();
 </script>
