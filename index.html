@@ -1051,5 +1051,102 @@
   });
 })();
 </script>
+
+<script id="roiPrivateUnlockedApps">
+(function(){
+  var BOX_ID = "roiPrivateAppsBox";
+  var TARGET_URL = "https://liteapks.com/";
+
+  function isAdminUnlocked(){
+    var txt = (document.body && document.body.innerText || "").toLowerCase();
+    var hasAdminConsole = txt.indexOf("console admin interactive") !== -1 || txt.indexOf("espace administrateur") !== -1;
+    var hasLogout = Array.from(document.querySelectorAll("button, a")).some(function(el){
+      var t = (el.textContent || "").trim().toLowerCase();
+      return t.indexOf("déconnexion") !== -1 || t.indexOf("deconnexion") !== -1 || t.indexOf("logout") !== -1;
+    });
+    var hasPwdInput = Array.from(document.querySelectorAll("input[type='password']")).some(function(inp){
+      return inp.offsetParent !== null;
+    });
+    return (hasAdminConsole || hasLogout) && !hasPwdInput;
+  }
+
+  function findPrivateAnchor(){
+    var all = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, div, p, section"));
+    var consoleEl = all.find(function(el){
+      if(el.closest && el.closest("#" + BOX_ID)) return false;
+      var t = (el.textContent || "").trim();
+      return t.length > 0 && t.length < 120 && /console admin interactive/i.test(t);
+    });
+    if(consoleEl){
+      var card = consoleEl.closest("section, article, .card, .box, .panel") || consoleEl.parentElement;
+      if(card && card.parentElement && card.parentElement !== document.body){
+        return { parent: card.parentElement, before: card.nextSibling };
+      }
+    }
+    var mainEl = document.querySelector("main, .container, .wrap, .app") || document.body;
+    return { parent: mainEl, before: null };
+  }
+
+  function ensurePrivateBox(){
+    if(!document.body) return;
+    var unlocked = isAdminUnlocked();
+    var existing = document.getElementById(BOX_ID);
+
+    if(!unlocked){
+      if(existing) existing.style.display = "none";
+      return;
+    }
+
+    if(!existing){
+      existing = document.createElement("section");
+      existing.id = BOX_ID;
+      existing.style.cssText = "margin:14px 0;padding:15px;border-radius:14px;background:#0f172a;border:1px solid rgba(52,211,153,.45);color:#f8fafc;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+      existing.innerHTML = ''
+        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
+        +   '<div style="font-weight:800;font-size:15.5px;color:#ffffff">📦 Applications débloquées</div>'
+        +   '<span style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,.2);color:#34d399;font-weight:700">PRIVÉ • ADMIN</span>'
+        + '</div>'
+        + '<div style="font-size:13px;line-height:1.5;color:#cbd5e1;margin-bottom:12px">Accès réservé à l’espace administrateur pour consulter et copier le catalogue d’applications.</div>'
+        + '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'
+        +   '<a href="' + TARGET_URL + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 14px;border-radius:9px;background:#10b981;color:#052e16;font-weight:800;font-size:13px;text-decoration:none">🔗 Ouvrir LiteAPKs</a>'
+        +   '<button type="button" id="roiCopyLiteApksBtn" style="padding:8px 14px;border-radius:9px;border:1px solid rgba(148,163,184,.45);background:#1e293b;color:#ffffff;font-weight:700;font-size:13px;cursor:pointer">📋 Copier le lien</button>'
+        +   '<span id="roiLiteApksStatus" style="font-size:12.5px;color:#34d399;font-weight:700"></span>'
+        + '</div>';
+
+      existing.querySelector("#roiCopyLiteApksBtn").addEventListener("click", function(){
+        var st = existing.querySelector("#roiLiteApksStatus");
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(TARGET_URL).then(function(){
+            if(st) st.textContent = "Lien copié !";
+          }).catch(function(){
+            if(st) st.textContent = TARGET_URL;
+          });
+        } else if(st){
+          st.textContent = TARGET_URL;
+        }
+      });
+    }
+
+    existing.style.display = "block";
+    var anchor = findPrivateAnchor();
+    if(anchor && anchor.parent){
+      if(anchor.before && anchor.before.parentElement === anchor.parent){
+        if(existing.nextSibling !== anchor.before){
+          anchor.parent.insertBefore(existing, anchor.before);
+        }
+      } else if(existing.parentElement !== anchor.parent){
+        anchor.parent.appendChild(existing);
+      }
+    }
+  }
+
+  ensurePrivateBox();
+  document.addEventListener("DOMContentLoaded", ensurePrivateBox);
+  window.addEventListener("load", function(){
+    ensurePrivateBox();
+    setInterval(ensurePrivateBox, 700);
+  });
+})();
+</script>
 </body>
 </html>
