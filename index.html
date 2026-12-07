@@ -2491,5 +2491,71 @@
 })();
 </script>
 <!--ROI_TOP_GUIDE_MORNING_END-->
+<!--ROI_LOCK_TOP_REAL_START-->
+<style id="roiLockTopRealStyle">
+  #roiTopDock {
+    position: relative !important;
+    z-index: 50 !important;
+    max-width: 980px !important;
+    margin: 12px auto 16px !important;
+    padding: 14px 16px !important;
+    border-radius: 16px !important;
+    background: rgba(15, 23, 42, 0.96) !important;
+    border: 2px solid var(--roi-accent, #22c55e) !important;
+    color: #ffffff !important;
+    font-size: 18px !important;
+  }
+</style>
+
+<script>
+(function(){
+  const SIGNATURE = "Roi Sanoh";
+
+  function forceTopOrder() {
+    const dock = document.getElementById("roiTopDock");
+    if (!dock || !document.body) return;
+
+    if (document.body.firstElementChild !== dock) {
+      document.body.insertBefore(dock, document.body.firstElementChild);
+    }
+
+    const orderedTop = [
+      document.getElementById("roiWelcomeStage"),
+      document.getElementById("roiVisitorTelemetryBar"),
+      document.getElementById("roiDailyBanner")
+    ].filter(Boolean);
+
+    orderedTop.forEach(function(el){
+      if (el.parentNode !== dock) {
+        el.style.marginTop = "8px";
+        el.style.marginBottom = "10px";
+        dock.appendChild(el);
+      }
+    });
+  }
+
+  function enforceSignatureText() {
+    const studioTitle = document.querySelector("#roiMorningAutoStudio .roi-morning-title");
+    if (studioTitle) {
+      studioTitle.textContent = "🌅 Génération Image (Admin & IA) — Signature " + SIGNATURE;
+    }
+  }
+
+  forceTopOrder();
+  enforceSignatureText();
+
+  [200, 600, 1500, 3000].forEach(function(ms){
+    setTimeout(forceTopOrder, ms);
+  });
+
+  if (document.body && window.MutationObserver) {
+    const observer = new MutationObserver(function(){
+      forceTopOrder();
+    });
+    observer.observe(document.body, { childList: true, subtree: false });
+  }
+})();
+</script>
+<!--ROI_LOCK_TOP_REAL_END-->
 </body>
 </html>
