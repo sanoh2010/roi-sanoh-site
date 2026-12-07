@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accès Privé Admin — ☪️ROI_SANOH👑</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #070b14;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 16px 20px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; color: #38bdf8; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .badge.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+    .lock-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .lock-card h1 { margin: 0 0 8px; font-size: 1.25rem; }
+    .lock-card p { margin: 0 0 16px; color: #94a3b8; font-size: 0.92rem; line-height: 1.45; }
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #070b14;
+      color: #f8fafc;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input[type="password"]:focus { border-color: #38bdf8; }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    button:hover { background: #0369a1; }
+    #err {
+      margin-top: 10px;
+      color: #f87171;
+      font-size: 0.88rem;
+      min-height: 1.2em;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 14px;
+      color: #38bdf8;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    main {
+      display: none;
+      flex: 1;
+      padding: 20px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h2 { margin: 0 0 8px; }
+    .muted { color: #94a3b8; margin: 0; line-height: 1.5; }
+    #admin-modules {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .slot {
+      background: #131c31;
+      border: 1px dashed #334155;
+      border-radius: 10px;
+      padding: 14px;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+    .top-actions {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-logout {
+      width: auto;
+      padding: 8px 14px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">☪️ROI_SANOH👑 — Site Privé Admin</div>
+    <div id="status-badge" class="badge">VERROUILLÉ</div>
+  </header>
+
+  <div id="lock-screen" class="lock-wrap">
+    <form id="login-form" class="lock-card">
+      <h1>Connexion Administrateur</h1>
+      <p>Espace strictement privé. Seul le mot de passe administrateur autorisé permet d'entrer.</p>
+      <input id="admin-pass" type="password" placeholder="Entrez le mot de passe admin" autocomplete="current-password" required />
+      <button type="submit">Se connecter</button>
+      <div id="err"></div>
+      <a class="back-link" href="./index.html">← Retour au site public</a>
+    </form>
+  </div>
+
+  <main id="admin-panel">
+    <div class="card">
+      <h2>Bienvenue — Admin connecté</h2>
+      <p class="muted">Accès autorisé. Tu peux maintenant ajouter et gérer tes fonctionnalités administrateur.</p>
+      <div class="top-actions">
+        <a class="back-link" style="margin-top:0" href="./index.html">← Site public</a>
+        <button id="logout-btn" type="button" class="btn-logout">Verrouiller</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Fonctions Administrateur</h2>
+      <div id="admin-modules">
+        <div class="slot">Module Admin 1 — Prêt pour tes instructions</div>
+        <div class="slot">Module Admin 2 — Prêt pour tes instructions</div>
+        <div class="slot">Module Admin 3 — Prêt pour tes instructions</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const SECRET_KEY = "Sanoh2010";
+      const SESSION_FLAG = "roi_admin_auth_v1";
+
+      const lockScreen = document.getElementById("lock-screen");
+      const adminPanel = document.getElementById("admin-panel");
+      const badge = document.getElementById("status-badge");
+      const form = document.getElementById("login-form");
+      const input = document.getElementById("admin-pass");
+      const err = document.getElementById("err");
+      const logoutBtn = document.getElementById("logout-btn");
+
+      function unlock() {
+        sessionStorage.setItem(SESSION_FLAG, "1");
+        lockScreen.style.display = "none";
+        adminPanel.style.display = "block";
+        badge.textContent = "ADMIN CONNECTÉ";
+        badge.classList.add("ok");
+        err.textContent = "";
+      }
+
+      function lock() {
+        sessionStorage.removeItem(SESSION_FLAG);
+        lockScreen.style.display = "flex";
+        adminPanel.style.display = "none";
+        badge.textContent = "VERROUILLÉ";
+        badge.classList.remove("ok");
+        input.value = "";
+      }
+
+      if (sessionStorage.getItem(SESSION_FLAG) === "1") {
+        unlock();
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (input.value === SECRET_KEY) {
+          unlock();
+        } else {
+          err.textContent = "Accès refusé : mot de passe incorrect.";
+          input.value = "";
+          input.focus();
+        }
+      });
+
+      logoutBtn.addEventListener("click", lock);
+    })();
+  </script>
+</body>
+</html>
