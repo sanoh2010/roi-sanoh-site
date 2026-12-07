@@ -262,450 +262,422 @@
   })();
   </script>
 
-<!-- Début : Modules du panneau Admin (sans WhatsApp Bot) -->
-<section id="roi-admin-modules-section" style="max-width:1120px;margin:24px auto;padding:16px;color:#f3f6fb;font-family:system-ui,-apple-system,sans-serif;">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
-    <h2 style="font-size:0.85rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94a3b8;margin:0;">
-      Modules du panneau
-    </h2>
-    <span style="font-size:0.78rem;color:#cbd5e1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:999px;">
-      6 modules · Admin
-    </span>
-  </div>
-  <div id="roi-admin-modules-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;"></div>
-  <div id="roi-admin-module-box" style="display:none;margin-top:18px;background:#121826;border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.08);">
-      <strong id="roi-admin-module-title" style="font-size:1rem;"></strong>
-      <button type="button" id="roi-admin-module-close" style="background:rgba(255,255,255,0.08);color:#f3f6fb;border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:5px 10px;cursor:pointer;">
-        Fermer
-      </button>
-    </div>
-    <p id="roi-admin-module-desc" style="margin:0;color:#cbd5e1;font-size:0.92rem;line-height:1.5;"></p>
-  </div>
-</section>
-<script>
-(() => {
-  const MODULES = [
-    { icon: "🎛️", title: "Commandes", desc: "Explorer et consulter le catalogue de commandes" },
-    { icon: "🛡️", title: "Utilisateurs", desc: "Accès, rôles et gestion des comptes" },
-    { icon: "📈", title: "Statistiques", desc: "Audience, visites et activité du site" },
-    { icon: "⚙️", title: "Sliders & Réglages", desc: "Paramètres généraux et préférences du panel" },
-    { icon: "📁", title: "Publications", desc: "Créer, publier et gérer les actus et photos" },
-    { icon: "🎨", title: "Mise à jour & Photo fond", desc: "Changer les couleurs, photo d'arrière-plan et publier" }
-  ];
-  const grid = document.getElementById("roi-admin-modules-grid");
-  const box = document.getElementById("roi-admin-module-box");
-  const titleEl = document.getElementById("roi-admin-module-title");
-  const descEl = document.getElementById("roi-admin-module-desc");
-  const closeBtn = document.getElementById("roi-admin-module-close");
-  if (!grid || !box) return;
-  MODULES.forEach((m) => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.style.cssText = "background:#121826;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;text-align:left;color:#f3f6fb;cursor:pointer;display:flex;flex-direction:column;gap:8px;";
-    card.innerHTML = "<div style='display:flex;align-items:center;gap:10px;'><span style='font-size:1.2rem;'>" + m.icon + "</span><span style='font-weight:700;font-size:1rem;'>" + m.title + "</span></div><span style='color:#94a3b8;font-size:0.88rem;line-height:1.4;'>" + m.desc + "</span>";
-    card.addEventListener("click", () => {
-      titleEl.textContent = m.icon + " " + m.title;
-      descEl.textContent = m.desc;
-      box.style.display = "block";
-      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-    grid.appendChild(card);
-  });
-  closeBtn?.addEventListener("click", () => { box.style.display = "none"; });
-})();
-</script>
-<!-- Fin : Modules du panneau Admin -->
 
-<!-- Début : Modules du panneau Admin (aligné & interactif) -->
+<!-- Début : Modules du panneau Admin en haut -->
 <style>
-  #roi-panel-wrap {
+  #roi-top-admin-panel {
     max-width: 1120px;
-    margin: 20px auto;
+    margin: 14px auto 18px auto;
     padding: 0 12px;
-    color: #f3f6fb;
+    color: #f8fafc;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    position: relative;
+    z-index: 20;
   }
-  .roi-panel-card {
-    background: rgba(15, 23, 42, 0.88);
-    border: 1px solid rgba(148, 163, 184, 0.18);
+  .roi-top-card {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.35);
     border-radius: 14px;
-    padding: 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    padding: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
   }
-  .roi-panel-head {
+  .roi-top-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
-  .roi-panel-title {
+  .roi-top-title {
     margin: 0;
     font-size: 0.85rem;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #cbd5e1;
+    color: #38bdf8;
   }
-  .roi-panel-badge {
-    font-size: 0.75rem;
-    color: #93c5fd;
-    background: rgba(59, 130, 246, 0.14);
-    border: 1px solid rgba(59, 130, 246, 0.3);
+  .roi-top-badge {
+    font-size: 0.74rem;
+    color: #bbf7d0;
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.35);
     padding: 4px 10px;
     border-radius: 999px;
   }
-  .roi-modules-grid {
+  .roi-top-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
   }
-  .roi-mod-btn {
-    background: rgba(18, 24, 38, 0.92);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 12px;
-    padding: 14px;
+  .roi-top-btn {
+    background: rgba(30, 41, 59, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 11px;
+    padding: 12px;
     text-align: left;
     color: #f8fafc;
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    gap: 4px;
+    touch-action: manipulation;
   }
-  .roi-mod-btn:hover, .roi-mod-btn.active {
+  .roi-top-btn:hover, .roi-top-btn.is-selected {
     border-color: #38bdf8;
-    background: rgba(30, 41, 59, 0.95);
-    transform: translateY(-1px);
+    background: rgba(37, 99, 235, 0.24);
   }
-  .roi-mod-top {
+  .roi-top-btn-name {
+    font-weight: 700;
+    font-size: 0.92rem;
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 0.96rem;
+    gap: 6px;
   }
-  .roi-mod-desc {
-    color: #94a3b8;
-    font-size: 0.84rem;
-    line-height: 1.38;
+  .roi-top-btn-sub {
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    line-height: 1.3;
   }
-  #roi-mod-workspace {
+  #roi-top-drawer {
     display: none;
-    margin-top: 14px;
-    background: rgba(15, 23, 42, 0.95);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 14px;
-    padding: 16px;
+    margin-top: 12px;
+    background: rgba(9, 13, 22, 0.96);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 12px;
+    padding: 14px;
   }
-  .roi-ws-header {
+  .roi-drawer-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   }
-  .roi-btn {
-    background: rgba(51, 65, 85, 0.8);
-    color: #f8fafc;
-    border: 1px solid rgba(148, 163, 184, 0.25);
+  .roi-act-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
     border-radius: 8px;
-    padding: 7px 12px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .roi-act-btn-sec {
+    background: rgba(51, 65, 85, 0.95);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
     font-size: 0.82rem;
     cursor: pointer;
+    touch-action: manipulation;
   }
-  .roi-btn-primary {
-    background: #2563eb;
-    border-color: #3b82f6;
-    color: #fff;
-    font-weight: 600;
+  .roi-fld {
+    margin-bottom: 10px;
   }
-  .roi-input, .roi-select {
+  .roi-fld label {
+    display: block;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    margin-bottom: 4px;
+  }
+  .roi-fld input, .roi-fld select {
     width: 100%;
     box-sizing: border-box;
-    background: rgba(15, 23, 42, 0.9);
+    background: #0f172a;
     color: #f8fafc;
-    border: 1px solid rgba(148, 163, 184, 0.25);
+    border: 1px solid rgba(148, 163, 184, 0.35);
     border-radius: 8px;
     padding: 8px 10px;
-    font-size: 0.86rem;
-    margin-top: 4px;
+    font-size: 0.85rem;
   }
-  .roi-field {
-    margin-bottom: 12px;
-  }
-  .roi-field label {
-    display: block;
-    font-size: 0.8rem;
-    color: #cbd5e1;
-  }
-  .roi-stats-row {
+  .roi-stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
   }
-  .roi-stat-box {
-    background: rgba(30, 41, 59, 0.7);
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    border-radius: 10px;
-    padding: 10px;
+  .roi-stat-cell {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 9px;
+    padding: 8px;
   }
-  .roi-stat-val {
-    font-size: 1.15rem;
-    font-weight: 700;
+  .roi-stat-num {
+    font-size: 1.05rem;
+    font-weight: 800;
     color: #38bdf8;
   }
-  .roi-feedback {
+  #roi-top-msg {
     margin-top: 10px;
     font-size: 0.82rem;
+    font-weight: 600;
     color: #4ade80;
-    min-height: 18px;
   }
 </style>
 
-<div id="roi-panel-wrap">
-  <div class="roi-panel-card">
-    <div class="roi-panel-head">
-      <h2 class="roi-panel-title">Modules du panneau</h2>
-      <span class="roi-panel-badge">6 modules · Actifs</span>
+<section id="roi-top-admin-panel">
+  <div class="roi-top-card">
+    <div class="roi-top-head">
+      <h2 class="roi-top-title">Modules du panneau · Accès rapide</h2>
+      <span class="roi-top-badge">6 modules · Actifs en haut</span>
     </div>
+    <div id="roiTopGrid" class="roi-top-grid"></div>
 
-    <div id="roiModulesGrid" class="roi-modules-grid"></div>
-
-    <div id="roi-mod-workspace">
-      <div class="roi-ws-header">
-        <strong id="roiWsTitle" style="font-size:1rem;"></strong>
-        <button type="button" id="roiWsClose" class="roi-btn">Fermer</button>
+    <div id="roi-top-drawer">
+      <div class="roi-drawer-bar">
+        <strong id="roiDrawerHeading" style="font-size:0.95rem;"></strong>
+        <button type="button" id="roiDrawerHide" class="roi-act-btn-sec">Fermer</button>
       </div>
-      <div id="roiWsBody"></div>
-      <div id="roiWsFeedback" class="roi-feedback"></div>
+      <div id="roiDrawerContent"></div>
+      <div id="roi-top-msg"></div>
     </div>
   </div>
-</div>
+</section>
 
 <script>
-(() => {
-  const THEME_KEY = "roi_platform_theme_v1";
-  const PUBS_KEY = "roi_platform_pubs_v1";
-  const SETTINGS_KEY = "roi_platform_settings_v1";
+(function() {
+  var THEME_KEY = "roi_platform_theme_v1";
+  var PUBS_KEY = "roi_platform_pubs_v1";
+  var SET_KEY = "roi_platform_settings_v1";
 
-  function getSavedTheme() {
-    try { return JSON.parse(localStorage.getItem(THEME_KEY) || "{}"); } catch (_) { return {}; }
+  function readTheme() {
+    try { return JSON.parse(localStorage.getItem(THEME_KEY) || "{}"); } catch (e) { return {}; }
   }
 
-  function formatBgValue(val) {
-    if (!val) return "";
-    if (val.startsWith("data:") || val.startsWith("http")) {
-      return "url("" + val + "")";
+  function applyThemeNow(patch) {
+    var t = readTheme();
+    for (var k in patch) {
+      if (Object.prototype.hasOwnProperty.call(patch, k)) t[k] = patch[k];
     }
-    return val;
-  }
+    try { localStorage.setItem(THEME_KEY, JSON.stringify(t)); } catch (e) {}
 
-  function applyPlatformTheme(theme) {
-    const current = Object.assign({}, getSavedTheme(), theme);
-    try { localStorage.setItem(THEME_KEY, JSON.stringify(current)); } catch (_) {}
-
-    if (current.bgImage) {
-      document.body.style.backgroundImage = formatBgValue(current.bgImage);
+    if (t.bgColor) {
+      document.documentElement.style.backgroundColor = t.bgColor;
+      document.body.style.backgroundColor = t.bgColor;
+    }
+    if (t.bgImage) {
+      var imgVal = (t.bgImage.indexOf("data:") === 0 || t.bgImage.indexOf("http") === 0)
+        ? "url('" + t.bgImage + "')"
+        : t.bgImage;
+      document.documentElement.style.backgroundImage = imgVal;
+      document.body.style.backgroundImage = imgVal;
+      document.documentElement.style.backgroundSize = "cover";
       document.body.style.backgroundSize = "cover";
+      document.documentElement.style.backgroundPosition = "center";
       document.body.style.backgroundPosition = "center";
+      document.documentElement.style.backgroundAttachment = "fixed";
       document.body.style.backgroundAttachment = "fixed";
-    } else if (current.clearBg) {
+    } else if (t.clearBg) {
+      document.documentElement.style.backgroundImage = "";
       document.body.style.backgroundImage = "";
     }
-
-    if (current.bgColor) {
-      document.body.style.backgroundColor = current.bgColor;
-    }
   }
 
-  const bootTheme = getSavedTheme();
-  if (bootTheme.bgColor || bootTheme.bgImage) {
-    applyPlatformTheme(bootTheme);
+  var boot = readTheme();
+  if (boot.bgColor || boot.bgImage) {
+    applyThemeNow(boot);
   }
 
-  const MODULES = [
-    { id: "commandes", icon: "🎛️", title: "Commandes", desc: "Explorer et consulter le catalogue de commandes" },
-    { id: "utilisateurs", icon: "🛡️", title: "Utilisateurs", desc: "Accès, rôles et gestion des comptes" },
-    { id: "statistiques", icon: "📈", title: "Statistiques", desc: "Audience, visites et activité du site" },
-    { id: "reglages", icon: "⚙️", title: "Sliders & Réglages", desc: "Paramètres généraux et préférences du panel" },
-    { id: "publications", icon: "📁", title: "Publications", desc: "Créer, publier et gérer les actus et photos" },
-    { id: "fond", icon: "🎨", title: "Mise à jour & Photo fond", desc: "Changer les couleurs, photo d'arrière-plan et publier" }
+  // Place le panneau tout en haut de la page (juste après le début de body)
+  var panelEl = document.getElementById("roi-top-admin-panel");
+  if (panelEl && document.body && document.body.firstChild !== panelEl) {
+    document.body.insertBefore(panelEl, document.body.firstChild);
+  }
+
+  var MODULES = [
+    { id: "fond", icon: "🎨", title: "Mise à jour & Photo fond", sub: "Modifier fond public, admin & navigateur" },
+    { id: "statistiques", icon: "📈", title: "Statistiques", sub: "Voir et actualiser les stats" },
+    { id: "commandes", icon: "🎛️", title: "Commandes", sub: "Catalogue et filtrage des commandes" },
+    { id: "utilisateurs", icon: "🛡️", title: "Utilisateurs", sub: "Accès, rôles et gestion admin" },
+    { id: "publications", icon: "📁", title: "Publications", sub: "Ajouter et gérer les publications" },
+    { id: "reglages", icon: "⚙️", title: "Sliders & Réglages", sub: "Paramètres et mode d'affichage" }
   ];
 
-  const grid = document.getElementById("roiModulesGrid");
-  const ws = document.getElementById("roi-mod-workspace");
-  const wsTitle = document.getElementById("roiWsTitle");
-  const wsBody = document.getElementById("roiWsBody");
-  const wsFeedback = document.getElementById("roiWsFeedback");
-  const wsClose = document.getElementById("roiWsClose");
+  var grid = document.getElementById("roiTopGrid");
+  var drawer = document.getElementById("roi-top-drawer");
+  var heading = document.getElementById("roiDrawerHeading");
+  var content = document.getElementById("roiDrawerContent");
+  var msgEl = document.getElementById("roi-top-msg");
+  var hideBtn = document.getElementById("roiDrawerHide");
 
-  if (!grid || !ws) return;
-
-  function setFeedback(msg, isErr) {
-    wsFeedback.style.color = isErr ? "#f87171" : "#4ade80";
-    wsFeedback.textContent = msg;
+  function notify(text, err) {
+    if (!msgEl) return;
+    msgEl.style.color = err ? "#f87171" : "#4ade80";
+    msgEl.textContent = text;
   }
 
-  function renderModuleContent(modId) {
-    setFeedback("");
-    if (modId === "statistiques") {
-      const pubs = JSON.parse(localStorage.getItem(PUBS_KEY) || "[]");
-      const theme = getSavedTheme();
-      const hasCustomBg = (theme.bgImage || theme.bgColor) ? "Oui" : "Défaut";
-      wsBody.innerHTML =
-        "<div class='roi-stats-row'>" +
-          "<div class='roi-stat-box'><div style='font-size:0.76rem;color:#94a3b8;'>Statut session</div><div class='roi-stat-val'>Actif</div></div>" +
-          "<div class='roi-stat-box'><div style='font-size:0.76rem;color:#94a3b8;'>Publications locales</div><div class='roi-stat-val'>" + pubs.length + "</div></div>" +
-          "<div class='roi-stat-box'><div style='font-size:0.76rem;color:#94a3b8;'>Fond personnalisé</div><div class='roi-stat-val'>" + hasCustomBg + "</div></div>" +
-        "</div>" +
-        "<button type='button' id='roiRefreshStats' class='roi-btn roi-btn-primary'>Actualiser les statistiques</button>";
-      document.getElementById("roiRefreshStats")?.addEventListener("click", () => {
-        renderModuleContent("statistiques");
-        setFeedback("Statistiques actualisées à " + new Date().toLocaleTimeString());
-      });
-      return;
-    }
+  function openModule(mod) {
+    if (!drawer || !heading || !content) return;
+    notify("");
+    heading.textContent = mod.icon + " " + mod.title;
 
-    if (modId === "fond") {
-      const theme = getSavedTheme();
-      const bgVal = theme.bgColor || "#0b1020";
-      const urlVal = (theme.bgImage && !theme.bgImage.startsWith("data:")) ? theme.bgImage : "";
-      wsBody.innerHTML =
-        "<div class='roi-field'><label>Couleur d'arrière-plan (hex ou nom CSS)</label><input type='text' id='roiBgColorInput' class='roi-input' value='" + bgVal + "'></div>" +
-        "<div class='roi-field'><label>URL d'image d'arrière-plan (plateforme publique &amp; privée)</label><input type='text' id='roiBgUrlInput' class='roi-input' value='" + urlVal + "' placeholder='https://exemple.com/fond.jpg'></div>" +
-        "<div class='roi-field'><label>Ou importer une photo depuis l'appareil</label><input type='file' id='roiBgFileInput' accept='image/*' class='roi-input'></div>" +
+    if (mod.id === "fond") {
+      var cur = readTheme();
+      var colorVal = cur.bgColor || "#090d16";
+      var urlVal = (cur.bgImage && cur.bgImage.indexOf("data:") !== 0) ? cur.bgImage : "";
+      content.innerHTML =
+        "<div class='roi-fld'><label>Couleur d'arrière-plan (plateforme publique, admin &amp; navigateur)</label><input type='color' id='roiColorPicker' value='" + (colorVal.indexOf("#") === 0 ? colorVal : "#090d16") + "' style='height:40px;padding:2px;'><input type='text' id='roiColorText' value='" + colorVal + "' style='margin-top:6px;'></div>" +
+        "<div class='roi-fld'><label>Lien d'image (URL photo de fond)</label><input type='text' id='roiBgUrl' value='" + urlVal + "' placeholder='https://...'></div>" +
+        "<div class='roi-fld'><label>Ou choisir une image sur ton téléphone / navigateur</label><input type='file' id='roiBgFile' accept='image/*'></div>" +
         "<div style='display:flex;gap:8px;flex-wrap:wrap;'>" +
-          "<button type='button' id='roiApplyThemeBtn' class='roi-btn roi-btn-primary'>Appliquer &amp; enregistrer</button>" +
-          "<button type='button' id='roiResetThemeBtn' class='roi-btn'>Réinitialiser le fond</button>" +
+          "<button type='button' id='roiSaveBgBtn' class='roi-act-btn'>Appliquer sur Admin &amp; Public</button>" +
+          "<button type='button' id='roiOpenPublicBtn' class='roi-act-btn-sec'>Ouvrir Site Public</button>" +
+          "<button type='button' id='roiClearBgBtn' class='roi-act-btn-sec'>Réinitialiser</button>" +
         "</div>";
 
-      document.getElementById("roiBgFileInput")?.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          applyPlatformTheme({ bgImage: reader.result, clearBg: false });
-          setFeedback("Photo locale appliquée (" + file.name + ").");
+      var picker = document.getElementById("roiColorPicker");
+      var cText = document.getElementById("roiColorText");
+      if (picker && cText) {
+        picker.addEventListener("input", function() { cText.value = picker.value; });
+        cText.addEventListener("input", function() {
+          if (/^#[0-9a-fA-F]{6}$/.test(cText.value.trim())) picker.value = cText.value.trim();
+        });
+      }
+
+      document.getElementById("roiBgFile")?.addEventListener("change", function(ev) {
+        var f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function() {
+          applyThemeNow({ bgImage: r.result, clearBg: false });
+          notify("Photo appliquée à l'arrière-plan (" + f.name + ").");
         };
-        reader.readAsDataURL(file);
+        r.readAsDataURL(f);
       });
 
-      document.getElementById("roiApplyThemeBtn")?.addEventListener("click", () => {
-        const bgColor = document.getElementById("roiBgColorInput")?.value.trim();
-        const bgImage = document.getElementById("roiBgUrlInput")?.value.trim();
-        applyPlatformTheme({
-          bgColor: bgColor || undefined,
-          bgImage: bgImage || undefined,
-          clearBg: !bgImage
+      document.getElementById("roiSaveBgBtn")?.addEventListener("click", function() {
+        var col = (document.getElementById("roiColorText")?.value || "").trim();
+        var u = (document.getElementById("roiBgUrl")?.value || "").trim();
+        applyThemeNow({
+          bgColor: col || undefined,
+          bgImage: u || undefined,
+          clearBg: !u
         });
-        setFeedback("Arrière-plan mis à jour pour la session.");
+        notify("Arrière-plan enregistré pour la plateforme publique et privée.");
       });
 
-      document.getElementById("roiResetThemeBtn")?.addEventListener("click", () => {
-        localStorage.removeItem(THEME_KEY);
+      document.getElementById("roiOpenPublicBtn")?.addEventListener("click", function() {
+        var base = window.location.href.replace(/admin.html.*$/i, "index.html");
+        window.open(base, "_blank");
+      });
+
+      document.getElementById("roiClearBgBtn")?.addEventListener("click", function() {
+        try { localStorage.removeItem(THEME_KEY); } catch (e) {}
+        document.documentElement.style.backgroundImage = "";
         document.body.style.backgroundImage = "";
+        document.documentElement.style.backgroundColor = "";
         document.body.style.backgroundColor = "";
-        setFeedback("Arrière-plan réinitialisé.");
+        notify("Fond réinitialisé.");
       });
-      return;
-    }
-
-    if (modId === "commandes") {
-      const cmds = ["/aide", "/statut", "/motivation", "/joker", "/publications", "/admin"];
-      wsBody.innerHTML =
-        "<div class='roi-field'><label>Filtrer une commande</label><input type='text' id='roiCmdFilter' class='roi-input' placeholder='Ex: /aide ou /statut'></div>" +
-        "<div id='roiCmdList' style='display:flex;gap:8px;flex-wrap:wrap;'></div>";
-      const listEl = document.getElementById("roiCmdList");
-      const drawCmds = (q) => {
-        listEl.innerHTML = "";
-        cmds.filter(c => c.toLowerCase().includes((q || "").toLowerCase())).forEach(c => {
-          const b = document.createElement("button");
+    } else if (mod.id === "statistiques") {
+      var pubs = [];
+      try { pubs = JSON.parse(localStorage.getItem(PUBS_KEY) || "[]"); } catch (e) {}
+      var tNow = readTheme();
+      content.innerHTML =
+        "<div class='roi-stats-grid'>" +
+          "<div class='roi-stat-cell'><div style='font-size:0.74rem;color:#94a3b8;'>État</div><div class='roi-stat-num'>En ligne</div></div>" +
+          "<div class='roi-stat-cell'><div style='font-size:0.74rem;color:#94a3b8;'>Publications</div><div class='roi-stat-num'>" + pubs.length + "</div></div>" +
+          "<div class='roi-stat-cell'><div style='font-size:0.74rem;color:#94a3b8;'>Fond actif</div><div class='roi-stat-num'>" + ((tNow.bgImage || tNow.bgColor) ? "Perso" : "Auto") + "</div></div>" +
+        "</div>" +
+        "<button type='button' id='roiReloadStatsBtn' class='roi-act-btn'>Actualiser les statistiques</button>";
+      document.getElementById("roiReloadStatsBtn")?.addEventListener("click", function() {
+        openModule(mod);
+        notify("Statistiques mises à jour à " + new Date().toLocaleTimeString() + ".");
+      });
+    } else if (mod.id === "commandes") {
+      var list = ["/aide", "/statut", "/motivation", "/joker", "/publications", "/fond"];
+      content.innerHTML =
+        "<div class='roi-fld'><label>Rechercher une commande</label><input type='text' id='roiSearchCmd' placeholder='Tape /...'></div>" +
+        "<div id='roiCmdBtns' style='display:flex;flex-wrap:wrap;gap:6px;'></div>";
+      function renderCmds(filter) {
+        var box = document.getElementById("roiCmdBtns");
+        if (!box) return;
+        box.innerHTML = "";
+        list.filter(function(c) { return c.indexOf((filter || "").toLowerCase()) !== -1; }).forEach(function(c) {
+          var b = document.createElement("button");
           b.type = "button";
-          b.className = "roi-btn";
+          b.className = "roi-act-btn-sec";
           b.textContent = c;
-          b.addEventListener("click", () => setFeedback("Commande sélectionnée : " + c));
-          listEl.appendChild(b);
+          b.onclick = function() { notify("Commande active : " + c); };
+          box.appendChild(b);
         });
-      };
-      drawCmds("");
-      document.getElementById("roiCmdFilter")?.addEventListener("input", (e) => drawCmds(e.target.value));
-      return;
-    }
-
-    if (modId === "publications") {
-      const pubs = JSON.parse(localStorage.getItem(PUBS_KEY) || "[]");
-      const itemsHtml = pubs.map(p => "<li>" + p + "</li>").join("");
-      wsBody.innerHTML =
-        "<div class='roi-field'><label>Nouvelle publication / annonce</label><input type='text' id='roiPubText' class='roi-input' placeholder='Titre ou message à publier...'></div>" +
-        "<button type='button' id='roiAddPubBtn' class='roi-btn roi-btn-primary'>Publier dans la liste</button>" +
-        "<ul id='roiPubList' style='margin-top:12px;padding-left:18px;color:#cbd5e1;font-size:0.86rem;'>" + itemsHtml + "</ul>";
-      document.getElementById("roiAddPubBtn")?.addEventListener("click", () => {
-        const val = document.getElementById("roiPubText")?.value.trim();
-        if (!val) return setFeedback("Écris un texte avant de publier.", true);
-        const next = [val].concat(pubs);
-        localStorage.setItem(PUBS_KEY, JSON.stringify(next));
-        renderModuleContent("publications");
-        setFeedback("Publication enregistrée.");
+      }
+      renderCmds("");
+      document.getElementById("roiSearchCmd")?.addEventListener("input", function(e) { renderCmds(e.target.value); });
+    } else if (mod.id === "utilisateurs") {
+      content.innerHTML =
+        "<p style='margin:0 0 10px;font-size:0.86rem;color:#e2e8f0;'>Session : <strong>Administrateur</strong> · Accès complet activé.</p>" +
+        "<button type='button' id='roiVerifyAdminBtn' class='roi-act-btn'>Vérifier l'accès admin</button>";
+      document.getElementById("roiVerifyAdminBtn")?.addEventListener("click", function() {
+        notify("Accès administrateur vérifié et actif.");
       });
-      return;
-    }
-
-    if (modId === "utilisateurs") {
-      wsBody.innerHTML =
-        "<p style='margin:0 0 10px;font-size:0.88rem;color:#cbd5e1;'>Rôle actif : <strong>Administrateur</strong> · Accès panneau privé autorisé.</p>" +
-        "<button type='button' id='roiCheckRoleBtn' class='roi-btn roi-btn-primary'>Vérifier les permissions</button>";
-      document.getElementById("roiCheckRoleBtn")?.addEventListener("click", () => {
-        setFeedback("Permissions vérifiées : accès complet aux 6 modules.");
+    } else if (mod.id === "publications") {
+      var items = [];
+      try { items = JSON.parse(localStorage.getItem(PUBS_KEY) || "[]"); } catch (e) {}
+      var li = items.map(function(x) { return "<li>" + x + "</li>"; }).join("");
+      content.innerHTML =
+        "<div class='roi-fld'><label>Ajouter une publication</label><input type='text' id='roiNewPubInput' placeholder='Nouveau texte ou annonce...'></div>" +
+        "<button type='button' id='roiSavePubBtn' class='roi-act-btn'>Publier</button>" +
+        "<ul style='margin:10px 0 0;padding-left:18px;font-size:0.84rem;color:#cbd5e1;'>" + li + "</ul>";
+      document.getElementById("roiSavePubBtn")?.addEventListener("click", function() {
+        var v = (document.getElementById("roiNewPubInput")?.value || "").trim();
+        if (!v) return notify("Saisis un contenu avant de publier.", true);
+        var next = [v].concat(items);
+        try { localStorage.setItem(PUBS_KEY, JSON.stringify(next)); } catch (e) {}
+        openModule(mod);
+        notify("Publication ajoutée.");
       });
-      return;
-    }
-
-    if (modId === "reglages") {
-      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-      const selStd = saved.mode === "standard" ? " selected" : "";
-      const selCmp = saved.mode === "compact" ? " selected" : "";
-      wsBody.innerHTML =
-        "<div class='roi-field'><label>Mode d'affichage</label><select id='roiModeSelect' class='roi-select'>" +
-          "<option value='standard'" + selStd + ">Standard</option>" +
-          "<option value='compact'" + selCmp + ">Compact</option>" +
+    } else if (mod.id === "reglages") {
+      var st = {};
+      try { st = JSON.parse(localStorage.getItem(SET_KEY) || "{}"); } catch (e) {}
+      content.innerHTML =
+        "<div class='roi-fld'><label>Mode d'affichage du panneau</label><select id='roiDispMode'>" +
+          "<option value='normal'" + (st.mode !== "compact" ? " selected" : "") + ">Standard</option>" +
+          "<option value='compact'" + (st.mode === "compact" ? " selected" : "") + ">Compact</option>" +
         "</select></div>" +
-        "<button type='button' id='roiSaveSettingsBtn' class='roi-btn roi-btn-primary'>Enregistrer les réglages</button>";
-      document.getElementById("roiSaveSettingsBtn")?.addEventListener("click", () => {
-        const mode = document.getElementById("roiModeSelect")?.value || "standard";
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify({ mode }));
-        setFeedback("Réglage enregistré (" + mode + ").");
+        "<button type='button' id='roiSaveDispBtn' class='roi-act-btn'>Enregistrer</button>";
+      document.getElementById("roiSaveDispBtn")?.addEventListener("click", function() {
+        var m = document.getElementById("roiDispMode")?.value || "normal";
+        try { localStorage.setItem(SET_KEY, JSON.stringify({ mode: m })); } catch (e) {}
+        notify("Réglage enregistré (" + m + ").");
       });
     }
+
+    drawer.style.display = "block";
   }
 
-  MODULES.forEach((m) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "roi-mod-btn";
-    btn.innerHTML = "<div class='roi-mod-top'><span>" + m.icon + "</span><span>" + m.title + "</span></div><div class='roi-mod-desc'>" + m.desc + "</div>";
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".roi-mod-btn").forEach(el => el.classList.remove("active"));
-      btn.classList.add("active");
-      wsTitle.textContent = m.icon + " " + m.title;
-      renderModuleContent(m.id);
-      ws.style.display = "block";
-      ws.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (grid) {
+    grid.innerHTML = "";
+    MODULES.forEach(function(mod) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "roi-top-btn";
+      btn.innerHTML = "<span class='roi-top-btn-name'><span>" + mod.icon + "</span><span>" + mod.title + "</span></span><span class='roi-top-btn-sub'>" + mod.sub + "</span>";
+      btn.onclick = function() {
+        var all = document.querySelectorAll(".roi-top-btn");
+        for (var i = 0; i < all.length; i++) all[i].classList.remove("is-selected");
+        btn.classList.add("is-selected");
+        openModule(mod);
+      };
+      grid.appendChild(btn);
     });
-    grid.appendChild(btn);
-  });
+  }
 
-  wsClose?.addEventListener("click", () => {
-    ws.style.display = "none";
-    document.querySelectorAll(".roi-mod-btn").forEach(el => el.classList.remove("active"));
-  });
+  if (hideBtn && drawer) {
+    hideBtn.onclick = function() {
+      drawer.style.display = "none";
+      if (msgEl) msgEl.textContent = "";
+    };
+  }
 })();
 </script>
-<!-- Fin : Modules du panneau Admin -->
+<!-- Fin : Modules du panneau Admin en haut -->
+
 </body>
 </html>
