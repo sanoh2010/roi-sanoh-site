@@ -1096,17 +1096,24 @@
 </script>
 
 
-<!-- Début : Modules du panneau (sans WhatsApp Bot) -->
-<section id="roi-panel-modules" style="max-width:1120px;margin:24px auto;padding:16px;color:#f3f6fb;font-family:system-ui,-apple-system,sans-serif;">
+<!-- Début : Modules du panneau (réservé aux admins) -->
+<section id="roi-panel-modules" style="display:none;max-width:1120px;margin:24px auto;padding:16px;color:#f3f6fb;font-family:system-ui,-apple-system,sans-serif;">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
     <h2 style="font-size:0.85rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94a3b8;margin:0;">
       Modules du panneau
     </h2>
-    <span style="font-size:0.78rem;color:#cbd5e1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:999px;">
-      6 modules actifs
-    </span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:0.78rem;color:#cbd5e1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:999px;">
+        6 modules · Admin
+      </span>
+      <button type="button" id="roiAdminLockBtn" style="font-size:0.78rem;color:#fca5a5;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);padding:5px 10px;border-radius:8px;cursor:pointer;">
+        Verrouiller
+      </button>
+    </div>
   </div>
+
   <div id="roiModulesGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;"></div>
+
   <div id="roiModuleDrawer" style="display:none;margin-top:18px;background:#121826;border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.08);">
       <strong id="roiDrawerTitle" style="font-size:1rem;"></strong>
@@ -1117,6 +1124,7 @@
     <p id="roiDrawerDesc" style="margin:0;color:#cbd5e1;font-size:0.92rem;line-height:1.5;"></p>
   </div>
 </section>
+
 <script>
 (() => {
   const ROI_MODULES = [
@@ -1127,26 +1135,72 @@
     { icon: "📁", title: "Publications", desc: "Créer, publier et gérer les actus et photos" },
     { icon: "🎨", title: "Mise à jour & Photo fond", desc: "Changer les couleurs, photo d'arrière-plan et publier" }
   ];
+
+  const section = document.getElementById("roi-panel-modules");
   const grid = document.getElementById("roiModulesGrid");
   const drawer = document.getElementById("roiModuleDrawer");
   const titleEl = document.getElementById("roiDrawerTitle");
   const descEl = document.getElementById("roiDrawerDesc");
   const closeBtn = document.getElementById("roiDrawerClose");
-  if (!grid || !drawer) return;
-  ROI_MODULES.forEach((item) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.style.cssText = "background:#121826;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;text-align:left;color:#f3f6fb;cursor:pointer;display:flex;flex-direction:column;gap:8px;";
-    btn.innerHTML = "<div style='display:flex;align-items:center;gap:10px;'><span style='font-size:1.2rem;'>" + item.icon + "</span><span style='font-weight:700;font-size:1rem;'>" + item.title + "</span></div><span style='color:#94a3b8;font-size:0.88rem;line-height:1.4;'>" + item.desc + "</span>";
-    btn.addEventListener("click", () => {
-      titleEl.textContent = item.icon + " " + item.title;
-      descEl.textContent = item.desc;
-      drawer.style.display = "block";
-      drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const lockBtn = document.getElementById("roiAdminLockBtn");
+
+  if (!section || !grid) return;
+
+  function isAdminSession() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("admin") === "1") {
+        sessionStorage.setItem("roi_is_admin", "true");
+      }
+      if (sessionStorage.getItem("roi_is_admin") === "true" || localStorage.getItem("roi_is_admin") === "true") {
+        return true;
+      }
+      const bodyText = (document.body.innerText || "").toLowerCase();
+      return bodyText.includes("admin connecté");
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function renderModules() {
+    if (grid.children.length > 0) return;
+    ROI_MODULES.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.style.cssText = "background:#121826;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;text-align:left;color:#f3f6fb;cursor:pointer;display:flex;flex-direction:column;gap:8px;";
+      btn.innerHTML = "<div style='display:flex;align-items:center;gap:10px;'><span style='font-size:1.2rem;'>" + item.icon + "</span><span style='font-weight:700;font-size:1rem;'>" + item.title + "</span></div><span style='color:#94a3b8;font-size:0.88rem;line-height:1.4;'>" + item.desc + "</span>";
+      btn.addEventListener("click", () => {
+        titleEl.textContent = item.icon + " " + item.title;
+        descEl.textContent = item.desc;
+        drawer.style.display = "block";
+        drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      grid.appendChild(btn);
     });
-    grid.appendChild(btn);
+  }
+
+  function syncVisibility() {
+    if (isAdminSession()) {
+      renderModules();
+      section.style.display = "block";
+    } else {
+      section.style.display = "none";
+      if (drawer) drawer.style.display = "none";
+    }
+  }
+
+  closeBtn?.addEventListener("click", () => {
+    if (drawer) drawer.style.display = "none";
   });
-  closeBtn?.addEventListener("click", () => { drawer.style.display = "none"; });
+
+  lockBtn?.addEventListener("click", () => {
+    sessionStorage.removeItem("roi_is_admin");
+    localStorage.removeItem("roi_is_admin");
+    syncVisibility();
+  });
+
+  syncVisibility();
+  setInterval(syncVisibility, 1000);
 })();
 </script>
 <!-- Fin : Modules du panneau -->
