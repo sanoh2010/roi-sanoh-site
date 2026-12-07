@@ -1,0 +1,239 @@
+{
+  "meta": {
+    "platform": "ROI_SANOH",
+    "brand": "Roi Sanoh & Média+224",
+    "updatedAt": "2026-12-07T19:44:22.152Z"
+  },
+  "masterControl": {
+    "allServicesActive": true,
+    "maintenanceMode": false,
+    "maintenanceTitle": "Maintenance en cours • ROI_SANOH",
+    "maintenanceMessage": "La plateforme ROI_SANOH est temporairement en maintenance. Retour très prochainement.",
+    "allowAdminBypass": true
+  },
+  "generalSettings": {
+    "siteName": "ROI_SANOH",
+    "tagline": "Roi Sanoh & Média+224",
+    "defaultLanguage": "fr",
+    "timezone": "Africa/Conakry",
+    "publicRegistrationEnabled": false,
+    "sessionMaxAgeHours": 24
+  },
+  "systems": {
+    "public_site": {
+      "id": "public_site",
+      "label": "Site Public (index.html)",
+      "category": "Plateforme",
+      "description": "Accès général aux pages et ressources publiques de ROI_SANOH.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "top_banner": {
+      "id": "top_banner",
+      "label": "Barre supérieure & Bannière d'annonce",
+      "category": "Interface",
+      "description": "Affichage de la barre supérieure, du bouton admin et des annonces.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "sec_univers": {
+      "id": "sec_univers",
+      "label": "Section Univers (#sec-univers)",
+      "category": "Sections Publiques",
+      "description": "Section dédiée à l'univers ROI_SANOH sur la page d'accueil.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "sec_studio": {
+      "id": "sec_studio",
+      "label": "Section Studio & Citations (#sec-studio)",
+      "category": "Sections Publiques",
+      "description": "Studio interactif (phrases, filtres, génération et copie).",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "sec_mots": {
+      "id": "sec_mots",
+      "label": "Section Mots (#sec-mots)",
+      "category": "Sections Publiques",
+      "description": "Affichage de la liste des mots et messages d'inspiration.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "sec_assistant": {
+      "id": "sec_assistant",
+      "label": "Assistant & Chat (#sec-assistant + #roi-chat-box)",
+      "category": "Sections Publiques",
+      "description": "Assistant interactif et chat supérieur accessibles sur le site.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "whatsapp_bot": {
+      "id": "whatsapp_bot",
+      "label": "WhatsApp Bot & Jumelage (/bot, /bot/pair, /bot/check-number)",
+      "category": "Services",
+      "description": "Consultation d'état, jumelage et vérification de numéros bot.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "commands_catalogue": {
+      "id": "commands_catalogue",
+      "label": "Catalogue des Commandes (/commands, /java-commands)",
+      "category": "Services",
+      "description": "Accès aux catégories et commandes du catalogue ROI_SANOH.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "publications_system": {
+      "id": "publications_system",
+      "label": "Publications, Contenus & Brouillons (/publish, /discard, /preview, /customize)",
+      "category": "Contenus",
+      "description": "Gestion des contenus, catégories, brouillons et publications.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "visual_theme_updater": {
+      "id": "visual_theme_updater",
+      "label": "Thème & Mise à jour Photo (/mise-a-jour, /api/global-update, /api/upload-photo)",
+      "category": "Interface",
+      "description": "Personnalisation visuelle, couleurs et téléversement d'images.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "stats_tracker": {
+      "id": "stats_tracker",
+      "label": "Statistiques & Suivi Visiteurs (/api/track, /statistiques)",
+      "category": "Analytique",
+      "description": "Enregistrement des visites, clics, copies et statistiques.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "extensions_api": {
+      "id": "extensions_api",
+      "label": "Extensions & Résumé Système (/api/chaos-summary)",
+      "category": "Services",
+      "description": "Routes d'extension et points de résumé de la plateforme.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "voice_assistant": {
+      "id": "voice_assistant",
+      "label": "Assistant Vocal & Navigation Guidée",
+      "category": "Interface",
+      "description": "Navigation vocale et assistance audio sur le site.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "morning_image_studio": {
+      "id": "morning_image_studio",
+      "label": "Studio IA & Image du Matin (Canvas / PNG)",
+      "category": "Contenus",
+      "description": "Génération d'images matinales, idées et publication.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "ai_assistant_qa": {
+      "id": "ai_assistant_qa",
+      "label": "Assistant IA & Questions/Réponses",
+      "category": "Services",
+      "description": "Réponses et génération assistée par IA.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "social_hub_media224": {
+      "id": "social_hub_media224",
+      "label": "Média+224, TikTok, Snapchat & WhatsApp",
+      "category": "Réseaux",
+      "description": "Liens directs, diffusions et canaux Média+224.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "notifications_center": {
+      "id": "notifications_center",
+      "label": "Centre de Notifications & Alertes",
+      "category": "Communication",
+      "description": "Diffusion et gestion des notifications actives.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "users_permissions": {
+      "id": "users_permissions",
+      "label": "Utilisateurs & Rôles d'Administration",
+      "category": "Sécurité",
+      "description": "Gestion des comptes et statuts administrateurs.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "session_auth_guard": {
+      "id": "session_auth_guard",
+      "label": "Sécurité Session & Contrôle d'Accès",
+      "category": "Sécurité",
+      "description": "Authentification admin, sessions et garde d'accès.",
+      "enabled": true,
+      "includeInMasterToggle": false
+    },
+    "sync_bridge_ghpages": {
+      "id": "sync_bridge_ghpages",
+      "label": "Pont de Synchronisation GitHub Pages (sync-bridge)",
+      "category": "Synchronisation",
+      "description": "Synchronisation des états publiés vers le site statique.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    },
+    "device_telemetry_monitor": {
+      "id": "device_telemetry_monitor",
+      "label": "Télémétrie Appareil, Batterie & Réseau",
+      "category": "Système",
+      "description": "État batterie, connexion réseau et diagnostic terminal.",
+      "enabled": true,
+      "includeInMasterToggle": true
+    }
+  },
+  "categories": [
+    {
+      "id": "general",
+      "name": "Général",
+      "active": true
+    },
+    {
+      "id": "univers",
+      "name": "Univers & Studio",
+      "active": true
+    },
+    {
+      "id": "mots",
+      "name": "Mots & Citations",
+      "active": true
+    },
+    {
+      "id": "bot",
+      "name": "WhatsApp Bot & Commandes",
+      "active": true
+    },
+    {
+      "id": "media",
+      "name": "Média+224 & Annonces",
+      "active": true
+    }
+  ],
+  "publications": [],
+  "notifications": [
+    {
+      "id": "notif-welcome",
+      "title": "Bienvenue sur ROI_SANOH",
+      "message": "Panneau de contrôle actif • Tous les systèmes sont prêts.",
+      "type": "info",
+      "active": true,
+      "createdAt": "2026-12-07T00:00:00.000Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "super-admin-1",
+      "name": "Roi Sanoh",
+      "role": "SUPER_ADMIN",
+      "status": "active",
+      "note": "Compte administrateur principal de la plateforme ROI_SANOH"
+    }
+  ]
+}

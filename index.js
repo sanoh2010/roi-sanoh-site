@@ -9,6 +9,30 @@ const session = require('express-session');
 const bcrypt = require('bcryptjs');
 
 const app = express();
+/* ROI_CORS_CROSS_ORIGIN */
+app.set("trust proxy", 1);
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  const allowed = [
+    "https://sanoh2010.github.io",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080"
+  ];
+  if (origin && (allowed.includes(origin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With");
+  }
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
+  next();
+});
+
 
 app.use(express.urlencoded({ extended: true }));
 
@@ -20,8 +44,8 @@ app.use(session({
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production'
+    sameSite: (process.env.HTTPS_MODE === "true" || process.env.NODE_ENV === "production") ? "none" : "lax",
+    secure: (process.env.HTTPS_MODE === "true" || process.env.NODE_ENV === "production")
   }
 }));
 
@@ -1045,6 +1069,88 @@ app.get("/api/chaos-summary", (req, res) => {
   });
 });
 /* CHAOS_FULL_SPACE END */
+
+
+const {
+  isSystemEnabled: roiIsSystemEnabled,
+  loadControls: roiLoadControls,
+  isAdminSession: roiIsAdminSession,
+  requireStrictAdmin: requirePanelAdmin,
+  verifyAdminCredentials: roiVerifyAdminCredentials,
+  registerSystemControlRoutes: roiRegisterSystemControlRoutes
+} = require('./routes/systemControl');
+
+roiRegisterSystemControlRoutes(app);
+
+app.get('/admin', requirePanelAdmin, (req, res) => {
+  return res.sendFile(path.join(__dirname, 'public', 'panel-control.html'));
+});
+
+app.post('/logout', (req, res) => {
+  if (req.session) {
+    req.session.destroy(() => res.redirect('/login'));
+  } else {
+    res.redirect('/login');
+  }
+});
+
+app.use((req, res, next) => {
+  const p = req.path || '';
+  if (
+    p === '/login' ||
+    p === '/logout' ||
+    p === '/admin' ||
+    p === '/admin-access' ||
+    p.startsWith('/api/admin') ||
+    p === '/api/public/runtime'
+  ) {
+    return next();
+  }
+  const ctrl = roiLoadControls();
+  if (ctrl.masterControl && ctrl.masterControl.maintenanceMode) {
+    if (roiIsAdminSession(req)) return next();
+    if (p.startsWith('/api/')) {
+      return res.status(503).json({
+        ok: false,
+        maintenance: true,
+        message: ctrl.masterControl.maintenanceMessage
+      });
+    }
+    return res.status(503).send(
+      '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maintenance • ROI_SANOH</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#060811;color:#f8fafc;font-family:system-ui,sans-serif;text-align:center"><div style="max-width:480px;background:#0e1324;border:1px solid rgba(148,163,184,0.22);border-radius:18px;padding:24px"><h1 style="margin:0 0 10px;font-size:22px">' +
+      String(ctrl.masterControl.maintenanceTitle || 'Maintenance • ROI_SANOH').replace(/</g, '&lt;') +
+      '</h1><p style="margin:0;color:#94a3b8;line-height:1.6">' +
+      String(ctrl.masterControl.maintenanceMessage || '').replace(/</g, '&lt;') +
+      '</p></div></body></html>'
+    );
+  }
+  if (p === '/' || p === '/index.html') {
+    if (!roiIsSystemEnabled('public_site')) {
+      return res.status(503).send('Site public temporairement désactivé depuis le panneau ROI_SANOH.');
+    }
+  }
+  if (p.startsWith('/bot')) {
+    if (!roiIsSystemEnabled('whatsapp_bot')) {
+      return res.status(503).json({ ok: false, error: 'Service WhatsApp Bot désactivé (OFF)' });
+    }
+  }
+  if (p === '/commands' || p === '/java-commands') {
+    if (!roiIsSystemEnabled('commands_catalogue')) {
+      return res.status(503).send('Catalogue des commandes temporairement désactivé (OFF).');
+    }
+  }
+  if (p === '/api/track') {
+    if (!roiIsSystemEnabled('stats_tracker')) {
+      return res.status(200).json({ ok: true, tracked: false, disabled: true });
+    }
+  }
+  if (p === '/api/chaos-summary') {
+    if (!roiIsSystemEnabled('extensions_api')) {
+      return res.status(503).json({ ok: false, error: 'Extensions désactivées (OFF)' });
+    }
+  }
+  next();
+});
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`ROI_SANOH PANEL disponible sur http://127.0.0.1:${PORT}`);
