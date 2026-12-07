@@ -1246,5 +1246,284 @@
   } catch (_) {}
 })();
 </script>
+
+<!-- Début : Pubs & Horaires Public ROI -->
+<style>
+  #roi-pub-hero {
+    max-width: 1120px;
+    margin: 12px auto 16px auto;
+    padding: 0 12px;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    position: relative;
+    z-index: 30;
+  }
+  .roi-pub-shell {
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .roi-schedule-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .roi-open-pill {
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    color: #86efac;
+  }
+  .roi-closed-pill {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+  }
+  .roi-carousel-box {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #090d16;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    min-height: 210px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .roi-carousel-img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    display: block;
+  }
+  .roi-carousel-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(9,13,22,0.12) 0%, rgba(9,13,22,0.86) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+  }
+  .roi-carousel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .roi-tag-pub {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(37, 99, 235, 0.85);
+    color: #fff;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .roi-carousel-ctrls {
+    display: flex;
+    gap: 6px;
+  }
+  .roi-c-btn {
+    background: rgba(15, 23, 42, 0.85);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .roi-carousel-caption {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .roi-carousel-sub {
+    font-size: 0.76rem;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+  #roi-closed-gate {
+    display: none;
+    margin-top: 12px;
+    background: rgba(127, 29, 29, 0.25);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+</style>
+
+<section id="roi-pub-hero">
+  <div class="roi-pub-shell">
+    <div id="roiScheduleStatus" class="roi-schedule-bar roi-open-pill">
+      <span id="roiScheduleText">Chargement des horaires...</span>
+      <span style="font-size:0.75rem;opacity:0.9;">Lun–Ven : 06h–16h · Sam–Dim : 24h/24</span>
+    </div>
+
+    <div id="roiPublicContentZone">
+      <div class="roi-carousel-box">
+        <img id="roiSlideImg" class="roi-carousel-img" src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1000&q=80" alt="Pub & Otaku">
+        <div class="roi-carousel-overlay">
+          <div class="roi-carousel-top">
+            <span class="roi-tag-pub">Pub · ROI_SANOH &amp; Médias+224</span>
+            <div class="roi-carousel-ctrls">
+              <button type="button" id="roiPrevSlide" class="roi-c-btn">◀</button>
+              <button type="button" id="roiToggleSlide" class="roi-c-btn">Pause</button>
+              <button type="button" id="roiNextSlide" class="roi-c-btn">▶</button>
+            </div>
+          </div>
+          <div>
+            <div id="roiSlideTitle" class="roi-carousel-caption">Univers Otaku &amp; Créations Visuelles</div>
+            <div id="roiSlideSub" class="roi-carousel-sub">Signature ROI_SANOH · Défilement automatique actif</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="roi-closed-gate">
+      <div style="font-size:1rem;font-weight:800;color:#fca5a5;margin-bottom:6px;">
+        Site public temporairement fermé
+      </div>
+      <p id="roiClosedDetail" style="margin:0;font-size:0.86rem;color:#fecaca;">
+        Du lundi au vendredi, l'accès public est ouvert de 06h00 à 16h00. Ouverture 24h/24 le samedi et le dimanche.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  var hero = document.getElementById("roi-pub-hero");
+  if (hero && document.body && document.body.firstChild !== hero) {
+    document.body.insertBefore(hero, document.body.firstChild);
+  }
+
+  // Slides publicitaires / Otaku / créations (personnalisables via localStorage roi_custom_slides_v1)
+  var defaultSlides = [
+    {
+      img: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1000&q=80",
+      title: "Univers Otaku & Anime Spotlight",
+      sub: "Pub officielle · ROI_SANOH & Médias+224"
+    },
+    {
+      img: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=1000&q=80",
+      title: "Visuels du Matin & Ambiance Neon",
+      sub: "Découvre les publications & créations en direct"
+    },
+    {
+      img: "https://images.unsplash.com/photo-1541562232579-512a21360020?auto=format&fit=crop&w=1000&q=80",
+      title: "Espace Médias+224 · Actus & Visuels",
+      sub: "Défilement continu · Signature ROI_SANOH"
+    }
+  ];
+
+  var slides = defaultSlides;
+  try {
+    var extra = JSON.parse(localStorage.getItem("roi_custom_slides_v1") || "[]");
+    if (Array.isArray(extra) && extra.length > 0) slides = extra.concat(defaultSlides);
+  } catch (e) {}
+
+  var idx = 0;
+  var paused = false;
+  var imgEl = document.getElementById("roiSlideImg");
+  var titleEl = document.getElementById("roiSlideTitle");
+  var subEl = document.getElementById("roiSlideSub");
+  var prevBtn = document.getElementById("roiPrevSlide");
+  var nextBtn = document.getElementById("roiNextSlide");
+  var pauseBtn = document.getElementById("roiToggleSlide");
+
+  function renderSlide(i) {
+    if (!slides.length || !imgEl) return;
+    idx = ((i % slides.length) + slides.length) % slides.length;
+    var s = slides[idx];
+    imgEl.src = s.img;
+    if (titleEl) titleEl.textContent = s.title || "Publication ROI_SANOH";
+    if (subEl) subEl.textContent = s.sub || "Espace public";
+  }
+
+  function nextSlide() { renderSlide(idx + 1); }
+  function prevSlide() { renderSlide(idx - 1); }
+
+  if (prevBtn) prevBtn.onclick = prevSlide;
+  if (nextBtn) nextBtn.onclick = nextSlide;
+  if (pauseBtn) {
+    pauseBtn.onclick = function() {
+      paused = !paused;
+      pauseBtn.textContent = paused ? "Lire" : "Pause";
+    };
+  }
+
+  setInterval(function() {
+    if (!paused) nextSlide();
+  }, 3500);
+
+  // Horaires : Lun-Ven ouvert 06h00 à 16h00 (6h à 4h PM) ; Sam-Dim ouvert 24h/24
+  function checkPublicSchedule() {
+    var now = new Date();
+    var day = now.getDay(); // 0 = Dimanche, 1 = Lundi ... 5 = Vendredi, 6 = Samedi
+    var hour = now.getHours();
+    var isWeekend = (day === 0 || day === 6);
+    var isOpen = isWeekend ? true : (hour >= 6 && hour < 16);
+
+    var bar = document.getElementById("roiScheduleStatus");
+    var txt = document.getElementById("roiScheduleText");
+    var pubZone = document.getElementById("roiPublicContentZone");
+    var closedGate = document.getElementById("roi-closed-gate");
+
+    var isAdminSession = false;
+    try {
+      isAdminSession = sessionStorage.getItem("roi_admin_auth_ok") === "1" || localStorage.getItem("roi_is_admin") === "1";
+    } catch (e) {}
+
+    if (isOpen) {
+      if (bar) {
+        bar.className = "roi-schedule-bar roi-open-pill";
+      }
+      if (txt) {
+        txt.textContent = isWeekend
+          ? "OUVERT 24h/24 (Week-end Sam–Dim)"
+          : "OUVERT AU PUBLIC (Lun–Ven : 06h00 – 16h00)";
+      }
+      if (pubZone) pubZone.style.display = "block";
+      if (closedGate) closedGate.style.display = "none";
+      Array.prototype.forEach.call(document.body.children, function(el) {
+        if (el.id !== "roi-pub-hero" && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
+          el.style.display = "";
+        }
+      });
+    } else {
+      if (bar) {
+        bar.className = "roi-schedule-bar roi-closed-pill";
+      }
+      if (txt) {
+        txt.textContent = "FERMÉ AU PUBLIC (Réouverture à 06h00 · Ouvert de 06h à 16h)";
+      }
+      if (closedGate) closedGate.style.display = "block";
+      if (!isAdminSession) {
+        if (pubZone) pubZone.style.display = "none";
+        Array.prototype.forEach.call(document.body.children, function(el) {
+          if (el.id !== "roi-pub-hero" && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
+            el.style.display = "none";
+          }
+        });
+      }
+    }
+  }
+
+  checkPublicSchedule();
+  setInterval(checkPublicSchedule, 30000);
+})();
+</script>
+<!-- Fin : Pubs & Horaires Public ROI -->
+
 </body>
 </html>
