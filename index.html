@@ -1187,6 +1187,7 @@
 })();
 </script>
 
+
 <script id="roiBotPublicAndAdminCtrl">
 (function(){
   var PUB_ID = "roiPublicBotConnector";
@@ -1195,361 +1196,207 @@
 
   function isVisible(el){
     if(!el) return false;
-    var style = window.getComputedStyle(el);
-    if(style.display === "none" || style.visibility === "hidden" || parseFloat(style.opacity) === 0) return false;
-    var rect = el.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
+    var s = window.getComputedStyle(el);
+    if(s.display === "none" || s.visibility === "hidden" || parseFloat(s.opacity) === 0) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
   }
 
   function isAdminLoggedIn(){
-    var hasLoginBtn = Array.from(document.querySelectorAll("button, a")).some(function(el){
+    var hasLogin = Array.from(document.querySelectorAll("button, a")).some(function(el){
       if(!isVisible(el)) return false;
       var t = (el.textContent || "").trim().toLowerCase();
       return t.indexOf("connexion administrateur") !== -1 || t === "connexion admin";
     });
-    if(hasLoginBtn) return false;
-
-    var hasPwdInput = Array.from(document.querySelectorAll("input[type='password']")).some(function(inp){
-      return isVisible(inp);
-    });
-    if(hasPwdInput) return false;
-
-    var hasLogoutBtn = Array.from(document.querySelectorAll("button, a")).some(function(el){
+    if(hasLogin) return false;
+    var hasPwd = Array.from(document.querySelectorAll("input[type='password']")).some(isVisible);
+    if(hasPwd) return false;
+    var hasLogout = Array.from(document.querySelectorAll("button, a")).some(function(el){
       if(!isVisible(el)) return false;
       var t = (el.textContent || "").trim().toLowerCase();
       return t.indexOf("déconnexion") !== -1 || t.indexOf("deconnexion") !== -1 || t.indexOf("se déconnecter") !== -1;
     });
-
-    var hasActiveAdminPanel = Array.from(document.querySelectorAll("section, article, div, aside, form")).some(function(el){
+    var hasPanel = Array.from(document.querySelectorAll("section, article, div, aside, form")).some(function(el){
       if(el.id === PUB_ID || el.id === ADM_ID || (el.closest && (el.closest("#" + PUB_ID) || el.closest("#" + ADM_ID)))) return false;
       if(!isVisible(el)) return false;
-      var idAndClass = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
-      if(idAndClass.indexOf("admin-panel") !== -1 || idAndClass.indexOf("admin_panel") !== -1 || idAndClass.indexOf("adminconsole") !== -1 || idAndClass.indexOf("admin-console") !== -1){
-        return true;
-      }
-      var headings = Array.from(el.querySelectorAll("h1, h2, h3, h4"));
-      return headings.some(function(h){
+      var cls = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
+      if(cls.indexOf("admin-panel") !== -1 || cls.indexOf("admin_panel") !== -1 || cls.indexOf("adminconsole") !== -1 || cls.indexOf("admin-console") !== -1) return true;
+      return Array.from(el.querySelectorAll("h1, h2, h3, h4")).some(function(h){
         if(!isVisible(h)) return false;
         var ht = (h.textContent || "").trim().toLowerCase();
         return ht === "console admin interactive" || ht === "espace administrateur";
       });
     });
-
-    return hasLogoutBtn || hasActiveAdminPanel;
+    return hasLogout || hasPanel;
   }
 
   function loadState(){
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if(raw){
-        var parsed = JSON.parse(raw);
-        return {
-          botOpen: parsed.botOpen !== false,
-          mode: parsed.mode || "Bot principal",
-          method: parsed.method || "Code de paire à 8 chiffres",
-          numbers: Array.isArray(parsed.numbers) ? parsed.numbers : []
-        };
-      }
-    } catch (e) {}
-    return {
-      botOpen: true,
-      mode: "Bot principal",
-      method: "Code de paire à 8 chiffres",
-      numbers: []
-    };
+      var d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if(d) return {
+        botOpen: d.botOpen !== false,
+        mode: d.mode || "Bot principal",
+        method: d.method || "Code de paire à 8 chiffres",
+        numbers: Array.isArray(d.numbers) ? d.numbers : []
+      };
+    } catch(e){}
+    return { botOpen: true, mode: "Bot principal", method: "Code de paire à 8 chiffres", numbers: [] };
   }
 
-  function saveState(state){
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
+  function saveState(st){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch(e){}
   }
 
-  function randomPairCode(custom){
-    var clean = (custom || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-    if(clean.length >= 6) return clean.slice(0, 8);
-    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    var out = "";
-    for(var i = 0; i < 8; i++){
-      out += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
+  function makeCode(custom){
+    var c = (custom || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    if(c.length >= 6) return c.slice(0, 8);
+    var pool = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+    for(var i = 0; i < 8; i++) out += pool.charAt(Math.floor(Math.random() * pool.length));
     return out;
   }
 
-  function findPublicAnchor(){
+  function findTopAnchor(){
     var all = Array.from(document.querySelectorAll("h1, h2, h3, h4, section, article, div"));
-    var assistant = all.find(function(el){
+    var target = all.find(function(el){
       if(el.closest && (el.closest("#" + PUB_ID) || el.closest("#" + ADM_ID))) return false;
       var t = (el.textContent || "").trim();
-      return t.length > 0 && t.length < 90 && /assistant roi sanoh/i.test(t);
+      return t.length > 0 && t.length < 80 && /^nos univers/i.test(t);
     });
-    if(assistant){
-      var card = assistant.closest("section, article, .card, .box, .panel") || assistant.parentElement;
+    if(target){
+      var card = target.closest("section, article, .card, .box, .panel") || target.parentElement;
       if(card && card.parentElement && card.parentElement !== document.body){
         return { parent: card.parentElement, before: card };
       }
     }
-    var mainEl = document.querySelector("main, .container, .wrap, .app") || document.body;
-    return { parent: mainEl, before: null };
+    var m = document.querySelector("main, .container, .wrap, .app") || document.body;
+    return { parent: m, before: m.firstElementChild || null };
   }
 
   function findAdminAnchor(){
-    var candidates = Array.from(document.querySelectorAll("section, article, div, aside, form"));
-    for(var i = 0; i < candidates.length; i++){
-      var el = candidates[i];
+    var list = Array.from(document.querySelectorAll("section, article, div, aside, form"));
+    for(var i = 0; i < list.length; i++){
+      var el = list[i];
       if(el.id === PUB_ID || el.id === ADM_ID || (el.closest && (el.closest("#" + PUB_ID) || el.closest("#" + ADM_ID)))) continue;
       if(!isVisible(el)) continue;
-      var idAndClass = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
-      if(idAndClass.indexOf("admin-panel") !== -1 || idAndClass.indexOf("admin_panel") !== -1 || idAndClass.indexOf("adminconsole") !== -1 || idAndClass.indexOf("admin-console") !== -1){
-        return el;
-      }
-      var headings = Array.from(el.querySelectorAll("h1, h2, h3, h4"));
-      var match = headings.some(function(h){
+      var cls = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
+      if(cls.indexOf("admin-panel") !== -1 || cls.indexOf("admin_panel") !== -1 || cls.indexOf("adminconsole") !== -1 || cls.indexOf("admin-console") !== -1) return el;
+      var ok = Array.from(el.querySelectorAll("h1, h2, h3, h4")).some(function(h){
         if(!isVisible(h)) return false;
         var ht = (h.textContent || "").trim().toLowerCase();
         return ht === "console admin interactive" || ht === "espace administrateur";
       });
-      if(match && el.querySelectorAll("button, input, textarea, select").length > 0){
-        return el;
-      }
+      if(ok && el.querySelectorAll("button, input, textarea, select").length > 0) return el;
     }
     return null;
   }
 
   var state = loadState();
 
-  function renderPublicBox(box){
-    var closedBanner = !state.botOpen
-      ? '<div style="padding:10px 12px;border-radius:10px;background:rgba(239,68,68,.14);border:1px solid rgba(248,113,113,.45);color:#fca5a5;font-size:13px;font-weight:700;margin-bottom:12px">⛔ Service bot temporairement fermé par l’administrateur.</div>'
-      : '';
+  function renderPub(box){
+    var m1 = state.mode === "Bot principal" ? "background:rgba(16,185,129,.18);border:1.5px solid #10b981;color:#fff" : "background:#111827;border:1px solid rgba(148,163,184,.3);color:#cbd5e1";
+    var m2 = state.mode === "Mini Bot" ? "background:rgba(16,185,129,.18);border:1.5px solid #10b981;color:#fff" : "background:#111827;border:1px solid rgba(148,163,184,.3);color:#cbd5e1";
+    var c1 = state.method === "Code de paire à 8 chiffres" ? "background:#10b981;color:#052e16;border:none" : "background:#1e293b;color:#e2e8f0;border:1px solid rgba(148,163,184,.35)";
+    var c2 = state.method === "Scanner de code QR" ? "background:#10b981;color:#052e16;border:none" : "background:#1e293b;color:#e2e8f0;border:1px solid rgba(148,163,184,.35)";
 
-    var m1Style = state.mode === "Bot principal"
-      ? "background:rgba(16,185,129,.18);border:1.5px solid #10b981;color:#ffffff"
-      : "background:#111827;border:1px solid rgba(148,163,184,.3);color:#cbd5e1";
-    var m2Style = state.mode === "Mini Bot"
-      ? "background:rgba(16,185,129,.18);border:1.5px solid #10b981;color:#ffffff"
-      : "background:#111827;border:1px solid rgba(148,163,184,.3);color:#cbd5e1";
+    box.innerHTML = ""
+      + "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px'>"
+      +   "<div style='font-weight:800;font-size:16px;color:#fff'>🤖 Connectez votre bot WhatsApp</div>"
+      +   "<span style='font-size:11px;padding:3px 9px;border-radius:999px;background:" + (state.botOpen ? "rgba(16,185,129,.2);color:#34d399" : "rgba(239,68,68,.2);color:#f87171") + ";font-weight:700'>" + (state.botOpen ? "SERVICE ACTIF" : "FERMÉ") + "</span>"
+      + "</div>"
+      + "<div style='font-size:12.5px;color:#cbd5e1;margin-bottom:10px'>Choisissez le mode, la méthode et entrez votre numéro WhatsApp.</div>"
+      + (!state.botOpen ? "<div style='padding:10px;border-radius:10px;background:rgba(239,68,68,.15);border:1px solid rgba(248,113,113,.45);color:#fca5a5;font-size:13px;font-weight:700;margin-bottom:10px'>⛔ Service bot temporairement fermé par l’administrateur.</div>" : "")
+      + "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px'>"
+      +   "<button type='button' id='roiMMain' style='text-align:left;padding:10px;border-radius:10px;cursor:pointer;" + m1 + "'><b>👑 Bot principal</b><br><span style='font-size:11.5px;opacity:.85'>Code 8 chiffres & QR</span></button>"
+      +   "<button type='button' id='roiMMini' style='text-align:left;padding:10px;border-radius:10px;cursor:pointer;" + m2 + "'><b>🧩 Mini Bot</b><br><span style='font-size:11.5px;opacity:.85'>Connexion rapide</span></button>"
+      + "</div>"
+      + "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px'>"
+      +   "<button type='button' id='roiCPair' style='padding:9px;border-radius:10px;font-weight:700;font-size:12.5px;cursor:pointer;" + c1 + "'>🔑 Code de paire à 8 chiffres</button>"
+      +   "<button type='button' id='roiCQr' style='padding:9px;border-radius:10px;font-weight:700;font-size:12.5px;cursor:pointer;" + c2 + "'>📷 Scanner de code QR</button>"
+      + "</div>"
+      + "<input type='tel' id='roiPhoneInp' placeholder='Numéro WhatsApp (ex. : 224620000000)' style='width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:#0b1120;color:#fff;font-size:13.5px;margin-bottom:8px'>"
+      + "<input type='text' id='roiCustomInp' maxlength='8' placeholder='Code personnalisé 8 caractères (facultatif)' style='width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.25);background:#0b1120;color:#e2e8f0;font-size:12.5px;margin-bottom:10px'>"
+      + "<button type='button' id='roiGenCodeBtn' " + (!state.botOpen ? "disabled " : "") + "style='width:100%;padding:11px;border-radius:10px;border:none;background:" + (state.botOpen ? "#10b981" : "#334155") + ";color:" + (state.botOpen ? "#052e16" : "#94a3b8") + ";font-weight:800;font-size:14px;cursor:" + (state.botOpen ? "pointer" : "not-allowed") + "'>⚡ Obtenir le code</button>"
+      + "<div id='roiCodeOut' style='margin-top:10px;font-size:13px;color:#e2e8f0'></div>";
 
-    var c1Style = state.method === "Code de paire à 8 chiffres"
-      ? "background:#10b981;color:#052e16;border:none"
-      : "background:#1e293b;color:#e2e8f0;border:1px solid rgba(148,163,184,.35)";
-    var c2Style = state.method === "Scanner de code QR"
-      ? "background:#10b981;color:#052e16;border:none"
-      : "background:#1e293b;color:#e2e8f0;border:1px solid rgba(148,163,184,.35)";
-
-    box.innerHTML = ''
-      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">'
-      +   '<div style="font-weight:800;font-size:16px;color:#ffffff">🤖 Connectez votre bot WhatsApp</div>'
-      +   '<span style="font-size:11px;padding:3px 9px;border-radius:999px;background:' + (state.botOpen ? "rgba(16,185,129,.2);color:#34d399" : "rgba(239,68,68,.2);color:#f87171") + ';font-weight:700">' + (state.botOpen ? "SERVICE ACTIF" : "FERMÉ") + '</span>'
-      + '</div>'
-      + '<div style="font-size:12.5px;line-height:1.45;color:#cbd5e1;margin-bottom:12px">Choisissez le mode, la méthode de connexion et entrez votre numéro WhatsApp pour générer un code.</div>'
-      + closedBanner
-      + '<div style="font-size:11px;font-weight:700;letter-spacing:.4px;color:#94a3b8;margin-bottom:6px">ÉTAPE 1 • SÉLECTIONNEZ LE MODE BOT</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">'
-      +   '<button type="button" id="roiModeMain" style="text-align:left;padding:10px;border-radius:11px;cursor:pointer;' + m1Style + '">'
-      +     '<div style="font-weight:800;font-size:13px">👑 Bot principal</div>'
-      +     '<div style="font-size:11.5px;opacity:.85">Code 8 chiffres & QR</div>'
-      +   '</button>'
-      +   '<button type="button" id="roiModeMini" style="text-align:left;padding:10px;border-radius:11px;cursor:pointer;' + m2Style + '">'
-      +     '<div style="font-weight:800;font-size:13px">🧩 Mini Bot</div>'
-      +     '<div style="font-size:11.5px;opacity:.85">Connexion rapide</div>'
-      +   '</button>'
-      + '</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">'
-      +   '<button type="button" id="roiMethodPair" style="padding:9px 10px;border-radius:10px;font-weight:700;font-size:12.5px;cursor:pointer;' + c1Style + '">🔑 Code de paire à 8 chiffres</button>'
-      +   '<button type="button" id="roiMethodQr" style="padding:9px 10px;border-radius:10px;font-weight:700;font-size:12.5px;cursor:pointer;' + c2Style + '">📷 Scanner de code QR</button>'
-      + '</div>'
-      + '<input type="tel" id="roiBotPhoneInput" placeholder="Saisissez votre numéro WhatsApp (ex. : 224620000000)" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:#0b1120;color:#ffffff;font-size:13.5px;margin-bottom:8px">'
-      + '<input type="text" id="roiBotCustomCode" maxlength="8" placeholder="Code personnalisé à 8 caractères (facultatif)" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.25);background:#0b1120;color:#e2e8f0;font-size:12.5px;margin-bottom:10px">'
-      + '<button type="button" id="roiGetPairCodeBtn" ' + (!state.botOpen ? "disabled " : "") + 'style="width:100%;padding:11px 14px;border-radius:10px;border:none;background:' + (state.botOpen ? "#10b981" : "#334155") + ';color:' + (state.botOpen ? "#052e16" : "#94a3b8") + ';font-weight:800;font-size:14px;cursor:' + (state.botOpen ? "pointer" : "not-allowed") + '">⚡ Obtenir le code</button>'
-      + '<div id="roiPairResultBox" style="margin-top:10px;font-size:13px;line-height:1.5;color:#e2e8f0"></div>';
-
-    box.querySelector("#roiModeMain").addEventListener("click", function(){
-      state.mode = "Bot principal";
+    box.querySelector("#roiMMain").onclick = function(){ state.mode = "Bot principal"; saveState(state); renderPub(box); syncAll(); };
+    box.querySelector("#roiMMini").onclick = function(){ state.mode = "Mini Bot"; saveState(state); renderPub(box); syncAll(); };
+    box.querySelector("#roiCPair").onclick = function(){ state.method = "Code de paire à 8 chiffres"; saveState(state); renderPub(box); };
+    box.querySelector("#roiCQr").onclick = function(){ state.method = "Scanner de code QR"; saveState(state); renderPub(box); };
+    box.querySelector("#roiGenCodeBtn").onclick = function(){
+      var out = box.querySelector("#roiCodeOut");
+      if(!state.botOpen){ if(out) out.innerHTML = "<span style='color:#f87171'>Service fermé par l’administrateur.</span>"; return; }
+      var ph = (box.querySelector("#roiPhoneInp").value || "").trim().replace(/[^0-9+]/g, "");
+      if(ph.replace(/[^0-9]/g, "").length < 7){ if(out) out.innerHTML = "<span style='color:#fbbf24'>Entre un numéro WhatsApp valide.</span>"; return; }
+      var code = makeCode((box.querySelector("#roiCustomInp").value || "").trim());
+      var idx = state.numbers.findIndex(function(x){ return x.phone === ph; });
+      var row = { phone: ph, mode: state.mode, method: state.method, code: code, active: true, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+      if(idx >= 0) state.numbers[idx] = row; else state.numbers.unshift(row);
       saveState(state);
-      renderPublicBox(box);
+      out.innerHTML = "<div style='padding:10px;border-radius:10px;background:#111827;border:1px solid rgba(52,211,153,.4)'>Code pour <b>" + ph + "</b> (" + state.mode + ") : <b style='font-size:17px;letter-spacing:2px;color:#34d399'>" + code + "</b></div>";
       syncAll();
-    });
-    box.querySelector("#roiModeMini").addEventListener("click", function(){
-      state.mode = "Mini Bot";
-      saveState(state);
-      renderPublicBox(box);
-      syncAll();
-    });
-    box.querySelector("#roiMethodPair").addEventListener("click", function(){
-      state.method = "Code de paire à 8 chiffres";
-      saveState(state);
-      renderPublicBox(box);
-    });
-    box.querySelector("#roiMethodQr").addEventListener("click", function(){
-      state.method = "Scanner de code QR";
-      saveState(state);
-      renderPublicBox(box);
-    });
-
-    box.querySelector("#roiGetPairCodeBtn").addEventListener("click", function(){
-      var res = box.querySelector("#roiPairResultBox");
-      if(!state.botOpen){
-        if(res) res.innerHTML = '<span style="color:#f87171">Service fermé par l’administrateur.</span>';
-        return;
-      }
-      var phoneRaw = (box.querySelector("#roiBotPhoneInput").value || "").trim();
-      var phoneClean = phoneRaw.replace(/[^0-9+]/g, "");
-      if(phoneClean.replace(/[^0-9]/g, "").length < 7){
-        if(res) res.innerHTML = '<span style="color:#fbbf24">Entre un numéro WhatsApp valide avec l’indicatif pays.</span>';
-        return;
-      }
-      var customRaw = (box.querySelector("#roiBotCustomCode").value || "").trim();
-      var code = randomPairCode(customRaw);
-      var existingIdx = state.numbers.findIndex(function(item){ return item.phone === phoneClean; });
-      var entry = {
-        phone: phoneClean,
-        mode: state.mode,
-        method: state.method,
-        code: code,
-        active: true,
-        updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      };
-      if(existingIdx >= 0){
-        state.numbers[existingIdx] = entry;
-      } else {
-        state.numbers.unshift(entry);
-      }
-      saveState(state);
-
-      if(state.method === "Scanner de code QR"){
-        res.innerHTML = '<div style="padding:10px;border-radius:10px;background:#111827;border:1px solid rgba(52,211,153,.4)">'
-          + '<div style="font-weight:800;color:#34d399">📷 Demande QR préparée pour ' + phoneClean + '</div>'
-          + '<div style="font-size:12px;color:#cbd5e1;margin-top:4px">Mode : <b>' + state.mode + '</b> • Référence : <b>' + code + '</b></div>'
-          + '</div>';
-      } else {
-        res.innerHTML = '<div style="padding:10px;border-radius:10px;background:#111827;border:1px solid rgba(52,211,153,.4)">'
-          + '<div style="font-size:12px;color:#cbd5e1">Code généré pour <b>' + phoneClean + '</b> (' + state.mode + ') :</div>'
-          + '<div style="font-size:18px;font-weight:900;letter-spacing:3px;color:#34d399;margin-top:4px">' + code + '</div>'
-          + '</div>';
-      }
-      syncAll();
-    });
+    };
   }
 
-  function renderAdminBox(box){
-    var listHtml = "";
-    if(!state.numbers.length){
-      listHtml = '<div style="font-size:12.5px;color:#94a3b8;padding:10px;border-radius:10px;background:#111827">Aucun numéro enregistré pour le moment.</div>';
-    } else {
-      listHtml = state.numbers.map(function(item, idx){
-        var badge = item.active
-          ? '<span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.2);color:#34d399;font-weight:700">ACTIF</span>'
-          : '<span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,.2);color:#fbbf24;font-weight:700">DÉSACTIVÉ</span>';
-        return ''
-          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border-radius:10px;background:#111827;border:1px solid rgba(148,163,184,.2);margin-bottom:8px">'
-          +   '<div>'
-          +     '<div style="font-weight:800;font-size:13.5px;color:#ffffff">' + item.phone + ' ' + badge + '</div>'
-          +     '<div style="font-size:11.5px;color:#94a3b8">' + item.mode + ' • Code : <b style="color:#e2e8f0">' + item.code + '</b> • ' + item.updatedAt + '</div>'
-          +   '</div>'
-          +   '<div style="display:flex;gap:6px;flex-wrap:wrap">'
-          +     '<button type="button" data-toggle-idx="' + idx + '" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.35);background:#1e293b;color:#ffffff;font-weight:700;font-size:12px;cursor:pointer">' + (item.active ? "Désactiver" : "Activer") + '</button>'
-          +     '<button type="button" data-del-idx="' + idx + '" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(248,113,113,.45);background:rgba(127,29,29,.45);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer">Supprimer</button>'
-          +   '</div>'
-          + '</div>';
-      }).join("");
-    }
+  function renderAdm(box){
+    var rows = !state.numbers.length
+      ? "<div style='font-size:12.5px;color:#94a3b8;padding:10px;border-radius:10px;background:#111827'>Aucun numéro enregistré.</div>"
+      : state.numbers.map(function(it, i){
+          var st = it.active
+            ? "<span style='font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.2);color:#34d399;font-weight:700'>ACTIF</span>"
+            : "<span style='font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,.2);color:#fbbf24;font-weight:700'>DÉSACTIVÉ</span>";
+          return "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border-radius:10px;background:#111827;border:1px solid rgba(148,163,184,.2);margin-bottom:8px'>"
+            + "<div><div style='font-weight:800;font-size:13.5px;color:#fff'>" + it.phone + " " + st + "</div><div style='font-size:11.5px;color:#94a3b8'>" + it.mode + " • Code : <b style='color:#e2e8f0'>" + it.code + "</b> • " + it.time + "</div></div>"
+            + "<div style='display:flex;gap:6px'><button type='button' data-t='" + i + "' style='padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.35);background:#1e293b;color:#fff;font-weight:700;font-size:12px;cursor:pointer'>" + (it.active ? "Désactiver" : "Activer") + "</button>"
+            + "<button type='button' data-d='" + i + "' style='padding:6px 10px;border-radius:8px;border:1px solid rgba(248,113,113,.45);background:rgba(127,29,29,.45);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer'>Supprimer</button></div></div>";
+        }).join("");
 
-    box.innerHTML = ''
-      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
-      +   '<div style="font-weight:800;font-size:15.5px;color:#ffffff">🛡️ Contrôle Privé du Bot & Numéros</div>'
-      +   '<span style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,.2);color:#34d399;font-weight:700">PRIVÉ • ADMIN</span>'
-      + '</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
-      +   '<button type="button" id="roiToggleBotServiceBtn" style="padding:8px 12px;border-radius:9px;border:none;background:' + (state.botOpen ? "#ef4444" : "#10b981") + ';color:' + (state.botOpen ? "#ffffff" : "#052e16") + ';font-weight:800;font-size:12.5px;cursor:pointer">' + (state.botOpen ? "⛔ Fermer le bot" : "✅ Ouvrir le bot") + '</button>'
-      +   '<button type="button" id="roiClearAllNumbersBtn" style="padding:8px 12px;border-radius:9px;border:1px solid rgba(148,163,184,.35);background:#1e293b;color:#e2e8f0;font-weight:700;font-size:12.5px;cursor:pointer">🗑️ Vider la liste</button>'
-      + '</div>'
-      + '<div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px">Numéros connectés / enregistrés (' + state.numbers.length + ')</div>'
-      + listHtml;
+    box.innerHTML = ""
+      + "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px'><div style='font-weight:800;font-size:15.5px;color:#fff'>🛡️ Contrôle Privé du Bot & Numéros</div><span style='font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,.2);color:#34d399;font-weight:700'>PRIVÉ • ADMIN</span></div>"
+      + "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'><button type='button' id='roiToggleBot' style='padding:8px 12px;border-radius:9px;border:none;background:" + (state.botOpen ? "#ef4444" : "#10b981") + ";color:" + (state.botOpen ? "#fff" : "#052e16") + ";font-weight:800;font-size:12.5px;cursor:pointer'>" + (state.botOpen ? "⛔ Fermer le bot" : "✅ Ouvrir le bot") + "</button>"
+      + "<button type='button' id='roiClearAll' style='padding:8px 12px;border-radius:9px;border:1px solid rgba(148,163,184,.35);background:#1e293b;color:#e2e8f0;font-weight:700;font-size:12.5px;cursor:pointer'>🗑️ Vider la liste</button></div>"
+      + "<div style='font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px'>Numéros connectés / enregistrés (" + state.numbers.length + ")</div>" + rows;
 
-    box.querySelector("#roiToggleBotServiceBtn").addEventListener("click", function(){
-      state.botOpen = !state.botOpen;
-      saveState(state);
-      syncAll();
-    });
-
-    box.querySelector("#roiClearAllNumbersBtn").addEventListener("click", function(){
-      state.numbers = [];
-      saveState(state);
-      syncAll();
-    });
-
-    box.querySelectorAll("[data-toggle-idx]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        var idx = parseInt(btn.getAttribute("data-toggle-idx"), 10);
-        if(state.numbers[idx]){
-          state.numbers[idx].active = !state.numbers[idx].active;
-          saveState(state);
-          syncAll();
-        }
-      });
-    });
-
-    box.querySelectorAll("[data-del-idx]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        var idx = parseInt(btn.getAttribute("data-del-idx"), 10);
-        if(state.numbers[idx]){
-          state.numbers.splice(idx, 1);
-          saveState(state);
-          syncAll();
-        }
-      });
-    });
+    box.querySelector("#roiToggleBot").onclick = function(){ state.botOpen = !state.botOpen; saveState(state); syncAll(); };
+    box.querySelector("#roiClearAll").onclick = function(){ state.numbers = []; saveState(state); syncAll(); };
+    box.querySelectorAll("[data-t]").forEach(function(b){ b.onclick = function(){ var k = +b.getAttribute("data-t"); if(state.numbers[k]){ state.numbers[k].active = !state.numbers[k].active; saveState(state); syncAll(); } }; });
+    box.querySelectorAll("[data-d]").forEach(function(b){ b.onclick = function(){ var k = +b.getAttribute("data-d"); if(state.numbers[k]){ state.numbers.splice(k, 1); saveState(state); syncAll(); } }; });
   }
 
   function syncAll(){
     if(!document.body) return;
-    var pubBox = document.getElementById(PUB_ID);
-    if(!pubBox){
-      pubBox = document.createElement("section");
-      pubBox.id = PUB_ID;
-      pubBox.style.cssText = "margin:14px 0;padding:15px;border-radius:14px;background:#0f172a;border:1px solid rgba(148,163,184,.28);color:#f8fafc;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
-      renderPublicBox(pubBox);
+    var pub = document.getElementById(PUB_ID);
+    if(!pub){
+      pub = document.createElement("section");
+      pub.id = PUB_ID;
+      pub.style.cssText = "margin:14px 0;padding:15px;border-radius:14px;background:#0f172a;border:1px solid rgba(148,163,184,.28);color:#f8fafc;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+      renderPub(pub);
     }
-
-    var pAnchor = findPublicAnchor();
-    if(pAnchor && pAnchor.parent){
-      if(pAnchor.before && pAnchor.before.parentElement === pAnchor.parent){
-        if(pubBox.nextSibling !== pAnchor.before){
-          pAnchor.parent.insertBefore(pubBox, pAnchor.before);
-        }
-      } else if(pubBox.parentElement !== pAnchor.parent){
-        pAnchor.parent.appendChild(pubBox);
+    var anc = findTopAnchor();
+    if(anc && anc.parent){
+      if(anc.before && anc.before.parentElement === anc.parent){
+        if(pub.nextSibling !== anc.before) anc.parent.insertBefore(pub, anc.before);
+      } else if(pub.parentElement !== anc.parent){
+        anc.parent.insertBefore(pub, anc.parent.firstChild);
       }
     }
 
-    var admBox = document.getElementById(ADM_ID);
-    if(!admBox){
-      admBox = document.createElement("section");
-      admBox.id = ADM_ID;
-      admBox.style.cssText = "display:none;margin:14px 0;padding:15px;border-radius:14px;background:#0f172a;border:1px solid rgba(52,211,153,.45);color:#f8fafc;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
-      document.body.appendChild(admBox);
+    var adm = document.getElementById(ADM_ID);
+    if(!adm){
+      adm = document.createElement("section");
+      adm.id = ADM_ID;
+      adm.style.cssText = "display:none;margin:14px 0;padding:15px;border-radius:14px;background:#0f172a;border:1px solid rgba(52,211,153,.45);color:#f8fafc;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+      document.body.appendChild(adm);
     }
-
-    if(!isAdminLoggedIn()){
-      admBox.style.setProperty("display", "none", "important");
-      return;
-    }
-
-    var aAnchor = findAdminAnchor();
-    if(aAnchor && admBox.parentElement !== aAnchor){
-      aAnchor.appendChild(admBox);
-    }
-    renderAdminBox(admBox);
-    admBox.style.setProperty("display", "block", "important");
+    if(!isAdminLoggedIn()){ adm.style.setProperty("display", "none", "important"); return; }
+    var aAnc = findAdminAnchor();
+    if(aAnc && adm.parentElement !== aAnc) aAnc.appendChild(adm);
+    renderAdm(adm);
+    adm.style.setProperty("display", "block", "important");
   }
 
   syncAll();
   document.addEventListener("DOMContentLoaded", syncAll);
-  window.addEventListener("load", function(){
-    syncAll();
-    setInterval(syncAll, 600);
-  });
+  window.addEventListener("load", function(){ syncAll(); setInterval(syncAll, 600); });
 })();
 </script>
 </body>
