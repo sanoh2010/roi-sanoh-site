@@ -1096,7 +1096,7 @@
 </script>
 
 
-<!-- Début : Modules du panneau (réservé aux admins) -->
+<!-- Début : Modules du panneau (accès strict par mot de passe admin) -->
 <section id="roi-panel-modules" style="display:none;max-width:1120px;margin:24px auto;padding:16px;color:#f3f6fb;font-family:system-ui,-apple-system,sans-serif;">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
     <h2 style="font-size:0.85rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94a3b8;margin:0;">
@@ -1104,10 +1104,10 @@
     </h2>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <span style="font-size:0.78rem;color:#cbd5e1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:999px;">
-        6 modules · Admin
+        6 modules · Admin vérifié
       </span>
       <button type="button" id="roiAdminLockBtn" style="font-size:0.78rem;color:#fca5a5;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);padding:5px 10px;border-radius:8px;cursor:pointer;">
-        Verrouiller
+        Déconnexion admin
       </button>
     </div>
   </div>
@@ -1127,6 +1127,9 @@
 
 <script>
 (() => {
+  const REQUIRED_PASS = "RoiAdmin2026";
+  const AUTH_KEY = "roi_admin_auth_ok";
+
   const ROI_MODULES = [
     { icon: "🎛️", title: "Commandes", desc: "Explorer et consulter le catalogue de commandes" },
     { icon: "🛡️", title: "Utilisateurs", desc: "Accès, rôles et gestion des comptes" },
@@ -1146,20 +1149,26 @@
 
   if (!section || !grid) return;
 
-  function isAdminSession() {
+  function hasValidAdminAuth() {
     try {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("admin") === "1") {
-        sessionStorage.setItem("roi_is_admin", "true");
-      }
-      if (sessionStorage.getItem("roi_is_admin") === "true" || localStorage.getItem("roi_is_admin") === "true") {
-        return true;
-      }
-      const bodyText = (document.body.innerText || "").toLowerCase();
-      return bodyText.includes("admin connecté");
+      return sessionStorage.getItem(AUTH_KEY) === "1";
     } catch (_) {
       return false;
     }
+  }
+
+  function promptAdminPassword() {
+    const entered = window.prompt("Mot de passe administrateur :");
+    if (entered === null) return false;
+    if (entered === REQUIRED_PASS) {
+      try {
+        sessionStorage.setItem(AUTH_KEY, "1");
+      } catch (_) {}
+      syncVisibility();
+      return true;
+    }
+    window.alert("Mot de passe administrateur incorrect.");
+    return false;
   }
 
   function renderModules() {
@@ -1170,6 +1179,10 @@
       btn.style.cssText = "background:#121826;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;text-align:left;color:#f3f6fb;cursor:pointer;display:flex;flex-direction:column;gap:8px;";
       btn.innerHTML = "<div style='display:flex;align-items:center;gap:10px;'><span style='font-size:1.2rem;'>" + item.icon + "</span><span style='font-weight:700;font-size:1rem;'>" + item.title + "</span></div><span style='color:#94a3b8;font-size:0.88rem;line-height:1.4;'>" + item.desc + "</span>";
       btn.addEventListener("click", () => {
+        if (!hasValidAdminAuth()) {
+          syncVisibility();
+          return;
+        }
         titleEl.textContent = item.icon + " " + item.title;
         descEl.textContent = item.desc;
         drawer.style.display = "block";
@@ -1180,7 +1193,7 @@
   }
 
   function syncVisibility() {
-    if (isAdminSession()) {
+    if (hasValidAdminAuth()) {
       renderModules();
       section.style.display = "block";
     } else {
@@ -1189,18 +1202,30 @@
     }
   }
 
+  // Intercepte les clics sur un bouton de connexion admin existant si besoin
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("button, a");
+    if (!target) return;
+    const txt = (target.innerText || "").toLowerCase();
+    if (txt.includes("se connecter") || txt.includes("admin")) {
+      if (!hasValidAdminAuth()) {
+        promptAdminPassword();
+      }
+    }
+  }, true);
+
   closeBtn?.addEventListener("click", () => {
     if (drawer) drawer.style.display = "none";
   });
 
   lockBtn?.addEventListener("click", () => {
-    sessionStorage.removeItem("roi_is_admin");
-    localStorage.removeItem("roi_is_admin");
+    try {
+      sessionStorage.removeItem(AUTH_KEY);
+    } catch (_) {}
     syncVisibility();
   });
 
   syncVisibility();
-  setInterval(syncVisibility, 1000);
 })();
 </script>
 <!-- Fin : Modules du panneau -->
