@@ -1403,5 +1403,162 @@
   }, 2500); });
 })();
 </script>
+<!--ROI_DAILY_MODE_START-->
+<style id="roiDailyThemeStyle">
+  :root {
+    --roi-accent: #16a34a;
+    --roi-accent-2: #0ea5e9;
+    --roi-glow: rgba(22, 163, 74, 0.22);
+  }
+  .roi-daily-banner {
+    max-width: 960px;
+    margin: 12px auto 6px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--roi-accent), var(--roi-accent-2));
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    text-align: center;
+    box-shadow: 0 6px 20px var(--roi-glow);
+  }
+  #roiPublicClosedOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(10, 15, 28, 0.96);
+    color: #ffffff;
+    text-align: center;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #roiPublicClosedOverlay.active {
+    display: flex;
+  }
+  .roi-closed-box {
+    max-width: 460px;
+    width: 100%;
+    padding: 28px 22px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+  .roi-closed-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--roi-accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .roi-closed-title {
+    margin: 0 0 10px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .roi-closed-text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #e2e8f0;
+  }
+</style>
+
+<div id="roiPublicClosedOverlay" aria-live="polite">
+  <div class="roi-closed-box">
+    <div class="roi-closed-badge">PAUSE QUOTIDIENNE • 04h00 – 06h00</div>
+    <h2 class="roi-closed-title">Accès public momentanément fermé</h2>
+    <p class="roi-closed-text">
+      Le site est en pause pour le public du lundi au vendredi de <strong>4h00 à 6h00</strong>.
+      Réouverture automatique à <strong>6h00</strong> — à très vite !
+    </p>
+  </div>
+</div>
+
+<script>
+(function(){
+  const palettes = [
+    { accent: "#16a34a", accent2: "#0ea5e9", glow: "rgba(22, 163, 74, 0.24)", msg: "Édition du jour : style frais, nouvelles vibes et connexion rapide." },
+    { accent: "#e11d48", accent2: "#f97316", glow: "rgba(225, 29, 72, 0.24)", msg: "Nouvelle ambiance du jour : reste connecté, ça bouge fort !" },
+    { accent: "#7c3aed", accent2: "#ec4899", glow: "rgba(124, 58, 237, 0.24)", msg: "Couleur du jour activée : créativité, punch et découvertes." },
+    { accent: "#0284c7", accent2: "#14b8a6", glow: "rgba(2, 132, 199, 0.24)", msg: "Ambiance du jour : clarté, énergie et nouveautés à explorer." },
+    { accent: "#d97706", accent2: "#ef4444", glow: "rgba(217, 119, 6, 0.24)", msg: "Édition spéciale du jour : partage, réagis et reviens demain !" }
+  ];
+
+  function getDayIndex() {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 0);
+    return Math.floor((now - start) / 86400000);
+  }
+
+  function applyDailyTheme() {
+    const p = palettes[getDayIndex() % palettes.length];
+    document.documentElement.style.setProperty("--roi-accent", p.accent);
+    document.documentElement.style.setProperty("--roi-accent-2", p.accent2);
+    document.documentElement.style.setProperty("--roi-glow", p.glow);
+
+    let banner = document.getElementById("roiDailyBanner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "roiDailyBanner";
+      banner.className = "roi-daily-banner";
+      const target = document.querySelector("header, main, .container, body");
+      if (target && target.firstChild) {
+        target.insertBefore(banner, target.firstChild);
+      } else if (document.body) {
+        document.body.prepend(banner);
+      }
+    }
+    if (banner && banner.textContent !== p.msg) {
+      banner.textContent = p.msg;
+    }
+  }
+
+  function isAdminSession() {
+    try {
+      return localStorage.getItem("roi_admin_auth") === "1" ||
+             localStorage.getItem("isAdmin") === "true" ||
+             window.__ROI_IS_ADMIN__ === true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function checkPublicWindow() {
+    const overlay = document.getElementById("roiPublicClosedOverlay");
+    if (!overlay) return;
+    const now = new Date();
+    const day = now.getDay(); // 1 = lundi ... 5 = vendredi
+    const hour = now.getHours();
+    const isWeekday = day >= 1 && day <= 5;
+    const isClosedHour = hour >= 4 && hour < 6;
+
+    if (isWeekday && isClosedHour && !isAdminSession()) {
+      overlay.classList.add("active");
+    } else {
+      overlay.classList.remove("active");
+    }
+  }
+
+  function runDailyMode() {
+    applyDailyTheme();
+    checkPublicWindow();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", runDailyMode);
+  } else {
+    runDailyMode();
+  }
+  setInterval(checkPublicWindow, 30000);
+})();
+</script>
+<!--ROI_DAILY_MODE_END-->
 </body>
 </html>
