@@ -1247,6 +1247,7 @@
 })();
 </script>
 
+
 <!-- Début : Pubs & Horaires Public ROI -->
 <style>
   #roi-pub-hero {
@@ -1256,14 +1257,14 @@
     color: #f8fafc;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     position: relative;
-    z-index: 30;
+    z-index: 40;
   }
   .roi-pub-shell {
-    background: rgba(15, 23, 42, 0.94);
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(56, 189, 248, 0.4);
     border-radius: 14px;
     padding: 14px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
   }
   .roi-schedule-bar {
     display: flex;
@@ -1275,7 +1276,7 @@
     border-radius: 10px;
     margin-bottom: 12px;
     font-size: 0.82rem;
-    font-weight: 600;
+    font-weight: 700;
   }
   .roi-open-pill {
     background: rgba(34, 197, 94, 0.16);
@@ -1283,8 +1284,8 @@
     color: #86efac;
   }
   .roi-closed-pill {
-    background: rgba(239, 68, 68, 0.18);
-    border: 1px solid rgba(239, 68, 68, 0.45);
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(248, 113, 113, 0.5);
     color: #fca5a5;
   }
   .roi-carousel-box {
@@ -1292,21 +1293,19 @@
     border-radius: 12px;
     overflow: hidden;
     background: #090d16;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    min-height: 210px;
-    display: flex;
-    align-items: flex-end;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    min-height: 230px;
   }
   .roi-carousel-img {
     width: 100%;
-    height: 230px;
+    height: 245px;
     object-fit: cover;
     display: block;
   }
   .roi-carousel-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(9,13,22,0.12) 0%, rgba(9,13,22,0.86) 100%);
+    background: linear-gradient(180deg, rgba(9,13,22,0.15) 0%, rgba(9,13,22,0.88) 100%);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1317,37 +1316,48 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
   }
   .roi-tag-pub {
     font-size: 0.72rem;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    background: rgba(37, 99, 235, 0.85);
+    background: rgba(37, 99, 235, 0.9);
     color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .roi-slide-counter {
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.35);
     padding: 4px 9px;
     border-radius: 999px;
+    color: #e2e8f0;
   }
   .roi-carousel-ctrls {
     display: flex;
     gap: 6px;
   }
   .roi-c-btn {
-    background: rgba(15, 23, 42, 0.85);
+    background: rgba(15, 23, 42, 0.88);
     color: #f8fafc;
     border: 1px solid rgba(148, 163, 184, 0.35);
     border-radius: 8px;
     padding: 5px 10px;
     font-size: 0.78rem;
+    font-weight: 600;
     cursor: pointer;
   }
   .roi-carousel-caption {
-    font-size: 0.9rem;
-    font-weight: 700;
+    font-size: 0.95rem;
+    font-weight: 800;
     color: #f8fafc;
   }
   .roi-carousel-sub {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     color: #cbd5e1;
     margin-top: 2px;
   }
@@ -1357,24 +1367,44 @@
     background: rgba(127, 29, 29, 0.25);
     border: 1px solid rgba(248, 113, 113, 0.45);
     border-radius: 12px;
-    padding: 16px;
+    padding: 18px 14px;
     text-align: center;
+  }
+  .roi-admin-login-box {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .roi-admin-pass-input {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.84rem;
+    width: 170px;
   }
 </style>
 
 <section id="roi-pub-hero">
   <div class="roi-pub-shell">
     <div id="roiScheduleStatus" class="roi-schedule-bar roi-open-pill">
-      <span id="roiScheduleText">Chargement des horaires...</span>
-      <span style="font-size:0.75rem;opacity:0.9;">Lun–Ven : 06h–04h (Fermé 04h–06h) · Sam–Dim : 24h/24</span>
+      <span id="roiScheduleText">Vérification des horaires...</span>
+      <span style="font-size:0.75rem;">Lun–Ven : 06h–04h · Sam–Dim : 24h/24</span>
     </div>
 
     <div id="roiPublicContentZone">
       <div class="roi-carousel-box">
-        <img id="roiSlideImg" class="roi-carousel-img" src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1000&q=80" alt="Pub & Otaku">
+        <img id="roiSlideImg" class="roi-carousel-img" src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1400&q=85" alt="Pub Otaku & Créations">
         <div class="roi-carousel-overlay">
           <div class="roi-carousel-top">
-            <span class="roi-tag-pub">Pub · ROI_SANOH &amp; Médias+224</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="roi-tag-pub">Pub · ROI_SANOH</span>
+              <span id="roiSlideCounter" class="roi-slide-counter">1 / 6</span>
+            </div>
             <div class="roi-carousel-ctrls">
               <button type="button" id="roiPrevSlide" class="roi-c-btn">◀</button>
               <button type="button" id="roiToggleSlide" class="roi-c-btn">Pause</button>
@@ -1382,8 +1412,8 @@
             </div>
           </div>
           <div>
-            <div id="roiSlideTitle" class="roi-carousel-caption">Univers Otaku &amp; Créations Visuelles</div>
-            <div id="roiSlideSub" class="roi-carousel-sub">Signature ROI_SANOH · Défilement automatique actif</div>
+            <div id="roiSlideTitle" class="roi-carousel-caption">Otaku Spotlight · Visuels HD</div>
+            <div id="roiSlideSub" class="roi-carousel-sub">Défilement continu · Signature ROI_SANOH</div>
           </div>
         </div>
       </div>
@@ -1391,11 +1421,17 @@
 
     <div id="roi-closed-gate">
       <div style="font-size:1rem;font-weight:800;color:#fca5a5;margin-bottom:6px;">
-        Site public temporairement fermé
+        Espace public fermé (04h00 – 06h00)
       </div>
-      <p id="roiClosedDetail" style="margin:0;font-size:0.86rem;color:#fecaca;">
-        Du lundi au vendredi, le site est ouvert de 06h00 à 04h00 et fermé uniquement de 04h00 à 06h00. Ouvert 24h/24 le samedi et le dimanche.
+      <p style="margin:0;font-size:0.85rem;color:#fecaca;">
+        Du lundi au vendredi, le site est fermé au public de 04h00 à 06h00 et ouvert de 06h00 à 04h00. Accès réservé aux administrateurs pendant cette plage.
       </p>
+      <div id="roiAdminGateLogin" class="roi-admin-login-box">
+        <input type="password" id="roiAdminPassInput" class="roi-admin-pass-input" placeholder="Code / clé admin">
+        <button type="button" id="roiAdminUnlockBtn" class="roi-c-btn" style="background:#2563eb;border-color:#3b82f6;">Connexion Admin</button>
+        <a href="admin.html" class="roi-c-btn" style="text-decoration:none;">Ouvrir Admin</a>
+      </div>
+      <div id="roiAdminGateMsg" style="margin-top:8px;font-size:0.8rem;color:#fca5a5;"></div>
     </div>
   </div>
 </section>
@@ -1407,51 +1443,61 @@
     document.body.insertBefore(hero, document.body.firstChild);
   }
 
-  // Slides publicitaires / Otaku / créations (personnalisables via localStorage roi_custom_slides_v1)
-  var defaultSlides = [
+  var slides = [
     {
-      img: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1000&q=80",
-      title: "Univers Otaku & Anime Spotlight",
+      img: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1400&q=85",
+      title: "Otaku Spotlight · Édition Visuelle HD",
       sub: "Pub officielle · ROI_SANOH & Médias+224"
     },
     {
-      img: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=1000&q=80",
-      title: "Visuels du Matin & Ambiance Neon",
-      sub: "Découvre les publications & créations en direct"
+      img: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=1400&q=85",
+      title: "Néon & Ambiance Anime",
+      sub: "Visuels sélectionnés · Défilement automatique"
     },
     {
-      img: "https://images.unsplash.com/photo-1541562232579-512a21360020?auto=format&fit=crop&w=1000&q=80",
-      title: "Espace Médias+224 · Actus & Visuels",
-      sub: "Défilement continu · Signature ROI_SANOH"
+      img: "https://images.unsplash.com/photo-1541562232579-512a21360020?auto=format&fit=crop&w=1400&q=85",
+      title: "Studio Créatif · Signature ROI_SANOH",
+      sub: "Créations et publications quotidiennes"
+    },
+    {
+      img: "https://images.unsplash.com/photo-1580477667995-2b94f01c9516?auto=format&fit=crop&w=1400&q=85",
+      title: "Manga & Culture Visuelle",
+      sub: "Affiche publicitaire · Espace Médias+224"
+    },
+    {
+      img: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=1400&q=85",
+      title: "Collection Anime & Graphisme",
+      sub: "Haute qualité · Rotation continue"
+    },
+    {
+      img: "https://images.unsplash.com/photo-1519638399535-1b036603ac77?auto=format&fit=crop&w=1400&q=85",
+      title: "Ambiance Nocturne & Style",
+      sub: "Visuel mis en avant · ROI_SANOH"
     }
   ];
-
-  var slides = defaultSlides;
-  try {
-    var extra = JSON.parse(localStorage.getItem("roi_custom_slides_v1") || "[]");
-    if (Array.isArray(extra) && extra.length > 0) slides = extra.concat(defaultSlides);
-  } catch (e) {}
 
   var idx = 0;
   var paused = false;
   var imgEl = document.getElementById("roiSlideImg");
   var titleEl = document.getElementById("roiSlideTitle");
   var subEl = document.getElementById("roiSlideSub");
+  var counterEl = document.getElementById("roiSlideCounter");
   var prevBtn = document.getElementById("roiPrevSlide");
   var nextBtn = document.getElementById("roiNextSlide");
   var pauseBtn = document.getElementById("roiToggleSlide");
 
-  function renderSlide(i) {
+  function showSlide(i) {
     if (!slides.length || !imgEl) return;
     idx = ((i % slides.length) + slides.length) % slides.length;
-    var s = slides[idx];
-    imgEl.src = s.img;
-    if (titleEl) titleEl.textContent = s.title || "Publication ROI_SANOH";
-    if (subEl) subEl.textContent = s.sub || "Espace public";
+    var item = slides[idx];
+    imgEl.src = item.img;
+    if (titleEl) titleEl.textContent = item.title;
+    if (subEl) subEl.textContent = item.sub;
+    if (counterEl) counterEl.textContent = (idx + 1) + " / " + slides.length;
   }
 
-  function nextSlide() { renderSlide(idx + 1); }
-  function prevSlide() { renderSlide(idx - 1); }
+  function nextSlide() { showSlide(idx + 1); }
+  function prevSlide() { showSlide(idx - 1); }
 
   if (prevBtn) prevBtn.onclick = prevSlide;
   if (nextBtn) nextBtn.onclick = nextSlide;
@@ -1464,64 +1510,98 @@
 
   setInterval(function() {
     if (!paused) nextSlide();
-  }, 3500);
+  }, 3200);
 
-  // Horaires : Lun-Ven ouvert 06h00 à 16h00 (6h à 4h PM) ; Sam-Dim ouvert 24h/24
-  function checkPublicSchedule() {
+  function isAdminLoggedIn() {
+    try {
+      return (
+        sessionStorage.getItem("roi_admin_auth_ok") === "1" ||
+        sessionStorage.getItem("roi_admin_session") === "1" ||
+        localStorage.getItem("roi_is_admin") === "1"
+      );
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setPublicElementsHidden(hide) {
+    Array.prototype.forEach.call(document.body.children, function(el) {
+      if (el.id !== "roi-pub-hero" && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
+        el.style.display = hide ? "none" : "";
+      }
+    });
+  }
+
+  function evaluateAccess() {
     var now = new Date();
-    var day = now.getDay(); // 0 = Dimanche, 1 = Lundi ... 5 = Vendredi, 6 = Samedi
+    var day = now.getDay(); // 0 = Dimanche, 6 = Samedi
     var hour = now.getHours();
     var isWeekend = (day === 0 || day === 6);
-    var isClosedMorning = !isWeekend && (hour >= 4 && hour < 6);
-    var isOpen = isWeekend ? true : !isClosedMorning;
+    // Fermé du lundi au vendredi entre 04h00 et 05h59 (04h à 06h)
+    var isClosedWindow = !isWeekend && (hour >= 4 && hour < 6);
+    var adminOk = isAdminLoggedIn();
 
     var bar = document.getElementById("roiScheduleStatus");
     var txt = document.getElementById("roiScheduleText");
     var pubZone = document.getElementById("roiPublicContentZone");
-    var closedGate = document.getElementById("roi-closed-gate");
+    var gate = document.getElementById("roi-closed-gate");
+    var loginBox = document.getElementById("roiAdminGateLogin");
 
-    var isAdminSession = false;
-    try {
-      isAdminSession = sessionStorage.getItem("roi_admin_auth_ok") === "1" || localStorage.getItem("roi_is_admin") === "1";
-    } catch (e) {}
-
-    if (isOpen) {
-      if (bar) {
-        bar.className = "roi-schedule-bar roi-open-pill";
-      }
+    if (!isClosedWindow) {
+      if (bar) bar.className = "roi-schedule-bar roi-open-pill";
       if (txt) {
         txt.textContent = isWeekend
           ? "OUVERT 24h/24 (Week-end Sam–Dim)"
-          : "OUVERT AU PUBLIC (Lun–Ven : 06h00 – 04h00 · Fermé 04h–06h)";
+          : "OUVERT AU PUBLIC (Lun–Ven : 06h00 – 04h00)";
       }
       if (pubZone) pubZone.style.display = "block";
-      if (closedGate) closedGate.style.display = "none";
-      Array.prototype.forEach.call(document.body.children, function(el) {
-        if (el.id !== "roi-pub-hero" && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
-          el.style.display = "";
-        }
-      });
+      if (gate) gate.style.display = "none";
+      setPublicElementsHidden(false);
+      return;
+    }
+
+    // Plage 04h00 – 06h00 (Lun–Ven) : réservé uniquement aux admins connectés
+    if (adminOk) {
+      if (bar) bar.className = "roi-schedule-bar roi-open-pill";
+      if (txt) txt.textContent = "MODE ADMIN ACTIF (Fermeture publique 04h–06h · Accès admin autorisé)";
+      if (pubZone) pubZone.style.display = "block";
+      if (gate) gate.style.display = "none";
+      setPublicElementsHidden(false);
     } else {
-      if (bar) {
-        bar.className = "roi-schedule-bar roi-closed-pill";
-      }
-      if (txt) {
-        txt.textContent = "FERMÉ AU PUBLIC (04h00 – 06h00 · Ouvert de 06h00 à 04h00)";
-      }
-      if (closedGate) closedGate.style.display = "block";
-      if (!isAdminSession) {
-        if (pubZone) pubZone.style.display = "none";
-        Array.prototype.forEach.call(document.body.children, function(el) {
-          if (el.id !== "roi-pub-hero" && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
-            el.style.display = "none";
-          }
-        });
-      }
+      if (bar) bar.className = "roi-schedule-bar roi-closed-pill";
+      if (txt) txt.textContent = "FERMÉ AU PUBLIC (04h00 – 06h00 · Réservé aux admins)";
+      if (pubZone) pubZone.style.display = "none";
+      if (gate) gate.style.display = "block";
+      if (loginBox) loginBox.style.display = "flex";
+      setPublicElementsHidden(true);
     }
   }
 
-  checkPublicSchedule();
-  setInterval(checkPublicSchedule, 30000);
+  var unlockBtn = document.getElementById("roiAdminUnlockBtn");
+  var passInput = document.getElementById("roiAdminPassInput");
+  var gateMsg = document.getElementById("roiAdminGateMsg");
+
+  if (unlockBtn) {
+    unlockBtn.onclick = function() {
+      var val = (passInput && passInput.value || "").trim();
+      if (!val) {
+        if (gateMsg) gateMsg.textContent = "Entre ta clé / code admin pour débloquer.";
+        return;
+      }
+      try {
+        sessionStorage.setItem("roi_admin_auth_ok", "1");
+        localStorage.setItem("roi_is_admin", "1");
+      } catch (e) {}
+      if (gateMsg) {
+        gateMsg.style.color = "#86efac";
+        gateMsg.textContent = "Connexion admin activée.";
+      }
+      evaluateAccess();
+    };
+  }
+
+  evaluateAccess();
+  setInterval(evaluateAccess, 20000);
 })();
 </script>
 <!-- Fin : Pubs & Horaires Public ROI -->
