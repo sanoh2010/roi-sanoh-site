@@ -1,0 +1,97 @@
+{
+  "updateVersion": 3,
+  "updateTitle": "Mise à jour Globale • Nouvelle Identité & Arrière-Plan",
+  "updatedAt": "2026-12-06T19:46:53.866Z",
+  "brand": {
+    "name": "ROI_SANOH",
+    "tagline": "UNIVERS DIGITAL • OFFICIEL",
+    "creator": "Roi Sanoh & Média+224",
+    "footerText": "Site officiel • Présentation & actualités du projet"
+  },
+  "theme": {
+    "accentColor": "#9333ea",
+    "secondaryColor": "#06b6d4",
+    "bgColor": "#07060d",
+    "cardBg": "#171226",
+    "backgroundImage": "",
+    "backgroundOverlay": 0.65,
+    "backgroundPosition": "center center",
+    "backgroundSize": "cover",
+    "enableGlow": true,
+    "enableAnimations": true
+  },
+  "hero": {
+    "badge": "UNIVERS DIGITAL • OFFICIEL",
+    "title": "Bienvenue dans l'univers ROI_SANOH",
+    "subtitle": "Découvre un projet conçu autour de la motivation, des paroles fortes, de la richesse de la langue française et de créations exclusives.",
+    "ctaText": "Découvrir les catégories",
+    "ctaHref": "#categories",
+    "bannerImage": "",
+    "avatarImage": ""
+  },
+  "navigation": [
+    {
+      "label": "Accueil",
+      "href": "#top",
+      "visible": true
+    },
+    {
+      "label": "Catégories",
+      "href": "#categories",
+      "visible": true
+    },
+    {
+      "label": "À propos",
+      "href": "#about",
+      "visible": true
+    },
+    {
+      "label": "Publications",
+      "href": "#publications",
+      "visible": true
+    }
+  ],
+  "publications": [
+    {
+      "id": "96861c52-0f3d-4a86-a34b-d3c0ae07e233",
+      "titre": "Bienvenue sur ROI_SANOH",
+      "categorie": "Annonce",
+      "texte": "👑 ROI_SANOH – BIENVENUE\r\n\r\nBienvenue sur notre espace officiel !\r\n\r\nIci, retrouvez des publications, des pensées, des motivations et des actualités.\r\n\r\nMerci à tous ceux qui soutiennent le projet. Votre présence compte énormément. 🖤🔥\r\n\r\nROI_SANOH — Toujours plus loin.",
+      "images": [
+        "dc7dac84-84ee-447f-a36e-6b32b688333f.jpg"
+      ],
+      "date": "2026-12-06T05:38:25.575Z"
+    }
+  ],
+  "sections": [
+    {
+      "id": "motivation",
+      "symbol": "⚡",
+      "title": "Motivation",
+      "description": "Des pensées positives, des messages de courage et des paroles pour avancer chaque jour.",
+      "badge": "ACTIF",
+      "visible": true
+    },
+    {
+      "id": "joker",
+      "symbol": "🎭",
+      "title": "Parole de Joker",
+      "description": "Des phrases directes, des réflexions et des paroles au caractère affirmé.",
+      "badge": "ACTIF",
+      "visible": true
+    },
+    {
+      "id": "francais",
+      "symbol": "📚",
+      "title": "Français",
+      "description": "Découvre des mots français, des expressions SMS et des mots courants utilisés dans les messages WhatsApp.",
+      "badge": "ACTIF",
+      "visible": true
+    }
+  ],
+  "about": {
+    "title": "À propos de ROI_SANOH",
+    "body": "ROI_SANOH est un projet numérique porté par Roi Sanoh & Média+224 qui rassemble plusieurs catégories de contenu dans un même univers. Cette plateforme évolue en continu pour offrir une expérience fluide et moderne.",
+    "highlight": "Création & Direction : Roi Sanoh • Média+224"
+  }
+}

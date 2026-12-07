@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROI_SANOH | Site officiel</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080711;color:#fff;
+ font-family:Arial,sans-serif;overflow-x:hidden;
+}
+header{
+ padding:22px 16px;text-align:center;
+ border-bottom:1px solid #ffffff18;
+ background:#0d0a19;
+}
+.logo{
+ font-size:clamp(30px,8vw,65px);
+ font-weight:900;letter-spacing:5px;
+ color:#fff;text-shadow:0 0 12px #a855f7;
+}
+.logo span{
+ display:inline-block;opacity:0;
+ animation:allume .6s forwards;
+}
+.logo span:nth-child(1){animation-delay:.2s}
+.logo span:nth-child(2){animation-delay:.4s}
+.logo span:nth-child(3){animation-delay:.6s}
+.logo span:nth-child(4){animation-delay:.8s}
+.logo span:nth-child(5){animation-delay:1s}
+.logo span:nth-child(6){animation-delay:1.2s}
+.logo span:nth-child(7){animation-delay:1.4s}
+.logo span:nth-child(8){animation-delay:1.6s}
+@keyframes allume{
+ to{opacity:1;text-shadow:0 0 8px #c084fc,0 0 25px #9333ea,0 0 45px #7e22ce}
+}
+.hero{
+ min-height:440px;padding:85px 20px 65px;
+ text-align:center;display:flex;flex-direction:column;
+ justify-content:center;align-items:center;
+ background:radial-gradient(ellipse at center,#42147755,transparent 65%);
+}
+.hero h1{font-size:clamp(27px,6vw,48px);margin:15px 0}
+.hero p{color:#c9c3d8;line-height:1.8;max-width:650px}
+.tag{
+ color:#d8b4fe;border:1px solid #9333ea;
+ border-radius:30px;padding:9px 17px;font-size:12px;
+ letter-spacing:2px;
+}
+h2{text-align:center;color:#e9d5ff;margin:35px 0 10px}
+.intro{text-align:center;color:#aaa;line-height:1.7;padding:0 18px}
+.features{
+ max-width:1050px;margin:35px auto;padding:0 18px;
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;
+}
+.card{
+ background:linear-gradient(145deg,#211632,#11101d);
+ border:1px solid #7040a0;border-radius:17px;
+ padding:25px;text-align:left;
+ box-shadow:0 8px 25px #0007;
+ transition:.3s;
+}
+.card:hover{transform:translateY(-5px);border-color:#c084fc}
+.card .symbol{font-size:30px}
+.card h3{color:#d8b4fe;margin-bottom:10px}
+.card p{color:#b9b3c8;line-height:1.7;font-size:14px}
+.status{
+ display:inline-block;font-size:10px;color:#d8b4fe;
+ border:1px solid #7542a0;padding:6px 10px;
+ border-radius:20px;letter-spacing:1px;
+}
+.about{
+ max-width:850px;margin:55px auto;padding:30px 22px;
+ text-align:center;background:#171224;border:1px solid #38234f;
+ border-radius:18px;
+}
+.about p{color:#bbb;line-height:1.8}
+footer{
+ margin-top:55px;padding:25px 15px;text-align:center;
+ border-top:1px solid #ffffff18;color:#888;font-size:12px;
+}
+footer strong{color:#c084fc}
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="2eec5c4d-1467-4b93-9e88-7a8250a09118"></script>
+</head>
+<body>
+<header>
+ <div class="logo">
+  <span>R</span><span>O</span><span>I</span><span>_</span><span>S</span><span>A</span><span>N</span><span>O</span><span>H</span>
+ </div>
+</header>
+
+<section class="hero">
+ <div class="tag">UNIVERS DIGITAL • OFFICIEL</div>
+ <h1>Bienvenue dans l'univers ROI_SANOH</h1>
+ <p>Découvre un projet conçu autour de la motivation, des paroles fortes et de la richesse de la langue française.</p>
+</section>
+
+<h2>Nos fonctionnalités</h2>
+<p class="intro">Explore les différentes catégories proposées par ROI_SANOH.</p>
+
+<section class="features">
+ <article class="card">
+  <div class="symbol">⚡</div>
+  <h3>Motivation</h3>
+  <p>Des pensées positives, des messages de courage et des paroles pour avancer chaque jour.</p>
+  <span class="status">PRÉSENTATION</span>
+ </article>
+
+ <article class="card">
+  <div class="symbol">🎭</div>
+  <h3>Parole de Joker</h3>
+  <p>Des phrases directes, des réflexions et des paroles au caractère affirmé.</p>
+  <span class="status">PRÉSENTATION</span>
+ </article>
+
+ <article class="card">
+  <div class="symbol">📚</div>
+  <h3>Français</h3>
+  <p>Découvre des mots français, des expressions SMS et des mots courants utilisés dans les messages WhatsApp.</p>
+  <span class="status">PRÉSENTATION</span>
+ </article>
+</section>
+
+<section class="about">
+ <h2>À propos de ROI_SANOH</h2>
+ <p>ROI_SANOH est un projet numérique qui rassemble plusieurs catégories de contenu dans un même univers. Cette page permet aux visiteurs de découvrir le projet et ses fonctionnalités en mode consultation.</p>
+ </section>
+
+
+<section class="about" id="publications">
+ <h2>📰 Publications récentes</h2>
+ <div id="liste-publications">
+  <p>Chargement des publications...</p>
+ </div>
+</section>
+
+<script>
+(async function () {
+ const zone = document.getElementById('liste-publications');
+ try {
+  const reponse = await fetch('contenus.json?t=' + Date.now());
+  if (!reponse.ok) throw new Error('Fichier indisponible');
+  const contenus = await reponse.json();
+  zone.textContent = '';
+
+  if (!Array.isArray(contenus) || contenus.length === 0) {
+   zone.textContent = 'Aucune publication pour le moment.';
+   return;
+  }
+
+  contenus.forEach(publication => {
+   const carte = document.createElement('article');
+   carte.className = 'card';
+
+   const titre = document.createElement('h3');
+   titre.textContent = publication.titre || 'Sans titre';
+   carte.appendChild(titre);
+
+   const categorie = document.createElement('p');
+   categorie.textContent = publication.categorie || 'Général';
+   carte.appendChild(categorie);
+
+   const texte = document.createElement('p');
+   texte.textContent = publication.texte || '';
+   carte.appendChild(texte);
+
+   (publication.images || []).forEach(nom => {
+    const img = document.createElement('img');
+    img.src = 'uploads/' + encodeURIComponent(nom);
+    img.alt = publication.titre || 'Image de publication';
+    img.style.cssText = 'width:100%;max-width:420px;border-radius:12px;margin:8px 0';
+    carte.appendChild(img);
+   });
+
+   const date = document.createElement('small');
+   date.textContent = publication.date
+    ? new Date(publication.date).toLocaleDateString('fr-FR')
+    : '';
+   carte.appendChild(date);
+
+   zone.appendChild(carte);
+  });
+ } catch (erreur) {
+  zone.textContent = 'Les publications ne sont pas disponibles pour le moment.';
+ }
+})();
+</script>
+\n<footer>
+ <strong>⚡ ROI_SANOH ⚡</strong>
+ <p>Site officiel • Présentation du projet</p>
+</footer>
+</body>
+</html>

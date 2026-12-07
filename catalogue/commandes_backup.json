@@ -1,0 +1,39 @@
+{
+  "categories": [
+    {
+      "nom": "INTELLIGENCE ARTIFICIELLE",
+      "commandes": [
+        {
+          "nom": "ai",
+          "description": "Commande d'intelligence artificielle.",
+          "utilisation": ".ai [question]"
+        },
+        {
+          "nom": "bot",
+          "description": "Commande de discussion avec le bot.",
+          "utilisation": ".bot [message]"
+        },
+        {
+          "nom": "gpt",
+          "description": "Accès à une fonction basée sur GPT.",
+          "utilisation": ".gpt [question]"
+        },
+        {
+          "nom": "gemini",
+          "description": "Accès à une fonction basée sur Gemini.",
+          "utilisation": ".gemini [question]"
+        },
+        {
+          "nom": "deepseek",
+          "description": "Accès à une fonction basée sur DeepSeek.",
+          "utilisation": ".deepseek [question]"
+        },
+        {
+          "nom": "copilot",
+          "description": "Accès à une fonction basée sur Copilot.",
+          "utilisation": ".copilot [question]"
+        }
+      ]
+    }
+  ]
+}

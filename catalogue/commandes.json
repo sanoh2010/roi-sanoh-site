@@ -1,0 +1,5394 @@
+{
+  "categories": [
+    {
+      "nom": "Java & Commandes Java",
+      "commandes": [
+        {
+          "nom": "java-hello",
+          "description": "Exemple de base d'un programme / commande Java exécutable dans le terminal ou un runner.",
+          "utilisation": "javac Main.java && java Main"
+        },
+        {
+          "nom": "java-bot-check",
+          "description": "Vérifier le statut d'un numéro ou d'un endpoint depuis un client Java (HttpClient).",
+          "utilisation": "java BotChecker 224XXXXXXXXX"
+        },
+        {
+          "nom": "java-stats",
+          "description": "Afficher ou formater un rapport de statistiques et de publications en Java.",
+          "utilisation": "java StatsReport --public --private"
+        }
+      ]
+    },
+    {
+      "nom": "INTELLIGENCE ARTIFICIELLE",
+      "commandes": [
+        {
+          "nom": "ai",
+          "description": "Commande d'intelligence artificielle.",
+          "utilisation": ".ai [question]"
+        },
+        {
+          "nom": "bot",
+          "description": "Commande de discussion avec le bot.",
+          "utilisation": ".bot [message]"
+        },
+        {
+          "nom": "gpt",
+          "description": "Accès à une fonction basée sur GPT.",
+          "utilisation": ".gpt [question]"
+        },
+        {
+          "nom": "gemini",
+          "description": "Accès à une fonction basée sur Gemini.",
+          "utilisation": ".gemini [question]"
+        },
+        {
+          "nom": "deepseek",
+          "description": "Accès à une fonction basée sur DeepSeek.",
+          "utilisation": ".deepseek [question]"
+        },
+        {
+          "nom": "copilot",
+          "description": "Accès à une fonction basée sur Copilot.",
+          "utilisation": ".copilot [question]"
+        },
+        {
+          "nom": "gpt2",
+          "description": "Commande associée au service gpt2. Fonction exacte à confirmer.",
+          "utilisation": ".gpt2 [question ou message]"
+        },
+        {
+          "nom": "gpt3",
+          "description": "Commande associée au service gpt3. Fonction exacte à confirmer.",
+          "utilisation": ".gpt3 [question ou message]"
+        },
+        {
+          "nom": "gpt35turbo",
+          "description": "Commande associée au service gpt35turbo. Fonction exacte à confirmer.",
+          "utilisation": ".gpt35turbo [question ou message]"
+        },
+        {
+          "nom": "gpt4",
+          "description": "Commande associée au service gpt4. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4 [question ou message]"
+        },
+        {
+          "nom": "gpt4turbo",
+          "description": "Commande associée au service gpt4turbo. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4turbo [question ou message]"
+        },
+        {
+          "nom": "gpt4o",
+          "description": "Commande associée au service gpt4o. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4o [question ou message]"
+        },
+        {
+          "nom": "gpt4omini",
+          "description": "Commande associée au service gpt4omini. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4omini [question ou message]"
+        },
+        {
+          "nom": "gpt4vision",
+          "description": "Commande associée au service gpt4vision. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4vision [question ou message]"
+        },
+        {
+          "nom": "gpt4all",
+          "description": "Commande associée au service gpt4all. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4all [question ou message]"
+        },
+        {
+          "nom": "gpt5",
+          "description": "Commande associée au service gpt5. Fonction exacte à confirmer.",
+          "utilisation": ".gpt5 [question ou message]"
+        },
+        {
+          "nom": "gpt5mini",
+          "description": "Commande associée au service gpt5mini. Fonction exacte à confirmer.",
+          "utilisation": ".gpt5mini [question ou message]"
+        },
+        {
+          "nom": "chatgpt",
+          "description": "Commande associée au service chatgpt. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt [question ou message]"
+        },
+        {
+          "nom": "chatgpt35",
+          "description": "Commande associée au service chatgpt35. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt35 [question ou message]"
+        },
+        {
+          "nom": "chatgpt4",
+          "description": "Commande associée au service chatgpt4. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt4 [question ou message]"
+        },
+        {
+          "nom": "chatgpt4o",
+          "description": "Commande associée au service chatgpt4o. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt4o [question ou message]"
+        },
+        {
+          "nom": "chatgpt4turbo",
+          "description": "Commande associée au service chatgpt4turbo. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt4turbo [question ou message]"
+        },
+        {
+          "nom": "chatgptplus",
+          "description": "Commande associée au service chatgptplus. Fonction exacte à confirmer.",
+          "utilisation": ".chatgptplus [question ou message]"
+        },
+        {
+          "nom": "chatgptelite",
+          "description": "Commande associée au service chatgptelite. Fonction exacte à confirmer.",
+          "utilisation": ".chatgptelite [question ou message]"
+        },
+        {
+          "nom": "o1",
+          "description": "Commande associée au service o1. Fonction exacte à confirmer.",
+          "utilisation": ".o1 [question ou message]"
+        },
+        {
+          "nom": "o1mini",
+          "description": "Commande associée au service o1mini. Fonction exacte à confirmer.",
+          "utilisation": ".o1mini [question ou message]"
+        },
+        {
+          "nom": "o1preview",
+          "description": "Commande associée au service o1preview. Fonction exacte à confirmer.",
+          "utilisation": ".o1preview [question ou message]"
+        },
+        {
+          "nom": "o3",
+          "description": "Commande associée au service o3. Fonction exacte à confirmer.",
+          "utilisation": ".o3 [question ou message]"
+        },
+        {
+          "nom": "o3mini",
+          "description": "Commande associée au service o3mini. Fonction exacte à confirmer.",
+          "utilisation": ".o3mini [question ou message]"
+        },
+        {
+          "nom": "o4",
+          "description": "Commande associée au service o4. Fonction exacte à confirmer.",
+          "utilisation": ".o4 [question ou message]"
+        },
+        {
+          "nom": "o4mini",
+          "description": "Commande associée au service o4mini. Fonction exacte à confirmer.",
+          "utilisation": ".o4mini [question ou message]"
+        },
+        {
+          "nom": "o5",
+          "description": "Commande associée au service o5. Fonction exacte à confirmer.",
+          "utilisation": ".o5 [question ou message]"
+        },
+        {
+          "nom": "o5mini",
+          "description": "Commande associée au service o5mini. Fonction exacte à confirmer.",
+          "utilisation": ".o5mini [question ou message]"
+        },
+        {
+          "nom": "mscopilot",
+          "description": "Commande associée au service mscopilot. Fonction exacte à confirmer.",
+          "utilisation": ".mscopilot [question ou message]"
+        },
+        {
+          "nom": "elitecopilot",
+          "description": "Commande associée au service elitecopilot. Fonction exacte à confirmer.",
+          "utilisation": ".elitecopilot [question ou message]"
+        },
+        {
+          "nom": "deepseekv2",
+          "description": "Commande associée au service deepseekv2. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekv2 [question ou message]"
+        },
+        {
+          "nom": "deepseekv3",
+          "description": "Commande associée au service deepseekv3. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekv3 [question ou message]"
+        },
+        {
+          "nom": "deepseekv4",
+          "description": "Commande associée au service deepseekv4. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekv4 [question ou message]"
+        },
+        {
+          "nom": "deepseekr1",
+          "description": "Commande associée au service deepseekr1. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekr1 [question ou message]"
+        },
+        {
+          "nom": "deepseekr2",
+          "description": "Commande associée au service deepseekr2. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekr2 [question ou message]"
+        },
+        {
+          "nom": "deepseekcoder",
+          "description": "Commande associée au service deepseekcoder. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekcoder [question ou message]"
+        },
+        {
+          "nom": "deepseekcoder2",
+          "description": "Commande associée au service deepseekcoder2. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekcoder2 [question ou message]"
+        },
+        {
+          "nom": "deepseekmath",
+          "description": "Commande associée au service deepseekmath. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekmath [question ou message]"
+        },
+        {
+          "nom": "deepseekllm",
+          "description": "Commande associée au service deepseekllm. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekllm [question ou message]"
+        },
+        {
+          "nom": "deepseekvl",
+          "description": "Commande associée au service deepseekvl. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekvl [question ou message]"
+        },
+        {
+          "nom": "deepseekchat",
+          "description": "Commande associée au service deepseekchat. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekchat [question ou message]"
+        },
+        {
+          "nom": "geminipro",
+          "description": "Commande associée au service geminipro. Fonction exacte à confirmer.",
+          "utilisation": ".geminipro [question ou message]"
+        },
+        {
+          "nom": "geminiultra",
+          "description": "Commande associée au service geminiultra. Fonction exacte à confirmer.",
+          "utilisation": ".geminiultra [question ou message]"
+        },
+        {
+          "nom": "gemininano",
+          "description": "Commande associée au service gemininano. Fonction exacte à confirmer.",
+          "utilisation": ".gemininano [question ou message]"
+        },
+        {
+          "nom": "gemini15",
+          "description": "Commande associée au service gemini15. Fonction exacte à confirmer.",
+          "utilisation": ".gemini15 [question ou message]"
+        },
+        {
+          "nom": "gemini15pro",
+          "description": "Commande associée au service gemini15pro. Fonction exacte à confirmer.",
+          "utilisation": ".gemini15pro [question ou message]"
+        },
+        {
+          "nom": "gemini15flash",
+          "description": "Commande associée au service gemini15flash. Fonction exacte à confirmer.",
+          "utilisation": ".gemini15flash [question ou message]"
+        },
+        {
+          "nom": "gemini20",
+          "description": "Commande associée au service gemini20. Fonction exacte à confirmer.",
+          "utilisation": ".gemini20 [question ou message]"
+        },
+        {
+          "nom": "gemini20flash",
+          "description": "Commande associée au service gemini20flash. Fonction exacte à confirmer.",
+          "utilisation": ".gemini20flash [question ou message]"
+        },
+        {
+          "nom": "gemini25",
+          "description": "Commande associée au service gemini25. Fonction exacte à confirmer.",
+          "utilisation": ".gemini25 [question ou message]"
+        },
+        {
+          "nom": "gemini25pro",
+          "description": "Commande associée au service gemini25pro. Fonction exacte à confirmer.",
+          "utilisation": ".gemini25pro [question ou message]"
+        },
+        {
+          "nom": "gemini25flash",
+          "description": "Commande associée au service gemini25flash. Fonction exacte à confirmer.",
+          "utilisation": ".gemini25flash [question ou message]"
+        },
+        {
+          "nom": "gemini3",
+          "description": "Commande associée au service gemini3. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3 [question ou message]"
+        },
+        {
+          "nom": "gemini3pro",
+          "description": "Commande associée au service gemini3pro. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3pro [question ou message]"
+        },
+        {
+          "nom": "gemini3flash",
+          "description": "Commande associée au service gemini3flash. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3flash [question ou message]"
+        },
+        {
+          "nom": "gemini3ultra",
+          "description": "Commande associée au service gemini3ultra. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3ultra [question ou message]"
+        },
+        {
+          "nom": "bard",
+          "description": "Commande associée au service bard. Fonction exacte à confirmer.",
+          "utilisation": ".bard [question ou message]"
+        },
+        {
+          "nom": "palm",
+          "description": "Commande associée au service palm. Fonction exacte à confirmer.",
+          "utilisation": ".palm [question ou message]"
+        },
+        {
+          "nom": "palm2",
+          "description": "Commande associée au service palm2. Fonction exacte à confirmer.",
+          "utilisation": ".palm2 [question ou message]"
+        },
+        {
+          "nom": "grok",
+          "description": "Commande associée au service grok. Fonction exacte à confirmer.",
+          "utilisation": ".grok [question ou message]"
+        },
+        {
+          "nom": "grok2",
+          "description": "Commande associée au service grok2. Fonction exacte à confirmer.",
+          "utilisation": ".grok2 [question ou message]"
+        },
+        {
+          "nom": "grok3",
+          "description": "Commande associée au service grok3. Fonction exacte à confirmer.",
+          "utilisation": ".grok3 [question ou message]"
+        },
+        {
+          "nom": "claude",
+          "description": "Commande associée au service claude. Fonction exacte à confirmer.",
+          "utilisation": ".claude [question ou message]"
+        },
+        {
+          "nom": "claude3",
+          "description": "Commande associée au service claude3. Fonction exacte à confirmer.",
+          "utilisation": ".claude3 [question ou message]"
+        },
+        {
+          "nom": "claude35",
+          "description": "Commande associée au service claude35. Fonction exacte à confirmer.",
+          "utilisation": ".claude35 [question ou message]"
+        },
+        {
+          "nom": "claudeopus",
+          "description": "Commande associée au service claudeopus. Fonction exacte à confirmer.",
+          "utilisation": ".claudeopus [question ou message]"
+        },
+        {
+          "nom": "claudesonnet",
+          "description": "Commande associée au service claudesonnet. Fonction exacte à confirmer.",
+          "utilisation": ".claudesonnet [question ou message]"
+        },
+        {
+          "nom": "qwen",
+          "description": "Commande associée au service qwen. Fonction exacte à confirmer.",
+          "utilisation": ".qwen [question ou message]"
+        },
+        {
+          "nom": "qwen2",
+          "description": "Commande associée au service qwen2. Fonction exacte à confirmer.",
+          "utilisation": ".qwen2 [question ou message]"
+        },
+        {
+          "nom": "qwen25",
+          "description": "Commande associée au service qwen25. Fonction exacte à confirmer.",
+          "utilisation": ".qwen25 [question ou message]"
+        },
+        {
+          "nom": "qwen3",
+          "description": "Commande associée au service qwen3. Fonction exacte à confirmer.",
+          "utilisation": ".qwen3 [question ou message]"
+        },
+        {
+          "nom": "llama2",
+          "description": "Commande associée au service llama2. Fonction exacte à confirmer.",
+          "utilisation": ".llama2 [question ou message]"
+        },
+        {
+          "nom": "llama3",
+          "description": "Commande associée au service llama3. Fonction exacte à confirmer.",
+          "utilisation": ".llama3 [question ou message]"
+        },
+        {
+          "nom": "llama4",
+          "description": "Commande associée au service llama4. Fonction exacte à confirmer.",
+          "utilisation": ".llama4 [question ou message]"
+        },
+        {
+          "nom": "mistral",
+          "description": "Commande associée au service mistral. Fonction exacte à confirmer.",
+          "utilisation": ".mistral [question ou message]"
+        },
+        {
+          "nom": "mixtral",
+          "description": "Commande associée au service mixtral. Fonction exacte à confirmer.",
+          "utilisation": ".mixtral [question ou message]"
+        },
+        {
+          "nom": "falcon",
+          "description": "Commande associée au service falcon. Fonction exacte à confirmer.",
+          "utilisation": ".falcon [question ou message]"
+        },
+        {
+          "nom": "bloom",
+          "description": "Commande associée au service bloom. Fonction exacte à confirmer.",
+          "utilisation": ".bloom [question ou message]"
+        },
+        {
+          "nom": "bloomz",
+          "description": "Commande associée au service bloomz. Fonction exacte à confirmer.",
+          "utilisation": ".bloomz [question ou message]"
+        },
+        {
+          "nom": "orca",
+          "description": "Commande associée au service orca. Fonction exacte à confirmer.",
+          "utilisation": ".orca [question ou message]"
+        },
+        {
+          "nom": "vicuna",
+          "description": "Commande associée au service vicuna. Fonction exacte à confirmer.",
+          "utilisation": ".vicuna [question ou message]"
+        },
+        {
+          "nom": "alpaca",
+          "description": "Commande associée au service alpaca. Fonction exacte à confirmer.",
+          "utilisation": ".alpaca [question ou message]"
+        },
+        {
+          "nom": "phi2",
+          "description": "Commande associée au service phi2. Fonction exacte à confirmer.",
+          "utilisation": ".phi2 [question ou message]"
+        },
+        {
+          "nom": "phi3",
+          "description": "Commande associée au service phi3. Fonction exacte à confirmer.",
+          "utilisation": ".phi3 [question ou message]"
+        },
+        {
+          "nom": "phi4",
+          "description": "Commande associée au service phi4. Fonction exacte à confirmer.",
+          "utilisation": ".phi4 [question ou message]"
+        },
+        {
+          "nom": "wizard",
+          "description": "Commande associée au service wizard. Fonction exacte à confirmer.",
+          "utilisation": ".wizard [question ou message]"
+        },
+        {
+          "nom": "codet5",
+          "description": "Commande associée au service codet5. Fonction exacte à confirmer.",
+          "utilisation": ".codet5 [question ou message]"
+        },
+        {
+          "nom": "codex",
+          "description": "Commande associée au service codex. Fonction exacte à confirmer.",
+          "utilisation": ".codex [question ou message]"
+        },
+        {
+          "nom": "starcoder",
+          "description": "Commande associée au service starcoder. Fonction exacte à confirmer.",
+          "utilisation": ".starcoder [question ou message]"
+        },
+        {
+          "nom": "codegen",
+          "description": "Commande associée au service codegen. Fonction exacte à confirmer.",
+          "utilisation": ".codegen [question ou message]"
+        },
+        {
+          "nom": "kimi",
+          "description": "Commande associée au service kimi. Fonction exacte à confirmer.",
+          "utilisation": ".kimi [question ou message]"
+        },
+        {
+          "nom": "perplexity",
+          "description": "Commande associée au service perplexity. Fonction exacte à confirmer.",
+          "utilisation": ".perplexity [question ou message]"
+        },
+        {
+          "nom": "yi",
+          "description": "Commande associée au service yi. Fonction exacte à confirmer.",
+          "utilisation": ".yi [question ou message]"
+        },
+        {
+          "nom": "yi34b",
+          "description": "Commande associée au service yi34b. Fonction exacte à confirmer.",
+          "utilisation": ".yi34b [question ou message]"
+        },
+        {
+          "nom": "command",
+          "description": "Commande associée au service command. Fonction exacte à confirmer.",
+          "utilisation": ".command [question ou message]"
+        },
+        {
+          "nom": "commandr",
+          "description": "Commande associée au service commandr. Fonction exacte à confirmer.",
+          "utilisation": ".commandr [question ou message]"
+        },
+        {
+          "nom": "jurassic",
+          "description": "Commande associée au service jurassic. Fonction exacte à confirmer.",
+          "utilisation": ".jurassic [question ou message]"
+        },
+        {
+          "nom": "ai21",
+          "description": "Commande associée au service ai21. Fonction exacte à confirmer.",
+          "utilisation": ".ai21 [question ou message]"
+        },
+        {
+          "nom": "solar",
+          "description": "Commande associée au service solar. Fonction exacte à confirmer.",
+          "utilisation": ".solar [question ou message]"
+        },
+        {
+          "nom": "lumin",
+          "description": "Commande associée au service lumin. Fonction exacte à confirmer.",
+          "utilisation": ".lumin [question ou message]"
+        },
+        {
+          "nom": "redpajama",
+          "description": "Commande associée au service redpajama. Fonction exacte à confirmer.",
+          "utilisation": ".redpajama [question ou message]"
+        },
+        {
+          "nom": "dolly",
+          "description": "Commande associée au service dolly. Fonction exacte à confirmer.",
+          "utilisation": ".dolly [question ou message]"
+        },
+        {
+          "nom": "hugging",
+          "description": "Commande associée au service hugging. Fonction exacte à confirmer.",
+          "utilisation": ".hugging [question ou message]"
+        },
+        {
+          "nom": "openassist",
+          "description": "Commande associée au service openassist. Fonction exacte à confirmer.",
+          "utilisation": ".openassist [question ou message]"
+        },
+        {
+          "nom": "gptneo",
+          "description": "Commande associée au service gptneo. Fonction exacte à confirmer.",
+          "utilisation": ".gptneo [question ou message]"
+        },
+        {
+          "nom": "gptj",
+          "description": "Commande associée au service gptj. Fonction exacte à confirmer.",
+          "utilisation": ".gptj [question ou message]"
+        },
+        {
+          "nom": "flant5",
+          "description": "Commande associée au service flant5. Fonction exacte à confirmer.",
+          "utilisation": ".flant5 [question ou message]"
+        },
+        {
+          "nom": "starlin",
+          "description": "Commande associée au service starlin. Fonction exacte à confirmer.",
+          "utilisation": ".starlin [question ou message]"
+        },
+        {
+          "nom": "talkai",
+          "description": "Commande associée au service talkai. Fonction exacte à confirmer.",
+          "utilisation": ".talkai [question ou message]"
+        },
+        {
+          "nom": "brain",
+          "description": "Commande associée au service brain. Fonction exacte à confirmer.",
+          "utilisation": ".brain [question ou message]"
+        },
+        {
+          "nom": "elite",
+          "description": "Commande associée au service elite. Fonction exacte à confirmer.",
+          "utilisation": ".elite [question ou message]"
+        },
+        {
+          "nom": "elitegpt",
+          "description": "Commande associée au service elitegpt. Fonction exacte à confirmer.",
+          "utilisation": ".elitegpt [question ou message]"
+        },
+        {
+          "nom": "assistant",
+          "description": "Commande associée au service assistant. Fonction exacte à confirmer.",
+          "utilisation": ".assistant [question ou message]"
+        },
+        {
+          "nom": "smart",
+          "description": "Commande associée au service smart. Fonction exacte à confirmer.",
+          "utilisation": ".smart [question ou message]"
+        },
+        {
+          "nom": "genius",
+          "description": "Commande associée au service genius. Fonction exacte à confirmer.",
+          "utilisation": ".genius [question ou message]"
+        },
+        {
+          "nom": "proai",
+          "description": "Commande associée au service proai. Fonction exacte à confirmer.",
+          "utilisation": ".proai [question ou message]"
+        },
+        {
+          "nom": "ultra",
+          "description": "Commande associée au service ultra. Fonction exacte à confirmer.",
+          "utilisation": ".ultra [question ou message]"
+        },
+        {
+          "nom": "maxai",
+          "description": "Commande associée au service maxai. Fonction exacte à confirmer.",
+          "utilisation": ".maxai [question ou message]"
+        },
+        {
+          "nom": "nova",
+          "description": "Commande associée au service nova. Fonction exacte à confirmer.",
+          "utilisation": ".nova [question ou message]"
+        },
+        {
+          "nom": "zenith",
+          "description": "Commande associée au service zenith. Fonction exacte à confirmer.",
+          "utilisation": ".zenith [question ou message]"
+        },
+        {
+          "nom": "apex",
+          "description": "Commande associée au service apex. Fonction exacte à confirmer.",
+          "utilisation": ".apex [question ou message]"
+        },
+        {
+          "nom": "vertex",
+          "description": "Commande associée au service vertex. Fonction exacte à confirmer.",
+          "utilisation": ".vertex [question ou message]"
+        },
+        {
+          "nom": "pulse",
+          "description": "Commande associée au service pulse. Fonction exacte à confirmer.",
+          "utilisation": ".pulse [question ou message]"
+        },
+        {
+          "nom": "quantum",
+          "description": "Commande associée au service quantum. Fonction exacte à confirmer.",
+          "utilisation": ".quantum [question ou message]"
+        },
+        {
+          "nom": "neo",
+          "description": "Commande associée au service neo. Fonction exacte à confirmer.",
+          "utilisation": ".neo [question ou message]"
+        },
+        {
+          "nom": "omega",
+          "description": "Commande associée au service omega. Fonction exacte à confirmer.",
+          "utilisation": ".omega [question ou message]"
+        },
+        {
+          "nom": "mathgpt",
+          "description": "Commande associée au service mathgpt. Fonction exacte à confirmer.",
+          "utilisation": ".mathgpt [question ou message]"
+        },
+        {
+          "nom": "grammar",
+          "description": "Commande associée au service grammar. Fonction exacte à confirmer.",
+          "utilisation": ".grammar [question ou message]"
+        }
+      ]
+    },
+    {
+      "nom": "GROUP",
+      "commandes": [
+        {
+          "nom": "delgcstatus",
+          "description": "Supprimer le statut du groupe.",
+          "utilisation": ".delgcstatus"
+        },
+        {
+          "nom": "delete",
+          "description": "Supprimer un message du groupe.",
+          "utilisation": ".delete (répondre au message)"
+        },
+        {
+          "nom": "kick",
+          "description": "Retirer un membre du groupe.",
+          "utilisation": ".kick @membre"
+        },
+        {
+          "nom": "promote",
+          "description": "Promouvoir un membre administrateur.",
+          "utilisation": ".promote @membre"
+        },
+        {
+          "nom": "demote",
+          "description": "Retirer les droits administrateur.",
+          "utilisation": ".demote @membre"
+        },
+        {
+          "nom": "end",
+          "description": "Terminer une action ou opération du groupe.",
+          "utilisation": ".end"
+        },
+        {
+          "nom": "gcpp",
+          "description": "Afficher ou modifier la photo du groupe.",
+          "utilisation": ".gcpp"
+        },
+        {
+          "nom": "everyone",
+          "description": "Mentionner tous les membres du groupe.",
+          "utilisation": ".everyone"
+        },
+        {
+          "nom": "unmute",
+          "description": "Autoriser à nouveau les messages.",
+          "utilisation": ".unmute"
+        },
+        {
+          "nom": "mute",
+          "description": "Restreindre les messages du groupe.",
+          "utilisation": ".mute"
+        },
+        {
+          "nom": "tagall",
+          "description": "Mentionner tous les membres.",
+          "utilisation": ".tagall"
+        },
+        {
+          "nom": "ginfo",
+          "description": "Afficher les informations du groupe.",
+          "utilisation": ".ginfo"
+        },
+        {
+          "nom": "poll",
+          "description": "Créer un sondage dans le groupe.",
+          "utilisation": ".poll [question]"
+        },
+        {
+          "nom": "revoke",
+          "description": "Réinitialiser le lien d’invitation.",
+          "utilisation": ".revoke"
+        },
+        {
+          "nom": "link",
+          "description": "Afficher le lien d’invitation du groupe.",
+          "utilisation": ".link"
+        },
+        {
+          "nom": "out",
+          "description": "Quitter le groupe.",
+          "utilisation": ".out"
+        },
+        {
+          "nom": "newgc",
+          "description": "Créer un nouveau groupe.",
+          "utilisation": ".newgc [nom]"
+        },
+        {
+          "nom": "updategdesc",
+          "description": "Modifier la description du groupe.",
+          "utilisation": ".updategdesc [texte]"
+        },
+        {
+          "nom": "updategname",
+          "description": "Modifier le nom du groupe.",
+          "utilisation": ".updategname [nom]"
+        },
+        {
+          "nom": "tag",
+          "description": "Mentionner un membre du groupe.",
+          "utilisation": ".tag @membre"
+        },
+        {
+          "nom": "acceptall",
+          "description": "Accepter toutes les demandes d’adhésion.",
+          "utilisation": ".acceptall"
+        },
+        {
+          "nom": "rejectall",
+          "description": "Refuser toutes les demandes d’adhésion.",
+          "utilisation": ".rejectall"
+        },
+        {
+          "nom": "requests",
+          "description": "Afficher les demandes pour rejoindre le groupe.",
+          "utilisation": ".requests"
+        },
+        {
+          "nom": "accept",
+          "description": "Accepter une demande d’adhésion.",
+          "utilisation": ".accept [numéro]"
+        },
+        {
+          "nom": "reject",
+          "description": "Refuser une demande d’adhésion.",
+          "utilisation": ".reject [numéro]"
+        },
+        {
+          "nom": "join",
+          "description": "Rejoindre un groupe avec un lien.",
+          "utilisation": ".join [lien]"
+        },
+        {
+          "nom": "invite",
+          "description": "Inviter un membre dans le groupe.",
+          "utilisation": ".invite [numéro]"
+        },
+        {
+          "nom": "gcstatus2",
+          "description": "Fonction liée au statut du groupe (détail à confirmer).",
+          "utilisation": ".gcstatus2"
+        },
+        {
+          "nom": "gcstatus",
+          "description": "Afficher ou gérer le statut du groupe (détail à confirmer).",
+          "utilisation": ".gcstatus"
+        },
+        {
+          "nom": "chreact",
+          "description": "Fonction de réaction liée au groupe (détail à confirmer).",
+          "utilisation": ".chreact"
+        },
+        {
+          "nom": "chreact2",
+          "description": "Deuxième fonction de réaction (détail à confirmer).",
+          "utilisation": ".chreact2"
+        },
+        {
+          "nom": "vote",
+          "description": "Lancer ou gérer un vote.",
+          "utilisation": ".vote [choix]"
+        },
+        {
+          "nom": "vote2",
+          "description": "Deuxième commande de vote.",
+          "utilisation": ".vote2 [choix]"
+        },
+        {
+          "nom": "antigcstatus",
+          "description": "Activer ou gérer la protection contre les statuts de groupe.",
+          "utilisation": ".antigcstatus"
+        },
+        {
+          "nom": "antigroupstatus",
+          "description": "Activer ou gérer la protection contre les statuts de groupe.",
+          "utilisation": ".antigroupstatus"
+        }
+      ]
+    },
+    {
+      "nom": "CHANNEL",
+      "commandes": [
+        {
+          "nom": "chinsta",
+          "description": "Partager du contenu Instagram sur une chaîne (fonction exacte à confirmer).",
+          "utilisation": ".chinsta [lien]"
+        },
+        {
+          "nom": "chsong",
+          "description": "Partager une chanson sur une chaîne.",
+          "utilisation": ".chsong [nom ou lien]"
+        },
+        {
+          "nom": "chplay",
+          "description": "Partager un média ou contenu sur une chaîne.",
+          "utilisation": ".chplay [lien]"
+        },
+        {
+          "nom": "chvideo",
+          "description": "Partager une vidéo sur une chaîne.",
+          "utilisation": ".chvideo [lien]"
+        },
+        {
+          "nom": "chtiktok",
+          "description": "Partager du contenu TikTok sur une chaîne.",
+          "utilisation": ".chtiktok [lien]"
+        },
+        {
+          "nom": "chfacebook",
+          "description": "Partager du contenu Facebook sur une chaîne.",
+          "utilisation": ".chfacebook [lien]"
+        }
+      ]
+    },
+    {
+      "nom": "AI",
+      "commandes": [
+        {
+          "nom": "ai",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".ai"
+        },
+        {
+          "nom": "bot",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".bot"
+        },
+        {
+          "nom": "gpt",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt"
+        },
+        {
+          "nom": "gpt2",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt2"
+        },
+        {
+          "nom": "gpt3",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt3"
+        },
+        {
+          "nom": "gpt35turbo",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt35turbo"
+        },
+        {
+          "nom": "gpt4",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4"
+        },
+        {
+          "nom": "gpt4turbo",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4turbo"
+        },
+        {
+          "nom": "gpt4o",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4o"
+        },
+        {
+          "nom": "gpt4omini",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4omini"
+        },
+        {
+          "nom": "gpt4vision",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4vision"
+        },
+        {
+          "nom": "gpt4all",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4all"
+        },
+        {
+          "nom": "gpt5",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt5"
+        },
+        {
+          "nom": "gpt5mini",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gpt5mini"
+        },
+        {
+          "nom": "chatgpt",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt"
+        },
+        {
+          "nom": "chatgpt35",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt35"
+        },
+        {
+          "nom": "chatgpt4",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt4"
+        },
+        {
+          "nom": "chatgpt4o",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt4o"
+        },
+        {
+          "nom": "chatgpt4turbo",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt4turbo"
+        },
+        {
+          "nom": "chatgptplus",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".chatgptplus"
+        },
+        {
+          "nom": "chatgptelite",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".chatgptelite"
+        },
+        {
+          "nom": "o1",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".o1"
+        },
+        {
+          "nom": "o1mini",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".o1mini"
+        },
+        {
+          "nom": "o1preview",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".o1preview"
+        },
+        {
+          "nom": "o3",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".o3"
+        },
+        {
+          "nom": "o3mini",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".o3mini"
+        },
+        {
+          "nom": "o4",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".o4"
+        },
+        {
+          "nom": "o4mini",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".o4mini"
+        },
+        {
+          "nom": "o5",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".o5"
+        },
+        {
+          "nom": "o5mini",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".o5mini"
+        },
+        {
+          "nom": "copilot",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".copilot"
+        },
+        {
+          "nom": "mscopilot",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".mscopilot"
+        },
+        {
+          "nom": "elitecopilot",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".elitecopilot"
+        },
+        {
+          "nom": "deepseek",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseek"
+        },
+        {
+          "nom": "deepseekv2",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekv2"
+        },
+        {
+          "nom": "deepseekv3",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekv3"
+        },
+        {
+          "nom": "deepseekv4",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekv4"
+        },
+        {
+          "nom": "deepseekr1",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekr1"
+        },
+        {
+          "nom": "deepseekr2",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekr2"
+        },
+        {
+          "nom": "deepseekcoder",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekcoder"
+        },
+        {
+          "nom": "deepseekcoder2",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekcoder2"
+        },
+        {
+          "nom": "deepseekmath",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekmath"
+        },
+        {
+          "nom": "deepseekllm",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekllm"
+        },
+        {
+          "nom": "deepseekvl",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekvl"
+        },
+        {
+          "nom": "deepseekchat",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekchat"
+        },
+        {
+          "nom": "gemini",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini"
+        },
+        {
+          "nom": "geminipro",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".geminipro"
+        },
+        {
+          "nom": "geminiultra",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".geminiultra"
+        },
+        {
+          "nom": "gemininano",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemininano"
+        },
+        {
+          "nom": "gemini15",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini15"
+        },
+        {
+          "nom": "gemini15pro",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini15pro"
+        },
+        {
+          "nom": "gemini15flash",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini15flash"
+        },
+        {
+          "nom": "gemini20",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini20"
+        },
+        {
+          "nom": "gemini20flash",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini20flash"
+        },
+        {
+          "nom": "gemini25",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini25"
+        },
+        {
+          "nom": "gemini25pro",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini25pro"
+        },
+        {
+          "nom": "gemini25flash",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini25flash"
+        },
+        {
+          "nom": "gemini3",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3"
+        },
+        {
+          "nom": "gemini3pro",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3pro"
+        },
+        {
+          "nom": "gemini3flash",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3flash"
+        },
+        {
+          "nom": "gemini3ultra",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3ultra"
+        },
+        {
+          "nom": "bard",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".bard"
+        },
+        {
+          "nom": "palm",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".palm"
+        },
+        {
+          "nom": "palm2",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".palm2"
+        },
+        {
+          "nom": "grok",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grok"
+        },
+        {
+          "nom": "grok1",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grok1"
+        },
+        {
+          "nom": "grok15",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grok15"
+        },
+        {
+          "nom": "grok2",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grok2"
+        },
+        {
+          "nom": "grok2mini",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grok2mini"
+        },
+        {
+          "nom": "grok3",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grok3"
+        },
+        {
+          "nom": "grok3mini",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grok3mini"
+        },
+        {
+          "nom": "grok4",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grok4"
+        },
+        {
+          "nom": "grok4mini",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grok4mini"
+        },
+        {
+          "nom": "grokbeta",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grokbeta"
+        },
+        {
+          "nom": "grokvision",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grokvision"
+        },
+        {
+          "nom": "claude",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude"
+        },
+        {
+          "nom": "claude1",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude1"
+        },
+        {
+          "nom": "claude2",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude2"
+        },
+        {
+          "nom": "claudeinstant",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claudeinstant"
+        },
+        {
+          "nom": "claude3",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude3"
+        },
+        {
+          "nom": "claude3opus",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude3opus"
+        },
+        {
+          "nom": "claude3sonnet",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude3sonnet"
+        },
+        {
+          "nom": "claude3haiku",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude3haiku"
+        },
+        {
+          "nom": "claude35",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude35"
+        },
+        {
+          "nom": "claude35sonnet",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude35sonnet"
+        },
+        {
+          "nom": "claude35haiku",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude35haiku"
+        },
+        {
+          "nom": "claude37",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude37"
+        },
+        {
+          "nom": "claude37sonnet",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude37sonnet"
+        },
+        {
+          "nom": "claude4",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude4"
+        },
+        {
+          "nom": "claude4opus",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude4opus"
+        },
+        {
+          "nom": "claude4sonnet",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claude4sonnet"
+        },
+        {
+          "nom": "claudeopus",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claudeopus"
+        },
+        {
+          "nom": "claudesonnet",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claudesonnet"
+        },
+        {
+          "nom": "claudehaiku",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".claudehaiku"
+        },
+        {
+          "nom": "qwen",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".qwen"
+        },
+        {
+          "nom": "qwen15",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".qwen15"
+        },
+        {
+          "nom": "qwen2",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".qwen2"
+        },
+        {
+          "nom": "qwen25",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".qwen25"
+        },
+        {
+          "nom": "qwen3",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".qwen3"
+        },
+        {
+          "nom": "qwencoder",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".qwencoder"
+        },
+        {
+          "nom": "qwenmath",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".qwenmath"
+        },
+        {
+          "nom": "qwenvl",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".qwenvl"
+        },
+        {
+          "nom": "qwenmax",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".qwenmax"
+        },
+        {
+          "nom": "qwenplus",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".qwenplus"
+        },
+        {
+          "nom": "qwenturbo",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".qwenturbo"
+        },
+        {
+          "nom": "llama2",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".llama2"
+        },
+        {
+          "nom": "llama3",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".llama3"
+        },
+        {
+          "nom": "llama4",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".llama4"
+        },
+        {
+          "nom": "mistral",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".mistral"
+        },
+        {
+          "nom": "mixtral",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".mixtral"
+        },
+        {
+          "nom": "falcon",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".falcon"
+        },
+        {
+          "nom": "bloom",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".bloom"
+        },
+        {
+          "nom": "bloomz",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".bloomz"
+        },
+        {
+          "nom": "orca",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".orca"
+        },
+        {
+          "nom": "vicuna",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".vicuna"
+        },
+        {
+          "nom": "alpaca",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".alpaca"
+        },
+        {
+          "nom": "phi2",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".phi2"
+        },
+        {
+          "nom": "phi3",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".phi3"
+        },
+        {
+          "nom": "phi4",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".phi4"
+        },
+        {
+          "nom": "wizard",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".wizard"
+        },
+        {
+          "nom": "codet5",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".codet5"
+        },
+        {
+          "nom": "codex",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".codex"
+        },
+        {
+          "nom": "starcoder",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".starcoder"
+        },
+        {
+          "nom": "codegen",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".codegen"
+        },
+        {
+          "nom": "kimi",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".kimi"
+        },
+        {
+          "nom": "perplexity",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".perplexity"
+        },
+        {
+          "nom": "yi",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".yi"
+        },
+        {
+          "nom": "yi34b",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".yi34b"
+        },
+        {
+          "nom": "command",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".command"
+        },
+        {
+          "nom": "commandr",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".commandr"
+        },
+        {
+          "nom": "jurassic",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".jurassic"
+        },
+        {
+          "nom": "ai21",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".ai21"
+        },
+        {
+          "nom": "solar",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".solar"
+        },
+        {
+          "nom": "lumin",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".lumin"
+        },
+        {
+          "nom": "redpajama",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".redpajama"
+        },
+        {
+          "nom": "dolly",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".dolly"
+        },
+        {
+          "nom": "hugging",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".hugging"
+        },
+        {
+          "nom": "openassist",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".openassist"
+        },
+        {
+          "nom": "gptneo",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gptneo"
+        },
+        {
+          "nom": "gptj",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".gptj"
+        },
+        {
+          "nom": "flant5",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".flant5"
+        },
+        {
+          "nom": "starlin",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".starlin"
+        },
+        {
+          "nom": "talkai",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".talkai"
+        },
+        {
+          "nom": "brain",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".brain"
+        },
+        {
+          "nom": "elite",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".elite"
+        },
+        {
+          "nom": "elitegpt",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".elitegpt"
+        },
+        {
+          "nom": "assistant",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".assistant"
+        },
+        {
+          "nom": "smart",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".smart"
+        },
+        {
+          "nom": "genius",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".genius"
+        },
+        {
+          "nom": "proai",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".proai"
+        },
+        {
+          "nom": "ultra",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".ultra"
+        },
+        {
+          "nom": "maxai",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".maxai"
+        },
+        {
+          "nom": "nova",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".nova"
+        },
+        {
+          "nom": "zenith",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".zenith"
+        },
+        {
+          "nom": "apex",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".apex"
+        },
+        {
+          "nom": "vertex",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".vertex"
+        },
+        {
+          "nom": "pulse",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".pulse"
+        },
+        {
+          "nom": "quantum",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".quantum"
+        },
+        {
+          "nom": "neo",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".neo"
+        },
+        {
+          "nom": "omega",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".omega"
+        },
+        {
+          "nom": "mathgpt",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".mathgpt"
+        },
+        {
+          "nom": "grammar",
+          "description": "Commande de la catégorie AI. Fonction exacte à confirmer.",
+          "utilisation": ".grammar"
+        }
+      ]
+    },
+    {
+      "nom": "ANIME",
+      "commandes": [
+        {
+          "nom": "garl",
+          "description": "Commande de la catégorie ANIME. Fonction exacte à confirmer.",
+          "utilisation": ".garl"
+        },
+        {
+          "nom": "waifu",
+          "description": "Commande de la catégorie ANIME. Fonction exacte à confirmer.",
+          "utilisation": ".waifu"
+        },
+        {
+          "nom": "neko",
+          "description": "Commande de la catégorie ANIME. Fonction exacte à confirmer.",
+          "utilisation": ".neko"
+        },
+        {
+          "nom": "megumin",
+          "description": "Commande de la catégorie ANIME. Fonction exacte à confirmer.",
+          "utilisation": ".megumin"
+        },
+        {
+          "nom": "maid",
+          "description": "Commande de la catégorie ANIME. Fonction exacte à confirmer.",
+          "utilisation": ".maid"
+        },
+        {
+          "nom": "awoo",
+          "description": "Commande de la catégorie ANIME. Fonction exacte à confirmer.",
+          "utilisation": ".awoo"
+        }
+      ]
+    },
+    {
+      "nom": "AUDIO",
+      "commandes": [
+        {
+          "nom": "bass",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".bass"
+        },
+        {
+          "nom": "deep",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".deep"
+        },
+        {
+          "nom": "smooth",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".smooth"
+        },
+        {
+          "nom": "fat",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".fat"
+        },
+        {
+          "nom": "tupai",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".tupai"
+        },
+        {
+          "nom": "blown",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".blown"
+        },
+        {
+          "nom": "radio",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".radio"
+        },
+        {
+          "nom": "robot",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".robot"
+        },
+        {
+          "nom": "chipmunk",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".chipmunk"
+        },
+        {
+          "nom": "nightcore",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".nightcore"
+        },
+        {
+          "nom": "earrape",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".earrape"
+        },
+        {
+          "nom": "reverse",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".reverse"
+        },
+        {
+          "nom": "slow",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".slow"
+        },
+        {
+          "nom": "fast",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".fast"
+        },
+        {
+          "nom": "baby",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".baby"
+        },
+        {
+          "nom": "demon",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".demon"
+        },
+        {
+          "nom": "tomp3",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".tomp3"
+        },
+        {
+          "nom": "toptt",
+          "description": "Commande de la catégorie AUDIO. Fonction exacte à confirmer.",
+          "utilisation": ".toptt"
+        }
+      ]
+    },
+    {
+      "nom": "DOWNLOAD",
+      "commandes": [
+        {
+          "nom": "ig",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".ig"
+        },
+        {
+          "nom": "insta",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".insta"
+        },
+        {
+          "nom": "instagram",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".instagram"
+        },
+        {
+          "nom": "igdl",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".igdl"
+        },
+        {
+          "nom": "igmp3",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".igmp3"
+        },
+        {
+          "nom": "tiktok",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".tiktok"
+        },
+        {
+          "nom": "tt",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".tt"
+        },
+        {
+          "nom": "ttdl",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".ttdl"
+        },
+        {
+          "nom": "ttmp3",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".ttmp3"
+        },
+        {
+          "nom": "facebook",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".facebook"
+        },
+        {
+          "nom": "fb",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".fb"
+        },
+        {
+          "nom": "fbdl",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".fbdl"
+        },
+        {
+          "nom": "fbmp3",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".fbmp3"
+        },
+        {
+          "nom": "pindl",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".pindl"
+        },
+        {
+          "nom": "megadl",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".megadl"
+        },
+        {
+          "nom": "apk",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".apk"
+        },
+        {
+          "nom": "dl",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".dl"
+        },
+        {
+          "nom": "download",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".download"
+        },
+        {
+          "nom": "dlnpm",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".dlnpm"
+        },
+        {
+          "nom": "tiktoksearch",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".tiktoksearch"
+        },
+        {
+          "nom": "save",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".save"
+        },
+        {
+          "nom": "tsticker",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".tsticker"
+        },
+        {
+          "nom": "surah",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".surah"
+        },
+        {
+          "nom": "tts",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".tts"
+        },
+        {
+          "nom": "gitclone",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".gitclone"
+        },
+        {
+          "nom": "play",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".play"
+        },
+        {
+          "nom": "song",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".song"
+        },
+        {
+          "nom": "ytmp3",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".ytmp3"
+        },
+        {
+          "nom": "ytmp4",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".ytmp4"
+        },
+        {
+          "nom": "ytdl",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".ytdl"
+        },
+        {
+          "nom": "yts",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".yts"
+        },
+        {
+          "nom": "video",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".video"
+        },
+        {
+          "nom": "video2",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".video2"
+        },
+        {
+          "nom": "movie",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".movie"
+        },
+        {
+          "nom": "movie2",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".movie2"
+        },
+        {
+          "nom": "cartoon",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".cartoon"
+        },
+        {
+          "nom": "cartoon2",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".cartoon2"
+        },
+        {
+          "nom": "drama",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".drama"
+        },
+        {
+          "nom": "drama2",
+          "description": "Commande de la catégorie DOWNLOAD. Fonction exacte à confirmer.",
+          "utilisation": ".drama2"
+        }
+      ]
+    },
+    {
+      "nom": "FUN",
+      "commandes": [
+        {
+          "nom": "muth",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".muth"
+        },
+        {
+          "nom": "emix",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".emix"
+        },
+        {
+          "nom": "compatibility",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".compatibility"
+        },
+        {
+          "nom": "aura",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".aura"
+        },
+        {
+          "nom": "roast",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".roast"
+        },
+        {
+          "nom": "8ball",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".8ball"
+        },
+        {
+          "nom": "compliment",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".compliment"
+        },
+        {
+          "nom": "lovetest",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".lovetest"
+        },
+        {
+          "nom": "emoji",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".emoji"
+        },
+        {
+          "nom": "ship",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".ship"
+        },
+        {
+          "nom": "dad",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".dad"
+        },
+        {
+          "nom": "mom",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".mom"
+        },
+        {
+          "nom": "son",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".son"
+        },
+        {
+          "nom": "daughter",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".daughter"
+        },
+        {
+          "nom": "boyfriend",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boyfriend"
+        },
+        {
+          "nom": "girlfriend",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girlfriend"
+        },
+        {
+          "nom": "twin",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".twin"
+        },
+        {
+          "nom": "partner",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".partner"
+        },
+        {
+          "nom": "bodyguard",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".bodyguard"
+        },
+        {
+          "nom": "boss",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boss"
+        },
+        {
+          "nom": "employee",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".employee"
+        },
+        {
+          "nom": "pet",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".pet"
+        },
+        {
+          "nom": "servant",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".servant"
+        },
+        {
+          "nom": "idol",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".idol"
+        },
+        {
+          "nom": "fan",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".fan"
+        },
+        {
+          "nom": "ghost",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".ghost"
+        },
+        {
+          "nom": "angel",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".angel"
+        },
+        {
+          "nom": "devil",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".devil"
+        },
+        {
+          "nom": "king",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".king"
+        },
+        {
+          "nom": "queen",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".queen"
+        },
+        {
+          "nom": "slave",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".slave"
+        },
+        {
+          "nom": "master",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".master"
+        },
+        {
+          "nom": "genius",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".genius"
+        },
+        {
+          "nom": "fool",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".fool"
+        },
+        {
+          "nom": "rich",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".rich"
+        },
+        {
+          "nom": "poor",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".poor"
+        },
+        {
+          "nom": "bhai",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".bhai"
+        },
+        {
+          "nom": "bahan",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".bahan"
+        },
+        {
+          "nom": "wife",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".wife"
+        },
+        {
+          "nom": "husband",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".husband"
+        },
+        {
+          "nom": "chacha",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".chacha"
+        },
+        {
+          "nom": "chachi",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".chachi"
+        },
+        {
+          "nom": "nana",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".nana"
+        },
+        {
+          "nom": "nani",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".nani"
+        },
+        {
+          "nom": "mama",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".mama"
+        },
+        {
+          "nom": "mami",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".mami"
+        },
+        {
+          "nom": "bestfriend",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".bestfriend"
+        },
+        {
+          "nom": "enemy",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".enemy"
+        },
+        {
+          "nom": "crush",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".crush"
+        },
+        {
+          "nom": "teacher",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".teacher"
+        },
+        {
+          "nom": "student",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".student"
+        },
+        {
+          "nom": "rival",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".rival"
+        },
+        {
+          "nom": "runmureed",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".runmureed"
+        },
+        {
+          "nom": "flirt",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".flirt"
+        },
+        {
+          "nom": "quote",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".quote"
+        },
+        {
+          "nom": "cosplay",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".cosplay"
+        },
+        {
+          "nom": "joke",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".joke"
+        },
+        {
+          "nom": "bacha",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".bacha"
+        },
+        {
+          "nom": "bachi",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".bachi"
+        },
+        {
+          "nom": "technologia",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".technologia"
+        },
+        {
+          "nom": "taroun",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".taroun"
+        },
+        {
+          "nom": "cake",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".cake"
+        },
+        {
+          "nom": "pickup",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".pickup"
+        },
+        {
+          "nom": "sigma",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".sigma"
+        },
+        {
+          "nom": "rizz",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".rizz"
+        },
+        {
+          "nom": "simp",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".simp"
+        },
+        {
+          "nom": "vibe",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".vibe"
+        },
+        {
+          "nom": "rate",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".rate"
+        },
+        {
+          "nom": "shipname",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".shipname"
+        },
+        {
+          "nom": "dice",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".dice"
+        },
+        {
+          "nom": "coin",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".coin"
+        },
+        {
+          "nom": "fact",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".fact"
+        },
+        {
+          "nom": "chad",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".chad"
+        },
+        {
+          "nom": "npc",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".npc"
+        },
+        {
+          "nom": "maincharacter",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".maincharacter"
+        },
+        {
+          "nom": "delulu",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".delulu"
+        },
+        {
+          "nom": "redflag",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".redflag"
+        },
+        {
+          "nom": "greenflag",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".greenflag"
+        },
+        {
+          "nom": "truth",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".truth"
+        },
+        {
+          "nom": "dare",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".dare"
+        },
+        {
+          "nom": "wyr",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".wyr"
+        },
+        {
+          "nom": "horoscope",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".horoscope"
+        },
+        {
+          "nom": "lurk",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".lurk"
+        },
+        {
+          "nom": "marige",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".marige"
+        },
+        {
+          "nom": "shoot",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".shoot"
+        },
+        {
+          "nom": "sleep",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".sleep"
+        },
+        {
+          "nom": "clap",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".clap"
+        },
+        {
+          "nom": "shrug",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".shrug"
+        },
+        {
+          "nom": "stare",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".stare"
+        },
+        {
+          "nom": "wave",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".wave"
+        },
+        {
+          "nom": "poke",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".poke"
+        },
+        {
+          "nom": "confused",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".confused"
+        },
+        {
+          "nom": "smile",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".smile"
+        },
+        {
+          "nom": "peck",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".peck"
+        },
+        {
+          "nom": "wink",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".wink"
+        },
+        {
+          "nom": "sip",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".sip"
+        },
+        {
+          "nom": "blush",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".blush"
+        },
+        {
+          "nom": "smug",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".smug"
+        },
+        {
+          "nom": "tickle",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".tickle"
+        },
+        {
+          "nom": "yeet",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".yeet"
+        },
+        {
+          "nom": "think",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".think"
+        },
+        {
+          "nom": "highfive",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".highfive"
+        },
+        {
+          "nom": "feed",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".feed"
+        },
+        {
+          "nom": "bite",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".bite"
+        },
+        {
+          "nom": "teehee",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".teehee"
+        },
+        {
+          "nom": "shocked",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".shocked"
+        },
+        {
+          "nom": "bleh",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".bleh"
+        },
+        {
+          "nom": "bored",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".bored"
+        },
+        {
+          "nom": "nom",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".nom"
+        },
+        {
+          "nom": "nya",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".nya"
+        },
+        {
+          "nom": "yawn",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".yawn"
+        },
+        {
+          "nom": "facepalm",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".facepalm"
+        },
+        {
+          "nom": "cuddle",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".cuddle"
+        },
+        {
+          "nom": "kick",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".kick"
+        },
+        {
+          "nom": "happy",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".happy"
+        },
+        {
+          "nom": "carry",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".carry"
+        },
+        {
+          "nom": "hug",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".hug"
+        },
+        {
+          "nom": "kabedon",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".kabedon"
+        },
+        {
+          "nom": "baka",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".baka"
+        },
+        {
+          "nom": "bonk",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".bonk"
+        },
+        {
+          "nom": "pat",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".pat"
+        },
+        {
+          "nom": "angry",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".angry"
+        },
+        {
+          "nom": "spin",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".spin"
+        },
+        {
+          "nom": "shake",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".shake"
+        },
+        {
+          "nom": "run",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".run"
+        },
+        {
+          "nom": "nod",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".nod"
+        },
+        {
+          "nom": "nope",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".nope"
+        },
+        {
+          "nom": "kiss",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".kiss"
+        },
+        {
+          "nom": "dance",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".dance"
+        },
+        {
+          "nom": "punch",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".punch"
+        },
+        {
+          "nom": "handshake",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".handshake"
+        },
+        {
+          "nom": "slap",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".slap"
+        },
+        {
+          "nom": "cry",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".cry"
+        },
+        {
+          "nom": "pout",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".pout"
+        },
+        {
+          "nom": "blowkiss",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".blowkiss"
+        },
+        {
+          "nom": "handhold",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".handhold"
+        },
+        {
+          "nom": "salute",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".salute"
+        },
+        {
+          "nom": "thumbsup",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".thumbsup"
+        },
+        {
+          "nom": "laugh",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".laugh"
+        },
+        {
+          "nom": "tableflip",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".tableflip"
+        },
+        {
+          "nom": "yes",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".yes"
+        },
+        {
+          "nom": "no",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".no"
+        },
+        {
+          "nom": "stop",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".stop"
+        },
+        {
+          "nom": "sorry",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".sorry"
+        },
+        {
+          "nom": "sad",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".sad"
+        },
+        {
+          "nom": "scared",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".scared"
+        },
+        {
+          "nom": "surprised",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".surprised"
+        },
+        {
+          "nom": "tired",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".tired"
+        },
+        {
+          "nom": "sigh",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".sigh"
+        },
+        {
+          "nom": "shy",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".shy"
+        },
+        {
+          "nom": "nuzzle",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".nuzzle"
+        },
+        {
+          "nom": "cool",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".cool"
+        },
+        {
+          "nom": "celebrate",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".celebrate"
+        },
+        {
+          "nom": "yay",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".yay"
+        },
+        {
+          "nom": "headbang",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".headbang"
+        },
+        {
+          "nom": "nosebleed",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".nosebleed"
+        },
+        {
+          "nom": "bully",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".bully"
+        },
+        {
+          "nom": "cringe",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".cringe"
+        },
+        {
+          "nom": "kill",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".kill"
+        },
+        {
+          "nom": "awoo",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".awoo"
+        },
+        {
+          "nom": "glomp",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".glomp"
+        },
+        {
+          "nom": "repeat",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".repeat"
+        },
+        {
+          "nom": "boydp1",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp1"
+        },
+        {
+          "nom": "boydp2",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp2"
+        },
+        {
+          "nom": "boydp3",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp3"
+        },
+        {
+          "nom": "boydp4",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp4"
+        },
+        {
+          "nom": "boydp5",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp5"
+        },
+        {
+          "nom": "boydp6",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp6"
+        },
+        {
+          "nom": "boydp7",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp7"
+        },
+        {
+          "nom": "boydp8",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp8"
+        },
+        {
+          "nom": "boydp9",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp9"
+        },
+        {
+          "nom": "boydp10",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp10"
+        },
+        {
+          "nom": "boydp11",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp11"
+        },
+        {
+          "nom": "boydp12",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp12"
+        },
+        {
+          "nom": "boydp13",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp13"
+        },
+        {
+          "nom": "boydp14",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp14"
+        },
+        {
+          "nom": "boydp15",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp15"
+        },
+        {
+          "nom": "boydp16",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp16"
+        },
+        {
+          "nom": "boydp17",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp17"
+        },
+        {
+          "nom": "boydp18",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp18"
+        },
+        {
+          "nom": "boydp19",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp19"
+        },
+        {
+          "nom": "boydp20",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp20"
+        },
+        {
+          "nom": "boydp21",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp21"
+        },
+        {
+          "nom": "boydp22",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".boydp22"
+        },
+        {
+          "nom": "girldp1",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp1"
+        },
+        {
+          "nom": "girldp2",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp2"
+        },
+        {
+          "nom": "girldp3",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp3"
+        },
+        {
+          "nom": "girldp4",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp4"
+        },
+        {
+          "nom": "girldp5",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp5"
+        },
+        {
+          "nom": "girldp6",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp6"
+        },
+        {
+          "nom": "girldp7",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp7"
+        },
+        {
+          "nom": "girldp8",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp8"
+        },
+        {
+          "nom": "girldp9",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp9"
+        },
+        {
+          "nom": "girldp10",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp10"
+        },
+        {
+          "nom": "girldp11",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp11"
+        },
+        {
+          "nom": "girldp12",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp12"
+        },
+        {
+          "nom": "girldp13",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp13"
+        },
+        {
+          "nom": "girldp14",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp14"
+        },
+        {
+          "nom": "girldp15",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp15"
+        },
+        {
+          "nom": "girldp16",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp16"
+        },
+        {
+          "nom": "girldp17",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp17"
+        },
+        {
+          "nom": "girldp18",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp18"
+        },
+        {
+          "nom": "girldp19",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp19"
+        },
+        {
+          "nom": "girldp20",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp20"
+        },
+        {
+          "nom": "girldp21",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp21"
+        },
+        {
+          "nom": "girldp22",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".girldp22"
+        },
+        {
+          "nom": "shayari",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".shayari"
+        },
+        {
+          "nom": "animegirl",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".animegirl"
+        },
+        {
+          "nom": "animegirl1",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".animegirl1"
+        },
+        {
+          "nom": "animegirl2",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".animegirl2"
+        },
+        {
+          "nom": "animegirl3",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".animegirl3"
+        },
+        {
+          "nom": "animegirl4",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".animegirl4"
+        },
+        {
+          "nom": "animegirl5",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".animegirl5"
+        },
+        {
+          "nom": "dog",
+          "description": "Commande de la catégorie FUN. Fonction exacte à confirmer.",
+          "utilisation": ".dog"
+        }
+      ]
+    },
+    {
+      "nom": "LOGO",
+      "commandes": [
+        {
+          "nom": "advglow",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".advglow"
+        },
+        {
+          "nom": "amongus",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".amongus"
+        },
+        {
+          "nom": "bplogo",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".bplogo"
+        },
+        {
+          "nom": "bpstyle",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".bpstyle"
+        },
+        {
+          "nom": "cartoontxt",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".cartoontxt"
+        },
+        {
+          "nom": "deletetxt",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".deletetxt"
+        },
+        {
+          "nom": "clouds",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".clouds"
+        },
+        {
+          "nom": "flag3d",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".flag3d"
+        },
+        {
+          "nom": "freecreate",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".freecreate"
+        },
+        {
+          "nom": "galaxy",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".galaxy"
+        },
+        {
+          "nom": "galaxywp",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".galaxywp"
+        },
+        {
+          "nom": "glitch",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".glitch"
+        },
+        {
+          "nom": "glow",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".glow"
+        },
+        {
+          "nom": "gradient",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".gradient"
+        },
+        {
+          "nom": "lightfx",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".lightfx"
+        },
+        {
+          "nom": "logomaker",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".logomaker"
+        },
+        {
+          "nom": "luxurygold",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".luxurygold"
+        },
+        {
+          "nom": "neon",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".neon"
+        },
+        {
+          "nom": "papercut",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".papercut"
+        },
+        {
+          "nom": "pixelglitch",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".pixelglitch"
+        },
+        {
+          "nom": "royal",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".royal"
+        },
+        {
+          "nom": "sand",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".sand"
+        },
+        {
+          "nom": "typography",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".typography"
+        },
+        {
+          "nom": "beach",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".beach"
+        },
+        {
+          "nom": "underwater",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".underwater"
+        },
+        {
+          "nom": "watercolor",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".watercolor"
+        },
+        {
+          "nom": "write",
+          "description": "Commande de la catégorie LOGO. Fonction exacte à confirmer.",
+          "utilisation": ".write"
+        }
+      ]
+    },
+    {
+      "nom": "MAIN",
+      "commandes": [
+        {
+          "nom": "fetch",
+          "description": "Commande de la catégorie MAIN. Fonction exacte à confirmer.",
+          "utilisation": ".fetch"
+        },
+        {
+          "nom": "ping",
+          "description": "Commande de la catégorie MAIN. Fonction exacte à confirmer.",
+          "utilisation": ".ping"
+        },
+        {
+          "nom": "ping2",
+          "description": "Commande de la catégorie MAIN. Fonction exacte à confirmer.",
+          "utilisation": ".ping2"
+        },
+        {
+          "nom": "menu",
+          "description": "Commande de la catégorie MAIN. Fonction exacte à confirmer.",
+          "utilisation": ".menu"
+        },
+        {
+          "nom": "menu2",
+          "description": "Commande de la catégorie MAIN. Fonction exacte à confirmer.",
+          "utilisation": ".menu2"
+        },
+        {
+          "nom": "help",
+          "description": "Commande de la catégorie MAIN. Fonction exacte à confirmer.",
+          "utilisation": ".help"
+        },
+        {
+          "nom": "owner",
+          "description": "Commande de la catégorie MAIN. Fonction exacte à confirmer.",
+          "utilisation": ".owner"
+        },
+        {
+          "nom": "githubstalk",
+          "description": "Commande de la catégorie MAIN. Fonction exacte à confirmer.",
+          "utilisation": ".githubstalk"
+        },
+        {
+          "nom": "anime",
+          "description": "Commande de la catégorie MAIN. Fonction exacte à confirmer.",
+          "utilisation": ".anime"
+        }
+      ]
+    },
+    {
+      "nom": "OTHER",
+      "commandes": [
+        {
+          "nom": "mee",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".mee"
+        },
+        {
+          "nom": "getpp",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".getpp"
+        },
+        {
+          "nom": "unban0",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban0"
+        },
+        {
+          "nom": "unban1",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban1"
+        },
+        {
+          "nom": "unban2",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban2"
+        },
+        {
+          "nom": "unban3",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban3"
+        },
+        {
+          "nom": "unban4",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban4"
+        },
+        {
+          "nom": "unban5",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban5"
+        },
+        {
+          "nom": "unban6",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban6"
+        },
+        {
+          "nom": "unban7",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban7"
+        },
+        {
+          "nom": "unban8",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban8"
+        },
+        {
+          "nom": "unban9",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban9"
+        },
+        {
+          "nom": "unban10",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban10"
+        },
+        {
+          "nom": "unban11",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban11"
+        },
+        {
+          "nom": "unban12",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban12"
+        },
+        {
+          "nom": "unban13",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban13"
+        },
+        {
+          "nom": "unban14",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban14"
+        },
+        {
+          "nom": "unban15",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban15"
+        },
+        {
+          "nom": "unban16",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban16"
+        },
+        {
+          "nom": "unban17",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban17"
+        },
+        {
+          "nom": "unban18",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban18"
+        },
+        {
+          "nom": "unban19",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban19"
+        },
+        {
+          "nom": "unban20",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban20"
+        },
+        {
+          "nom": "unban21",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban21"
+        },
+        {
+          "nom": "unban22",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban22"
+        },
+        {
+          "nom": "unban23",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban23"
+        },
+        {
+          "nom": "unban24",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban24"
+        },
+        {
+          "nom": "unban25",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban25"
+        },
+        {
+          "nom": "unban26",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban26"
+        },
+        {
+          "nom": "unban27",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban27"
+        },
+        {
+          "nom": "unban28",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban28"
+        },
+        {
+          "nom": "unban29",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban29"
+        },
+        {
+          "nom": "unban30",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban30"
+        },
+        {
+          "nom": "unban31",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban31"
+        },
+        {
+          "nom": "unban32",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban32"
+        },
+        {
+          "nom": "unban33",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban33"
+        },
+        {
+          "nom": "unban34",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban34"
+        },
+        {
+          "nom": "unban35",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban35"
+        },
+        {
+          "nom": "unban36",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban36"
+        },
+        {
+          "nom": "unban37",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban37"
+        },
+        {
+          "nom": "unban38",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban38"
+        },
+        {
+          "nom": "unban39",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban39"
+        },
+        {
+          "nom": "unban40",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban40"
+        },
+        {
+          "nom": "unban41",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban41"
+        },
+        {
+          "nom": "unban42",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban42"
+        },
+        {
+          "nom": "unban43",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban43"
+        },
+        {
+          "nom": "unban44",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban44"
+        },
+        {
+          "nom": "unban45",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban45"
+        },
+        {
+          "nom": "unban46",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban46"
+        },
+        {
+          "nom": "unban47",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban47"
+        },
+        {
+          "nom": "unban48",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban48"
+        },
+        {
+          "nom": "unban49",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban49"
+        },
+        {
+          "nom": "unban50",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban50"
+        },
+        {
+          "nom": "unban51",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban51"
+        },
+        {
+          "nom": "unban52",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban52"
+        },
+        {
+          "nom": "unban53",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban53"
+        },
+        {
+          "nom": "unban54",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban54"
+        },
+        {
+          "nom": "unban55",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban55"
+        },
+        {
+          "nom": "unban56",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban56"
+        },
+        {
+          "nom": "unban57",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban57"
+        },
+        {
+          "nom": "unban58",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban58"
+        },
+        {
+          "nom": "unban59",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban59"
+        },
+        {
+          "nom": "unban60",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban60"
+        },
+        {
+          "nom": "unban61",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban61"
+        },
+        {
+          "nom": "unban62",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban62"
+        },
+        {
+          "nom": "unban63",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban63"
+        },
+        {
+          "nom": "unban64",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban64"
+        },
+        {
+          "nom": "unban65",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban65"
+        },
+        {
+          "nom": "unban66",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban66"
+        },
+        {
+          "nom": "unban67",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban67"
+        },
+        {
+          "nom": "unban68",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban68"
+        },
+        {
+          "nom": "unban69",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban69"
+        },
+        {
+          "nom": "unban70",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban70"
+        },
+        {
+          "nom": "unban71",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban71"
+        },
+        {
+          "nom": "unban72",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban72"
+        },
+        {
+          "nom": "unban73",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban73"
+        },
+        {
+          "nom": "unban74",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban74"
+        },
+        {
+          "nom": "unban75",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban75"
+        },
+        {
+          "nom": "unban76",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban76"
+        },
+        {
+          "nom": "unban77",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban77"
+        },
+        {
+          "nom": "unban78",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban78"
+        },
+        {
+          "nom": "unban79",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban79"
+        },
+        {
+          "nom": "unban80",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban80"
+        },
+        {
+          "nom": "unban81",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban81"
+        },
+        {
+          "nom": "unban82",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban82"
+        },
+        {
+          "nom": "unban83",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban83"
+        },
+        {
+          "nom": "unban84",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban84"
+        },
+        {
+          "nom": "unban85",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban85"
+        },
+        {
+          "nom": "unban86",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban86"
+        },
+        {
+          "nom": "unban87",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban87"
+        },
+        {
+          "nom": "unban88",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban88"
+        },
+        {
+          "nom": "unban89",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban89"
+        },
+        {
+          "nom": "unban90",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban90"
+        },
+        {
+          "nom": "unban91",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban91"
+        },
+        {
+          "nom": "unban92",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban92"
+        },
+        {
+          "nom": "unban93",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban93"
+        },
+        {
+          "nom": "unban94",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban94"
+        },
+        {
+          "nom": "unban95",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban95"
+        },
+        {
+          "nom": "unban96",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban96"
+        },
+        {
+          "nom": "unban97",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban97"
+        },
+        {
+          "nom": "unban98",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban98"
+        },
+        {
+          "nom": "unban99",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".unban99"
+        },
+        {
+          "nom": "srepo",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".srepo"
+        },
+        {
+          "nom": "gpass",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".gpass"
+        },
+        {
+          "nom": "anime1",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".anime1"
+        },
+        {
+          "nom": "anime2",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".anime2"
+        },
+        {
+          "nom": "anime3",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".anime3"
+        },
+        {
+          "nom": "anime4",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".anime4"
+        },
+        {
+          "nom": "anime5",
+          "description": "Commande de la catégorie OTHER. Fonction exacte à confirmer.",
+          "utilisation": ".anime5"
+        }
+      ]
+    },
+    {
+      "nom": "OWNER",
+      "commandes": [
+        {
+          "nom": "vv3",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".vv3"
+        },
+        {
+          "nom": "vv",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".vv"
+        },
+        {
+          "nom": "vv2",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".vv2"
+        },
+        {
+          "nom": "forward",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".forward"
+        },
+        {
+          "nom": "paymsg",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".paymsg"
+        },
+        {
+          "nom": "hidetag",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".hidetag"
+        },
+        {
+          "nom": "leave",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".leave"
+        },
+        {
+          "nom": "block",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".block"
+        },
+        {
+          "nom": "unblock",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".unblock"
+        },
+        {
+          "nom": "pair",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".pair"
+        },
+        {
+          "nom": "follow",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".follow"
+        },
+        {
+          "nom": "follow2",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".follow2"
+        },
+        {
+          "nom": "unfollow",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".unfollow"
+        },
+        {
+          "nom": "unfollow2",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".unfollow2"
+        },
+        {
+          "nom": "status",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".status"
+        },
+        {
+          "nom": "status2",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".status2"
+        },
+        {
+          "nom": "fullpp",
+          "description": "Commande de la catégorie OWNER. Fonction exacte à confirmer.",
+          "utilisation": ".fullpp"
+        }
+      ]
+    },
+    {
+      "nom": "SEARCH",
+      "commandes": [
+        {
+          "nom": "img",
+          "description": "Commande de la catégorie SEARCH. Fonction exacte à confirmer.",
+          "utilisation": ".img"
+        },
+        {
+          "nom": "define",
+          "description": "Commande de la catégorie SEARCH. Fonction exacte à confirmer.",
+          "utilisation": ".define"
+        }
+      ]
+    },
+    {
+      "nom": "SETTING",
+      "commandes": [
+        {
+          "nom": "privacy",
+          "description": "Commande de la catégorie SETTING. Fonction exacte à confirmer.",
+          "utilisation": ".privacy"
+        },
+        {
+          "nom": "blocklist",
+          "description": "Commande de la catégorie SETTING. Fonction exacte à confirmer.",
+          "utilisation": ".blocklist"
+        },
+        {
+          "nom": "getbio",
+          "description": "Commande de la catégorie SETTING. Fonction exacte à confirmer.",
+          "utilisation": ".getbio"
+        },
+        {
+          "nom": "setppall",
+          "description": "Commande de la catégorie SETTING. Fonction exacte à confirmer.",
+          "utilisation": ".setppall"
+        },
+        {
+          "nom": "setonline",
+          "description": "Commande de la catégorie SETTING. Fonction exacte à confirmer.",
+          "utilisation": ".setonline"
+        },
+        {
+          "nom": "setname",
+          "description": "Commande de la catégorie SETTING. Fonction exacte à confirmer.",
+          "utilisation": ".setname"
+        },
+        {
+          "nom": "updatebio",
+          "description": "Commande de la catégorie SETTING. Fonction exacte à confirmer.",
+          "utilisation": ".updatebio"
+        },
+        {
+          "nom": "groupsprivacy",
+          "description": "Commande de la catégorie SETTING. Fonction exacte à confirmer.",
+          "utilisation": ".groupsprivacy"
+        },
+        {
+          "nom": "getprivacy",
+          "description": "Commande de la catégorie SETTING. Fonction exacte à confirmer.",
+          "utilisation": ".getprivacy"
+        }
+      ]
+    },
+    {
+      "nom": "SETTINGS",
+      "commandes": [
+        {
+          "nom": "botdp",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".botdp"
+        },
+        {
+          "nom": "channel",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".channel"
+        },
+        {
+          "nom": "sudo",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".sudo"
+        },
+        {
+          "nom": "delsudo",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".delsudo"
+        },
+        {
+          "nom": "listsudo",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".listsudo"
+        },
+        {
+          "nom": "statusemoji",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".statusemoji"
+        },
+        {
+          "nom": "statuslike",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".statuslike"
+        },
+        {
+          "nom": "welcome",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".welcome"
+        },
+        {
+          "nom": "goodbye",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".goodbye"
+        },
+        {
+          "nom": "setwelcome",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".setwelcome"
+        },
+        {
+          "nom": "setgoodbye",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".setgoodbye"
+        },
+        {
+          "nom": "autoread",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".autoread"
+        },
+        {
+          "nom": "antilink",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".antilink"
+        },
+        {
+          "nom": "antistatus",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".antistatus"
+        },
+        {
+          "nom": "antidelete",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".antidelete"
+        },
+        {
+          "nom": "recording",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".recording"
+        },
+        {
+          "nom": "statusview",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".statusview"
+        },
+        {
+          "nom": "autoreact",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".autoreact"
+        },
+        {
+          "nom": "anticall",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".anticall"
+        },
+        {
+          "nom": "anticallmsg",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".anticallmsg"
+        },
+        {
+          "nom": "adminaction",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".adminaction"
+        },
+        {
+          "nom": "autotyping",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".autotyping"
+        },
+        {
+          "nom": "online",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".online"
+        },
+        {
+          "nom": "mode",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".mode"
+        },
+        {
+          "nom": "prefix",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".prefix"
+        },
+        {
+          "nom": "botname",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".botname"
+        },
+        {
+          "nom": "ownername",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".ownername"
+        },
+        {
+          "nom": "ownernumber",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".ownernumber"
+        },
+        {
+          "nom": "description",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".description"
+        },
+        {
+          "nom": "stickername",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".stickername"
+        },
+        {
+          "nom": "delpath",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".delpath"
+        },
+        {
+          "nom": "reactemojis",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".reactemojis"
+        },
+        {
+          "nom": "owneremojis",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".owneremojis"
+        },
+        {
+          "nom": "mentionreply",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".mentionreply"
+        },
+        {
+          "nom": "settings",
+          "description": "Commande de la catégorie SETTINGS. Fonction exacte à confirmer.",
+          "utilisation": ".settings"
+        }
+      ]
+    },
+    {
+      "nom": "SOUND",
+      "commandes": [
+        {
+          "nom": "sound",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound"
+        },
+        {
+          "nom": "sound2",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound2"
+        },
+        {
+          "nom": "sound3",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound3"
+        },
+        {
+          "nom": "sound4",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound4"
+        },
+        {
+          "nom": "sound5",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound5"
+        },
+        {
+          "nom": "sound6",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound6"
+        },
+        {
+          "nom": "sound7",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound7"
+        },
+        {
+          "nom": "sound8",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound8"
+        },
+        {
+          "nom": "sound9",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound9"
+        },
+        {
+          "nom": "sound10",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound10"
+        },
+        {
+          "nom": "sound11",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound11"
+        },
+        {
+          "nom": "sound12",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound12"
+        },
+        {
+          "nom": "sound13",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound13"
+        },
+        {
+          "nom": "sound14",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound14"
+        },
+        {
+          "nom": "sound15",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound15"
+        },
+        {
+          "nom": "sound16",
+          "description": "Commande de la catégorie SOUND. Fonction exacte à confirmer.",
+          "utilisation": ".sound16"
+        }
+      ]
+    },
+    {
+      "nom": "TOOLS",
+      "commandes": [
+        {
+          "nom": "earthquake",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".earthquake"
+        },
+        {
+          "nom": "tsunami",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".tsunami"
+        },
+        {
+          "nom": "volcano",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".volcano"
+        },
+        {
+          "nom": "tornado",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".tornado"
+        },
+        {
+          "nom": "hurricane",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".hurricane"
+        },
+        {
+          "nom": "alieninvasion",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".alieninvasion"
+        },
+        {
+          "nom": "zombie",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".zombie"
+        },
+        {
+          "nom": "vampire",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".vampire"
+        },
+        {
+          "nom": "werewolf",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".werewolf"
+        },
+        {
+          "nom": "wizardmagic",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".wizardmagic"
+        },
+        {
+          "nom": "fairy",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".fairy"
+        },
+        {
+          "nom": "mermaid",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".mermaid"
+        },
+        {
+          "nom": "dragonfire",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".dragonfire"
+        },
+        {
+          "nom": "phoenix",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".phoenix"
+        },
+        {
+          "nom": "pegasus",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".pegasus"
+        },
+        {
+          "nom": "centaur",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".centaur"
+        },
+        {
+          "nom": "griffin",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".griffin"
+        },
+        {
+          "nom": "cyborg",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".cyborg"
+        },
+        {
+          "nom": "ninja",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".ninja"
+        },
+        {
+          "nom": "samurai",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".samurai"
+        },
+        {
+          "nom": "viking",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".viking"
+        },
+        {
+          "nom": "pirate",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".pirate"
+        },
+        {
+          "nom": "knight",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".knight"
+        },
+        {
+          "nom": "gladiator",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".gladiator"
+        },
+        {
+          "nom": "spartan",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".spartan"
+        },
+        {
+          "nom": "pharaoh",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".pharaoh"
+        },
+        {
+          "nom": "mayan",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".mayan"
+        },
+        {
+          "nom": "atlantis",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".atlantis"
+        },
+        {
+          "nom": "olympus",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".olympus"
+        },
+        {
+          "nom": "valhalla",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".valhalla"
+        },
+        {
+          "nom": "shaman",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".shaman"
+        },
+        {
+          "nom": "witchspell",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".witchspell"
+        },
+        {
+          "nom": "necromancer",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".necromancer"
+        },
+        {
+          "nom": "alchemist",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".alchemist"
+        },
+        {
+          "nom": "monk",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".monk"
+        },
+        {
+          "nom": "yogi",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".yogi"
+        },
+        {
+          "nom": "guru",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".guru"
+        },
+        {
+          "nom": "sage",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".sage"
+        },
+        {
+          "nom": "mystic",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".mystic"
+        },
+        {
+          "nom": "oracle",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".oracle"
+        },
+        {
+          "nom": "sorcerer",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".sorcerer"
+        },
+        {
+          "nom": "enchanter",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".enchanter"
+        },
+        {
+          "nom": "conjurer",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".conjurer"
+        },
+        {
+          "nom": "illusionist",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".illusionist"
+        },
+        {
+          "nom": "diviner",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".diviner"
+        },
+        {
+          "nom": "seer",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".seer"
+        },
+        {
+          "nom": "prophet",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".prophet"
+        },
+        {
+          "nom": "astral",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".astral"
+        },
+        {
+          "nom": "medium",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".medium"
+        },
+        {
+          "nom": "telepath",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".telepath"
+        },
+        {
+          "nom": "chumi",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".chumi"
+        },
+        {
+          "nom": "loading",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".loading"
+        },
+        {
+          "nom": "cd",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".cd"
+        },
+        {
+          "nom": "wthr",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".wthr"
+        },
+        {
+          "nom": "type",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".type"
+        },
+        {
+          "nom": "spinner",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".spinner"
+        },
+        {
+          "nom": "rocket",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".rocket"
+        },
+        {
+          "nom": "clock",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".clock"
+        },
+        {
+          "nom": "fing",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".fing"
+        },
+        {
+          "nom": "happy",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".happy"
+        },
+        {
+          "nom": "heart",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".heart"
+        },
+        {
+          "nom": "angry",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".angry"
+        },
+        {
+          "nom": "sad",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".sad"
+        },
+        {
+          "nom": "shy",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".shy"
+        },
+        {
+          "nom": "moon",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".moon"
+        },
+        {
+          "nom": "confused",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".confused"
+        },
+        {
+          "nom": "nikal",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".nikal"
+        },
+        {
+          "nom": "font",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font"
+        },
+        {
+          "nom": "fancy",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".fancy"
+        },
+        {
+          "nom": "font1",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font1"
+        },
+        {
+          "nom": "font2",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font2"
+        },
+        {
+          "nom": "font3",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font3"
+        },
+        {
+          "nom": "font4",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font4"
+        },
+        {
+          "nom": "font5",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font5"
+        },
+        {
+          "nom": "font6",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font6"
+        },
+        {
+          "nom": "font7",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font7"
+        },
+        {
+          "nom": "font8",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font8"
+        },
+        {
+          "nom": "font9",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font9"
+        },
+        {
+          "nom": "font10",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font10"
+        },
+        {
+          "nom": "font11",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font11"
+        },
+        {
+          "nom": "font12",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font12"
+        },
+        {
+          "nom": "font13",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font13"
+        },
+        {
+          "nom": "font14",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font14"
+        },
+        {
+          "nom": "font15",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font15"
+        },
+        {
+          "nom": "font16",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font16"
+        },
+        {
+          "nom": "font17",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font17"
+        },
+        {
+          "nom": "font18",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font18"
+        },
+        {
+          "nom": "font19",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font19"
+        },
+        {
+          "nom": "font20",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font20"
+        },
+        {
+          "nom": "font21",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font21"
+        },
+        {
+          "nom": "font22",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font22"
+        },
+        {
+          "nom": "font23",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font23"
+        },
+        {
+          "nom": "font24",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font24"
+        },
+        {
+          "nom": "font25",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font25"
+        },
+        {
+          "nom": "font26",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font26"
+        },
+        {
+          "nom": "font27",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font27"
+        },
+        {
+          "nom": "font28",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font28"
+        },
+        {
+          "nom": "font29",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font29"
+        },
+        {
+          "nom": "font30",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font30"
+        },
+        {
+          "nom": "font31",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font31"
+        },
+        {
+          "nom": "font32",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font32"
+        },
+        {
+          "nom": "font33",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font33"
+        },
+        {
+          "nom": "font34",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font34"
+        },
+        {
+          "nom": "font35",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font35"
+        },
+        {
+          "nom": "font36",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font36"
+        },
+        {
+          "nom": "font37",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font37"
+        },
+        {
+          "nom": "font38",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font38"
+        },
+        {
+          "nom": "font39",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font39"
+        },
+        {
+          "nom": "font40",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font40"
+        },
+        {
+          "nom": "font41",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font41"
+        },
+        {
+          "nom": "font42",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font42"
+        },
+        {
+          "nom": "font43",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font43"
+        },
+        {
+          "nom": "font44",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font44"
+        },
+        {
+          "nom": "font45",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font45"
+        },
+        {
+          "nom": "font46",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font46"
+        },
+        {
+          "nom": "font47",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font47"
+        },
+        {
+          "nom": "font48",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font48"
+        },
+        {
+          "nom": "font49",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font49"
+        },
+        {
+          "nom": "font50",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font50"
+        },
+        {
+          "nom": "font51",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font51"
+        },
+        {
+          "nom": "font52",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font52"
+        },
+        {
+          "nom": "font53",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font53"
+        },
+        {
+          "nom": "font54",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font54"
+        },
+        {
+          "nom": "font55",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font55"
+        },
+        {
+          "nom": "font56",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font56"
+        },
+        {
+          "nom": "font57",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font57"
+        },
+        {
+          "nom": "font58",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font58"
+        },
+        {
+          "nom": "font59",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font59"
+        },
+        {
+          "nom": "font60",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font60"
+        },
+        {
+          "nom": "font61",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font61"
+        },
+        {
+          "nom": "font62",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font62"
+        },
+        {
+          "nom": "font63",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font63"
+        },
+        {
+          "nom": "font64",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font64"
+        },
+        {
+          "nom": "font65",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font65"
+        },
+        {
+          "nom": "font66",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font66"
+        },
+        {
+          "nom": "font67",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font67"
+        },
+        {
+          "nom": "font68",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font68"
+        },
+        {
+          "nom": "font69",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font69"
+        },
+        {
+          "nom": "font70",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font70"
+        },
+        {
+          "nom": "font71",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font71"
+        },
+        {
+          "nom": "font72",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font72"
+        },
+        {
+          "nom": "font73",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font73"
+        },
+        {
+          "nom": "font74",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font74"
+        },
+        {
+          "nom": "font75",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font75"
+        },
+        {
+          "nom": "font76",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font76"
+        },
+        {
+          "nom": "font77",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font77"
+        },
+        {
+          "nom": "font78",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font78"
+        },
+        {
+          "nom": "font79",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font79"
+        },
+        {
+          "nom": "font80",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font80"
+        },
+        {
+          "nom": "font81",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font81"
+        },
+        {
+          "nom": "font82",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font82"
+        },
+        {
+          "nom": "font83",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font83"
+        },
+        {
+          "nom": "font84",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font84"
+        },
+        {
+          "nom": "font85",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font85"
+        },
+        {
+          "nom": "font86",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font86"
+        },
+        {
+          "nom": "font87",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font87"
+        },
+        {
+          "nom": "font88",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font88"
+        },
+        {
+          "nom": "font89",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font89"
+        },
+        {
+          "nom": "font90",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font90"
+        },
+        {
+          "nom": "font91",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font91"
+        },
+        {
+          "nom": "font92",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font92"
+        },
+        {
+          "nom": "font93",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font93"
+        },
+        {
+          "nom": "font94",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font94"
+        },
+        {
+          "nom": "font95",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font95"
+        },
+        {
+          "nom": "font96",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font96"
+        },
+        {
+          "nom": "font97",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font97"
+        },
+        {
+          "nom": "font98",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font98"
+        },
+        {
+          "nom": "font99",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font99"
+        },
+        {
+          "nom": "font100",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font100"
+        },
+        {
+          "nom": "font101",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font101"
+        },
+        {
+          "nom": "font102",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font102"
+        },
+        {
+          "nom": "font103",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font103"
+        },
+        {
+          "nom": "font104",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font104"
+        },
+        {
+          "nom": "font105",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".font105"
+        },
+        {
+          "nom": "npm",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".npm"
+        },
+        {
+          "nom": "sticker",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".sticker"
+        },
+        {
+          "nom": "attp",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".attp"
+        },
+        {
+          "nom": "audiosticker",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".audiosticker"
+        },
+        {
+          "nom": "upscale1",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale1"
+        },
+        {
+          "nom": "upscale2",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale2"
+        },
+        {
+          "nom": "upscale3",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale3"
+        },
+        {
+          "nom": "upscale4",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale4"
+        },
+        {
+          "nom": "upscale5",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale5"
+        },
+        {
+          "nom": "upscale6",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale6"
+        },
+        {
+          "nom": "upscale7",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale7"
+        },
+        {
+          "nom": "upscale8",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale8"
+        },
+        {
+          "nom": "upscale9",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale9"
+        },
+        {
+          "nom": "upscale10",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale10"
+        },
+        {
+          "nom": "upscale11",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale11"
+        },
+        {
+          "nom": "upscale12",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale12"
+        },
+        {
+          "nom": "upscale13",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale13"
+        },
+        {
+          "nom": "upscale14",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale14"
+        },
+        {
+          "nom": "upscale15",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale15"
+        },
+        {
+          "nom": "upscale16",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".upscale16"
+        },
+        {
+          "nom": "unblur",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".unblur"
+        },
+        {
+          "nom": "blurface",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".blurface"
+        },
+        {
+          "nom": "removebg",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".removebg"
+        },
+        {
+          "nom": "removebg2",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".removebg2"
+        },
+        {
+          "nom": "remini",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".remini"
+        },
+        {
+          "nom": "enhance1",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".enhance1"
+        },
+        {
+          "nom": "enhance4",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".enhance4"
+        },
+        {
+          "nom": "enhance8",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".enhance8"
+        },
+        {
+          "nom": "enhance16",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".enhance16"
+        },
+        {
+          "nom": "colorize",
+          "description": "Commande de la catégorie TOOLS. Fonction exacte à confirmer.",
+          "utilisation": ".colorize"
+        }
+      ]
+    },
+    {
+      "nom": "UTILITY",
+      "commandes": [
+        {
+          "nom": "convert",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".convert"
+        },
+        {
+          "nom": "sts",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".sts"
+        },
+        {
+          "nom": "rs",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".rs"
+        },
+        {
+          "nom": "chinfo",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".chinfo"
+        },
+        {
+          "nom": "id",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".id"
+        },
+        {
+          "nom": "getlid",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".getlid"
+        },
+        {
+          "nom": "cpp",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".cpp"
+        },
+        {
+          "nom": "alive",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".alive"
+        },
+        {
+          "nom": "uptime",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".uptime"
+        },
+        {
+          "nom": "structure",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".structure"
+        },
+        {
+          "nom": "structure2",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".structure2"
+        },
+        {
+          "nom": "praytime",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".praytime"
+        },
+        {
+          "nom": "caption",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".caption"
+        },
+        {
+          "nom": "getimage",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".getimage"
+        },
+        {
+          "nom": "url",
+          "description": "Commande de la catégorie UTILITY. Fonction exacte à confirmer.",
+          "utilisation": ".url"
+        }
+      ]
+    }
+  ]
+}

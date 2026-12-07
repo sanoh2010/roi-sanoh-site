@@ -1,0 +1,674 @@
+{
+  "categories": [
+    {
+      "nom": "INTELLIGENCE ARTIFICIELLE",
+      "commandes": [
+        {
+          "nom": "ai",
+          "description": "Commande d'intelligence artificielle.",
+          "utilisation": ".ai [question]"
+        },
+        {
+          "nom": "bot",
+          "description": "Commande de discussion avec le bot.",
+          "utilisation": ".bot [message]"
+        },
+        {
+          "nom": "gpt",
+          "description": "Accès à une fonction basée sur GPT.",
+          "utilisation": ".gpt [question]"
+        },
+        {
+          "nom": "gemini",
+          "description": "Accès à une fonction basée sur Gemini.",
+          "utilisation": ".gemini [question]"
+        },
+        {
+          "nom": "deepseek",
+          "description": "Accès à une fonction basée sur DeepSeek.",
+          "utilisation": ".deepseek [question]"
+        },
+        {
+          "nom": "copilot",
+          "description": "Accès à une fonction basée sur Copilot.",
+          "utilisation": ".copilot [question]"
+        },
+        {
+          "nom": "gpt2",
+          "description": "Commande associée au service gpt2. Fonction exacte à confirmer.",
+          "utilisation": ".gpt2 [question ou message]"
+        },
+        {
+          "nom": "gpt3",
+          "description": "Commande associée au service gpt3. Fonction exacte à confirmer.",
+          "utilisation": ".gpt3 [question ou message]"
+        },
+        {
+          "nom": "gpt35turbo",
+          "description": "Commande associée au service gpt35turbo. Fonction exacte à confirmer.",
+          "utilisation": ".gpt35turbo [question ou message]"
+        },
+        {
+          "nom": "gpt4",
+          "description": "Commande associée au service gpt4. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4 [question ou message]"
+        },
+        {
+          "nom": "gpt4turbo",
+          "description": "Commande associée au service gpt4turbo. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4turbo [question ou message]"
+        },
+        {
+          "nom": "gpt4o",
+          "description": "Commande associée au service gpt4o. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4o [question ou message]"
+        },
+        {
+          "nom": "gpt4omini",
+          "description": "Commande associée au service gpt4omini. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4omini [question ou message]"
+        },
+        {
+          "nom": "gpt4vision",
+          "description": "Commande associée au service gpt4vision. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4vision [question ou message]"
+        },
+        {
+          "nom": "gpt4all",
+          "description": "Commande associée au service gpt4all. Fonction exacte à confirmer.",
+          "utilisation": ".gpt4all [question ou message]"
+        },
+        {
+          "nom": "gpt5",
+          "description": "Commande associée au service gpt5. Fonction exacte à confirmer.",
+          "utilisation": ".gpt5 [question ou message]"
+        },
+        {
+          "nom": "gpt5mini",
+          "description": "Commande associée au service gpt5mini. Fonction exacte à confirmer.",
+          "utilisation": ".gpt5mini [question ou message]"
+        },
+        {
+          "nom": "chatgpt",
+          "description": "Commande associée au service chatgpt. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt [question ou message]"
+        },
+        {
+          "nom": "chatgpt35",
+          "description": "Commande associée au service chatgpt35. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt35 [question ou message]"
+        },
+        {
+          "nom": "chatgpt4",
+          "description": "Commande associée au service chatgpt4. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt4 [question ou message]"
+        },
+        {
+          "nom": "chatgpt4o",
+          "description": "Commande associée au service chatgpt4o. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt4o [question ou message]"
+        },
+        {
+          "nom": "chatgpt4turbo",
+          "description": "Commande associée au service chatgpt4turbo. Fonction exacte à confirmer.",
+          "utilisation": ".chatgpt4turbo [question ou message]"
+        },
+        {
+          "nom": "chatgptplus",
+          "description": "Commande associée au service chatgptplus. Fonction exacte à confirmer.",
+          "utilisation": ".chatgptplus [question ou message]"
+        },
+        {
+          "nom": "chatgptelite",
+          "description": "Commande associée au service chatgptelite. Fonction exacte à confirmer.",
+          "utilisation": ".chatgptelite [question ou message]"
+        },
+        {
+          "nom": "o1",
+          "description": "Commande associée au service o1. Fonction exacte à confirmer.",
+          "utilisation": ".o1 [question ou message]"
+        },
+        {
+          "nom": "o1mini",
+          "description": "Commande associée au service o1mini. Fonction exacte à confirmer.",
+          "utilisation": ".o1mini [question ou message]"
+        },
+        {
+          "nom": "o1preview",
+          "description": "Commande associée au service o1preview. Fonction exacte à confirmer.",
+          "utilisation": ".o1preview [question ou message]"
+        },
+        {
+          "nom": "o3",
+          "description": "Commande associée au service o3. Fonction exacte à confirmer.",
+          "utilisation": ".o3 [question ou message]"
+        },
+        {
+          "nom": "o3mini",
+          "description": "Commande associée au service o3mini. Fonction exacte à confirmer.",
+          "utilisation": ".o3mini [question ou message]"
+        },
+        {
+          "nom": "o4",
+          "description": "Commande associée au service o4. Fonction exacte à confirmer.",
+          "utilisation": ".o4 [question ou message]"
+        },
+        {
+          "nom": "o4mini",
+          "description": "Commande associée au service o4mini. Fonction exacte à confirmer.",
+          "utilisation": ".o4mini [question ou message]"
+        },
+        {
+          "nom": "o5",
+          "description": "Commande associée au service o5. Fonction exacte à confirmer.",
+          "utilisation": ".o5 [question ou message]"
+        },
+        {
+          "nom": "o5mini",
+          "description": "Commande associée au service o5mini. Fonction exacte à confirmer.",
+          "utilisation": ".o5mini [question ou message]"
+        },
+        {
+          "nom": "mscopilot",
+          "description": "Commande associée au service mscopilot. Fonction exacte à confirmer.",
+          "utilisation": ".mscopilot [question ou message]"
+        },
+        {
+          "nom": "elitecopilot",
+          "description": "Commande associée au service elitecopilot. Fonction exacte à confirmer.",
+          "utilisation": ".elitecopilot [question ou message]"
+        },
+        {
+          "nom": "deepseekv2",
+          "description": "Commande associée au service deepseekv2. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekv2 [question ou message]"
+        },
+        {
+          "nom": "deepseekv3",
+          "description": "Commande associée au service deepseekv3. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekv3 [question ou message]"
+        },
+        {
+          "nom": "deepseekv4",
+          "description": "Commande associée au service deepseekv4. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekv4 [question ou message]"
+        },
+        {
+          "nom": "deepseekr1",
+          "description": "Commande associée au service deepseekr1. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekr1 [question ou message]"
+        },
+        {
+          "nom": "deepseekr2",
+          "description": "Commande associée au service deepseekr2. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekr2 [question ou message]"
+        },
+        {
+          "nom": "deepseekcoder",
+          "description": "Commande associée au service deepseekcoder. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekcoder [question ou message]"
+        },
+        {
+          "nom": "deepseekcoder2",
+          "description": "Commande associée au service deepseekcoder2. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekcoder2 [question ou message]"
+        },
+        {
+          "nom": "deepseekmath",
+          "description": "Commande associée au service deepseekmath. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekmath [question ou message]"
+        },
+        {
+          "nom": "deepseekllm",
+          "description": "Commande associée au service deepseekllm. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekllm [question ou message]"
+        },
+        {
+          "nom": "deepseekvl",
+          "description": "Commande associée au service deepseekvl. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekvl [question ou message]"
+        },
+        {
+          "nom": "deepseekchat",
+          "description": "Commande associée au service deepseekchat. Fonction exacte à confirmer.",
+          "utilisation": ".deepseekchat [question ou message]"
+        },
+        {
+          "nom": "geminipro",
+          "description": "Commande associée au service geminipro. Fonction exacte à confirmer.",
+          "utilisation": ".geminipro [question ou message]"
+        },
+        {
+          "nom": "geminiultra",
+          "description": "Commande associée au service geminiultra. Fonction exacte à confirmer.",
+          "utilisation": ".geminiultra [question ou message]"
+        },
+        {
+          "nom": "gemininano",
+          "description": "Commande associée au service gemininano. Fonction exacte à confirmer.",
+          "utilisation": ".gemininano [question ou message]"
+        },
+        {
+          "nom": "gemini15",
+          "description": "Commande associée au service gemini15. Fonction exacte à confirmer.",
+          "utilisation": ".gemini15 [question ou message]"
+        },
+        {
+          "nom": "gemini15pro",
+          "description": "Commande associée au service gemini15pro. Fonction exacte à confirmer.",
+          "utilisation": ".gemini15pro [question ou message]"
+        },
+        {
+          "nom": "gemini15flash",
+          "description": "Commande associée au service gemini15flash. Fonction exacte à confirmer.",
+          "utilisation": ".gemini15flash [question ou message]"
+        },
+        {
+          "nom": "gemini20",
+          "description": "Commande associée au service gemini20. Fonction exacte à confirmer.",
+          "utilisation": ".gemini20 [question ou message]"
+        },
+        {
+          "nom": "gemini20flash",
+          "description": "Commande associée au service gemini20flash. Fonction exacte à confirmer.",
+          "utilisation": ".gemini20flash [question ou message]"
+        },
+        {
+          "nom": "gemini25",
+          "description": "Commande associée au service gemini25. Fonction exacte à confirmer.",
+          "utilisation": ".gemini25 [question ou message]"
+        },
+        {
+          "nom": "gemini25pro",
+          "description": "Commande associée au service gemini25pro. Fonction exacte à confirmer.",
+          "utilisation": ".gemini25pro [question ou message]"
+        },
+        {
+          "nom": "gemini25flash",
+          "description": "Commande associée au service gemini25flash. Fonction exacte à confirmer.",
+          "utilisation": ".gemini25flash [question ou message]"
+        },
+        {
+          "nom": "gemini3",
+          "description": "Commande associée au service gemini3. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3 [question ou message]"
+        },
+        {
+          "nom": "gemini3pro",
+          "description": "Commande associée au service gemini3pro. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3pro [question ou message]"
+        },
+        {
+          "nom": "gemini3flash",
+          "description": "Commande associée au service gemini3flash. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3flash [question ou message]"
+        },
+        {
+          "nom": "gemini3ultra",
+          "description": "Commande associée au service gemini3ultra. Fonction exacte à confirmer.",
+          "utilisation": ".gemini3ultra [question ou message]"
+        },
+        {
+          "nom": "bard",
+          "description": "Commande associée au service bard. Fonction exacte à confirmer.",
+          "utilisation": ".bard [question ou message]"
+        },
+        {
+          "nom": "palm",
+          "description": "Commande associée au service palm. Fonction exacte à confirmer.",
+          "utilisation": ".palm [question ou message]"
+        },
+        {
+          "nom": "palm2",
+          "description": "Commande associée au service palm2. Fonction exacte à confirmer.",
+          "utilisation": ".palm2 [question ou message]"
+        },
+        {
+          "nom": "grok",
+          "description": "Commande associée au service grok. Fonction exacte à confirmer.",
+          "utilisation": ".grok [question ou message]"
+        },
+        {
+          "nom": "grok2",
+          "description": "Commande associée au service grok2. Fonction exacte à confirmer.",
+          "utilisation": ".grok2 [question ou message]"
+        },
+        {
+          "nom": "grok3",
+          "description": "Commande associée au service grok3. Fonction exacte à confirmer.",
+          "utilisation": ".grok3 [question ou message]"
+        },
+        {
+          "nom": "claude",
+          "description": "Commande associée au service claude. Fonction exacte à confirmer.",
+          "utilisation": ".claude [question ou message]"
+        },
+        {
+          "nom": "claude3",
+          "description": "Commande associée au service claude3. Fonction exacte à confirmer.",
+          "utilisation": ".claude3 [question ou message]"
+        },
+        {
+          "nom": "claude35",
+          "description": "Commande associée au service claude35. Fonction exacte à confirmer.",
+          "utilisation": ".claude35 [question ou message]"
+        },
+        {
+          "nom": "claudeopus",
+          "description": "Commande associée au service claudeopus. Fonction exacte à confirmer.",
+          "utilisation": ".claudeopus [question ou message]"
+        },
+        {
+          "nom": "claudesonnet",
+          "description": "Commande associée au service claudesonnet. Fonction exacte à confirmer.",
+          "utilisation": ".claudesonnet [question ou message]"
+        },
+        {
+          "nom": "qwen",
+          "description": "Commande associée au service qwen. Fonction exacte à confirmer.",
+          "utilisation": ".qwen [question ou message]"
+        },
+        {
+          "nom": "qwen2",
+          "description": "Commande associée au service qwen2. Fonction exacte à confirmer.",
+          "utilisation": ".qwen2 [question ou message]"
+        },
+        {
+          "nom": "qwen25",
+          "description": "Commande associée au service qwen25. Fonction exacte à confirmer.",
+          "utilisation": ".qwen25 [question ou message]"
+        },
+        {
+          "nom": "qwen3",
+          "description": "Commande associée au service qwen3. Fonction exacte à confirmer.",
+          "utilisation": ".qwen3 [question ou message]"
+        },
+        {
+          "nom": "llama2",
+          "description": "Commande associée au service llama2. Fonction exacte à confirmer.",
+          "utilisation": ".llama2 [question ou message]"
+        },
+        {
+          "nom": "llama3",
+          "description": "Commande associée au service llama3. Fonction exacte à confirmer.",
+          "utilisation": ".llama3 [question ou message]"
+        },
+        {
+          "nom": "llama4",
+          "description": "Commande associée au service llama4. Fonction exacte à confirmer.",
+          "utilisation": ".llama4 [question ou message]"
+        },
+        {
+          "nom": "mistral",
+          "description": "Commande associée au service mistral. Fonction exacte à confirmer.",
+          "utilisation": ".mistral [question ou message]"
+        },
+        {
+          "nom": "mixtral",
+          "description": "Commande associée au service mixtral. Fonction exacte à confirmer.",
+          "utilisation": ".mixtral [question ou message]"
+        },
+        {
+          "nom": "falcon",
+          "description": "Commande associée au service falcon. Fonction exacte à confirmer.",
+          "utilisation": ".falcon [question ou message]"
+        },
+        {
+          "nom": "bloom",
+          "description": "Commande associée au service bloom. Fonction exacte à confirmer.",
+          "utilisation": ".bloom [question ou message]"
+        },
+        {
+          "nom": "bloomz",
+          "description": "Commande associée au service bloomz. Fonction exacte à confirmer.",
+          "utilisation": ".bloomz [question ou message]"
+        },
+        {
+          "nom": "orca",
+          "description": "Commande associée au service orca. Fonction exacte à confirmer.",
+          "utilisation": ".orca [question ou message]"
+        },
+        {
+          "nom": "vicuna",
+          "description": "Commande associée au service vicuna. Fonction exacte à confirmer.",
+          "utilisation": ".vicuna [question ou message]"
+        },
+        {
+          "nom": "alpaca",
+          "description": "Commande associée au service alpaca. Fonction exacte à confirmer.",
+          "utilisation": ".alpaca [question ou message]"
+        },
+        {
+          "nom": "phi2",
+          "description": "Commande associée au service phi2. Fonction exacte à confirmer.",
+          "utilisation": ".phi2 [question ou message]"
+        },
+        {
+          "nom": "phi3",
+          "description": "Commande associée au service phi3. Fonction exacte à confirmer.",
+          "utilisation": ".phi3 [question ou message]"
+        },
+        {
+          "nom": "phi4",
+          "description": "Commande associée au service phi4. Fonction exacte à confirmer.",
+          "utilisation": ".phi4 [question ou message]"
+        },
+        {
+          "nom": "wizard",
+          "description": "Commande associée au service wizard. Fonction exacte à confirmer.",
+          "utilisation": ".wizard [question ou message]"
+        },
+        {
+          "nom": "codet5",
+          "description": "Commande associée au service codet5. Fonction exacte à confirmer.",
+          "utilisation": ".codet5 [question ou message]"
+        },
+        {
+          "nom": "codex",
+          "description": "Commande associée au service codex. Fonction exacte à confirmer.",
+          "utilisation": ".codex [question ou message]"
+        },
+        {
+          "nom": "starcoder",
+          "description": "Commande associée au service starcoder. Fonction exacte à confirmer.",
+          "utilisation": ".starcoder [question ou message]"
+        },
+        {
+          "nom": "codegen",
+          "description": "Commande associée au service codegen. Fonction exacte à confirmer.",
+          "utilisation": ".codegen [question ou message]"
+        },
+        {
+          "nom": "kimi",
+          "description": "Commande associée au service kimi. Fonction exacte à confirmer.",
+          "utilisation": ".kimi [question ou message]"
+        },
+        {
+          "nom": "perplexity",
+          "description": "Commande associée au service perplexity. Fonction exacte à confirmer.",
+          "utilisation": ".perplexity [question ou message]"
+        },
+        {
+          "nom": "yi",
+          "description": "Commande associée au service yi. Fonction exacte à confirmer.",
+          "utilisation": ".yi [question ou message]"
+        },
+        {
+          "nom": "yi34b",
+          "description": "Commande associée au service yi34b. Fonction exacte à confirmer.",
+          "utilisation": ".yi34b [question ou message]"
+        },
+        {
+          "nom": "command",
+          "description": "Commande associée au service command. Fonction exacte à confirmer.",
+          "utilisation": ".command [question ou message]"
+        },
+        {
+          "nom": "commandr",
+          "description": "Commande associée au service commandr. Fonction exacte à confirmer.",
+          "utilisation": ".commandr [question ou message]"
+        },
+        {
+          "nom": "jurassic",
+          "description": "Commande associée au service jurassic. Fonction exacte à confirmer.",
+          "utilisation": ".jurassic [question ou message]"
+        },
+        {
+          "nom": "ai21",
+          "description": "Commande associée au service ai21. Fonction exacte à confirmer.",
+          "utilisation": ".ai21 [question ou message]"
+        },
+        {
+          "nom": "solar",
+          "description": "Commande associée au service solar. Fonction exacte à confirmer.",
+          "utilisation": ".solar [question ou message]"
+        },
+        {
+          "nom": "lumin",
+          "description": "Commande associée au service lumin. Fonction exacte à confirmer.",
+          "utilisation": ".lumin [question ou message]"
+        },
+        {
+          "nom": "redpajama",
+          "description": "Commande associée au service redpajama. Fonction exacte à confirmer.",
+          "utilisation": ".redpajama [question ou message]"
+        },
+        {
+          "nom": "dolly",
+          "description": "Commande associée au service dolly. Fonction exacte à confirmer.",
+          "utilisation": ".dolly [question ou message]"
+        },
+        {
+          "nom": "hugging",
+          "description": "Commande associée au service hugging. Fonction exacte à confirmer.",
+          "utilisation": ".hugging [question ou message]"
+        },
+        {
+          "nom": "openassist",
+          "description": "Commande associée au service openassist. Fonction exacte à confirmer.",
+          "utilisation": ".openassist [question ou message]"
+        },
+        {
+          "nom": "gptneo",
+          "description": "Commande associée au service gptneo. Fonction exacte à confirmer.",
+          "utilisation": ".gptneo [question ou message]"
+        },
+        {
+          "nom": "gptj",
+          "description": "Commande associée au service gptj. Fonction exacte à confirmer.",
+          "utilisation": ".gptj [question ou message]"
+        },
+        {
+          "nom": "flant5",
+          "description": "Commande associée au service flant5. Fonction exacte à confirmer.",
+          "utilisation": ".flant5 [question ou message]"
+        },
+        {
+          "nom": "starlin",
+          "description": "Commande associée au service starlin. Fonction exacte à confirmer.",
+          "utilisation": ".starlin [question ou message]"
+        },
+        {
+          "nom": "talkai",
+          "description": "Commande associée au service talkai. Fonction exacte à confirmer.",
+          "utilisation": ".talkai [question ou message]"
+        },
+        {
+          "nom": "brain",
+          "description": "Commande associée au service brain. Fonction exacte à confirmer.",
+          "utilisation": ".brain [question ou message]"
+        },
+        {
+          "nom": "elite",
+          "description": "Commande associée au service elite. Fonction exacte à confirmer.",
+          "utilisation": ".elite [question ou message]"
+        },
+        {
+          "nom": "elitegpt",
+          "description": "Commande associée au service elitegpt. Fonction exacte à confirmer.",
+          "utilisation": ".elitegpt [question ou message]"
+        },
+        {
+          "nom": "assistant",
+          "description": "Commande associée au service assistant. Fonction exacte à confirmer.",
+          "utilisation": ".assistant [question ou message]"
+        },
+        {
+          "nom": "smart",
+          "description": "Commande associée au service smart. Fonction exacte à confirmer.",
+          "utilisation": ".smart [question ou message]"
+        },
+        {
+          "nom": "genius",
+          "description": "Commande associée au service genius. Fonction exacte à confirmer.",
+          "utilisation": ".genius [question ou message]"
+        },
+        {
+          "nom": "proai",
+          "description": "Commande associée au service proai. Fonction exacte à confirmer.",
+          "utilisation": ".proai [question ou message]"
+        },
+        {
+          "nom": "ultra",
+          "description": "Commande associée au service ultra. Fonction exacte à confirmer.",
+          "utilisation": ".ultra [question ou message]"
+        },
+        {
+          "nom": "maxai",
+          "description": "Commande associée au service maxai. Fonction exacte à confirmer.",
+          "utilisation": ".maxai [question ou message]"
+        },
+        {
+          "nom": "nova",
+          "description": "Commande associée au service nova. Fonction exacte à confirmer.",
+          "utilisation": ".nova [question ou message]"
+        },
+        {
+          "nom": "zenith",
+          "description": "Commande associée au service zenith. Fonction exacte à confirmer.",
+          "utilisation": ".zenith [question ou message]"
+        },
+        {
+          "nom": "apex",
+          "description": "Commande associée au service apex. Fonction exacte à confirmer.",
+          "utilisation": ".apex [question ou message]"
+        },
+        {
+          "nom": "vertex",
+          "description": "Commande associée au service vertex. Fonction exacte à confirmer.",
+          "utilisation": ".vertex [question ou message]"
+        },
+        {
+          "nom": "pulse",
+          "description": "Commande associée au service pulse. Fonction exacte à confirmer.",
+          "utilisation": ".pulse [question ou message]"
+        },
+        {
+          "nom": "quantum",
+          "description": "Commande associée au service quantum. Fonction exacte à confirmer.",
+          "utilisation": ".quantum [question ou message]"
+        },
+        {
+          "nom": "neo",
+          "description": "Commande associée au service neo. Fonction exacte à confirmer.",
+          "utilisation": ".neo [question ou message]"
+        },
+        {
+          "nom": "omega",
+          "description": "Commande associée au service omega. Fonction exacte à confirmer.",
+          "utilisation": ".omega [question ou message]"
+        },
+        {
+          "nom": "mathgpt",
+          "description": "Commande associée au service mathgpt. Fonction exacte à confirmer.",
+          "utilisation": ".mathgpt [question ou message]"
+        },
+        {
+          "nom": "grammar",
+          "description": "Commande associée au service grammar. Fonction exacte à confirmer.",
+          "utilisation": ".grammar [question ou message]"
+        }
+      ]
+    }
+  ]
+}

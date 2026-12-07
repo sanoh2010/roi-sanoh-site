@@ -1,0 +1,365 @@
+const fs = require('fs');
+
+
+require('dotenv').config();
+
+const express = require('express');
+const session = require('express-session');
+const bcrypt = require('bcryptjs');
+
+const app = express();
+
+app.use(express.urlencoded({ extended: true }));
+
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production'
+  }
+}));
+
+function page(titre, contenu) {
+  return `<!doctype html>
+  <html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>${titre} • ROI_SANOH</title>
+    <style>
+      :root {
+        --bg: #07080d;
+        --panel: #10131f;
+        --card: #151929;
+        --card-hover: #1c2238;
+        --border: rgba(148, 163, 184, 0.16);
+        --border-accent: rgba(139, 92, 246, 0.55);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #8b5cf6;
+        --accent-2: #06b6d4;
+        --danger: #dc2626;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background:
+          radial-gradient(circle at top right, rgba(139, 92, 246, 0.16), transparent 42%),
+          radial-gradient(circle at bottom left, rgba(6, 182, 212, 0.10), transparent 40%),
+          var(--bg);
+        color: var(--text);
+        padding: 20px 14px 40px;
+      }
+      main {
+        max-width: 780px;
+        margin: 0 auto;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+      .top-badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        color: #c4b5fd;
+        background: rgba(139, 92, 246, 0.16);
+        border: 1px solid rgba(139, 92, 246, 0.35);
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+        letter-spacing: -0.3px;
+      }
+      h2 {
+        margin: 22px 0 12px;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--muted);
+      }
+      h3 {
+        margin: 0 0 4px;
+        font-size: 17px;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .card {
+        display: block;
+        text-decoration: none;
+        color: var(--text);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 15px;
+        transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        background: var(--card-hover);
+        border-color: var(--border-accent);
+      }
+      .card p {
+        font-size: 13px;
+        margin-top: 4px;
+      }
+      input, textarea, select {
+        width: 100%;
+        padding: 12px 14px;
+        margin-top: 10px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #0b0e17;
+        color: var(--text);
+        font-size: 15px;
+      }
+      input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      button {
+        width: 100%;
+        padding: 12px 16px;
+        margin-top: 14px;
+        border: 0;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--accent), #6d28d9);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.btn-danger {
+        background: linear-gradient(135deg, var(--danger), #991b1b);
+      }
+      @media (max-width: 600px) {
+        body { padding: 12px 10px 28px; }
+        main { padding: 16px; border-radius: 16px; }
+        h1 { font-size: 21px; }
+      }
+    </style>
+  </head>
+  <body><main>${contenu}</main></body>
+  </html>`;
+}
+
+app.use(express.static(__dirname + '/public'));
+app.get('/', (req, res) => res.sendFile(__dirname + '/public/index.html'));
+
+function proteger(req, res) {
+  if (!req.session.isAdmin) {
+    res.redirect('/login');
+    return false;
+  }
+  return true;
+}
+
+app.get('/admin', (req, res) => {
+  if (!proteger(req, res)) return;
+
+  res.send(page('Tableau de bord', `
+    <span class="top-badge">✦ NOUVELLE INTERFACE • ROI_SANOH</span>
+    <h1>⚡ ROI_SANOH PANEL</h1>
+    <p>Espace de pilotage • 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉 &amp; 𝐌𝐞́𝐝𝐢𝐚+𝟐𝟐𝟒</p>
+    <h2>Modules du panneau</h2>
+
+    <div class="grid">
+      <a class="card" href="/bot"><h3>🛰️ WhatsApp Bot</h3><p>État de connexion, session et contrôle du bot</p></a>
+      <a class="card" href="/commands"><h3>🎛️ Commandes</h3><p>Explorer et consulter le catalogue de commandes</p></a>
+      <a class="card" href="/users"><h3>🛡️ Utilisateurs</h3><p>Accès, rôles et gestion des comptes</p></a>
+      <a class="card" href="/statistiques"><h3>📈 Statistiques</h3><p>Audience, visites et activité du site</p></a>
+      <a class="card" href="/settings"><h3>Sliders &amp; Réglages</h3><p>Paramètres généraux et préférences du panel</p></a>
+      <a class="card" href="/publications"><h3>🗂️ Publications</h3><p>Créer, publier et gérer les actus et photos</p></a>
+    </div>
+
+    <form method="POST" action="/logout">
+      <button class="btn-danger">Déconnexion</button>
+    </form>
+  `));
+});
+
+app.get('/bot', async (req, res) => {
+  if (!proteger(req, res)) return;
+
+  try {
+    const resultat = await appelerBotAPI('/status');
+    const d = resultat.donnees;
+
+    const contenu = `
+      <h2>Gestion de ROI_SANOH</h2>
+      <p>Bot : ${echapperHTML(d.bot || 'ROI_SANOH')}</p>
+      <p>État : ${echapperHTML(d.etat || 'Inconnu')}</p>
+      <p>WhatsApp enregistré : ${d.registered ? 'Oui' : 'Non'}</p>
+      <form method="POST" action="/bot/pair">
+        <label>Numéro WhatsApp avec indicatif (exemple : 224XXXXXXXXX)</label>
+        <input name="numero" required pattern="224[0-9]{9}" maxlength="12">
+        <button type="submit">Générer le code de jumelage</button>
+      </form>
+      ${d.code ? '<p>Code de jumelage : <strong>' + echapperHTML(d.code) + '</strong></p>' : ''}
+    `;
+
+    res.send(page('WhatsApp Bot', contenu));
+  } catch {
+    res.send(page('WhatsApp Bot', '<h2>Bot indisponible</h2><p>Démarre ROI_SANOH pour accéder à cette fonction.</p>'));
+  }
+});
+
+app.post('/bot/pair', async (req, res) => {
+  if (!proteger(req, res)) return;
+
+  const numero = String(req.body.numero || '').replace(/\s+/g, '');
+
+  if (!/^224[0-9]{9}$/.test(numero)) {
+    return res.send(page('Erreur', '<p>Numéro invalide. Vérifie le format 224XXXXXXXXX.</p>'));
+  }
+
+  try {
+    const resultat = await appelerBotAPI('/pair', {
+      method: 'POST',
+      body: JSON.stringify({ numero })
+    });
+
+    const message = resultat.donnees.message || (resultat.ok
+      ? 'Demande envoyée. Recharge la page dans quelques secondes.'
+      : 'Impossible de générer le code pour le moment.');
+
+    res.send(page('Jumelage WhatsApp', '<p>' + echapperHTML(message) + '</p>'));
+  } catch {
+    res.send(page('Erreur', '<p>Impossible de contacter le bot. Vérifie qu’il est démarré.</p>'));
+  }
+});
+
+
+app.get('/commands', (req, res) => {
+  if (!proteger(req, res)) return;
+
+  const fs = require('fs');
+  const catalogue = JSON.parse(
+    fs.readFileSync(__dirname + '/catalogue/commandes.json', 'utf8')
+  );
+
+  const echapper = s => String(s || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;',
+    '"': '&quot;', "'": '&#39;'
+  }[c]));
+
+  let contenu = '<p>Catalogue des commandes ROI_SANOH</p>';
+
+  for (const categorie of catalogue.categories) {
+    contenu += '<section class="card"><h3>' +
+      echapper(categorie.nom) + ' (' +
+      categorie.commandes.length + ')</h3>';
+
+    for (const cmd of categorie.commandes) {
+      contenu += '<div style="text-align:left;background:#17172a;padding:12px;margin:10px 0;border-radius:8px">';
+      contenu += '<strong style="color:#c084fc">.' +
+        echapper(cmd.nom) + '</strong>';
+      contenu += '<p>' + echapper(cmd.description) + '</p>';
+      contenu += '<p><strong>Utilisation :</strong> ' +
+        echapper(cmd.utilisation) + '</p></div>';
+    }
+
+    contenu += '</section>';
+  }
+
+  res.send(page('Commandes', contenu));
+});
+
+app.get('/statistiques', (req, res) => {
+  if (!proteger(req, res)) return;
+  let nbPublications = 0;
+  try {
+    const pubs = JSON.parse(fs.readFileSync(__dirname + '/public/contenus.json', 'utf8'));
+    nbPublications = Array.isArray(pubs) ? pubs.length : 0;
+  } catch (_) {}
+  let totalCommandes = 0;
+  try {
+    const cats = JSON.parse(fs.readFileSync(__dirname + '/catalogue/commandes.json', 'utf8'));
+    if (Array.isArray(cats.categories)) {
+      cats.categories.forEach((c) => {
+        if (Array.isArray(c.commandes)) totalCommandes += c.commandes.length;
+      });
+    }
+  } catch (_) {}
+  const publicExiste = fs.existsSync(__dirname + '/public/index.html');
+  res.send(page('Statistiques du site public', `
+    <span class="top-badge">✦ STATUT DU SITE PUBLIC</span>
+    <h1>📈 Statistiques &amp; État du Site</h1>
+    <p>Aperçu en direct de ton site web public (<strong>/</strong>) et des données chargées.</p>
+    <div class="grid">
+      <div class="card"><h3>🌐 Site web public</h3><p>${publicExiste ? "En ligne &amp; actif (public/index.html prêt)" : "Fichier public/index.html introuvable"}</p></div>
+      <div class="card"><h3>🗂️ Publications</h3><p>${nbPublications} publication(s) enregistrée(s)</p></div>
+      <div class="card"><h3>🎛️ Commandes</h3><p>${totalCommandes} commande(s) au catalogue</p></div>
+      <div class="card"><h3>⚡ Serveur Panel</h3><p>Actif sur le port 3000 • Accès admin validé</p></div>
+    </div>
+    <div style="margin-top: 16px;">
+      <a class="card" href="/"><h3>↗️ Ouvrir le site web public</h3><p>Voir la page d'accueil publique</p></a>
+    </div>
+    <form method="GET" action="/admin">
+      <button type="submit">← Retour au tableau de bord</button>
+    </form>
+  `));
+});
+app.get('/users', (req, res) =>
+  res.send(page('Utilisateurs', '<p>Gestion des utilisateurs à programmer.</p>')));
+
+app.get('/settings', (req, res) =>
+  res.send(page('Paramètres', '<p>Réglages du panneau à programmer.</p>')));
+
+app.get('/login', (req, res) => {
+  res.send(page('Connexion', `
+    <h1>⚡ ROI_SANOH</h1>
+    <h3>Connexion administrateur</h3>
+    <form method="POST" action="/login">
+      <input type="email" name="email" placeholder="Adresse e-mail" required>
+      <button>Valider</button>
+    </form>
+  `));
+});
+
+app.post('/login', (req, res) => {
+  const emailSaisi = String(req.body.email || '').trim().toLowerCase();
+  const emailAdmin = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+
+  if (!emailAdmin || !emailSaisi || emailSaisi !== emailAdmin) {
+    return res.status(401).send('Adresse e-mail non autorisée.');
+  }
+
+  req.session.regenerate(err => {
+    if (err) return res.status(500).send('Erreur de session.');
+    req.session.isAdmin = true;
+    res.redirect('/admin');
+  });
+});
+
+app.post('/logout', (req, res) => {
+  req.session.destroy(() => res.redirect('/login'));
+});
+
+require('./publications')(app, proteger, page);
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`ROI_SANOH PANEL disponible sur http://127.0.0.1:${PORT}`);
+});

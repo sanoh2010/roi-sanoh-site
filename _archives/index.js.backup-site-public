@@ -1,0 +1,270 @@
+
+
+require('dotenv').config();
+
+const express = require('express');
+const session = require('express-session');
+
+const app = express();
+
+app.use(express.urlencoded({ extended: true }));
+
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: false
+  }
+}));
+
+function page(titre, contenu) {
+  return `
+  <!DOCTYPE html>
+  <html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${titre} - ROI_SANOH</title>
+    <style>
+* { box-sizing: border-box; }
+body {
+  background: #0b0b16;
+  color: #f5f3ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 25px 15px;
+  margin: 0;
+}
+main {
+  max-width: 950px;
+  margin: 35px auto;
+  background: #17172a;
+  padding: 28px;
+  border: 1px solid #34304f;
+  border-radius: 18px;
+  box-shadow: 0 10px 35px #0008;
+}
+h1 { color: #c084fc; }
+h2 { color: #e9d5ff; }
+p { color: #c4c1d4; }
+.card {
+  display: block;
+  background: #24213a;
+  color: white;
+  text-decoration: none;
+  padding: 20px;
+  margin: 14px 0;
+  border: 1px solid #594080;
+  border-radius: 13px;
+}
+.card h3 { color: #d8b4fe; }
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border: 0;
+  border-radius: 8px;
+}
+input { background: #29283d; color: white; }
+button { background: #9333ea; color: white; font-weight: bold; }
+a { color: #c084fc; }
+@media (max-width: 600px) {
+  main { padding: 18px; margin: 15px auto; }
+  body { padding: 12px; }
+}
+</style>
+  </head>
+  <body><main>${contenu}</main></body>
+  </html>`;
+}
+
+
+function proteger(req, res) {
+  if (!req.session.isAdmin) {
+    res.redirect('/login');
+    return false;
+  }
+  return true;
+}
+
+app.get('/', (req, res) => {
+  if (!proteger(req, res)) return;
+
+  res.send(page('Tableau de bord', `
+    <h1>⚡ ROI_SANOH PANEL</h1>
+    <p>Bienvenue dans ton espace administrateur.</p>
+    <h2>Tableau de bord</h2>
+
+    <a class="card" href="/bot"><h3>🤖 WhatsApp Bot</h3><p>Gérer le bot</p></a>
+    <a class="card" href="/commands"><h3>⚙️ Commandes</h3><p>Gestion des commandes</p></a>
+    <a class="card" href="/users"><h3>👥 Utilisateurs</h3><p>Gestion des utilisateurs</p></a>
+    <a class="card" href="/settings"><h3>🔧 Paramètres</h3><p>Configuration</p></a>
+
+    <form method="POST" action="/logout">
+      <button>Se déconnecter</button>
+    </form>
+  `));
+});
+
+function sousPage(req, res, titre, contenu) {
+  if (!proteger(req, res)) return;
+  res.send(page(titre, `
+    <h1>⚡ ROI_SANOH</h1>
+    <h2>${titre}</h2>
+    ${contenu}
+    <p><a href="/">⬅ Retour au tableau de bord</a></p>
+  `));
+}
+
+async function appelerBotAPI(chemin, options = {}) {
+  const token = process.env.PAIR_API_TOKEN;
+  if (!token) throw new Error('Clé API absente du panel.');
+
+  const reponse = await fetch('http://127.0.0.1:3001' + chemin, {
+    ...options,
+    headers: {
+      Authorization: 'Bearer ' + token,
+      ...(options.body ? { 'Content-Type': 'application/json' } : {})
+    }
+  });
+
+  const donnees = await reponse.json();
+  return { ok: reponse.ok, donnees };
+}
+
+function echapperHTML(texte) {
+  return String(texte ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;',
+    '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+app.get('/bot', async (req, res) => {
+  if (!proteger(req, res)) return;
+
+  try {
+    const resultat = await appelerBotAPI('/status');
+    const d = resultat.donnees;
+
+    const contenu = `
+      <h2>Gestion de ROI_SANOH</h2>
+      <p>Bot : ${echapperHTML(d.bot || 'ROI_SANOH')}</p>
+      <p>État : ${echapperHTML(d.etat || 'Inconnu')}</p>
+      <p>WhatsApp enregistré : ${d.registered ? 'Oui' : 'Non'}</p>
+      <form method="POST" action="/bot/pair">
+        <label>Numéro WhatsApp avec indicatif (exemple : 224XXXXXXXXX)</label>
+        <input name="numero" required pattern="224[0-9]{9}" maxlength="12">
+        <button type="submit">Générer le code de jumelage</button>
+      </form>
+      ${d.code ? '<p>Code de jumelage : <strong>' + echapperHTML(d.code) + '</strong></p>' : ''}
+    `;
+
+    sousPage(req, res, 'WhatsApp Bot', contenu);
+  } catch {
+    sousPage(req, res, 'WhatsApp Bot',
+      '<h2>Bot indisponible</h2><p>Démarre ROI_SANOH pour accéder à cette fonction.</p>');
+  }
+});
+
+app.post('/bot/pair', async (req, res) => {
+  if (!proteger(req, res)) return;
+
+  const numero = String(req.body.numero || '').replace(/\s+/g, '');
+
+  if (!/^224[0-9]{9}$/.test(numero)) {
+    return sousPage(req, res, 'Erreur', '<p>Numéro invalide. Vérifie le format 224XXXXXXXXX.</p>');
+  }
+
+  try {
+    const resultat = await appelerBotAPI('/pair', {
+      method: 'POST',
+      body: JSON.stringify({ numero })
+    });
+
+    const message = resultat.donnees.message || (resultat.ok
+      ? 'Demande envoyée. Recharge la page dans quelques secondes.'
+      : 'Impossible de générer le code pour le moment.');
+
+    sousPage(req, res, 'Jumelage WhatsApp', '<p>' + echapperHTML(message) + '</p>');
+  } catch {
+    sousPage(req, res, 'Erreur', '<p>Impossible de contacter le bot. Vérifie qu’il est démarré.</p>');
+  }
+});
+
+
+app.get('/commands', (req, res) => {
+  if (!proteger(req, res)) return;
+
+  const fs = require('fs');
+  const catalogue = JSON.parse(
+    fs.readFileSync(__dirname + '/catalogue/commandes.json', 'utf8')
+  );
+
+  const echapper = s => String(s || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;',
+    '"': '&quot;', "'": '&#39;'
+  }[c]));
+
+  let contenu = '<p>Catalogue des commandes ROI_SANOH</p>';
+
+  for (const categorie of catalogue.categories) {
+    contenu += '<section class="card"><h3>' +
+      echapper(categorie.nom) + ' (' +
+      categorie.commandes.length + ')</h3>';
+
+    for (const cmd of categorie.commandes) {
+      contenu += '<div style="text-align:left;background:#17172a;padding:12px;margin:10px 0;border-radius:8px">';
+      contenu += '<strong style="color:#c084fc">.' +
+        echapper(cmd.nom) + '</strong>';
+      contenu += '<p>' + echapper(cmd.description) + '</p>';
+      contenu += '<p><strong>Utilisation :</strong> ' +
+        echapper(cmd.utilisation) + '</p></div>';
+    }
+
+    contenu += '</section>';
+  }
+
+  sousPage(req, res, 'Commandes', contenu);
+});
+
+app.get('/users', (req, res) =>
+  sousPage(req, res, 'Utilisateurs', '<p>Gestion des utilisateurs à programmer.</p>'));
+
+app.get('/settings', (req, res) =>
+  sousPage(req, res, 'Paramètres', '<p>Réglages du panneau à programmer.</p>'));
+
+app.get('/login', (req, res) => {
+  res.send(page('Connexion', `
+    <h1>⚡ ROI_SANOH</h1>
+    <h3>Connexion administrateur</h3>
+    <form method="POST" action="/login">
+      <input type="email" name="email"
+        placeholder="Adresse e-mail" required>
+      <button>Valider</button>
+    </form>
+  `));
+});
+
+app.post('/login', (req, res) => {
+  if (req.body.email !== process.env.ADMIN_EMAIL) {
+    return res.status(401).send('Adresse e-mail incorrecte.');
+  }
+
+  req.session.regenerate(err => {
+    if (err) return res.status(500).send('Erreur de session.');
+    req.session.isAdmin = true;
+    res.redirect('/');
+  });
+});
+
+app.post('/logout', (req, res) => {
+  req.session.destroy(() => res.redirect('/login'));
+});
+
+const PORT = 3000;
+app.listen(PORT, '127.0.0.1', () => {
+  console.log(`ROI_SANOH PANEL disponible sur http://127.0.0.1:${PORT}`);
+});
