@@ -654,5 +654,414 @@
 })();
 </script>
 
+
+<style id="roi-real-platform-style">
+  #roi-top-assistant-card {
+    background: #0f172a;
+    border: 1px solid #2563eb;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 14px 0;
+  }
+  #roi-top-assistant-title {
+    margin: 0 0 6px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #38bdf8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .roi-live-pill {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    color: #86efac;
+    font-weight: 700;
+  }
+  #roi-chat-box {
+    max-height: 260px;
+    overflow-y: auto;
+    background: #070d19;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .roi-bubble-user {
+    align-self: flex-end;
+    background: #172554;
+    border: 1px solid #3b82f6;
+    color: #f8fafc;
+    padding: 9px 12px;
+    border-radius: 12px;
+    max-width: 90%;
+    font-size: 0.96rem;
+    line-height: 1.45;
+  }
+  .roi-bubble-ai {
+    align-self: flex-start;
+    background: #06281e;
+    border: 1px solid #10b981;
+    color: #ecfdf5;
+    padding: 9px 12px;
+    border-radius: 12px;
+    max-width: 94%;
+    font-size: 0.96rem;
+    line-height: 1.45;
+  }
+  .roi-bubble-meta {
+    font-size: 0.76rem;
+    opacity: 0.8;
+    margin-bottom: 3px;
+    font-weight: 700;
+  }
+  #roi-chat-controls {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  #roi-chat-input {
+    flex: 1;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #070b14;
+    color: #f8fafc;
+    font-size: 1rem;
+  }
+  #roi-chat-send {
+    min-height: 46px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+    background: #16a34a;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.98rem;
+    cursor: pointer;
+  }
+  .roi-quick-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .roi-chip-btn {
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    font-size: 0.86rem !important;
+    border-radius: 999px !important;
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+    border: 1px solid #334155 !important;
+    cursor: pointer;
+  }
+  .roi-active-rubrique {
+    outline: 2px solid #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+  }
+</style>
+
+<script id="roi-real-platform-engine">
+(function () {
+  const STATS_KEY = "roi_sanoh_stats_v1";
+  const CHAT_KEY = "roi_sanoh_assistant_history_v1";
+  const LIVE_IMG_KEY = "roi_sanoh_morning_live_v1";
+
+  const phrasesByCat = {
+    motivation: [
+      "Reste constant dans l'ombre ; le jour où la lumière arrive, ton travail parle pour toi.",
+      "Ne baisse pas les bras quand le chemin est raide : c'est là que se forge ta force.",
+      "Chaque journée est une nouvelle chance de faire mieux qu'hier, avec discipline et calme."
+    ],
+    joker: [
+      "Ce n'est pas le nombre de chutes qui définit le combattant, mais la vitesse à laquelle il se relève.",
+      "Le calme de celui qui maîtrise ses nerfs vaut plus que mille promesses."
+    ],
+    francais: [
+      "« Persévérance » : constance ferme dans l'effort malgré les difficultés.",
+      "« Éloquence » : art de s'exprimer avec clarté, justesse et force de conviction."
+    ]
+  };
+
+  function getStats() {
+    try {
+      const r = JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
+      return {
+        pageViews: r.pageViews || 0,
+        rubriques: Object.assign({ motivation: 0, joker: 0, francais: 0 }, r.rubriques),
+        studio: Object.assign({ citations: 0, motivation: 0, joker: 0, francais: 0, nouvellePhrase: 0, copier: 0 }, r.studio),
+        assistantMessages: r.assistantMessages || 0,
+        publicationsViews: r.publicationsViews || 0,
+        guideClicks: r.guideClicks || 0,
+        rulesClicks: r.rulesClicks || 0,
+        morningImageActions: r.morningImageActions || 0,
+        lastVisit: r.lastVisit || new Date().toLocaleString("fr-FR"),
+        lastDevice: r.lastDevice || detectDeviceName()
+      };
+    } catch (_) {
+      return {
+        pageViews: 0,
+        rubriques: { motivation: 0, joker: 0, francais: 0 },
+        studio: { citations: 0, motivation: 0, joker: 0, francais: 0, nouvellePhrase: 0, copier: 0 },
+        assistantMessages: 0,
+        publicationsViews: 0,
+        guideClicks: 0,
+        rulesClicks: 0,
+        morningImageActions: 0,
+        lastVisit: new Date().toLocaleString("fr-FR"),
+        lastDevice: detectDeviceName()
+      };
+    }
+  }
+
+  function saveStats(s) {
+    s.lastVisit = new Date().toLocaleString("fr-FR");
+    s.lastDevice = detectDeviceName();
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (_) {}
+  }
+
+  function detectDeviceName() {
+    const ua = navigator.userAgent || "";
+    if (/Android/i.test(ua)) {
+      const m = ua.match(/Androids+[^;)]+/i);
+      return m ? ("Android (" + m[0] + ")") : "Téléphone Android";
+    }
+    if (/iPhone|iPad|iPod/i.test(ua)) return "iPhone / iOS";
+    if (/Windows/i.test(ua)) return "PC Windows";
+    if (/Mac/i.test(ua)) return "Mac";
+    return navigator.platform || "Appareil connecté";
+  }
+
+  async function refreshRealDeviceBar() {
+    const devLabel = detectDeviceName();
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const eff = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : "";
+    const netLabel = navigator.onLine ? (eff ? "En ligne • " + eff : "En ligne") : "Hors ligne";
+
+    let batLabel = "Actif";
+    if (navigator.getBattery) {
+      try {
+        const b = await navigator.getBattery();
+        batLabel = Math.round(b.level * 100) + "%" + (b.charging ? " ⚡ En charge" : "");
+      } catch (_) {
+        batLabel = "Actif";
+      }
+    }
+
+    const nodes = Array.from(document.querySelectorAll("div, span, p, li, strong"));
+    nodes.forEach(el => {
+      if (el.children.length > 0) return;
+      const txt = (el.textContent || "").trim();
+      if (/^Batteries*:/i.test(txt)) {
+        el.textContent = "Batterie : " + batLabel;
+      } else if (/^Réseaus*:/i.test(txt)) {
+        el.textContent = "Réseau : " + netLabel;
+      } else if (/^(Téléphone|Appareil)s*:/i.test(txt)) {
+        el.textContent = "Téléphone : " + devLabel;
+      }
+    });
+  }
+
+  function getChatHistory() {
+    try {
+      const list = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveChatHistory(list) {
+    try { localStorage.setItem(CHAT_KEY, JSON.stringify(list.slice(-80))); } catch (_) {}
+  }
+
+  function replyFromAssistant(msg, history) {
+    const q = msg.trim().toLowerCase();
+    const userMsgs = history.filter(m => m.role === "user").map(m => m.text);
+
+    if (/historique|messages|voir|rappel|dernier/i.test(q)) {
+      if (!userMsgs.length) return "Je vois la discussion : aucun message précédent enregistré. — ☪️ROI_SANOH👑";
+      return "J'ai bien vu " + userMsgs.length + " message(s) : « " + userMsgs.slice(-3).join(" » | « ") + " ». — ☪️ROI_SANOH👑";
+    }
+    if (/motivation/i.test(q)) {
+      const p = phrasesByCat.motivation[Math.floor(Math.random() * phrasesByCat.motivation.length)];
+      return "Motivation : " + p + " — ☪️ROI_SANOH👑";
+    }
+    if (/joker/i.test(q)) {
+      const p = phrasesByCat.joker[Math.floor(Math.random() * phrasesByCat.joker.length)];
+      return "Parole de Joker : " + p + " — ☪️ROI_SANOH👑";
+    }
+    if (/fran[çc]ais|mot|style/i.test(q)) {
+      const p = phrasesByCat.francais[Math.floor(Math.random() * phrasesByCat.francais.length)];
+      return "Français & Style : " + p + " — ☪️ROI_SANOH👑";
+    }
+    if (/image|matin|signature/i.test(q)) {
+      return "L'Image du Matin est liée à la signature ☪️ROI_SANOH👑 et publiable depuis l'espace admin. — Média+224";
+    }
+    if (/bot|admin/i.test(q)) {
+      return "Espace privé admin accessible en haut de la page avec le mot de passe unique. — ☪️ROI_SANOH👑";
+    }
+    return "Bien reçu et vu : « " + msg.trim() + " ». Tape motivation, joker, français, image ou bot. — ☪️ROI_SANOH👑";
+  }
+
+  function renderTopChat() {
+    const box = document.getElementById("roi-chat-box");
+    if (!box) return;
+    const list = getChatHistory();
+    if (!list.length) {
+      box.innerHTML = '<div class="roi-bubble-ai"><div class="roi-bubble-meta">🤖 Assistant Roi Sanoh • Prêt</div>Bonjour ! Pose ta question ou tape <strong>motivation</strong>, <strong>joker</strong>, <strong>français</strong>, <strong>image</strong> ou <strong>bot</strong>. Tous les messages restent visibles ici.</div>';
+      return;
+    }
+    box.innerHTML = list.map(item => {
+      const cls = item.role === "user" ? "roi-bubble-user" : "roi-bubble-ai";
+      const who = item.role === "user" ? "👤 Visiteur" : "🤖 Assistant Roi Sanoh";
+      const safe = String(item.text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return '<div class="' + cls + '"><div class="roi-bubble-meta">' + who + ' • ' + (item.time || "") + '</div><div>' + safe + '</div></div>';
+    }).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function placeAssistantNearUnivers() {
+    if (document.getElementById("roi-top-assistant-card")) return;
+
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, strong"));
+    const universEl = headings.find(el =>
+      el.children.length === 0 && /Mon Universs*&s*rubriques/i.test((el.textContent || "").trim())
+    );
+
+    let anchorCard = universEl ? universEl.parentElement : null;
+    for (let i = 0; i < 4 && anchorCard; i++) {
+      if (anchorCard.querySelectorAll("button, a").length >= 3) break;
+      anchorCard = anchorCard.parentElement;
+    }
+
+    const card = document.createElement("section");
+    card.id = "roi-top-assistant-card";
+    card.innerHTML =
+      '<div id="roi-top-assistant-title">' +
+        '<span>🤖 Assistant Roi Sanoh — Espace Direct</span>' +
+        '<span class="roi-live-pill">ACTIF • ☪️ROI_SANOH👑</span>' +
+      '</div>' +
+      '<div style="color:#94a3b8;font-size:0.94rem;margin-bottom:10px;">Discute en direct, consulte tous les messages envoyés et déclenche les rubriques.</div>' +
+      '<div id="roi-chat-box"></div>' +
+      '<form id="roi-chat-form" style="margin:0;">' +
+        '<div id="roi-chat-controls">' +
+          '<input id="roi-chat-input" type="text" placeholder="Écris ton message ici..." autocomplete="off" />' +
+          '<button id="roi-chat-send" type="submit">Envoyer</button>' +
+        '</div>' +
+      '</form>' +
+      '<div class="roi-quick-chips">' +
+        '<button type="button" class="roi-chip-btn" data-q="motivation">🔥 Motivation</button>' +
+        '<button type="button" class="roi-chip-btn" data-q="joker">🃏 Parole de Joker</button>' +
+        '<button type="button" class="roi-chip-btn" data-q="français">✍️ Français & Style</button>' +
+        '<button type="button" class="roi-chip-btn" data-q="voir">💬 Voir messages</button>' +
+        '<button type="button" class="roi-chip-btn" id="roi-chat-reset">🗑️ Effacer</button>' +
+      '</div>';
+
+    if (anchorCard && anchorCard.parentElement) {
+      anchorCard.parentElement.insertBefore(card, anchorCard.nextSibling);
+    } else {
+      document.body.insertBefore(card, document.body.firstChild);
+    }
+
+    renderTopChat();
+
+    function sendUserMessage(rawText) {
+      const text = (rawText || "").trim();
+      if (!text) return;
+      const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const list = getChatHistory();
+      list.push({ role: "user", text: text, time: now });
+      const ans = replyFromAssistant(text, list);
+      list.push({ role: "assistant", text: ans, time: now });
+      saveChatHistory(list);
+      renderTopChat();
+
+      const st = getStats();
+      st.assistantMessages += 1;
+      saveStats(st);
+    }
+
+    document.getElementById("roi-chat-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const inp = document.getElementById("roi-chat-input");
+      sendUserMessage(inp.value);
+      inp.value = "";
+      inp.focus();
+    });
+
+    card.querySelectorAll(".roi-chip-btn[data-q]").forEach(btn => {
+      btn.addEventListener("click", function () {
+        sendUserMessage(btn.dataset.q);
+      });
+    });
+
+    document.getElementById("roi-chat-reset").addEventListener("click", function () {
+      saveChatHistory([]);
+      renderTopChat();
+    });
+  }
+
+  function wireRealInteractions() {
+    const st = getStats();
+    st.pageViews += 1;
+    saveStats(st);
+
+    // Rendre les cartes rubriques & boutons studio interactifs et réels
+    document.querySelectorAll("button, a").forEach(el => {
+      if (el.dataset.roiWired) return;
+      el.dataset.roiWired = "1";
+      const label = (el.textContent || "").trim().toLowerCase();
+
+      el.addEventListener("click", function () {
+        const s = getStats();
+        if (/motivation/i.test(label)) {
+          s.rubriques.motivation += 1;
+          s.studio.motivation += 1;
+        } else if (/joker/i.test(label)) {
+          s.rubriques.joker += 1;
+          s.studio.joker += 1;
+        } else if (/fran[çc]ais/i.test(label)) {
+          s.rubriques.francais += 1;
+          s.studio.francais += 1;
+        } else if (/nouvelle phrase/i.test(label)) {
+          s.studio.nouvellePhrase += 1;
+        } else if (/copier/i.test(label)) {
+          s.studio.copier += 1;
+        } else if (/guider/i.test(label)) {
+          s.guideClicks += 1;
+        } else if (/bienvenue|r[èe]gles/i.test(label)) {
+          s.rulesClicks += 1;
+        }
+        saveStats(s);
+      });
+    });
+  }
+
+  function initAll() {
+    placeAssistantNearUnivers();
+    wireRealInteractions();
+    refreshRealDeviceBar();
+    setInterval(refreshRealDeviceBar, 15000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAll);
+  } else {
+    initAll();
+  }
+})();
+</script>
+
 </body>
 </html>
