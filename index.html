@@ -2901,5 +2901,229 @@
 })();
 </script>
 <!--ROI_REAL_GUIDE_VOICE_END-->
+<!--ROI_SQUARE_TOP_START-->
+<style id="roiSquareTopStyle">
+  #roiSquareTopHub {
+    max-width: 980px;
+    margin: 12px auto 16px;
+    padding: 16px;
+    border-radius: 14px;
+    background: #0f172a;
+    border: 2px solid #22c55e;
+    color: #ffffff;
+    font-size: 18px !important;
+    line-height: 1.5 !important;
+  }
+  .roi-square-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .roi-platform-square {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    min-height: 82px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 2px solid rgba(56, 189, 248, 0.55);
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 17px !important;
+  }
+  .roi-platform-square small {
+    margin-top: 4px;
+    font-weight: 600;
+    font-size: 14px !important;
+    color: #cbd5e1;
+  }
+  .roi-voice-top-card {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(14, 165, 233, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+  }
+  .roi-sq-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .roi-sq-btn {
+    padding: 10px 15px;
+    border-radius: 10px;
+    border: none;
+    background: #16a34a;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 16px !important;
+    cursor: pointer;
+  }
+  .roi-sq-btn.blue {
+    background: #0284c7;
+  }
+  .roi-sq-btn.red {
+    background: #dc2626;
+  }
+  #roiSqVoiceStatus {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 16px !important;
+  }
+</style>
+
+<section id="roiSquareTopHub" aria-label="Espace supérieur carré, plateformes et assistant vocal">
+  <div id="roiTopDockSlot"></div>
+
+  <div style="margin-top:12px;">
+    <strong>⚡ Accès Direct aux Plateformes (1 clic)</strong>
+    <div class="roi-square-grid">
+      <a class="roi-platform-square" href="https://www.tiktok.com/@roisanoh6" target="_blank" rel="noopener noreferrer">
+        🎵 TikTok
+        <small>@roisanoh6</small>
+      </a>
+      <a class="roi-platform-square" href="https://www.snapchat.com/add/lepatronat224" target="_blank" rel="noopener noreferrer">
+        👻 Snapchat
+        <small>lepatronat224</small>
+      </a>
+      <a class="roi-platform-square" href="https://whatsapp.com/channel/0029Vb78M1v6LwHqX4w7kL1G" target="_blank" rel="noopener noreferrer">
+        💬 WhatsApp
+        <small>Chaîne Officielle</small>
+      </a>
+      <a class="roi-platform-square" href="#roiRealVoiceBox">
+        🎙️ Vocal
+        <small>Aller à l'assistant</small>
+      </a>
+    </div>
+  </div>
+
+  <div class="roi-voice-top-card">
+    <strong>🎙️ Assistant Vocal (En haut)</strong>
+    <div class="roi-sq-btn-row">
+      <button type="button" id="roiSqMicBtn" class="roi-sq-btn">🎤 Parler</button>
+      <button type="button" id="roiSqSpeakBtn" class="roi-sq-btn blue">🔊 Écouter le guide</button>
+    </div>
+    <div id="roiSqVoiceStatus">
+      État réel : prêt. Clique sur <strong>Parler</strong> (si le micro est autorisé par ton navigateur) ou sur <strong>Écouter le guide</strong>.
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const hub = document.getElementById("roiSquareTopHub");
+  const slot = document.getElementById("roiTopDockSlot");
+  const micBtn = document.getElementById("roiSqMicBtn");
+  const speakBtn = document.getElementById("roiSqSpeakBtn");
+  const statusEl = document.getElementById("roiSqVoiceStatus");
+
+  function moveHubAndDockTop() {
+    if (!hub || !document.body) return;
+    if (document.body.firstElementChild !== hub) {
+      document.body.insertBefore(hub, document.body.firstElementChild);
+    }
+    const dock = document.getElementById("roiTopDock");
+    if (dock && slot && dock.parentNode !== slot) {
+      slot.appendChild(dock);
+    }
+  }
+
+  function speakGuide(txt) {
+    if (!("speechSynthesis" in window)) {
+      if (statusEl) statusEl.textContent = "Synthèse vocale non disponible sur ce navigateur.";
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = "fr-FR";
+      u.onstart = function(){
+        if (statusEl) statusEl.textContent = "🔊 Lecture vocale en cours : " + txt;
+      };
+      u.onend = function(){
+        if (statusEl) statusEl.textContent = "Lecture terminée.";
+      };
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      if (statusEl) statusEl.textContent = "Impossible de lancer la lecture vocale sur cet appareil.";
+    }
+  }
+
+  moveHubAndDockTop();
+  setTimeout(moveHubAndDockTop, 300);
+  setTimeout(moveHubAndDockTop, 1000);
+
+  if (document.body && window.MutationObserver) {
+    const obs = new MutationObserver(function(){
+      moveHubAndDockTop();
+    });
+    obs.observe(document.body, { childList: true, subtree: false });
+  }
+
+  if (speakBtn) {
+    speakBtn.addEventListener("click", function(){
+      speakGuide("Bienvenue. Utilise les boutons carrés en haut pour ouvrir directement TikTok, Snapchat ou WhatsApp, et consulte les rubriques du site.");
+    });
+  }
+
+  if (micBtn) {
+    micBtn.addEventListener("click", function(){
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        if (statusEl) {
+          statusEl.textContent = "Reconnaissance vocale micro non supportée ici. Utilise « Écouter le guide » ou les liens directs.";
+        }
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = "fr-FR";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        micBtn.classList.add("red");
+        micBtn.textContent = "🎤 Écoute...";
+        if (statusEl) statusEl.textContent = "Micro actif : parle clairement...";
+
+        rec.onresult = function(ev){
+          const said = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || "";
+          const rep = "Tu as dit : « " + said + " ». Clique sur la plateforme souhaitée ou sur Écouter le guide.";
+          if (statusEl) statusEl.textContent = rep;
+          speakGuide(rep);
+        };
+
+        rec.onerror = function(ev){
+          const code = (ev && ev.error) || "erreur";
+          if (statusEl) {
+            statusEl.textContent = "Micro non capté (" + code + "). Vérifie la permission micro dans ton navigateur ou utilise « Écouter le guide ».";
+          }
+        };
+
+        rec.onend = function(){
+          micBtn.classList.remove("red");
+          micBtn.textContent = "🎤 Parler";
+        };
+
+        rec.start();
+      } catch (e) {
+        micBtn.classList.remove("red");
+        micBtn.textContent = "🎤 Parler";
+        if (statusEl) {
+          statusEl.textContent = "Démarrage micro impossible sur ce navigateur.";
+        }
+      }
+    });
+  }
+})();
+</script>
+<!--ROI_SQUARE_TOP_END-->
 </body>
 </html>
