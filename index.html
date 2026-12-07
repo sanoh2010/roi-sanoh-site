@@ -1906,5 +1906,201 @@
 })();
 </script>
 <!--ROI_TELEMETRY_END-->
+<!--ROI_WELCOME_SEQ_START-->
+<style id="roiWelcomeSeqStyle">
+  @keyframes roiPulseGlow {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 18px var(--roi-glow, rgba(22, 163, 74, 0.35)); }
+    50% { transform: scale(1.015); box-shadow: 0 0 30px var(--roi-glow, rgba(22, 163, 74, 0.55)); }
+  }
+  .roi-welcome-stage {
+    max-width: 960px;
+    margin: 14px auto 16px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: rgba(15, 23, 42, 0.95);
+    color: #ffffff;
+    border: 2px solid var(--roi-accent, #22c55e);
+    font-size: 18px !important;
+  }
+  .roi-step-banner {
+    padding: 16px 18px;
+    border-radius: 14px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, var(--roi-accent, #16a34a), var(--roi-accent-2, #0ea5e9));
+    color: #ffffff;
+    animation: roiPulseGlow 2.2s infinite;
+  }
+  .roi-step-welcome {
+    font-size: 26px !important;
+    letter-spacing: 0.4px;
+  }
+  .roi-step-rules {
+    font-size: 19px !important;
+    line-height: 1.5 !important;
+  }
+  .roi-rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .roi-rule-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 18px !important;
+    line-height: 1.5 !important;
+    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  }
+  .roi-rule-card.lit {
+    background: rgba(22, 163, 74, 0.2);
+    border-color: var(--roi-accent, #22c55e);
+    transform: translateY(-2px);
+  }
+  .roi-entry-guide {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    font-size: 18px !important;
+    line-height: 1.55 !important;
+  }
+  .roi-entry-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .roi-guide-action-btn {
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: none;
+    background: var(--roi-accent, #16a34a);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 17px !important;
+    cursor: pointer;
+  }
+  .roi-guide-action-btn.secondary {
+    background: rgba(255, 255, 255, 0.14);
+  }
+</style>
+
+<section id="roiWelcomeStage" class="roi-welcome-stage" aria-label="Accueil et guide du site">
+  <div id="roiActiveSpotlight" class="roi-step-banner roi-step-welcome">
+    ✨ BIENVENUE SUR ROI SANOH ✨
+  </div>
+
+  <div class="roi-rules-grid">
+    <div id="roiCardClosed" class="roi-rule-card">
+      <strong>🔒 Fermeture publique :</strong><br>
+      Du lundi au vendredi de <strong>4h00 à 6h00</strong>.
+    </div>
+    <div id="roiCardWeekend" class="roi-rule-card">
+      <strong>🎉 Week-end libéré :</strong><br>
+      Ouvert librement samedi et dimanche.
+    </div>
+    <div id="roiCardAuto" class="roi-rule-card">
+      <strong>⚡ Mode automatique :</strong><br>
+      Couleurs &amp; guide actifs même en ton absence.
+    </div>
+  </div>
+
+  <div id="roiEntryGuideBox" class="roi-entry-guide">
+    <div><strong>🧭 Tu viens de rentrer sur le site — voici comment bien l'utiliser :</strong></div>
+    <div>1. Vérifie ta batterie et ton réseau juste au-dessus.</div>
+    <div>2. Saisis ton numéro proprement dans le module principal.</div>
+    <div>3. Besoin d'aide ? L'assistant te guide étape par étape avec <strong>/aide</strong>.</div>
+    <div class="roi-entry-actions">
+      <button type="button" id="roiStartGuidedTourBtn" class="roi-guide-action-btn">🚀 Me guider maintenant</button>
+      <button type="button" id="roiReplayWelcomeBtn" class="roi-guide-action-btn secondary">🔁 Revoir Bienvenue &amp; Règles</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const spotEl = document.getElementById("roiActiveSpotlight");
+  const cardClosed = document.getElementById("roiCardClosed");
+  const cardWeekend = document.getElementById("roiCardWeekend");
+  const cardAuto = document.getElementById("roiCardAuto");
+  const tourBtn = document.getElementById("roiStartGuidedTourBtn");
+  const replayBtn = document.getElementById("roiReplayWelcomeBtn");
+  let seqTimers = [];
+
+  function clearSeqTimers() {
+    seqTimers.forEach(function(t){ clearTimeout(t); });
+    seqTimers = [];
+  }
+
+  function resetCards() {
+    [cardClosed, cardWeekend, cardAuto].forEach(function(c){
+      if (c) c.classList.remove("lit");
+    });
+  }
+
+  function playWelcomeSequence() {
+    clearSeqTimers();
+    resetCards();
+    if (!spotEl) return;
+
+    spotEl.className = "roi-step-banner roi-step-welcome";
+    spotEl.innerHTML = "✨ BIENVENUE SUR ROI SANOH ✨";
+
+    seqTimers.push(setTimeout(function(){
+      spotEl.className = "roi-step-banner roi-step-rules";
+      spotEl.innerHTML = "🔒 FERMETURE PUBLIC : LUNDI AU VENDREDI DE 4h00 À 6h00 • 🎉 WEEK-END LIBÉRÉ";
+      if (cardClosed) cardClosed.classList.add("lit");
+    }, 1800));
+
+    seqTimers.push(setTimeout(function(){
+      if (cardClosed) cardClosed.classList.remove("lit");
+      if (cardWeekend) cardWeekend.classList.add("lit");
+    }, 3400));
+
+    seqTimers.push(setTimeout(function(){
+      if (cardWeekend) cardWeekend.classList.remove("lit");
+      if (cardAuto) cardAuto.classList.add("lit");
+      spotEl.innerHTML = "🧭 SITE PRÊT — SUIS LE GUIDE POUR TOUT UTILISER FACILEMENT";
+    }, 5000));
+  }
+
+  function placeStageAtTop() {
+    const stage = document.getElementById("roiWelcomeStage");
+    if (!stage) return;
+    const anchor = document.getElementById("roiVisitorTelemetryBar") || document.getElementById("roiDailyBanner");
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(stage, anchor.nextSibling);
+    }
+  }
+
+  function openAssistantGuide() {
+    const botSec = document.getElementById("roiSmartAssistantSection");
+    const botInput = document.getElementById("roiBotInput");
+    const botForm = document.getElementById("roiBotForm");
+    if (botSec) {
+      botSec.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (botInput && botForm) {
+      botInput.value = "/aide";
+      botForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+    }
+  }
+
+  placeStageAtTop();
+  playWelcomeSequence();
+
+  if (replayBtn) {
+    replayBtn.addEventListener("click", playWelcomeSequence);
+  }
+  if (tourBtn) {
+    tourBtn.addEventListener("click", openAssistantGuide);
+  }
+})();
+</script>
+<!--ROI_WELCOME_SEQ_END-->
 </body>
 </html>
