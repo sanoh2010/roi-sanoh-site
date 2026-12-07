@@ -196,5 +196,79 @@
       document.getElementById("bmorning").addEventListener("click", () => { mIdx = (mIdx + 1) % mQuotes.length; drawM(mQuotes[mIdx]); gfb.textContent = "Image du matin générée avec signature ☪️ROI_SANOH👑."; });
     })();
   </script>
+
+<script id="roi-stats-tracker">
+(function () {
+  const STATS_KEY = "roi_sanoh_stats_v1";
+  const defaultStats = {
+    pageViews: 0,
+    rubriques: { motivation: 0, joker: 0, francais: 0 },
+    studio: { citations: 0, motivation: 0, joker: 0, francais: 0, nouvellePhrase: 0, copier: 0 },
+    assistantMessages: 0,
+    publicationsViews: 0,
+    guideClicks: 0,
+    rulesClicks: 0,
+    morningImageActions: 0,
+    lastVisit: null,
+    lastDevice: null
+  };
+
+  function getStats() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
+      return {
+        ...defaultStats,
+        ...raw,
+        rubriques: { ...defaultStats.rubriques, ...(raw.rubriques || {}) },
+        studio: { ...defaultStats.studio, ...(raw.studio || {}) }
+      };
+    } catch (_) {
+      return { ...defaultStats };
+    }
+  }
+
+  function saveStats(s) {
+    s.lastVisit = new Date().toLocaleString("fr-FR");
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (_) {}
+  }
+
+  const s = getStats();
+  s.pageViews += 1;
+  s.publicationsViews += 1;
+  const phoneEl = document.querySelector("[data-phone], #phone-info, .phone-badge");
+  if (phoneEl && phoneEl.textContent.trim()) {
+    s.lastDevice = phoneEl.textContent.trim();
+  } else {
+    s.lastDevice = navigator.platform || "Appareil détecté";
+  }
+  saveStats(s);
+
+  document.addEventListener("click", function (e) {
+    const el = e.target.closest("button, a, [role="button"]");
+    if (!el) return;
+    const txt = (el.textContent || "").toLowerCase();
+    const cur = getStats();
+
+    if (txt.includes("motivation") && (txt.includes("rubrique") || txt.includes("voir"))) cur.rubriques.motivation += 1;
+    if (txt.includes("joker") && (txt.includes("rubrique") || txt.includes("voir"))) cur.rubriques.joker += 1;
+    if ((txt.includes("français") || txt.includes("francais")) && (txt.includes("rubrique") || txt.includes("voir"))) cur.rubriques.francais += 1;
+
+    if (txt.includes("citations")) cur.studio.citations += 1;
+    if (txt.trim() === "motivation") cur.studio.motivation += 1;
+    if (txt.trim() === "joker") cur.studio.joker += 1;
+    if (txt.trim() === "français" || txt.trim() === "francais") cur.studio.francais += 1;
+    if (txt.includes("nouvelle phrase")) cur.studio.nouvellePhrase += 1;
+    if (txt.includes("copier")) cur.studio.copier += 1;
+
+    if (txt.includes("envoyer")) cur.assistantMessages += 1;
+    if (txt.includes("me guider")) cur.guideClicks += 1;
+    if (txt.includes("bienvenue") || txt.includes("règles") || txt.includes("regles")) cur.rulesClicks += 1;
+    if (txt.includes("générer") || txt.includes("generer") || txt.includes("publier") || txt.includes("matin")) cur.morningImageActions += 1;
+
+    saveStats(cur);
+  });
+})();
+</script>
+
 </body>
 </html>

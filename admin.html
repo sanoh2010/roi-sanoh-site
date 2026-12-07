@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Accès Privé Admin — ☪️ROI_SANOH👑</title>
+  <title>Statistiques Admin — ☪️ROI_SANOH👑</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -15,22 +15,24 @@
       flex-direction: column;
     }
     header {
-      padding: 16px 20px;
+      padding: 14px 18px;
       background: #0f172a;
       border-bottom: 1px solid #1e293b;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .brand { font-weight: 800; font-size: 1.05rem; color: #38bdf8; }
+    .brand { font-weight: 800; font-size: 1rem; color: #38bdf8; }
     .badge {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       padding: 4px 10px;
       border-radius: 999px;
       background: rgba(239, 68, 68, 0.14);
       border: 1px solid rgba(239, 68, 68, 0.35);
       color: #fca5a5;
+      font-weight: 700;
     }
     .badge.ok {
       background: rgba(34, 197, 94, 0.14);
@@ -67,17 +69,19 @@
     }
     input[type="password"]:focus { border-color: #38bdf8; }
     button {
-      width: 100%;
-      padding: 12px;
+      padding: 10px 14px;
       border: none;
       border-radius: 10px;
       background: #0284c7;
       color: #fff;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.92rem;
       cursor: pointer;
     }
     button:hover { background: #0369a1; }
+    .btn-full { width: 100%; padding: 12px; }
+    .btn-sec { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+    .btn-sec:hover { background: #273549; }
     #err {
       margin-top: 10px;
       color: #f87171;
@@ -85,92 +89,144 @@
       min-height: 1.2em;
     }
     .back-link {
-      display: inline-block;
-      margin-top: 14px;
       color: #38bdf8;
       text-decoration: none;
       font-size: 0.9rem;
+      font-weight: 600;
     }
     main {
       display: none;
       flex: 1;
-      padding: 20px;
-      max-width: 960px;
+      padding: 18px;
+      max-width: 1080px;
       width: 100%;
       margin: 0 auto;
     }
-    .card {
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
       background: #0f172a;
       border: 1px solid #1e293b;
       border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
+      padding: 14px 16px;
     }
-    h2 { margin: 0 0 8px; }
-    .muted { color: #94a3b8; margin: 0; line-height: 1.5; }
-    #admin-modules {
+    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-    .slot {
-      background: #131c31;
-      border: 1px dashed #334155;
-      border-radius: 10px;
-      padding: 14px;
-      color: #cbd5e1;
-      font-size: 0.92rem;
-    }
-    .top-actions {
-      display: flex;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
+    }
+    .stat-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .stat-card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: #38bdf8;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      margin-top: 12px;
-      flex-wrap: wrap;
     }
-    .btn-logout {
-      width: auto;
-      padding: 8px 14px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      font-size: 0.88rem;
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #172238;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      gap: 10px;
     }
+    .stat-row:last-child { border-bottom: none; }
+    .val { font-weight: 800; color: #f8fafc; }
+    .muted { color: #94a3b8; font-size: 0.86rem; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">☪️ROI_SANOH👑 — Site Privé Admin</div>
+    <div class="brand">☪️ROI_SANOH👑 — Statistiques Privées Admin</div>
     <div id="status-badge" class="badge">VERROUILLÉ</div>
   </header>
 
   <div id="lock-screen" class="lock-wrap">
     <form id="login-form" class="lock-card">
       <h1>Connexion Administrateur</h1>
-      <p>Espace strictement privé. Seul le mot de passe administrateur autorisé permet d'entrer.</p>
+      <p>Espace strictement privé. Seul le mot de passe administrateur autorisé affiche les statistiques.</p>
       <input id="admin-pass" type="password" placeholder="Entrez le mot de passe admin" autocomplete="current-password" required />
-      <button type="submit">Se connecter</button>
+      <button class="btn-full" type="submit">Se connecter</button>
       <div id="err"></div>
-      <a class="back-link" href="./index.html">← Retour au site public</a>
+      <div style="margin-top:14px;"><a class="back-link" href="./index.html">← Retour au site public</a></div>
     </form>
   </div>
 
   <main id="admin-panel">
-    <div class="card">
-      <h2>Bienvenue — Admin connecté</h2>
-      <p class="muted">Accès autorisé. Tu peux maintenant ajouter et gérer tes fonctionnalités administrateur.</p>
-      <div class="top-actions">
-        <a class="back-link" style="margin-top:0" href="./index.html">← Site public</a>
-        <button id="logout-btn" type="button" class="btn-logout">Verrouiller</button>
+    <div class="toolbar">
+      <div>
+        <div style="font-weight:800;font-size:1.05rem;">Statistiques complètes du site</div>
+        <div id="meta-info" class="muted">Dernière mise à jour : —</div>
+      </div>
+      <div class="toolbar-actions">
+        <a class="back-link" href="./index.html">← Site public</a>
+        <button id="refresh-btn" type="button" class="btn-sec">Actualiser</button>
+        <button id="reset-btn" type="button" class="btn-sec">Réinitialiser stats</button>
+        <button id="logout-btn" type="button">Verrouiller</button>
       </div>
     </div>
 
-    <div class="card">
-      <h2>Fonctions Administrateur</h2>
-      <div id="admin-modules">
-        <div class="slot">Module Admin 1 — Prêt pour tes instructions</div>
-        <div class="slot">Module Admin 2 — Prêt pour tes instructions</div>
-        <div class="slot">Module Admin 3 — Prêt pour tes instructions</div>
+    <div class="grid">
+      <div class="stat-card">
+        <h2><span>🧭 Mon Univers & Rubriques</span></h2>
+        <div class="stat-row"><span>Visites page publique</span><span id="s-views" class="val">0</span></div>
+        <div class="stat-row"><span>Rubrique Motivation</span><span id="s-rub-mot" class="val">0</span></div>
+        <div class="stat-row"><span>Rubrique Parole de Joker</span><span id="s-rub-jok" class="val">0</span></div>
+        <div class="stat-row"><span>Rubrique Français & Style</span><span id="s-rub-fra" class="val">0</span></div>
+      </div>
+
+      <div class="stat-card">
+        <h2><span>✨ Studio Citations & Paroles</span></h2>
+        <div class="stat-row"><span>Filtre Citations</span><span id="s-st-cit" class="val">0</span></div>
+        <div class="stat-row"><span>Filtre Motivation</span><span id="s-st-mot" class="val">0</span></div>
+        <div class="stat-row"><span>Filtre Joker</span><span id="s-st-jok" class="val">0</span></div>
+        <div class="stat-row"><span>Filtre Français</span><span id="s-st-fra" class="val">0</span></div>
+        <div class="stat-row"><span>Clics "Nouvelle phrase"</span><span id="s-st-new" class="val">0</span></div>
+        <div class="stat-row"><span>Clics "Copier"</span><span id="s-st-copy" class="val">0</span></div>
+      </div>
+
+      <div class="stat-card">
+        <h2><span>💬 Assistant, À propos & Actus</span></h2>
+        <div class="stat-row"><span>Messages Assistant Roi Sanoh</span><span id="s-assist" class="val">0</span></div>
+        <div class="stat-row"><span>Mots de Motivation (cartes)</span><span id="s-mots-cards" class="val">3</span></div>
+        <div class="stat-row"><span>À propos & Publications récentes</span><span id="s-pubs" class="val">0</span></div>
+      </div>
+
+      <div class="stat-card">
+        <h2><span>🔋 Batterie, Réseau & Appareil</span></h2>
+        <div class="stat-row"><span>Batterie actuelle</span><span id="s-bat" class="val">—</span></div>
+        <div class="stat-row"><span>Réseau</span><span id="s-net" class="val">—</span></div>
+        <div class="stat-row"><span>Dernier appareil détecté</span><span id="s-dev" class="val">—</span></div>
+      </div>
+
+      <div class="stat-card">
+        <h2><span>⏱️ Horaires & Guide Visiteur</span></h2>
+        <div class="stat-row"><span>Fermeture publique</span><span class="val">Lun–Ven 4h–6h</span></div>
+        <div class="stat-row"><span>Week-end libéré</span><span class="val">Sam & Dim</span></div>
+        <div class="stat-row"><span>Mode automatique</span><span class="val">Actif</span></div>
+        <div class="stat-row"><span>Clics "Me guider maintenant"</span><span id="s-guide" class="val">0</span></div>
+        <div class="stat-row"><span>Clics "Bienvenue & Règles"</span><span id="s-rules" class="val">0</span></div>
+      </div>
+
+      <div class="stat-card">
+        <h2><span>🌅 Image du Matin & Signature</span></h2>
+        <div class="stat-row"><span>Signature active</span><span class="val">☪️ROI_SANOH👑</span></div>
+        <div class="stat-row"><span>Actions Générer / Publier</span><span id="s-img" class="val">0</span></div>
+        <div class="stat-row"><span>Dernière visite enregistrée</span><span id="s-last" class="val">—</span></div>
       </div>
     </div>
   </main>
@@ -179,6 +235,7 @@
     (function () {
       const SECRET_KEY = "Sanoh2010";
       const SESSION_FLAG = "roi_admin_auth_v1";
+      const STATS_KEY = "roi_sanoh_stats_v1";
 
       const lockScreen = document.getElementById("lock-screen");
       const adminPanel = document.getElementById("admin-panel");
@@ -187,6 +244,95 @@
       const input = document.getElementById("admin-pass");
       const err = document.getElementById("err");
       const logoutBtn = document.getElementById("logout-btn");
+      const refreshBtn = document.getElementById("refresh-btn");
+      const resetBtn = document.getElementById("reset-btn");
+
+      function readStats() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
+          return {
+            pageViews: raw.pageViews || 0,
+            rubriques: {
+              motivation: (raw.rubriques && raw.rubriques.motivation) || 0,
+              joker: (raw.rubriques && raw.rubriques.joker) || 0,
+              francais: (raw.rubriques && raw.rubriques.francais) || 0
+            },
+            studio: {
+              citations: (raw.studio && raw.studio.citations) || 0,
+              motivation: (raw.studio && raw.studio.motivation) || 0,
+              joker: (raw.studio && raw.studio.joker) || 0,
+              francais: (raw.studio && raw.studio.francais) || 0,
+              nouvellePhrase: (raw.studio && raw.studio.nouvellePhrase) || 0,
+              copier: (raw.studio && raw.studio.copier) || 0
+            },
+            assistantMessages: raw.assistantMessages || 0,
+            publicationsViews: raw.publicationsViews || 0,
+            guideClicks: raw.guideClicks || 0,
+            rulesClicks: raw.rulesClicks || 0,
+            morningImageActions: raw.morningImageActions || 0,
+            lastVisit: raw.lastVisit || "—",
+            lastDevice: raw.lastDevice || (navigator.platform || "Appareil actuel")
+          };
+        } catch (_) {
+          return {
+            pageViews: 0,
+            rubriques: { motivation: 0, joker: 0, francais: 0 },
+            studio: { citations: 0, motivation: 0, joker: 0, francais: 0, nouvellePhrase: 0, copier: 0 },
+            assistantMessages: 0,
+            publicationsViews: 0,
+            guideClicks: 0,
+            rulesClicks: 0,
+            morningImageActions: 0,
+            lastVisit: "—",
+            lastDevice: "—"
+          };
+        }
+      }
+
+      async function updateDeviceStats() {
+        const netEl = document.getElementById("s-net");
+        const batEl = document.getElementById("s-bat");
+        if (netEl) {
+          const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+          const eff = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : "";
+          netEl.textContent = navigator.onLine ? (eff ? "En ligne • " + eff : "En ligne") : "Hors ligne";
+        }
+        if (batEl && navigator.getBattery) {
+          try {
+            const b = await navigator.getBattery();
+            batEl.textContent = Math.round(b.level * 100) + "%" + (b.charging ? " ⚡" : "");
+          } catch (_) {
+            batEl.textContent = "Non disponible";
+          }
+        } else if (batEl) {
+          batEl.textContent = "Non disponible";
+        }
+      }
+
+      function renderStats() {
+        const s = readStats();
+        document.getElementById("s-views").textContent = s.pageViews;
+        document.getElementById("s-rub-mot").textContent = s.rubriques.motivation;
+        document.getElementById("s-rub-jok").textContent = s.rubriques.joker;
+        document.getElementById("s-rub-fra").textContent = s.rubriques.francais;
+
+        document.getElementById("s-st-cit").textContent = s.studio.citations;
+        document.getElementById("s-st-mot").textContent = s.studio.motivation;
+        document.getElementById("s-st-jok").textContent = s.studio.joker;
+        document.getElementById("s-st-fra").textContent = s.studio.francais;
+        document.getElementById("s-st-new").textContent = s.studio.nouvellePhrase;
+        document.getElementById("s-st-copy").textContent = s.studio.copier;
+
+        document.getElementById("s-assist").textContent = s.assistantMessages;
+        document.getElementById("s-pubs").textContent = s.publicationsViews;
+        document.getElementById("s-guide").textContent = s.guideClicks;
+        document.getElementById("s-rules").textContent = s.rulesClicks;
+        document.getElementById("s-img").textContent = s.morningImageActions;
+        document.getElementById("s-last").textContent = s.lastVisit;
+        document.getElementById("s-dev").textContent = s.lastDevice;
+        document.getElementById("meta-info").textContent = "Actualisé à " + new Date().toLocaleTimeString("fr-FR");
+        updateDeviceStats();
+      }
 
       function unlock() {
         sessionStorage.setItem(SESSION_FLAG, "1");
@@ -195,6 +341,7 @@
         badge.textContent = "ADMIN CONNECTÉ";
         badge.classList.add("ok");
         err.textContent = "";
+        renderStats();
       }
 
       function lock() {
@@ -222,6 +369,11 @@
       });
 
       logoutBtn.addEventListener("click", lock);
+      refreshBtn.addEventListener("click", renderStats);
+      resetBtn.addEventListener("click", function () {
+        localStorage.removeItem(STATS_KEY);
+        renderStats();
+      });
     })();
   </script>
 </body>
