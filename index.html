@@ -378,5 +378,281 @@
 })();
 </script>
 
+
+<style id="roi-assistant-feed-style">
+  #roi-assistant-feed-wrap {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #091120;
+    border: 1px solid #263552;
+  }
+  #roi-assistant-feed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-size: 0.92rem;
+    color: #93c5fd;
+    font-weight: 700;
+  }
+  #roi-assistant-feed-list {
+    max-height: 290px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 4px;
+  }
+  .roi-msg-row {
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.96rem;
+    line-height: 1.45;
+    word-break: break-word;
+  }
+  .roi-msg-user {
+    background: #13233d;
+    border: 1px solid #2b4c7e;
+    color: #f8fafc;
+    align-self: flex-end;
+    max-width: 92%;
+  }
+  .roi-msg-bot {
+    background: #0d261d;
+    border: 1px solid #1f5c45;
+    color: #dcfce7;
+    align-self: flex-start;
+    max-width: 95%;
+  }
+  .roi-msg-meta {
+    font-size: 0.78rem;
+    opacity: 0.8;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  #roi-assistant-clear-btn {
+    min-height: 36px !important;
+    padding: 6px 11px !important;
+    font-size: 0.84rem !important;
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+</style>
+
+<script id="roi-assistant-feed-script">
+(function () {
+  const CHAT_KEY = "roi_sanoh_assistant_history_v1";
+  const STATS_KEY = "roi_sanoh_stats_v1";
+
+  function loadHistory() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveHistory(arr) {
+    try {
+      localStorage.setItem(CHAT_KEY, JSON.stringify(arr.slice(-80)));
+    } catch (_) {}
+  }
+
+  function bumpAssistantStat() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
+      s.assistantMessages = (s.assistantMessages || 0) + 1;
+      s.lastVisit = new Date().toLocaleString("fr-FR");
+      localStorage.setItem(STATS_KEY, JSON.stringify(s));
+    } catch (_) {}
+  }
+
+  function findAssistantContainer() {
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, strong"));
+    const targetHeading = headings.find(el =>
+      el.children.length === 0 && /Assistant Roi Sanoh/i.test((el.textContent || "").trim())
+    );
+    if (!targetHeading) return null;
+    let card = targetHeading.parentElement;
+    for (let i = 0; i < 4 && card; i++) {
+      if (card.querySelector("input, textarea") && card.querySelector("button")) {
+        return card;
+      }
+      card = card.parentElement;
+    }
+    return targetHeading.parentElement;
+  }
+
+  function buildAssistantReply(userText, history) {
+    const clean = userText.trim();
+    const low = clean.toLowerCase();
+
+    // L'assistant "voit" les derniers messages et le contenu actif de la page
+    const recentUserMsgs = history.filter(m => m.role === "user").map(m => m.text);
+    const pageSnapshot = (document.body && document.body.innerText) ? document.body.innerText : "";
+
+    if (/voir|historique|messages|ce que j'ai dit|dernier/i.test(low)) {
+      if (!recentUserMsgs.length) {
+        return "Je vois ton fil de discussion : tu n'as pas encore envoyé d'autre message. Écris ce que tu veux ici, tout reste visible dans l'espace ci-dessous. — ☪️ROI_SANOH👑";
+      }
+      const lastThree = recentUserMsgs.slice(-3).map((t, idx) => (idx + 1) + ". " + t).join(" | ");
+      return "Je vois bien tes messages récents (" + recentUserMsgs.length + " au total) : " + lastThree + ". — ☪️ROI_SANOH👑";
+    }
+
+    if (/motivation/i.test(low)) {
+      return "Motivation : Reste constant dans l'ombre ; le jour où la lumière arrive, ton travail parle pour toi. — ☪️ROI_SANOH👑";
+    }
+
+    if (/joker/i.test(low)) {
+      return "Parole de Joker : Ce n'est pas le nombre de chutes qui définit le combattant, mais la vitesse à laquelle il se relève. — ☪️ROI_SANOH👑";
+    }
+
+    if (/fran[çc]ais|style|mot/i.test(low)) {
+      return "Français & Style : « Persévérance » — action continue et ferme pour atteindre un objectif malgré les obstacles. — ☪️ROI_SANOH👑";
+    }
+
+    if (/bot|admin|panel/i.test(low)) {
+      return "Système & Admin : Le panneau privé est accessible via le bouton en haut de la page avec le mot de passe unique. — ☪️ROI_SANOH👑";
+    }
+
+    if (/lien|liens|whatsapp|tiktok|snapchat|m[ée]dia/i.test(low)) {
+      return "Liens officiels Roi Sanoh & Média+224 : retrouve toutes les rubriques, publications et réseaux directement sur la page. — ☪️ROI_SANOH👑";
+    }
+
+    if (/image|matin|signature/i.test(low)) {
+      const hasMorning = /Image du matin/i.test(pageSnapshot);
+      return hasMorning
+        ? "Je vois la section Image du Matin sur la page avec la signature ☪️ROI_SANOH👑. Elle se met à jour dès qu'une nouvelle image est publiée."
+        : "Signature active : ☪️ROI_SANOH👑. — Média+224";
+    }
+
+    const prevHint = recentUserMsgs.length > 1
+      ? " (J'ai bien noté ton message précédent : « " + recentUserMsgs[recentUserMsgs.length - 2] + " ».)"
+      : "";
+
+    return "J'ai bien reçu et vu ton message : « " + clean + " »" + prevHint + " Tape motivation, joker, français, bot ou liens pour explorer. — ☪️ROI_SANOH👑";
+  }
+
+  function renderFeed(history) {
+    const listEl = document.getElementById("roi-assistant-feed-list");
+    const countEl = document.getElementById("roi-assistant-feed-count");
+    if (!listEl) return;
+
+    if (countEl) {
+      countEl.textContent = history.length + (history.length > 1 ? " messages" : " message");
+    }
+
+    if (!history.length) {
+      listEl.innerHTML = '<div class="roi-msg-row roi-msg-bot"><div class="roi-msg-meta">🤖 Assistant Roi Sanoh • Vue active</div>Bonjour ! Tous tes messages et mes réponses s'affichent ici. Je vois tes messages et le contenu de la page.</div>';
+      return;
+    }
+
+    listEl.innerHTML = history.map(item => {
+      const isUser = item.role === "user";
+      const cls = isUser ? "roi-msg-row roi-msg-user" : "roi-msg-row roi-msg-bot";
+      const author = isUser ? "👤 Visiteur" : "🤖 Assistant Roi Sanoh";
+      const safeText = String(item.text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return '<div class="' + cls + '"><div class="roi-msg-meta">' + author + ' • ' + (item.time || "") + '</div><div>' + safeText + '</div></div>';
+    }).join("");
+
+    listEl.scrollTop = listEl.scrollHeight;
+  }
+
+  function mountAssistantFeed() {
+    const card = findAssistantContainer();
+    if (!card) return;
+
+    const input = card.querySelector("input, textarea");
+    const buttons = Array.from(card.querySelectorAll("button"));
+    const sendBtn = buttons.find(b => /envoyer|send/i.test((b.textContent || "").trim())) || buttons[0];
+    if (!input || !sendBtn) return;
+
+    if (!document.getElementById("roi-assistant-feed-wrap")) {
+      const wrap = document.createElement("div");
+      wrap.id = "roi-assistant-feed-wrap";
+      wrap.innerHTML =
+        '<div id="roi-assistant-feed-header">' +
+          '<span>💬 Tous les messages échangés (<span id="roi-assistant-feed-count">0 message</span>)</span>' +
+          '<button id="roi-assistant-clear-btn" type="button">Effacer le fil</button>' +
+        '</div>' +
+        '<div id="roi-assistant-feed-list"></div>';
+      card.appendChild(wrap);
+
+      document.getElementById("roi-assistant-clear-btn").addEventListener("click", function () {
+        saveHistory([]);
+        renderFeed([]);
+      });
+    }
+
+    let history = loadHistory();
+    renderFeed(history);
+
+    function handleSend() {
+      const text = (input.value || "").trim();
+      if (!text) return;
+
+      const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      history = loadHistory();
+      history.push({ role: "user", text: text, time: now });
+
+      const reply = buildAssistantReply(text, history);
+      history.push({ role: "assistant", text: reply, time: now });
+
+      saveHistory(history);
+      renderFeed(history);
+      bumpAssistantStat();
+
+      // Met aussi à jour la boîte verte existante si présente
+      const greenBox = Array.from(card.querySelectorAll("div")).find(d =>
+        d.children.length === 0 &&
+        d !== input &&
+        d !== wrap &&
+        (d.textContent || "").trim().length > 0 &&
+        d.getBoundingClientRect().height >= 28 &&
+        d.getBoundingClientRect().height <= 120
+      );
+      if (greenBox) {
+        greenBox.textContent = reply;
+      }
+
+      input.value = "";
+      input.focus();
+    }
+
+    if (!sendBtn.dataset.roiBound) {
+      sendBtn.dataset.roiBound = "1";
+      sendBtn.addEventListener("click", function () {
+        setTimeout(handleSend, 10);
+      });
+    }
+
+    if (!input.dataset.roiBound) {
+      input.dataset.roiBound = "1";
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          setTimeout(handleSend, 10);
+        }
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountAssistantFeed);
+  } else {
+    mountAssistantFeed();
+  }
+})();
+</script>
+
 </body>
 </html>
