@@ -261,5 +261,61 @@
     document.getElementById("reset-btn").addEventListener("click",()=>{localStorage.removeItem(ST_KEY);render()});
   })();
   </script>
+
+<!-- Début : Modules du panneau Admin (sans WhatsApp Bot) -->
+<section id="roi-admin-modules-section" style="max-width:1120px;margin:24px auto;padding:16px;color:#f3f6fb;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+    <h2 style="font-size:0.85rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#94a3b8;margin:0;">
+      Modules du panneau
+    </h2>
+    <span style="font-size:0.78rem;color:#cbd5e1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:999px;">
+      6 modules · Admin
+    </span>
+  </div>
+  <div id="roi-admin-modules-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;"></div>
+  <div id="roi-admin-module-box" style="display:none;margin-top:18px;background:#121826;border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.08);">
+      <strong id="roi-admin-module-title" style="font-size:1rem;"></strong>
+      <button type="button" id="roi-admin-module-close" style="background:rgba(255,255,255,0.08);color:#f3f6fb;border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:5px 10px;cursor:pointer;">
+        Fermer
+      </button>
+    </div>
+    <p id="roi-admin-module-desc" style="margin:0;color:#cbd5e1;font-size:0.92rem;line-height:1.5;"></p>
+  </div>
+</section>
+<script>
+(() => {
+  const MODULES = [
+    { icon: "🎛️", title: "Commandes", desc: "Explorer et consulter le catalogue de commandes" },
+    { icon: "🛡️", title: "Utilisateurs", desc: "Accès, rôles et gestion des comptes" },
+    { icon: "📈", title: "Statistiques", desc: "Audience, visites et activité du site" },
+    { icon: "⚙️", title: "Sliders & Réglages", desc: "Paramètres généraux et préférences du panel" },
+    { icon: "📁", title: "Publications", desc: "Créer, publier et gérer les actus et photos" },
+    { icon: "🎨", title: "Mise à jour & Photo fond", desc: "Changer les couleurs, photo d'arrière-plan et publier" }
+  ];
+  const grid = document.getElementById("roi-admin-modules-grid");
+  const box = document.getElementById("roi-admin-module-box");
+  const titleEl = document.getElementById("roi-admin-module-title");
+  const descEl = document.getElementById("roi-admin-module-desc");
+  const closeBtn = document.getElementById("roi-admin-module-close");
+  if (!grid || !box) return;
+  MODULES.forEach((m) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.style.cssText = "background:#121826;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;text-align:left;color:#f3f6fb;cursor:pointer;display:flex;flex-direction:column;gap:8px;";
+    card.innerHTML = "<div style='display:flex;align-items:center;gap:10px;'><span style='font-size:1.2rem;'>" + m.icon + "</span><span style='font-weight:700;font-size:1rem;'>" + m.title + "</span></div><span style='color:#94a3b8;font-size:0.88rem;line-height:1.4;'>" + m.desc + "</span>";
+    card.addEventListener("click", () => {
+      titleEl.textContent = m.icon + " " + m.title;
+      descEl.textContent = m.desc;
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    grid.appendChild(card);
+  });
+  closeBtn?.addEventListener("click", () => { box.style.display = "none"; });
+})();
+</script>
+<!-- Fin : Modules du panneau Admin -->
+
 </body>
 </html>
