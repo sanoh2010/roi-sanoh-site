@@ -2557,5 +2557,349 @@
 })();
 </script>
 <!--ROI_LOCK_TOP_REAL_END-->
+<!--ROI_REAL_GUIDE_VOICE_START-->
+<style id="roiRealGuideVoiceStyle">
+  #roiRealGuidePanel {
+    display: none;
+    max-width: 980px;
+    margin: 14px auto 18px;
+    padding: 18px;
+    border-radius: 16px;
+    background: #0f172a;
+    border: 2px solid #22c55e;
+    color: #ffffff;
+    font-size: 18px !important;
+    line-height: 1.55 !important;
+    z-index: 60;
+  }
+  #roiRealGuidePanel.active {
+    display: block;
+  }
+  .roi-real-step-box {
+    margin-top: 10px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .roi-real-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .roi-real-btn {
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: none;
+    background: #16a34a;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 17px !important;
+    cursor: pointer;
+  }
+  .roi-real-btn.alt {
+    background: #0284c7;
+  }
+  .roi-real-btn.stop {
+    background: #dc2626;
+  }
+  #roiRealVoiceBox {
+    max-width: 980px;
+    margin: 14px auto 18px;
+    padding: 18px;
+    border-radius: 16px;
+    background: #0f172a;
+    border: 2px solid #38bdf8;
+    color: #ffffff;
+    font-size: 18px !important;
+    line-height: 1.55 !important;
+  }
+  .roi-real-voice-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  #roiRealVoiceInput {
+    flex: 1 1 220px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-size: 17px !important;
+  }
+  .roi-real-voice-log {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    min-height: 64px;
+  }
+  .roi-target-highlight {
+    outline: 3px solid #22c55e !important;
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.28) !important;
+    border-radius: 14px !important;
+  }
+</style>
+
+<section id="roiRealGuidePanel" aria-label="Guide interactif réel du site">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <strong style="font-size:21px;">🧭 Mes Guides — Parcours Réel du Site</strong>
+    <button type="button" id="roiCloseRealGuideBtn" class="roi-real-btn stop">Fermer</button>
+  </div>
+  <div id="roiRealGuideStepContent" class="roi-real-step-box"></div>
+  <div class="roi-real-controls">
+    <button type="button" id="roiPrevRealGuideBtn" class="roi-real-btn alt">⬅ Précédent</button>
+    <button type="button" id="roiNextRealGuideBtn" class="roi-real-btn">Suivant ➔</button>
+    <button type="button" id="roiListenRealGuideBtn" class="roi-real-btn alt">🔊 Lire cette étape</button>
+  </div>
+</section>
+
+<section id="roiRealVoiceBox" aria-label="Assistant Vocal Réel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <strong style="font-size:21px;">🎙️ Assistant Vocal Réel</strong>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <button type="button" id="roiStartMicRealBtn" class="roi-real-btn">🎤 Parler</button>
+      <button type="button" id="roiReadAloudRealBtn" class="roi-real-btn alt">🔊 Écouter l'aide</button>
+    </div>
+  </div>
+  <div style="margin-top:8px;color:#cbd5e1;font-size:17px;">
+    Appuie sur <strong>Parler</strong> pour demander à voix haute, sur <strong>Écouter l'aide</strong> pour entendre les explications, ou écris ci-dessous si le micro n'est pas disponible.
+  </div>
+  <form id="roiRealVoiceForm" class="roi-real-voice-form">
+    <input id="roiRealVoiceInput" type="text" placeholder="Ex. : comment utiliser le site, horaires, /aide..." autocomplete="off" />
+    <button type="submit" class="roi-real-btn">Envoyer</button>
+  </form>
+  <div id="roiRealVoiceLog" class="roi-real-voice-log">
+    Prêt. Clique sur <strong>Parler</strong>, sur <strong>Écouter l'aide</strong> ou pose ta question.
+  </div>
+</section>
+
+<script>
+(function(){
+  const guidePanel = document.getElementById("roiRealGuidePanel");
+  const stepContent = document.getElementById("roiRealGuideStepContent");
+  const closeGuideBtn = document.getElementById("roiCloseRealGuideBtn");
+  const prevGuideBtn = document.getElementById("roiPrevRealGuideBtn");
+  const nextGuideBtn = document.getElementById("roiNextRealGuideBtn");
+  const listenGuideBtn = document.getElementById("roiListenRealGuideBtn");
+
+  const micBtn = document.getElementById("roiStartMicRealBtn");
+  const readBtn = document.getElementById("roiReadAloudRealBtn");
+  const voiceForm = document.getElementById("roiRealVoiceForm");
+  const voiceInput = document.getElementById("roiRealVoiceInput");
+  const voiceLog = document.getElementById("roiRealVoiceLog");
+
+  const steps = [
+    {
+      title: "1. L'accueil et les horaires en haut",
+      text: "En haut de la page, tu vois l'accueil, la fermeture publique du lundi au vendredi de 4h00 à 6h00, le week-end libéré ainsi que ta batterie et ton réseau.",
+      match: ["nos univers", "motivation", "accueil"]
+    },
+    {
+      title: "2. Le Studio de Citations, Paroles & Clashs",
+      text: "Choisis une catégorie (Motivation, Paroles, Clashs, etc.), appuie sur Nouvelle phrase pour changer, et sur Copier pour récupérer le texte.",
+      match: ["studio de citations", "otaku & manga"]
+    },
+    {
+      title: "3. L'Assistant, le Vocal et les Publications",
+      text: "Pose tes questions à l'assistant ou au vocal pour savoir comment utiliser le site et les plateformes, et consulte les publications signées Roi Sanoh.",
+      match: ["assistant", "publications récentes"]
+    }
+  ];
+
+  let currentStep = 0;
+
+  function placeVoiceBoxBelowTop() {
+    const voiceBox = document.getElementById("roiRealVoiceBox");
+    const topDock = document.getElementById("roiTopDock");
+    if (voiceBox && topDock && topDock.parentNode && voiceBox.parentNode !== topDock.parentNode) {
+      topDock.parentNode.insertBefore(voiceBox, topDock.nextSibling);
+    }
+    if (guidePanel && topDock && topDock.parentNode && guidePanel.parentNode !== topDock.parentNode) {
+      topDock.parentNode.insertBefore(guidePanel, topDock.nextSibling);
+    }
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll(".roi-target-highlight").forEach(function(el){
+      el.classList.remove("roi-target-highlight");
+    });
+  }
+
+  function findTarget(keywords) {
+    const els = Array.from(document.querySelectorAll("section, div, article"));
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      if (!el.id || el.id.indexOf("roiReal") === 0) continue;
+      const head = (el.innerText || "").trim().split("
+")[0].toLowerCase();
+      if (keywords.some(function(k){ return head.indexOf(k) !== -1; }) && el.offsetHeight > 70 && el.offsetHeight < 950) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function speak(msg) {
+    try {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(msg);
+        u.lang = "fr-FR";
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+  }
+
+  function renderStep(idx) {
+    currentStep = (idx + steps.length) % steps.length;
+    const s = steps[currentStep];
+    clearHighlights();
+    if (guidePanel) {
+      guidePanel.classList.add("active");
+    }
+    if (stepContent) {
+      stepContent.innerHTML = "<div><strong>" + s.title + "</strong></div><div style='margin-top:6px;'>" + s.text + "</div>";
+    }
+    const target = findTarget(s.match);
+    if (target) {
+      target.classList.add("roi-target-highlight");
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function answerVoiceQuery(query) {
+    const q = (query || "").toLowerCase();
+    if (q.indexOf("ferme") !== -1 || q.indexOf("heure") !== -1 || q.indexOf("week") !== -1 || q.indexOf("/horaires") !== -1) {
+      return "Le site est ouvert presque tout le temps, avec une fermeture publique du lundi au vendredi de 4h00 à 6h00, et le week-end est libéré.";
+    }
+    if (q.indexOf("plateforme") !== -1 || q.indexOf("tiktok") !== -1 || q.indexOf("snap") !== -1 || q.indexOf("whatsapp") !== -1) {
+      return "Pour utiliser le site et les plateformes, suis les liens officiels de la page et utilise les rubriques, citations et assistants pour t'orienter.";
+    }
+    if (q.indexOf("/aide") !== -1 || q.indexOf("aide") !== -1 || q.indexOf("commande") !== -1) {
+      return "Tu peux utiliser le guide pas à pas, le bouton Écouter l'aide, ou demander les horaires, la connexion ou l'utilisation des plateformes.";
+    }
+    return "Pour bien utiliser le site, regarde les infos et horaires en haut, choisis ta rubrique ou le studio de citations, et utilise Mes Guides pour chaque étape.";
+  }
+
+  placeVoiceBoxBelowTop();
+
+  document.addEventListener("click", function(e){
+    const clickable = e.target && e.target.closest("button, a, [role='button']");
+    if (!clickable) return;
+    if (clickable.id === "roiCloseRealGuideBtn" || clickable.id === "roiPrevRealGuideBtn" || clickable.id === "roiNextRealGuideBtn" || clickable.id === "roiListenRealGuideBtn" || clickable.id === "roiStartMicRealBtn" || clickable.id === "roiReadAloudRealBtn") {
+      return;
+    }
+    const txt = (clickable.textContent || "").trim().toLowerCase();
+    if (txt.indexOf("mes guides") !== -1 || txt.indexOf("me guider") !== -1 || txt === "guide" || txt.indexOf("guide") === 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      renderStep(0);
+    }
+  }, true);
+
+  if (closeGuideBtn && guidePanel) {
+    closeGuideBtn.addEventListener("click", function(){
+      guidePanel.classList.remove("active");
+      clearHighlights();
+    });
+  }
+  if (prevGuideBtn) {
+    prevGuideBtn.addEventListener("click", function(){
+      renderStep(currentStep - 1);
+    });
+  }
+  if (nextGuideBtn) {
+    nextGuideBtn.addEventListener("click", function(){
+      renderStep(currentStep + 1);
+    });
+  }
+  if (listenGuideBtn) {
+    listenGuideBtn.addEventListener("click", function(){
+      const s = steps[currentStep];
+      speak(s.title + ". " + s.text);
+    });
+  }
+
+  if (readBtn) {
+    readBtn.addEventListener("click", function(){
+      const helpMsg = answerVoiceQuery("guide");
+      if (voiceLog) {
+        voiceLog.innerHTML = "<strong>Assistant Vocal :</strong> " + helpMsg;
+      }
+      speak(helpMsg);
+    });
+  }
+
+  if (voiceForm && voiceInput) {
+    voiceForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      const val = (voiceInput.value || "").trim();
+      if (!val) return;
+      voiceInput.value = "";
+      const reply = answerVoiceQuery(val);
+      if (voiceLog) {
+        voiceLog.innerHTML = "<div><strong>Toi :</strong> " + val.replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</div>" +
+          "<div style='margin-top:6px;'><strong>Assistant Vocal :</strong> " + reply + "</div>";
+      }
+      speak(reply);
+    });
+  }
+
+  if (micBtn) {
+    micBtn.addEventListener("click", function(){
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        const unsupported = "La reconnaissance vocale du micro n'est pas disponible sur ce navigateur. Clique sur Écouter l'aide ou écris ta question ci-dessus.";
+        if (voiceLog) voiceLog.innerHTML = "<strong>Assistant Vocal :</strong> " + unsupported;
+        speak(unsupported);
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = "fr-FR";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        micBtn.classList.add("stop");
+        micBtn.textContent = "🎤 Écoute...";
+        if (voiceLog) voiceLog.innerHTML = "<strong>Assistant Vocal :</strong> Parle maintenant...";
+
+        rec.onresult = function(ev){
+          const said = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || "";
+          const reply = answerVoiceQuery(said);
+          if (voiceLog) {
+            voiceLog.innerHTML = "<div><strong>Toi :</strong> " + (said || "...") + "</div><div style='margin-top:6px;'><strong>Assistant Vocal :</strong> " + reply + "</div>";
+          }
+          speak(reply);
+        };
+
+        rec.onerror = function(){
+          if (voiceLog) {
+            voiceLog.innerHTML = "<strong>Assistant Vocal :</strong> Micro non capté ou permission refusée. Vérifie l'autorisation micro ou utilise Écouter l'aide / le champ texte.";
+          }
+        };
+
+        rec.onend = function(){
+          micBtn.classList.remove("stop");
+          micBtn.textContent = "🎤 Parler";
+        };
+
+        rec.start();
+      } catch (err) {
+        micBtn.classList.remove("stop");
+        micBtn.textContent = "🎤 Parler";
+        if (voiceLog) {
+          voiceLog.innerHTML = "<strong>Assistant Vocal :</strong> Impossible de démarrer le micro sur cet appareil. Utilise Écouter l'aide ou le champ texte.";
+        }
+      }
+    });
+  }
+})();
+</script>
+<!--ROI_REAL_GUIDE_VOICE_END-->
 </body>
 </html>
