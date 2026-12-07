@@ -2102,5 +2102,348 @@
 })();
 </script>
 <!--ROI_WELCOME_SEQ_END-->
+<!--ROI_TOP_GUIDE_MORNING_START-->
+<style id="roiTopGuideMorningStyle">
+  #roiTopDock {
+    max-width: 980px;
+    margin: 10px auto 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.96);
+    border: 2px solid var(--roi-accent, #22c55e);
+    color: #ffffff;
+    font-size: 18px !important;
+  }
+  .roi-tour-callout {
+    position: relative;
+    outline: 3px solid var(--roi-accent, #22c55e) !important;
+    box-shadow: 0 0 0 6px var(--roi-glow, rgba(34, 197, 94, 0.25)) !important;
+    border-radius: 14px !important;
+    transition: outline 0.25s ease, box-shadow 0.25s ease;
+  }
+  .roi-tour-banner {
+    margin-top: 10px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(14, 165, 233, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    font-size: 18px !important;
+    line-height: 1.55 !important;
+  }
+  .roi-morning-studio {
+    max-width: 980px;
+    margin: 14px auto 18px;
+    padding: 18px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.96);
+    border: 2px solid var(--roi-accent-2, #0ea5e9);
+    color: #ffffff;
+    font-size: 18px !important;
+  }
+  .roi-morning-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .roi-morning-title {
+    font-size: 20px !important;
+    font-weight: 800;
+  }
+  .roi-morning-btn {
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--roi-accent, #16a34a), var(--roi-accent-2, #0ea5e9));
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 17px !important;
+    cursor: pointer;
+  }
+  #roiMorningCanvas {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin: 12px auto;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .roi-morning-feed {
+    margin-top: 14px;
+    display: grid;
+    gap: 12px;
+  }
+  .roi-morning-post-card {
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 18px !important;
+  }
+  .roi-morning-post-card img {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    margin-top: 10px;
+    border-radius: 12px;
+  }
+</style>
+
+<div id="roiTopDock"></div>
+
+<section id="roiMorningAutoStudio" class="roi-morning-studio" aria-label="Publication matinale automatique d'image">
+  <div class="roi-morning-head">
+    <div class="roi-morning-title">🌅 Image du Matin Automatique — Signature Roasano</div>
+    <button type="button" id="roiPublishMorningNowBtn" class="roi-morning-btn">📤 Générer &amp; Publier maintenant</button>
+  </div>
+  <div style="font-size:17px; color:#cbd5e1;">
+    Chaque matin, une image visuelle attractive est générée et publiée avec la signature <strong>Roasano</strong>.
+  </div>
+  <canvas id="roiMorningCanvas" width="800" height="450"></canvas>
+  <div id="roiMorningPublishedFeed" class="roi-morning-feed"></div>
+</section>
+
+<script>
+(function(){
+  const MORNING_KEY = "roi_morning_posts_roasano_v1";
+
+  function dockElementsToTop() {
+    const dock = document.getElementById("roiTopDock");
+    if (!dock) return;
+
+    const topAnchor = document.querySelector("header, .header, nav, body");
+    if (topAnchor && topAnchor.parentNode && dock.parentNode !== topAnchor.parentNode) {
+      topAnchor.parentNode.insertBefore(dock, topAnchor.nextSibling);
+    }
+
+    const toMove = [
+      document.getElementById("roiDailyBanner"),
+      document.getElementById("roiVisitorTelemetryBar"),
+      document.getElementById("roiWelcomeStage")
+    ].filter(Boolean);
+
+    toMove.forEach(function(el){
+      el.style.marginTop = "8px";
+      el.style.marginBottom = "10px";
+      dock.appendChild(el);
+    });
+  }
+
+  function clearTourHighlights() {
+    document.querySelectorAll(".roi-tour-callout").forEach(function(el){
+      el.classList.remove("roi-tour-callout");
+    });
+  }
+
+  function findSectionByText(keywords) {
+    const candidates = Array.from(document.querySelectorAll("section, div, article"));
+    for (let i = 0; i < candidates.length; i++) {
+      const el = candidates[i];
+      if (el.id === "roiTopDock" || el.id === "roiMorningAutoStudio") continue;
+      const firstLine = (el.innerText || "").trim().split("
+")[0].toLowerCase();
+      if (keywords.some(function(k){ return firstLine.includes(k); }) && el.offsetHeight > 80 && el.offsetHeight < 900) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function ensureTourBanner() {
+    let b = document.getElementById("roiRealisticTourBanner");
+    if (!b) {
+      b = document.createElement("div");
+      b.id = "roiRealisticTourBanner";
+      b.className = "roi-tour-banner";
+      const dock = document.getElementById("roiTopDock");
+      if (dock) dock.appendChild(b);
+    }
+    return b;
+  }
+
+  function runRealisticGuide() {
+    clearTourHighlights();
+    const banner = ensureTourBanner();
+
+    const steps = [
+      {
+        label: "Étape 1/3 — Univers & Rubriques",
+        desc: "Choisis Motivation, Parole de Joker ou Français & Style pour explorer les contenus.",
+        target: findSectionByText(["nos univers", "motivation", "parole de joker"])
+      },
+      {
+        label: "Étape 2/3 — Studio de Citations, Paroles & Clashs",
+        desc: "Change de catégorie, clique sur « Nouvelle phrase » ou « Copier » pour partager facilement.",
+        target: findSectionByText(["studio de citations", "otaku & manga"])
+      },
+      {
+        label: "Étape 3/3 — Assistant & Publications",
+        desc: "Utilise l'Assistant pour poser tes questions et retrouve les publications / images matinales signées Roasano.",
+        target: document.getElementById("roiMorningAutoStudio") || findSectionByText(["assistant", "publications récentes"])
+      }
+    ];
+
+    let idx = 0;
+    function showStep() {
+      clearTourHighlights();
+      const s = steps[idx];
+      banner.innerHTML = "<strong>" + s.label + " :</strong> " + s.desc +
+        " <button type='button' id='roiNextTourStepBtn' style='margin-left:10px;padding:6px 12px;border-radius:8px;border:none;background:var(--roi-accent,#16a34a);color:#fff;font-weight:700;cursor:pointer;'>Suivant ➔</button>";
+
+      if (s.target) {
+        s.target.classList.add("roi-tour-callout");
+        s.target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      const nextBtn = document.getElementById("roiNextTourStepBtn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", function(){
+          idx = (idx + 1) % steps.length;
+          showStep();
+        });
+      }
+    }
+
+    showStep();
+  }
+
+  const morningQuotes = [
+    "Nouveau matin, nouvelle énergie : avance avec discipline et confiance.",
+    "Chaque matin apporte une chance de briller plus fort qu'hier.",
+    "Reste focus sur ton objectif, le travail régulier finit toujours par payer.",
+    "Commence la journée avec le sourire, la détermination et de bonnes ondes."
+  ];
+
+  function drawMorningImage(quoteText, dateLabel) {
+    const canvas = document.getElementById("roiMorningCanvas");
+    if (!canvas) return "";
+    const ctx = canvas.getContext("2d");
+    const c1 = getComputedStyle(document.documentElement).getPropertyValue("--roi-accent").trim() || "#16a34a";
+    const c2 = getComputedStyle(document.documentElement).getPropertyValue("--roi-accent-2").trim() || "#0ea5e9";
+
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, "#0f172a");
+    grad.addColorStop(0.55, c1);
+    grad.addColorStop(1, c2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.58)";
+    ctx.fillRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+    ctx.fillStyle = "#fde047";
+    ctx.font = "bold 24px system-ui, sans-serif";
+    ctx.fillText("☀️ IMAGE DU MATIN • " + dateLabel, 68, 92);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 32px system-ui, sans-serif";
+    const words = quoteText.split(" ");
+    let line = "";
+    let y = 165;
+    for (let i = 0; i < words.length; i++) {
+      const test = line + words[i] + " ";
+      if (ctx.measureText(test).width > canvas.width - 140) {
+        ctx.fillText(line.trim(), 68, y);
+        line = words[i] + " ";
+        y += 46;
+      } else {
+        line = test;
+      }
+    }
+    if (line.trim()) ctx.fillText(line.trim(), 68, y);
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "italic bold 28px Georgia, serif";
+    ctx.fillText("Signature : Roasano", 68, canvas.height - 68);
+
+    return canvas.toDataURL("image/png");
+  }
+
+  function renderMorningFeed() {
+    const feed = document.getElementById("roiMorningPublishedFeed");
+    if (!feed) return;
+    let posts = [];
+    try {
+      posts = JSON.parse(localStorage.getItem(MORNING_KEY) || "[]");
+    } catch (e) {}
+
+    if (!posts.length) {
+      feed.innerHTML = "";
+      return;
+    }
+
+    feed.innerHTML = posts.slice().reverse().slice(0, 3).map(function(p){
+      return "<div class='roi-morning-post-card'>" +
+        "<div><strong>📌 Publié (" + p.date + ")</strong> — " + p.quote + "</div>" +
+        "<div style='margin-top:4px;color:#38bdf8;'><strong>✍️ Signature : Roasano</strong></div>" +
+        (p.img ? "<img src='" + p.img + "' alt='Image du matin signée Roasano' />" : "") +
+        "</div>";
+    }).join("");
+  }
+
+  function publishMorningImage(forceNew) {
+    const now = new Date();
+    const dateKey = now.toISOString().slice(0, 10);
+    const dateLabel = now.toLocaleDateString();
+    let posts = [];
+    try {
+      posts = JSON.parse(localStorage.getItem(MORNING_KEY) || "[]");
+    } catch (e) {}
+
+    const alreadyToday = posts.some(function(p){ return p.dateKey === dateKey; });
+    const dayIdx = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+    const quote = morningQuotes[dayIdx % morningQuotes.length];
+    const imgData = drawMorningImage(quote, dateLabel);
+
+    if (!alreadyToday || forceNew) {
+      posts.push({
+        dateKey: dateKey,
+        date: dateLabel + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        quote: quote,
+        img: imgData
+      });
+      if (posts.length > 15) posts.shift();
+      try {
+        localStorage.setItem(MORNING_KEY, JSON.stringify(posts));
+      } catch (e) {}
+    }
+    renderMorningFeed();
+  }
+
+  function checkMorningWindow() {
+    const now = new Date();
+    const h = now.getHours();
+    if (h >= 6 && h <= 11) {
+      publishMorningImage(false);
+    } else {
+      const dayIdx = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+      drawMorningImage(morningQuotes[dayIdx % morningQuotes.length], now.toLocaleDateString());
+      renderMorningFeed();
+    }
+  }
+
+  dockElementsToTop();
+  checkMorningWindow();
+
+  document.addEventListener("click", function(e){
+    const btn = e.target && e.target.closest("button");
+    if (!btn) return;
+    const txt = (btn.innerText || "").toLowerCase();
+    if (btn.id === "roiStartGuidedTourBtn" || txt.includes("me guider") || txt.includes("guide")) {
+      runRealisticGuide();
+    }
+    if (btn.id === "roiPublishMorningNowBtn") {
+      publishMorningImage(true);
+    }
+  });
+})();
+</script>
+<!--ROI_TOP_GUIDE_MORNING_END-->
 </body>
 </html>
