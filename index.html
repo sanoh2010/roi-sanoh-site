@@ -2106,7 +2106,7 @@
 <style id="roiTopGuideMorningStyle">
   #roiTopDock {
     max-width: 980px;
-    margin: 10px auto 14px;
+    margin: 12px auto 16px;
     padding: 14px 16px;
     border-radius: 16px;
     background: rgba(15, 23, 42, 0.96);
@@ -2139,6 +2139,10 @@
     border: 2px solid var(--roi-accent-2, #0ea5e9);
     color: #ffffff;
     font-size: 18px !important;
+    display: none;
+  }
+  .roi-morning-studio.admin-visible {
+    display: block;
   }
   .roi-morning-head {
     display: flex;
@@ -2171,15 +2175,17 @@
     border: 1px solid rgba(255, 255, 255, 0.18);
   }
   .roi-morning-feed {
-    margin-top: 14px;
+    max-width: 980px;
+    margin: 14px auto 18px;
     display: grid;
     gap: 12px;
   }
   .roi-morning-post-card {
-    padding: 14px;
+    padding: 14px 16px;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
     font-size: 18px !important;
   }
   .roi-morning-post-card img {
@@ -2193,29 +2199,33 @@
 
 <div id="roiTopDock"></div>
 
-<section id="roiMorningAutoStudio" class="roi-morning-studio" aria-label="Publication matinale automatique d'image">
+<section id="roiMorningAutoStudio" class="roi-morning-studio" aria-label="Studio Image Admin & IA">
   <div class="roi-morning-head">
-    <div class="roi-morning-title">🌅 Image du Matin Automatique — Signature Roasano</div>
+    <div class="roi-morning-title">🌅 Génération Image (Admin &amp; IA) — Signature Roi Sanoh</div>
     <button type="button" id="roiPublishMorningNowBtn" class="roi-morning-btn">📤 Générer &amp; Publier maintenant</button>
   </div>
   <div style="font-size:17px; color:#cbd5e1;">
-    Chaque matin, une image visuelle attractive est générée et publiée avec la signature <strong>Roasano</strong>.
+    Réservé à l'Admin et à l'IA : génère une image matinale attractive avec la signature <strong>Roi Sanoh</strong>.
   </div>
   <canvas id="roiMorningCanvas" width="800" height="450"></canvas>
-  <div id="roiMorningPublishedFeed" class="roi-morning-feed"></div>
 </section>
+
+<div id="roiMorningPublishedFeed" class="roi-morning-feed"></div>
 
 <script>
 (function(){
-  const MORNING_KEY = "roi_morning_posts_roasano_v1";
+  const MORNING_KEY = "roi_morning_posts_roisano_v2";
+  const SIGNATURE = "Roi Sanoh";
 
   function dockElementsToTop() {
     const dock = document.getElementById("roiTopDock");
     if (!dock) return;
 
-    const topAnchor = document.querySelector("header, .header, nav, body");
-    if (topAnchor && topAnchor.parentNode && dock.parentNode !== topAnchor.parentNode) {
-      topAnchor.parentNode.insertBefore(dock, topAnchor.nextSibling);
+    const firstMain = document.querySelector("main, #app, #root, .container, section, div");
+    if (firstMain && firstMain.parentNode && dock.parentNode !== firstMain.parentNode) {
+      firstMain.parentNode.insertBefore(dock, firstMain);
+    } else if (document.body && dock.parentNode !== document.body) {
+      document.body.insertBefore(dock, document.body.firstChild);
     }
 
     const toMove = [
@@ -2231,6 +2241,38 @@
     });
   }
 
+  function isAdminActive() {
+    try {
+      if (localStorage.getItem("roi_admin_auth") === "1" ||
+          localStorage.getItem("isAdmin") === "true" ||
+          window.__ROI_IS_ADMIN__ === true) {
+        return true;
+      }
+      const allEls = document.querySelectorAll("section, div, aside, form");
+      for (let i = 0; i < allEls.length; i++) {
+        const el = allEls[i];
+        if (el.id === "roiTopDock" || el.id === "roiMorningAutoStudio" || el.id === "roiMorningPublishedFeed") continue;
+        const txt = (el.innerText || "").toLowerCase();
+        const style = window.getComputedStyle(el);
+        const isShown = style.display !== "none" && style.visibility !== "hidden" && el.offsetParent !== null;
+        if (isShown && (txt.includes("contrôle privé") || txt.includes("numéros enregistrés") || txt.includes("déconnexion admin"))) {
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function syncAdminImageControls() {
+    const studio = document.getElementById("roiMorningAutoStudio");
+    if (!studio) return;
+    if (isAdminActive()) {
+      studio.classList.add("admin-visible");
+    } else {
+      studio.classList.remove("admin-visible");
+    }
+  }
+
   function clearTourHighlights() {
     document.querySelectorAll(".roi-tour-callout").forEach(function(el){
       el.classList.remove("roi-tour-callout");
@@ -2241,7 +2283,7 @@
     const candidates = Array.from(document.querySelectorAll("section, div, article"));
     for (let i = 0; i < candidates.length; i++) {
       const el = candidates[i];
-      if (el.id === "roiTopDock" || el.id === "roiMorningAutoStudio") continue;
+      if (el.id === "roiTopDock" || el.id === "roiMorningAutoStudio" || el.id === "roiMorningPublishedFeed") continue;
       const firstLine = (el.innerText || "").trim().split("
 ")[0].toLowerCase();
       if (keywords.some(function(k){ return firstLine.includes(k); }) && el.offsetHeight > 80 && el.offsetHeight < 900) {
@@ -2280,8 +2322,8 @@
       },
       {
         label: "Étape 3/3 — Assistant & Publications",
-        desc: "Utilise l'Assistant pour poser tes questions et retrouve les publications / images matinales signées Roasano.",
-        target: document.getElementById("roiMorningAutoStudio") || findSectionByText(["assistant", "publications récentes"])
+        desc: "Utilise l'Assistant pour poser tes questions et consulte les publications signées " + SIGNATURE + ".",
+        target: findSectionByText(["assistant", "publications récentes"])
       }
     ];
 
@@ -2360,7 +2402,7 @@
 
     ctx.fillStyle = "#38bdf8";
     ctx.font = "italic bold 28px Georgia, serif";
-    ctx.fillText("Signature : Roasano", 68, canvas.height - 68);
+    ctx.fillText("Signature : " + SIGNATURE, 68, canvas.height - 68);
 
     return canvas.toDataURL("image/png");
   }
@@ -2378,11 +2420,11 @@
       return;
     }
 
-    feed.innerHTML = posts.slice().reverse().slice(0, 3).map(function(p){
+    feed.innerHTML = posts.slice().reverse().slice(0, 2).map(function(p){
       return "<div class='roi-morning-post-card'>" +
-        "<div><strong>📌 Publié (" + p.date + ")</strong> — " + p.quote + "</div>" +
-        "<div style='margin-top:4px;color:#38bdf8;'><strong>✍️ Signature : Roasano</strong></div>" +
-        (p.img ? "<img src='" + p.img + "' alt='Image du matin signée Roasano' />" : "") +
+        "<div><strong>📌 Publié par IA / Admin (" + p.date + ")</strong> — " + p.quote + "</div>" +
+        "<div style='margin-top:4px;color:#38bdf8;'><strong>✍️ Signature : " + SIGNATURE + "</strong></div>" +
+        (p.img ? "<img src='" + p.img + "' alt='Image signée " + SIGNATURE + "' />" : "") +
         "</div>";
     }).join("");
   }
@@ -2408,7 +2450,7 @@
         quote: quote,
         img: imgData
       });
-      if (posts.length > 15) posts.shift();
+      if (posts.length > 10) posts.shift();
       try {
         localStorage.setItem(MORNING_KEY, JSON.stringify(posts));
       } catch (e) {}
@@ -2429,19 +2471,23 @@
   }
 
   dockElementsToTop();
+  syncAdminImageControls();
   checkMorningWindow();
 
   document.addEventListener("click", function(e){
     const btn = e.target && e.target.closest("button");
+    setTimeout(syncAdminImageControls, 150);
     if (!btn) return;
     const txt = (btn.innerText || "").toLowerCase();
     if (btn.id === "roiStartGuidedTourBtn" || txt.includes("me guider") || txt.includes("guide")) {
       runRealisticGuide();
     }
-    if (btn.id === "roiPublishMorningNowBtn") {
+    if (btn.id === "roiPublishMorningNowBtn" && isAdminActive()) {
       publishMorningImage(true);
     }
   });
+
+  setInterval(syncAdminImageControls, 1500);
 })();
 </script>
 <!--ROI_TOP_GUIDE_MORNING_END-->
