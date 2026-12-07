@@ -231,7 +231,21 @@
         ctx.fillStyle = "#38bdf8"; ctx.font = "italic bold 22px sans-serif"; ctx.fillText("Signature : ☪️ROI_SANOH👑", w-245, h-34);
       }
       drawM(mQuotes[0]);
-      document.getElementById("bmorning").addEventListener("click", () => { mIdx = (mIdx + 1) % mQuotes.length; drawM(mQuotes[mIdx]); gfb.textContent = "Image du matin générée avec signature ☪️ROI_SANOH👑."; });
+      document.getElementById("bmorning").addEventListener("click", () => { mIdx = (mIdx + 1) % mQuotes.length; drawM(mQuotes[mIdx]); gfb.textContent = "Image du matin générée avec signature ☪️ROI_SANOH👑
+
+<div id="roi-morning-signature-slot" style="margin-top:10px;padding:12px;border-radius:12px;border:1px solid #263552;background:#0b1528;">
+  <div id="roi-morning-live-status" style="font-size:0.92rem;color:#93c5fd;margin-bottom:8px;">
+    Image du matin générée avec signature ☪️ROI_SANOH👑
+  </div>
+  <img id="roi-morning-live-img" alt="Image du matin ☪️ROI_SANOH👑" style="display:none;width:100%;max-width:100%;border-radius:10px;border:1px solid #38bdf8;margin-bottom:8px;" />
+  <div id="roi-morning-live-caption" style="font-size:0.95rem;color:#f8fafc;font-weight:600;margin-bottom:6px;">
+    La discipline garde le cap même quand la route monte.
+  </div>
+  <div id="roi-morning-live-sign" style="text-align:right;font-weight:800;color:#fbbf24;font-size:1rem;">
+    Signature : ☪️ROI_SANOH👑
+  </div>
+</div>
+."; });
     })();
   </script>
 
@@ -305,6 +319,62 @@
 
     saveStats(cur);
   });
+})();
+</script>
+
+
+<script id="roi-morning-signature-sync">
+(function () {
+  const LIVE_KEY = "roi_sanoh_morning_live_v1";
+  const PUB_KEY = "roi_sanoh_admin_pubs_v1";
+
+  function applyMorningPublication(data) {
+    if (!data) return;
+    const statusEl = document.getElementById("roi-morning-live-status");
+    const imgEl = document.getElementById("roi-morning-live-img");
+    const capEl = document.getElementById("roi-morning-live-caption");
+    const signEl = document.getElementById("roi-morning-live-sign");
+
+    if (statusEl && data.date) {
+      statusEl.textContent = "Image du matin publiée (" + data.date + ") • " + (data.theme || "Motivation");
+    }
+    if (capEl && data.text) {
+      capEl.textContent = data.text;
+    }
+    if (imgEl && data.imageData) {
+      imgEl.src = data.imageData;
+      imgEl.style.display = "block";
+    }
+    if (signEl) {
+      signEl.textContent = "Signature : ☪️ROI_SANOH👑";
+    }
+  }
+
+  function loadLatestMorning() {
+    try {
+      const direct = JSON.parse(localStorage.getItem(LIVE_KEY) || "null");
+      if (direct && (direct.imageData || direct.text)) {
+        applyMorningPublication(direct);
+        return;
+      }
+      const pubs = JSON.parse(localStorage.getItem(PUB_KEY) || "[]");
+      if (Array.isArray(pubs) && pubs.length > 0) {
+        applyMorningPublication(pubs[0]);
+      }
+    } catch (_) {}
+  }
+
+  window.addEventListener("storage", function (e) {
+    if (e.key === LIVE_KEY || e.key === PUB_KEY) {
+      loadLatestMorning();
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadLatestMorning);
+  } else {
+    loadLatestMorning();
+  }
 })();
 </script>
 

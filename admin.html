@@ -234,6 +234,15 @@
       drawImg();const a=document.createElement("a");a.download="roi-sanoh-matin.png";a.href=document.getElementById("ai-canvas").toDataURL("image/png");a.click();
     });
     document.getElementById("ai-pub-btn").addEventListener("click",()=>{
+      const livePayload = {
+        theme: document.getElementById("ai-theme").value,
+        text: document.getElementById("ai-text").value.trim(),
+        sub: document.getElementById("ai-sub").value.trim(),
+        date: new Date().toLocaleString("fr-FR"),
+        imageData: document.getElementById("ai-canvas") ? document.getElementById("ai-canvas").toDataURL("image/png") : ""
+      };
+      try { localStorage.setItem("roi_sanoh_morning_live_v1", JSON.stringify(livePayload)); } catch (_) {}
+  
       drawImg();let list=[];try{list=JSON.parse(localStorage.getItem(PUB_KEY)||"[]")}catch(_){}
       list.unshift({theme:document.getElementById("ai-theme").value,text:document.getElementById("ai-text").value.trim(),date:new Date().toLocaleString("fr-FR")});
       localStorage.setItem(PUB_KEY,JSON.stringify(list.slice(0,20)));renderPubs();
