@@ -809,5 +809,94 @@ fetch("/api/site-version",{cache:"no-store"}).then(function(r){return r.json();}
 })();
 </script>
 <!-- /ROI_SEARCH_FILTER -->
+<!-- ROI_ANNOUNCEMENT_BAR -->
+<style id="roi-announcement-style">
+  #roi-top-banner {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 16px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--roi-accent, #9333ea) 85%, #07060d), color-mix(in srgb, var(--roi-secondary, #06b6d4) 75%, #07060d));
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    position: relative;
+    z-index: 9998;
+    border-bottom: 1px solid rgba(255,255,255,0.18);
+  }
+  body.roi-fx-glow #roi-top-banner {
+    box-shadow: 0 4px 22px color-mix(in srgb, var(--roi-accent, #9333ea) 45%, transparent);
+  }
+  #roi-top-banner .roi-banner-badge {
+    background: rgba(7,6,13,0.45);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  #roi-top-banner .roi-banner-text {
+    text-align: center;
+    line-height: 1.35;
+  }
+  #roi-top-banner .roi-banner-close {
+    background: rgba(7,6,13,0.35);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    border-radius: 6px;
+    padding: 2px 7px;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+</style>
+<script>
+(function(){
+  function mountBanner(text) {
+    if (document.getElementById("roi-top-banner")) {
+      var tEl = document.querySelector("#roi-top-banner .roi-banner-text");
+      if (tEl && text) tEl.textContent = text;
+      return;
+    }
+    var bar = document.createElement("div");
+    bar.id = "roi-top-banner";
+    bar.innerHTML =
+      "<span class="roi-banner-badge">OFFICIEL</span>" +
+      "<span class="roi-banner-text"></span>" +
+      "<button type="button" class="roi-banner-close" aria-label="Fermer">✕</button>";
+    bar.querySelector(".roi-banner-text").textContent =
+      text || "Bienvenue sur l'univers officiel ROI_SANOH — Motivation, Parole de Joker & Français • Roi Sanoh & Média+224";
+    bar.querySelector(".roi-banner-close").addEventListener("click", function() {
+      bar.style.display = "none";
+    });
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){ mountBanner(); });
+  } else {
+    mountBanner();
+  }
+
+  fetch("/api/site-version", { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d && d.config && d.config.announcement && d.config.announcement.visible === false) {
+        var b = document.getElementById("roi-top-banner");
+        if (b) b.style.display = "none";
+        return;
+      }
+      var customText = (d && d.config && d.config.announcement && d.config.announcement.text) || (d && d.updateTitle);
+      if (customText) mountBanner("👑 ROI_SANOH • " + customText);
+    })
+    .catch(function(){});
+})();
+</script>
+<!-- /ROI_ANNOUNCEMENT_BAR -->
 </body>
 </html>
