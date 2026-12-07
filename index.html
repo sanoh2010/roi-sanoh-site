@@ -96,7 +96,7 @@
     </section>
 
     <section class="card" id="sec-status">
-      <div class="st2"><div class="pill" id="lbat">🔋 Batterie : Chargement...</div><div class="pill" id="lnet">📶 Réseau : Chargement...</div></div>
+      <div class="st2"><div class="pill" id="lbat">🔋 Batterie : Chargement...</div><div class="pill" id="lnet">📶 Réseau : Chargement...</div><div class="pill" id="ldev">📱 Téléphone : Détection...</div></div>
       <div class="banner">⚡ SITE PRÊT • SUIS LE GUIDE POUR TOUT UTILISER FACILEMENT</div>
       <div class="st3">
         <div class="ibox" style="border-color:rgba(249,115,22,0.45)"><strong>🔒 Fermeture publique :</strong><br>Du lundi au vendredi de 4h00 à 6h00.</div>
@@ -113,7 +113,7 @@
 
     <section class="card" id="sec-morning" style="border-color:rgba(249,115,22,0.45)">
       <div class="head-row" style="margin-bottom:0">
-        <div><h2 class="title" style="margin:0">🌅 Image du Matin Automatique - Signature Roasano</h2><p class="sub" style="margin:2px 0 0">Chaque matin, une image visuelle attractive est générée et publiée avec la signature Roasano.</p></div>
+        <div><h2 class="title" style="margin:0">🌅 Image du Matin Automatique - Signature ☪️ROI_SANOH👑</h2><p class="sub" style="margin:2px 0 0">Chaque matin, une image visuelle attractive est générée et publiée avec la signature ☪️ROI_SANOH👑.</p></div>
         <button type="button" class="btn g" id="bmorning">🌅 Générer &amp; Publier maintenant</button>
       </div>
       <canvas id="mcanvas" width="840" height="320"></canvas>
@@ -151,7 +151,28 @@
       const batEl = document.getElementById("lbat"), netEl = document.getElementById("lnet");
       function upNet(){ const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection; netEl.textContent = (navigator.onLine ? "📶 Réseau : En ligne" : "⚠️ Réseau : Hors ligne") + (c && c.effectiveType ? " • " + c.effectiveType.toUpperCase() : ""); }
       function upBat(){ if(navigator.getBattery){ navigator.getBattery().then(b => { const f = () => { batEl.textContent = "🔋 Batterie : " + Math.round((b.level||0)*100) + "%" + (b.charging ? " (En charge)" : ""); }; f(); b.addEventListener("levelchange", f); b.addEventListener("chargingchange", f); }).catch(() => { batEl.textContent = "🔋 Batterie : Active"; }); } else { batEl.textContent = "🔋 Batterie : Active"; } }
-      upNet(); upBat(); window.addEventListener("online", upNet); window.addEventListener("offline", upNet);
+      upNet();
+      function upDev(){
+        const el = document.getElementById("ldev");
+        if(!el) return;
+        const setLabel = (name) => { el.textContent = "📱 Téléphone : " + (name || "Appareil inconnu"); };
+        const ua = navigator.userAgent || "";
+        const m = ua.match(/Android\s[\d.]+;\s([^;)]+)\sBuild/i);
+        if(m && m[1]) setLabel(m[1].trim());
+        else if(/iPhone/i.test(ua)) setLabel("iPhone");
+        else if(/iPad/i.test(ua)) setLabel("iPad");
+        else if(/Android/i.test(ua)) setLabel("Smartphone Android");
+        else if(/Windows/i.test(ua)) setLabel("PC Windows");
+        else if(/Mac/i.test(ua)) setLabel("Mac");
+        else setLabel("Appareil inconnu");
+        if(navigator.userAgentData && navigator.userAgentData.getHighEntropyValues){
+          navigator.userAgentData.getHighEntropyValues(["model","platform"]).then(d => {
+            if(d && d.model && d.model.trim()) setLabel(d.model.trim());
+            else if(d && d.platform && el.textContent.includes("inconnu")) setLabel(d.platform);
+          }).catch(() => {});
+        }
+      }
+      upDev(); upBat(); window.addEventListener("online", upNet); window.addEventListener("offline", upNet);
 
       const gfb = document.getElementById("gfb");
       document.getElementById("bguide").addEventListener("click", () => { gfb.textContent = "Guide : 1) Choisis Motivation, Joker ou Français. 2) Clique sur Nouvelle phrase ou Copier. 3) Pose une question à l'Assistant Roi Sanoh."; });
@@ -166,10 +187,10 @@
         ctx.fillStyle = "#f97316"; ctx.font = "bold 17px sans-serif"; ctx.fillText("IMAGE DU MATIN AUTOMATIQUE • ROI_SANOH & MÉDIA+224", 36, 60);
         ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px sans-serif"; ctx.fillText(msg, 36, 125);
         ctx.fillStyle = "#cbd5e1"; ctx.font = "17px sans-serif"; ctx.fillText("Motivation • Parole de Joker • Français & Style", 36, 175);
-        ctx.fillStyle = "#38bdf8"; ctx.font = "italic bold 22px sans-serif"; ctx.fillText("Signature : Roasano", w-245, h-34);
+        ctx.fillStyle = "#38bdf8"; ctx.font = "italic bold 22px sans-serif"; ctx.fillText("Signature : ☪️ROI_SANOH👑", w-245, h-34);
       }
       drawM(mQuotes[0]);
-      document.getElementById("bmorning").addEventListener("click", () => { mIdx = (mIdx + 1) % mQuotes.length; drawM(mQuotes[mIdx]); gfb.textContent = "Image du matin générée avec signature Roasano."; });
+      document.getElementById("bmorning").addEventListener("click", () => { mIdx = (mIdx + 1) % mQuotes.length; drawM(mQuotes[mIdx]); gfb.textContent = "Image du matin générée avec signature ☪️ROI_SANOH👑."; });
     })();
   </script>
 </body>
