@@ -1608,5 +1608,303 @@
   }
 </style>
 <!--ROI_BIG_FONTS_END-->
+<!--ROI_TELEMETRY_START-->
+<style id="roiTelemetryStyle">
+  .roi-visitor-card {
+    max-width: 960px;
+    margin: 12px auto 14px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.9);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 18px !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .roi-visitor-item,
+  .roi-visitor-item strong {
+    font-size: 18px !important;
+    color: #ffffff;
+  }
+  .roi-visitor-item strong {
+    color: var(--roi-accent, #22c55e);
+  }
+  #roiAdminTelemetryPanel {
+    max-width: 960px;
+    margin: 18px auto;
+    padding: 20px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.95);
+    color: #f8fafc;
+    border: 2px solid var(--roi-accent, #22c55e);
+    font-size: 18px !important;
+    display: none;
+  }
+  #roiAdminTelemetryPanel.visible {
+    display: block;
+  }
+  .roi-admin-telem-title {
+    font-size: 21px !important;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: #ffffff;
+  }
+  .roi-telem-row {
+    padding: 14px 16px;
+    margin-top: 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 18px !important;
+    line-height: 1.6 !important;
+    color: #f8fafc;
+  }
+</style>
+
+<div id="roiVisitorTelemetryBar" class="roi-visitor-card">
+  <span class="roi-visitor-item">🔋 Batterie : <strong id="roiBatVal">Chargement...</strong></span>
+  <span class="roi-visitor-item">📶 Réseau : <strong id="roiNetVal">Chargement...</strong></span>
+</div>
+
+<div id="roiAdminTelemetryPanel">
+  <div class="roi-admin-telem-title">🛡️ Espace Privé Admin — Pays • Téléphone / Appareil • Navigateur</div>
+  <div id="roiAdminTelemetryList"></div>
+</div>
+
+<script>
+(function(){
+  const TELEM_KEY = "roi_visitor_telemetry_logs_v2";
+
+  const state = {
+    battery: "Non disponible",
+    network: navigator.onLine ? "En ligne" : "Hors ligne",
+    country: "Détection en cours...",
+    device: detectDevice(),
+    browser: detectBrowser()
+  };
+
+  function detectDevice() {
+    const ua = navigator.userAgent || "";
+    if (/iPhone/i.test(ua)) return "iPhone (Apple)";
+    if (/iPad/i.test(ua)) return "iPad (Apple)";
+    if (/Android/i.test(ua)) {
+      const m = ua.match(/Androids+([d.]+);s*([^;)]+)/i);
+      if (m && m[2]) {
+        const model = m[2].replace(/Build/.*$/i, "").trim();
+        return "Téléphone Android (" + model + " • Android " + m[1] + ")";
+      }
+      return "Téléphone Android";
+    }
+    if (/Mobile/i.test(ua)) return "Téléphone mobile";
+    if (/Windows/i.test(ua)) return "Ordinateur Windows";
+    if (/Macintosh|Mac OS X/i.test(ua)) return "Ordinateur Mac";
+    if (/Linux/i.test(ua)) return "Ordinateur Linux";
+    return "Appareil non identifié";
+  }
+
+  function detectBrowser() {
+    const ua = navigator.userAgent || "";
+    if (/Edg//i.test(ua)) return "Microsoft Edge";
+    if (/OPR//i.test(ua) || /Opera/i.test(ua)) return "Opera";
+    if (/SamsungBrowser/i.test(ua)) return "Samsung Internet";
+    if (/CriOS/i.test(ua)) return "Chrome (iOS)";
+    if (/FxiOS/i.test(ua)) return "Firefox (iOS)";
+    if (/Chrome//i.test(ua) && !/Edg//i.test(ua)) return "Google Chrome";
+    if (/Safari//i.test(ua) && !/Chrome//i.test(ua)) return "Safari";
+    if (/Firefox//i.test(ua)) return "Mozilla Firefox";
+    return "Navigateur web";
+  }
+
+  function renderPublicBar() {
+    const bEl = document.getElementById("roiBatVal");
+    const nEl = document.getElementById("roiNetVal");
+    if (bEl) bEl.textContent = state.battery;
+    if (nEl) nEl.textContent = state.network;
+  }
+
+  function initBattery() {
+    if (navigator.getBattery) {
+      navigator.getBattery().then(function(bat){
+        function upd() {
+          const pct = Math.round(bat.level * 100) + "%";
+          state.battery = pct + (bat.charging ? " (en charge)" : "");
+          renderPublicBar();
+          saveLog();
+        }
+        upd();
+        bat.addEventListener("levelchange", upd);
+        bat.addEventListener("chargingchange", upd);
+      }).catch(function(){
+        state.battery = "Non disponible";
+        renderPublicBar();
+      });
+    } else {
+      state.battery = "Non disponible";
+      renderPublicBar();
+    }
+  }
+
+  function initNetwork() {
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    function updNet() {
+      if (!navigator.onLine) {
+        state.network = "Hors ligne";
+      } else if (conn && conn.effectiveType) {
+        const extra = conn.downlink ? (" • ~" + conn.downlink + " Mbps") : "";
+        state.network = conn.effectiveType.toUpperCase() + extra;
+      } else {
+        state.network = "En ligne";
+      }
+      renderPublicBar();
+      saveLog();
+    }
+    updNet();
+    window.addEventListener("online", updNet);
+    window.addEventListener("offline", updNet);
+    if (conn && conn.addEventListener) {
+      conn.addEventListener("change", updNet);
+    }
+  }
+
+  function initCountry() {
+    fetch("https://ipapi.co/json/", { cache: "no-store" })
+      .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+      .then(function(data){
+        if (data && data.country_name) {
+          state.country = data.country_name + (data.country_code ? (" (" + data.country_code + ")") : "");
+        } else {
+          state.country = "Pays non détecté";
+        }
+        renderAdminPanel();
+        saveLog();
+      })
+      .catch(function(){
+        state.country = "Pays non détecté";
+        renderAdminPanel();
+      });
+  }
+
+  function getPhoneOrCodeInput() {
+    const el = document.getElementById("roiPhoneInp") ||
+               document.querySelector("input[type='tel']") ||
+               document.querySelector("input[name*='phone' i], input[id*='phone' i]");
+    return el && el.value ? el.value.trim() : "";
+  }
+
+  function saveLog() {
+    try {
+      const phoneVal = getPhoneOrCodeInput();
+      const logs = JSON.parse(localStorage.getItem(TELEM_KEY) || "[]");
+      const entry = {
+        time: new Date().toLocaleTimeString(),
+        date: new Date().toLocaleDateString(),
+        contact: phoneVal || "Visiteur / Lien ouvert",
+        country: state.country,
+        device: state.device,
+        browser: state.browser,
+        battery: state.battery,
+        network: state.network
+      };
+      const last = logs[logs.length - 1];
+      const sameAsLast = last &&
+        last.contact === entry.contact &&
+        last.country === entry.country &&
+        last.device === entry.device &&
+        last.browser === entry.browser;
+      if (!sameAsLast) {
+        logs.push(entry);
+        if (logs.length > 50) logs.shift();
+        localStorage.setItem(TELEM_KEY, JSON.stringify(logs));
+      }
+      renderAdminPanel();
+    } catch (e) {}
+  }
+
+  function isAdminActive() {
+    try {
+      if (localStorage.getItem("roi_admin_auth") === "1" ||
+          localStorage.getItem("isAdmin") === "true" ||
+          window.__ROI_IS_ADMIN__ === true) {
+        return true;
+      }
+      const allEls = document.querySelectorAll("section, div, aside, form");
+      for (let i = 0; i < allEls.length; i++) {
+        const el = allEls[i];
+        if (el.id === "roiAdminTelemetryPanel") continue;
+        const txt = (el.innerText || "").toLowerCase();
+        const style = window.getComputedStyle(el);
+        const isShown = style.display !== "none" && style.visibility !== "hidden" && el.offsetParent !== null;
+        if (isShown && (txt.includes("contrôle privé") || txt.includes("numéros enregistrés") || txt.includes("déconnexion admin"))) {
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function renderAdminPanel() {
+    const panel = document.getElementById("roiAdminTelemetryPanel");
+    const list = document.getElementById("roiAdminTelemetryList");
+    if (!panel || !list) return;
+
+    if (!isAdminActive()) {
+      panel.classList.remove("visible");
+      return;
+    }
+    panel.classList.add("visible");
+
+    let logs = [];
+    try {
+      logs = JSON.parse(localStorage.getItem(TELEM_KEY) || "[]");
+    } catch (e) {}
+
+    if (!logs.length) {
+      list.innerHTML = "<div class='roi-telem-row'>Aucune visite enregistrée pour le moment.</div>";
+      return;
+    }
+
+    list.innerHTML = logs.slice().reverse().map(function(item){
+      return "<div class='roi-telem-row'>" +
+        "<div><strong>📱 Numéro / Entrée :</strong> " + item.contact + " (" + item.date + " • " + item.time + ")</div>" +
+        "<div><strong>🌍 Pays :</strong> " + item.country + "</div>" +
+        "<div><strong>💻 Téléphone / Appareil :</strong> " + item.device + "</div>" +
+        "<div><strong>🌐 Navigateur :</strong> " + item.browser + "</div>" +
+        "<div><strong>🔋 Batterie / 📶 Réseau :</strong> " + item.battery + " • " + item.network + "</div>" +
+        "</div>";
+    }).join("");
+  }
+
+  function placePublicBar() {
+    const bar = document.getElementById("roiVisitorTelemetryBar");
+    if (!bar) return;
+    const anchor = document.querySelector("#roiDailyBanner, header, main, body");
+    if (anchor && anchor.nextSibling) {
+      anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+    }
+  }
+
+  placePublicBar();
+  renderPublicBar();
+  initBattery();
+  initNetwork();
+  initCountry();
+  saveLog();
+
+  document.addEventListener("input", function(e){
+    if (e.target && (e.target.id === "roiPhoneInp" || e.target.type === "tel")) {
+      saveLog();
+    }
+  });
+  document.addEventListener("click", function(){
+    setTimeout(renderAdminPanel, 150);
+  });
+  setInterval(renderAdminPanel, 1500);
+})();
+</script>
+<!--ROI_TELEMETRY_END-->
 </body>
 </html>
