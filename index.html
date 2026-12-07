@@ -85,6 +85,36 @@ footer strong{color:#c084fc}
 <script defer src="https://cloud.umami.is/script.js" data-website-id="2eec5c4d-1467-4b93-9e88-7a8250a09118"></script>
 </head>
 <body>
+
+<div id="maj-v2-banner" style="max-width:960px;margin:16px auto;padding:18px;border-radius:18px;background:linear-gradient(135deg,rgba(236,72,153,0.22),rgba(6,182,212,0.22));backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.22);text-align:center">
+  <div style="font-size:12px;letter-spacing:2px;font-weight:800;color:#67e8f9">✦ VERSION MISE À JOUR • DARK GLASSMORPHISM</div>
+  <h2 id="maj-v2-title" style="margin:6px 0;font-size:24px;color:#fff">Nouvelle Ère ROI_SANOH</h2>
+  <p style="margin:0;color:#e2e8f0;font-size:14px">Palette néon &amp; cyan, icônes renouvelées et espace pilotable en direct.</p>
+</div>
+<script>
+(function(){
+  function refreshUI(){
+    document.body.style.setProperty("--accent", "#ec4899");
+    document.body.style.setProperty("--accent-2", "#06b6d4");
+    var icons = ["🔥","👑","✨","⚡","🎯","💎"];
+    var cards = document.querySelectorAll("section article, .card, .box, [class*=card]");
+    cards.forEach(function(c, i){
+      c.style.background = "rgba(22, 16, 42, 0.72)";
+      c.style.backdropFilter = "blur(14px)";
+      c.style.borderColor = "rgba(236, 72, 153, 0.35)";
+      var first = c.firstElementChild;
+      if (first && first.tagName !== "IMG" && first.textContent && first.textContent.trim().length <= 4) {
+        first.textContent = icons[i % icons.length];
+      }
+    });
+  }
+  window.addEventListener("DOMContentLoaded", function(){
+    refreshUI();
+    setTimeout(refreshUI, 400);
+  });
+})();
+</script>
+
 <header>
  <div class="logo">
   <span>R</span><span>O</span><span>I</span><span>_</span><span>S</span><span>A</span><span>N</span><span>O</span><span>H</span>
@@ -92,6 +122,17 @@ footer strong{color:#c084fc}
 </header>
 
 <section class="hero">
+<style>
+.admin-login{
+ display:inline-block;margin-top:22px;padding:14px 24px;
+ background:linear-gradient(90deg,#7e22ce,#a855f7);
+ color:white;text-decoration:none;font-weight:bold;
+ border-radius:12px;border:1px solid #d8b4fe;
+ box-shadow:0 0 18px #9333ea66;
+}
+</style>
+<a class="admin-login" href="/admin-access">👑 Connexion administrateur</a>
+
  <div class="tag">UNIVERS DIGITAL • OFFICIEL</div>
  <h1>Bienvenue dans l'univers ROI_SANOH</h1>
  <p>Découvre un projet conçu autour de la motivation, des paroles fortes et de la richesse de la langue française.</p>
@@ -191,5 +232,582 @@ footer strong{color:#c084fc}
  <strong>⚡ ROI_SANOH ⚡</strong>
  <p>Site officiel • Présentation du projet</p>
 </footer>
+
+<section id="reseaux" style="max-width:960px;margin:28px auto;padding:24px;border-radius:20px;background:rgba(20,16,38,0.68);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.14);text-align:center">
+  <h2 style="margin:0 0 8px">🌐 Réseaux &amp; Liens Officiels</h2>
+  <p style="margin:0 0 18px;color:#cbd5e1">Retrouve ROI_SANOH &amp; Média+224 sur toutes les plateformes</p>
+  <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
+    <a href="https://www.tiktok.com/@roisanoh6" target="_blank" rel="noopener" data-track="TikTok" style="padding:10px 18px;border-radius:12px;background:rgba(168,85,247,0.22);border:1px solid rgba(255,255,255,0.18);color:#fff;text-decoration:none;font-weight:700">🎵 TikTok (@roisanoh6)</a>
+    <a href="https://www.snapchat.com/add/lepatronat224" target="_blank" rel="noopener" data-track="Snapchat" style="padding:10px 18px;border-radius:12px;background:rgba(250,204,21,0.18);border:1px solid rgba(255,255,255,0.18);color:#fff;text-decoration:none;font-weight:700">👻 Snapchat (lepatronat224)</a>
+    <a href="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" target="_blank" rel="noopener" data-track="WhatsApp" style="padding:10px 18px;border-radius:12px;background:rgba(34,197,94,0.2);border:1px solid rgba(255,255,255,0.18);color:#fff;text-decoration:none;font-weight:700">💬 WhatsApp • LA GUINÉE BLAGUE</a>
+  </div>
+</section>
+
+
+<script>
+(function(){
+  document.documentElement.style.setProperty("--accent", "#ec4899");
+  document.documentElement.style.setProperty("--accent-2", "#06b6d4");
+  document.documentElement.style.setProperty("--bg", "#04030a");
+
+  var hb = document.getElementById("hero-badge");
+  if (hb) hb.textContent = "✦ MISE À JOUR OFFICIELLE • ROI_SANOH & MÉDIA+224";
+
+  var ht = document.getElementById("hero-title");
+  if (ht) ht.textContent = "Nouvelle Ère ROI_SANOH";
+
+  var hs = document.getElementById("hero-subtitle");
+  if (hs) hs.textContent = "Design renouvelé, icônes modernisées, univers créatif et liens officiels centralisés en un seul espace.";
+
+  var hc = document.getElementById("hero-cta");
+  if (hc) hc.textContent = "🚀 Découvrir la mise à jour";
+
+  var icons = ["🔥", "👑", "✨", "⚡", "🎯", "💎"];
+  document.querySelectorAll("#dynamic-sections .icon").forEach(function(ic, i){
+    ic.textContent = icons[i % icons.length];
+  });
+
+  var wa = document.querySelector("#reseaux a[data-track="WhatsApp"]");
+  if (wa) {
+    wa.href = "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S";
+    wa.textContent = "💬 WhatsApp • LA GUINÉE BLAGUE";
+  }
+})();
+</script>
+
+
+<section id="univers-interactif" style="max-width:980px;margin:24px auto;padding:22px;border-radius:20px;background:rgba(18,14,36,0.78);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.16)">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+    <div>
+      <div style="font-size:12px;letter-spacing:1.5px;font-weight:800;color:#67e8f9">ESPACE INTERACTIF</div>
+      <h2 id="cat-active-title" style="margin:4px 0 0;font-size:22px;color:#fff">Choisis une catégorie : Motivation, Parole de Joker ou Français</h2>
+    </div>
+    <button id="btn-all-cats" type="button" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;font-weight:700;cursor:pointer">Tout voir</button>
+  </div>
+  <div id="cat-items-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px"></div>
+</section>
+<script>
+(function(){
+  var BANK = {
+    "Motivation": [
+      { titre: "Avancer même sans applaudissements", texte: "Le silence autour de tes efforts ne veut pas dire que tu stagnes. Continue de bâtir dans l'ombre, le résultat parlera assez fort." },
+      { titre: "Discipline > Motivation", texte: "La motivation te fait démarrer, mais la discipline te garde debout les jours où tout semble lourd." },
+      { titre: "Transforme la pression en moteur", texte: "Chaque obstacle est une épreuve d'entraînement : ne baisse pas la tête, ajuste ta posture et avance." }
+    ],
+    "Parole de Joker": [
+      { titre: "Le masque et le sourire", texte: "Ils jugent le sourire sur le visage sans jamais connaître la tempête qui gronde derrière." },
+      { titre: "Règle du jeu", texte: "Quand tu cesses de jouer selon leurs règles, ils commencent à appeler ça de la folie." },
+      { titre: "Lucidité froide", texte: "Mieux vaut une vérité qui pique qu'un mensonge qui rassure un instant." }
+    ],
+    "Français": [
+      { titre: "« Éloquent / Éloquence »", texte: "L'art de s'exprimer avec clarté, force et persuasion. Exemple : Son éloquence a convaincu toute la salle." },
+      { titre: "Expressions SMS & WhatsApp", texte: "« Bjr / Bsr », « Tkt » (t'inquiète), « C'est carré » (tout est validé / bien réglé), « En vrai » (honnêtement / franchement)." },
+      { titre: "Nuance utile : « Pallier »", texte: "On dit « pallier un problème » (sans « à ») : trouver une solution pour compenser un manque." }
+    ]
+  };
+
+  function norm(s){ return (s || "").toLowerCase().trim(); }
+
+  function renderCategory(catName){
+    var grid = document.getElementById("cat-items-grid");
+    var titleEl = document.getElementById("cat-active-title");
+    if (!grid) return;
+    grid.textContent = "";
+
+    var keys = Object.keys(BANK);
+    var matchedKey = keys.find(function(k){ return norm(k).indexOf(norm(catName)) !== -1 || norm(catName).indexOf(norm(k)) !== -1; });
+    var list = [];
+
+    if (!catName || catName === "ALL") {
+      if (titleEl) titleEl.textContent = "Aperçu complet — Motivation, Parole de Joker & Français";
+      keys.forEach(function(k){
+        BANK[k].forEach(function(item){
+          list.push({ cat: k, titre: item.titre, texte: item.texte });
+        });
+      });
+    } else {
+      var label = matchedKey || catName;
+      if (titleEl) titleEl.textContent = "Catégorie active : " + label;
+      var base = matchedKey ? BANK[matchedKey] : [];
+      base.forEach(function(item){
+        list.push({ cat: label, titre: item.titre, texte: item.texte });
+      });
+    }
+
+    if (!list.length) {
+      list.push({ cat: catName, titre: catName, texte: "Contenu prêt pour la catégorie « " + catName + " ». Ajoute tes propres textes depuis l'espace admin !" });
+    }
+
+    list.forEach(function(entry){
+      var card = document.createElement("div");
+      card.style.cssText = "padding:16px;border-radius:16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.14);display:flex;flex-direction:column;justify-content:space-between;gap:10px";
+
+      var badge = document.createElement("span");
+      badge.textContent = entry.cat;
+      badge.style.cssText = "align-self:flex-start;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(236,72,153,0.22);color:#fbcfe8";
+
+      var h3 = document.createElement("h3");
+      h3.textContent = entry.titre;
+      h3.style.cssText = "margin:0;font-size:16px;color:#fff";
+
+      var p = document.createElement("p");
+      p.textContent = entry.texte;
+      p.style.cssText = "margin:0;font-size:14px;line-height:1.6;color:#e2e8f0";
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "📋 Copier";
+      btn.style.cssText = "align-self:flex-end;padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:rgba(6,182,212,0.18);color:#fff;font-size:12px;font-weight:700;cursor:pointer";
+      btn.addEventListener("click", function(){
+        var txt = entry.titre + " — " + entry.texte;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(function(){});
+        }
+        btn.textContent = "✓ Copié";
+        setTimeout(function(){ btn.textContent = "📋 Copier"; }, 1400);
+      });
+
+      card.append(badge, h3, p, btn);
+      grid.appendChild(card);
+    });
+  }
+
+  function bindCards(){
+    var candidates = document.querySelectorAll("section article, .card, [class*=card]");
+    candidates.forEach(function(el){
+      if (el.closest("#univers-interactif") || el.closest("#reseaux")) return;
+      var txt = (el.textContent || "");
+      var heading = el.querySelector("h2, h3, h4");
+      var cat = heading ? heading.textContent.trim() : "";
+      if (!cat && /motivation/i.test(txt)) cat = "Motivation";
+      else if (!cat && /joker/i.test(txt)) cat = "Parole de Joker";
+      else if (!cat && /fran[çc]ais/i.test(txt)) cat = "Français";
+
+      if (cat && !el.dataset.catBound) {
+        el.dataset.catBound = "1";
+        el.style.cursor = "pointer";
+        el.addEventListener("click", function(e){
+          if (e.target.closest("a, button")) return;
+          renderCategory(cat);
+          var sec = document.getElementById("univers-interactif");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", function(){
+    renderCategory("ALL");
+    bindCards();
+    setTimeout(bindCards, 500);
+    var allBtn = document.getElementById("btn-all-cats");
+    if (allBtn) allBtn.addEventListener("click", function(){ renderCategory("ALL"); });
+  });
+})();
+</script>
+
+
+<section id="assistant-ia" style="max-width:980px;margin:24px auto;padding:22px;border-radius:20px;background:rgba(16,13,34,0.82);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.16)">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+    <div>
+      <div style="font-size:12px;letter-spacing:1.5px;font-weight:800;color:#f472b6">ASSISTANT IA • ROI_SANOH</div>
+      <h2 style="margin:4px 0 0;font-size:22px;color:#fff">Pose une question, l'IA te répond automatiquement</h2>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <button type="button" class="ai-chip" data-q="Donne-moi une motivation" style="padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:rgba(236,72,153,0.18);color:#fff;font-size:12px;font-weight:700;cursor:pointer">⚡ Motivation</button>
+      <button type="button" class="ai-chip" data-q="Parole de Joker" style="padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:rgba(168,85,247,0.18);color:#fff;font-size:12px;font-weight:700;cursor:pointer">🎭 Joker</button>
+      <button type="button" class="ai-chip" data-q="Aide moi en français et expressions SMS" style="padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:rgba(6,182,212,0.18);color:#fff;font-size:12px;font-weight:700;cursor:pointer">📚 Français</button>
+      <button type="button" class="ai-chip" data-q="Quels sont vos liens et réseaux officiels ?" style="padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:rgba(34,197,94,0.18);color:#fff;font-size:12px;font-weight:700;cursor:pointer">🌐 Réseaux</button>
+    </div>
+  </div>
+  <div id="ai-messages" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.08);margin-bottom:12px"></div>
+  <form id="ai-form" style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="ai-input" type="text" placeholder="Écris ta question ici (motivation, Joker, français, réseaux, projet...)" style="flex:1;min-width:220px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff;font-size:14px;outline:none">
+    <button type="submit" style="padding:12px 18px;border-radius:12px;border:none;background:linear-gradient(135deg,#ec4899,#06b6d4);color:#fff;font-weight:800;cursor:pointer">Envoyer</button>
+  </form>
+</section>
+<script>
+(function(){
+  var pool = {
+    motiv: [
+      "Le silence autour de tes efforts ne veut pas dire que tu stagnes. Continue de bâtir dans l'ombre, le résultat parlera assez fort.",
+      "La motivation te fait démarrer, mais la discipline te garde debout les jours où tout semble lourd.",
+      "Chaque obstacle est une épreuve d'entraînement : ne baisse pas la tête, ajuste ta posture et avance."
+    ],
+    joker: [
+      "Ils jugent le sourire sur le visage sans jamais connaître la tempête qui gronde derrière.",
+      "Quand tu cesses de jouer selon leurs règles, ils commencent à appeler ça de la folie.",
+      "Mieux vaut une vérité qui pique qu'un mensonge qui rassure un instant."
+    ],
+    fr: [
+      "« Éloquence » : l'art de s'exprimer avec clarté, force et persuasion. En SMS/WhatsApp, « tkt » = t'inquiète, « c'est carré » = tout est bien réglé.",
+      "Astuce français : on écrit « pallier un problème » directement (sans « à »), et on distingue « davantage » (plus) de « d'avantage » (de plus)."
+    ]
+  };
+  var idx = { motiv: 0, joker: 0, fr: 0 };
+
+  function replyFor(q){
+    var s = (q || "").toLowerCase().trim();
+    if (!s) return "Pose-moi une question sur la motivation, les paroles de Joker, le français/SMS ou les réseaux officiels de ROI_SANOH.";
+    if (/bonjour|salut|bonsoir|coucou|yo|hi/.test(s)) {
+      return "Salut ! Je suis l'assistant IA de ROI_SANOH. Demande-moi une motivation, une parole de Joker, une explication en français/SMS ou nos liens officiels.";
+    }
+    if (/joker|masque|rire|fou/.test(s)) {
+      var msgJ = pool.joker[idx.joker % pool.joker.length];
+      idx.joker++;
+      return "🎭 Parole de Joker : « " + msgJ + " »";
+    }
+    if (/motiv|courage|force|objectif|travail|reussir|réussir|avance/.test(s)) {
+      var msgM = pool.motiv[idx.motiv % pool.motiv.length];
+      idx.motiv++;
+      return "⚡ Motivation : « " + msgM + " »";
+    }
+    if (/fran[çc]ais|mot|sms|whatsapp|orthographe|grammaire|expression|sens|veut dire/.test(s)) {
+      var msgF = pool.fr[idx.fr % pool.fr.length];
+      idx.fr++;
+      return "📚 Français & SMS : " + msgF;
+    }
+    if (/tiktok|snap|whatsapp|cha[îi]ne|lien|r[ée]seau|guin[ée]e|blague|m[ée]dia/.test(s)) {
+      return "🌐 Liens officiels ROI_SANOH & Média+224 : TikTok (@roisanoh6), Snapchat (lepatronat224) et chaîne WhatsApp LA GUINÉE BLAGUE (https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S).";
+    }
+    if (/qui es|roi_sanoh|projet|site|admin/.test(s)) {
+      return "👑 ROI_SANOH est un espace digital dédié à la motivation, aux paroles de Joker, à la langue française et aux créations ROI_SANOH / Média+224.";
+    }
+    return "💡 Réponse IA sur « " + q + " » : garde le cap, reste constant dans ton projet et explore les catégories Motivation, Parole de Joker et Français ci-dessus pour plus de textes.";
+  }
+
+  function addBubble(sender, text, isBot){
+    var box = document.getElementById("ai-messages");
+    if (!box) return;
+    var row = document.createElement("div");
+    row.style.cssText = "padding:10px 13px;border-radius:12px;max-width:92%;align-self:" + (isBot ? "flex-start" : "flex-end") + ";background:" + (isBot ? "rgba(236,72,153,0.16)" : "rgba(6,182,212,0.22)") + ";border:1px solid rgba(255,255,255,0.14)";
+
+    var who = document.createElement("div");
+    who.textContent = sender;
+    who.style.cssText = "font-size:11px;font-weight:800;opacity:0.85;margin-bottom:4px";
+
+    var body = document.createElement("div");
+    body.textContent = text;
+    body.style.cssText = "font-size:14px;line-height:1.55;color:#fff";
+
+    row.append(who, body);
+    if (isBot) {
+      var cp = document.createElement("button");
+      cp.type = "button";
+      cp.textContent = "📋 Copier";
+      cp.style.cssText = "margin-top:6px;padding:4px 9px;border-radius:7px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#fff;font-size:11px;font-weight:700;cursor:pointer";
+      cp.addEventListener("click", function(){
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(function(){});
+        cp.textContent = "✓ Copié";
+        setTimeout(function(){ cp.textContent = "📋 Copier"; }, 1200);
+      });
+      row.appendChild(cp);
+    }
+
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function ask(q){
+    var clean = (q || "").trim();
+    if (!clean) return;
+    addBubble("Toi", clean, false);
+    setTimeout(function(){
+      addBubble("IA ROI_SANOH", replyFor(clean), true);
+    }, 180);
+  }
+
+  window.addEventListener("DOMContentLoaded", function(){
+    addBubble("IA ROI_SANOH", "Bonjour ! Pose-moi n'importe quelle question : motivation, parole de Joker, français/SMS ou liens officiels.", true);
+    var form = document.getElementById("ai-form");
+    var input = document.getElementById("ai-input");
+    if (form && input) {
+      form.addEventListener("submit", function(e){
+        e.preventDefault();
+        ask(input.value);
+        input.value = "";
+      });
+    }
+    document.querySelectorAll(".ai-chip").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        ask(btn.getAttribute("data-q"));
+      });
+    });
+  });
+})();
+</script>
+
+
+<script id="reorder-sections-script">
+(function(){
+  function swapOrder(){
+    var body = document.body;
+    if (!body) return;
+
+    var topIds = ["reaction-gratuit", "assistant-ia", "univers-interactif", "reseaux"];
+    var movedTop = [];
+    topIds.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) movedTop.push(el);
+    });
+
+    if (!movedTop.length) return;
+
+    var mainChildren = Array.from(body.children).filter(function(el){
+      if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return false;
+      if (el.tagName === "HEADER" || el.tagName === "NAV" || el.tagName === "FOOTER") return false;
+      if (el.id === "maj-v2-banner") return false;
+      return movedTop.indexOf(el) === -1;
+    });
+
+    var anchor = document.getElementById("maj-v2-banner") || document.querySelector("header, nav");
+    var insertAfter = anchor ? anchor.nextSibling : body.firstChild;
+
+    movedTop.slice().reverse().forEach(function(el){
+      body.insertBefore(el, insertAfter);
+    });
+
+    var footer = document.querySelector("footer");
+    mainChildren.forEach(function(el){
+      if (footer) body.insertBefore(el, footer);
+      else body.appendChild(el);
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", function(){
+    swapOrder();
+    setTimeout(swapOrder, 350);
+    setTimeout(swapOrder, 900);
+  });
+})();
+</script>
+
+<section id="reaction-gratuit" style="max-width:980px;margin:24px auto;padding:22px;border-radius:20px;background:rgba(18,14,38,0.84);border:1px solid rgba(255,255,255,0.18);text-align:center"><h2 style="margin:0 0 10px;font-size:32px;font-weight:900;text-transform:uppercase;color:#fff">RÉACTION GRATUIT</h2><form id="rg-form" style="display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto"><input id="rg-url" type="url" required placeholder="Colle ici le lien de ta publication de chaîne" style="padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff"><button type="submit" style="padding:12px;border-radius:10px;border:none;background:linear-gradient(135deg,#ec4899,#06b6d4);color:#fff;font-weight:800;cursor:pointer">⚡ LANCER RÉACTION GRATUIT</button></form><div id="rg-out" style="margin-top:12px;color:#67e8f9;font-weight:700"></div></section><script>document.addEventListener("DOMContentLoaded",function(){var f=document.getElementById("rg-form"),i=document.getElementById("rg-url"),o=document.getElementById("rg-out");if(f&&i&&o)f.addEventListener("submit",function(e){e.preventDefault();o.textContent="✅ Lien prêt : "+i.value.trim()+" — 🔥🔥🔥 😂😂 ❤️❤️";});});</script>
+
+<script id="roi-visitor-tracker">
+(function(){
+  var sid = localStorage.getItem("roi_visitor_id");
+  if (!sid) {
+    sid = "v_" + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem("roi_visitor_id", sid);
+  }
+  var startTime = Date.now();
+  var sentStart = false;
+
+  function sendEvent(type, detail){
+    var payload = JSON.stringify({
+      visitorId: sid,
+      type: type,
+      detail: String(detail || "").slice(0, 180),
+      durationSec: Math.round((Date.now() - startTime) / 1000),
+      path: location.pathname,
+      uaShort: navigator.platform || "mobile"
+    });
+    if (navigator.sendBeacon) {
+      var blob = new Blob([payload], { type: "application/json" });
+      navigator.sendBeacon("/api/track", blob);
+    } else {
+      fetch("/api/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        keepalive: true
+      }).catch(function(){});
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function(){
+    if (!sentStart) {
+      sentStart = true;
+      sendEvent("visit", "Ouverture de la page");
+    }
+
+    document.addEventListener("click", function(e){
+      var target = e.target.closest("button, a, [data-cat-bound], .card, [class*=card]");
+      if (!target) return;
+      var label = (target.innerText || target.getAttribute("href") || target.tagName).trim().replace(/s+/g, " ").slice(0, 80);
+      if (/copier/i.test(label)) {
+        sendEvent("copy_click", label);
+      } else {
+        sendEvent("click", label);
+      }
+    }, true);
+
+    document.addEventListener("copy", function(){
+      var sel = (window.getSelection && window.getSelection().toString()) || "";
+      sendEvent("copy_text", sel.trim().slice(0, 90) || "Texte copié");
+    });
+
+    setInterval(function(){
+      if (document.visibilityState === "visible") {
+        sendEvent("heartbeat", "Temps actif");
+      }
+    }, 15000);
+
+    window.addEventListener("visibilitychange", function(){
+      if (document.visibilityState === "hidden") {
+        sendEvent("leave", "Page masquée ou fermée");
+      }
+    });
+  });
+})();
+</script>
+
+<!-- ROI_GLOBAL_INJECTED -->
+<style id="roi-global-theme">:root { --roi-accent: #9333ea; --roi-secondary: #06b6d4; --roi-bg: #07060d; --roi-overlay: 0.65; }html, body { background: radial-gradient(circle at top right, #9333ea26, transparent 45%), radial-gradient(circle at bottom left, #06b6d422, transparent 45%), #07060d !important; background-color: #07060d !important; min-height: 100vh; }.btn-primary, .badge, .nav-link.active { border-color: #9333ea !important; }a { accent-color: #9333ea; }#roi-update-banner { position: fixed; bottom: 14px; right: 14px; z-index: 9999; background: rgba(15, 23, 42, 0.92); color: #f8fafc; border: 1px solid #9333ea; padding: 10px 14px; border-radius: 12px; font-size: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.45); backdrop-filter: blur(8px); display: flex; align-items: center; gap: 8px; }</style>
+<div id="roi-update-banner">🚀 <strong>Mise à jour v3</strong> • ROI_SANOH</div>
+<script id="roi-global-sync">(function(){ var currentVer = 3; setInterval(function(){ fetch("/api/site-version", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(d){ if (d && typeof d.updateVersion === "number" && d.updateVersion !== currentVer) { location.reload(); } }).catch(function(){}); }, 15000); })();</script>
+<!-- ROI_VISUAL_OVERRIDE -->
+<style id="roi-dynamic-fx-style">
+:root{--roi-accent:#9333ea;--roi-secondary:#06b6d4;--roi-bg:#07060d;--roi-card:#171226}
+body.roi-fx-glow .card,body.roi-fx-glow [class*="card"],body.roi-fx-glow .section-card,body.roi-fx-glow .pub-card{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 18px color-mix(in srgb,var(--roi-accent) 28%,transparent);transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .28s ease}
+body.roi-fx-glow .card:hover,body.roi-fx-glow [class*="card"]:hover,body.roi-fx-glow .section-card:hover,body.roi-fx-glow .pub-card:hover{transform:translateY(-4px);box-shadow:0 16px 38px rgba(0,0,0,.55),0 0 28px color-mix(in srgb,var(--roi-accent) 45%,transparent),0 0 14px color-mix(in srgb,var(--roi-secondary) 25%,transparent)}
+body.roi-fx-glow button,body.roi-fx-glow .btn,body.roi-fx-glow [class*="btn-primary"]{transition:transform .22s ease,box-shadow .25s ease}
+body.roi-fx-glow button:hover,body.roi-fx-glow .btn:hover,body.roi-fx-glow [class*="btn-primary"]:hover{box-shadow:0 0 20px color-mix(in srgb,var(--roi-accent) 55%,transparent)}
+@keyframes roiFadeSlideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+body.roi-fx-anim .roi-reveal-ready{opacity:0}
+body.roi-fx-anim .roi-reveal-visible{animation:roiFadeSlideUp .55s cubic-bezier(.22,1,.36,1) forwards}
+body:not(.roi-fx-anim) .roi-reveal-ready{opacity:1!important;transform:none!important}
+</style>
+<script>
+(function(){
+function setupReveal(){if(!("IntersectionObserver"in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.remove("roi-reveal-ready");e.target.classList.add("roi-reveal-visible");io.unobserve(e.target);}});},{threshold:.08});document.querySelectorAll("section,article,.card,[class*="card"],.hero").forEach(function(el,i){if(i<=60&&!el.classList.contains("roi-reveal-visible")){el.classList.add("roi-reveal-ready");io.observe(el);}});}
+function applyCfg(cfg){if(!cfg||!cfg.theme)return;var t=cfg.theme,acc=t.accentColor||"#9333ea",sec=t.secondaryColor||"#06b6d4",bg=t.bgColor||"#07060d",cardBg=t.cardBg||"#171226",ov=(typeof t.backgroundOverlay==="number")?t.backgroundOverlay:.65,img=t.backgroundImage||"",glowOn=(t.enableGlow!==false),animOn=(t.enableAnimations!==false),r=document.documentElement;r.style.setProperty("--accent",acc);r.style.setProperty("--primary",acc);r.style.setProperty("--secondary",sec);r.style.setProperty("--roi-accent",acc);r.style.setProperty("--roi-secondary",sec);r.style.setProperty("--roi-bg",bg);r.style.setProperty("--roi-card",cardBg);if(cardBg){r.style.setProperty("--card",cardBg);r.style.setProperty("--surface",cardBg);}document.body.classList.toggle("roi-fx-glow",glowOn);document.body.classList.toggle("roi-fx-anim",animOn);if(img){document.body.style.backgroundImage="linear-gradient(rgba(7,6,13,"+ov+"),rgba(7,6,13,"+ov+")),url('"+img.replace(/'/g,"%27")+"')";document.body.style.backgroundSize=t.backgroundSize||"cover";document.body.style.backgroundPosition=t.backgroundPosition||"center center";document.body.style.backgroundAttachment="fixed";}else{document.body.style.backgroundImage="";document.body.style.backgroundColor=bg;}var fab=document.getElementById("roi-admin-fab");if(fab)fab.style.background=acc;if(animOn)setupReveal();else document.querySelectorAll(".roi-reveal-ready").forEach(function(el){el.classList.remove("roi-reveal-ready");});}
+applyCfg({theme:{accentColor:"#9333ea",secondaryColor:"#06b6d4",bgColor:"#07060d",cardBg:"#171226",backgroundOverlay:.65,backgroundImage:"",enableGlow:true,enableAnimations:true}});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupReveal);else setupReveal();
+fetch("/api/site-version",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){if(d&&d.config)applyCfg(d.config);}).catch(function(){});
+})();
+</script>
+<!-- /ROI_VISUAL_OVERRIDE -->
+<!-- ROI_SEARCH_FILTER -->
+<style id="roi-search-filter-style">
+  #roi-smart-toolbar {
+    max-width: 980px;
+    margin: 20px auto 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--roi-card, #171226) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--roi-accent, #9333ea) 35%, transparent);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #roi-smart-search {
+    flex: 1 1 220px;
+    min-width: 180px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(7,6,13,.65);
+    color: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  #roi-smart-search:focus {
+    border-color: var(--roi-secondary, #06b6d4);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--roi-secondary, #06b6d4) 35%, transparent);
+  }
+  #roi-smart-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .roi-cat-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--roi-accent, #9333ea) 40%, transparent);
+    background: rgba(147,51,234,.14);
+    color: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+  .roi-cat-btn.active, .roi-cat-btn:hover {
+    background: var(--roi-accent, #9333ea);
+    color: #fff;
+  }
+</style>
+<script>
+(function(){
+  var activeCat = "ALL";
+  var queryText = "";
+
+  function getTargetItems() {
+    var selectors = [".pub-card", ".publication-card", ".post-card", ".card", "[class*="card"]"];
+    var list = [];
+    for (var i = 0; i < selectors.length; i++) {
+      var found = Array.prototype.slice.call(document.querySelectorAll(selectors[i])).filter(function(el){
+        return !el.closest("#roi-smart-toolbar") && el.textContent && el.textContent.trim().length > 15;
+      });
+      if (found.length >= 1) {
+        list = found;
+        break;
+      }
+    }
+    return list;
+  }
+
+  function applyFilter() {
+    var items = getTargetItems();
+    var q = queryText.trim().toLowerCase();
+    items.forEach(function(el) {
+      var txt = (el.textContent || "").toLowerCase();
+      var matchQ = !q || txt.indexOf(q) !== -1;
+      var matchC = (activeCat === "ALL") || (txt.indexOf(activeCat.toLowerCase()) !== -1);
+      el.style.display = (matchQ && matchC) ? "" : "none";
+    });
+  }
+
+  function buildToolbar() {
+    if (document.getElementById("roi-smart-toolbar")) return;
+    var items = getTargetItems();
+    if (!items.length) return;
+
+    var bar = document.createElement("div");
+    bar.id = "roi-smart-toolbar";
+
+    var input = document.createElement("input");
+    input.id = "roi-smart-search";
+    input.type = "search";
+    input.placeholder = "Rechercher dans ROI_SANOH (motivation, joker, français, annonce...)";
+    input.addEventListener("input", function(e) {
+      queryText = e.target.value || "";
+      applyFilter();
+    });
+
+    var catsWrap = document.createElement("div");
+    catsWrap.id = "roi-smart-cats";
+    var cats = ["ALL", "Annonce", "Motivation", "Joker", "Français"];
+    cats.forEach(function(c) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "roi-cat-btn" + (c === "ALL" ? " active" : "");
+      btn.textContent = (c === "ALL") ? "Tout" : c;
+      btn.addEventListener("click", function() {
+        activeCat = c;
+        catsWrap.querySelectorAll(".roi-cat-btn").forEach(function(b){ b.classList.remove("active"); });
+        btn.classList.add("active");
+        applyFilter();
+      });
+      catsWrap.appendChild(btn);
+    });
+
+    bar.appendChild(input);
+    bar.appendChild(catsWrap);
+
+    var anchor = items[0].parentElement || document.body;
+    anchor.parentNode.insertBefore(bar, anchor);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(buildToolbar, 300); });
+  } else {
+    setTimeout(buildToolbar, 300);
+  }
+})();
+</script>
+<!-- /ROI_SEARCH_FILTER -->
 </body>
 </html>
