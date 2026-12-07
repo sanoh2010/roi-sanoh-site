@@ -1396,7 +1396,11 @@
 
   syncAll();
   document.addEventListener("DOMContentLoaded", syncAll);
-  window.addEventListener("load", function(){ syncAll(); setInterval(syncAll, 600); });
+  window.addEventListener("load", function(){ syncAll(); setInterval(function(){
+    var ae = document.activeElement;
+    if(ae && (ae.id === "roiPhoneInp" || ae.id === "roiCustomInp")) return;
+    syncAll();
+  }, 2500); });
 })();
 </script>
 </body>
