@@ -1,0 +1,16 @@
+[
+  {
+    "cat": "matchs",
+    "badge": "⚽ MATCH LIVE",
+    "title": "Titre de ton match ou résumé",
+    "info": "Diffusion directe",
+    "url": "https://www.youtube.com/watch?v=TON_ID_MATCH"
+  },
+  {
+    "cat": "films",
+    "badge": "🎬 VIDÉO",
+    "title": "Titre de ta vidéo / film",
+    "info": "Lecture HD",
+    "url": "https://exemple.com/ta-video.mp4"
+  }
+]
