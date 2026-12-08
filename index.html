@@ -2060,4 +2060,46 @@
 
 </body>
 </html>
+<div id="roi-video-espace" style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.35);">
+  <div style="font-size:13px;font-weight:700;color:#38bdf8;margin-bottom:8px;">
+    🎬 Vidéos &amp; Rediffusions (Lecture directe — même sans live)
+  </div>
 
+  <video id="roiLiveFallbackPlayer" controls playsinline preload="metadata" style="width:100%;max-height:250px;border-radius:10px;background:#000;">
+    <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+    Votre navigateur ne supporte pas la lecture vidéo.
+  </video>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+    <button type="button" onclick="roiSwitchVideo('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4')" style="padding:7px 11px;border-radius:8px;border:none;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;">
+      ▶ Vidéo 1
+    </button>
+    <button type="button" onclick="roiSwitchVideo('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4')" style="padding:7px 11px;border-radius:8px;border:none;background:#38bdf8;color:#082f49;font-weight:700;cursor:pointer;">
+      ▶ Vidéo 2
+    </button>
+    <button type="button" onclick="roiSwitchVideo('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4')" style="padding:7px 11px;border-radius:8px;border:none;background:#a855f7;color:#fff;font-weight:700;cursor:pointer;">
+      ▶ Vidéo 3
+    </button>
+    <button type="button" onclick="roiPlayInPlace()" style="padding:7px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#1e293b;color:#fff;font-weight:700;cursor:pointer;">
+      Ouvrir ici
+    </button>
+  </div>
+</div>
+
+<script>
+  function roiSwitchVideo(url) {
+    var v = document.getElementById('roiLiveFallbackPlayer');
+    if (!v) return;
+    v.src = url;
+    v.load();
+    v.play().catch(function(){});
+  }
+  function roiPlayInPlace() {
+    var v = document.getElementById('roiLiveFallbackPlayer');
+    if (!v) return;
+    v.play().catch(function(){});
+    if (v.requestFullscreen) {
+      v.requestFullscreen().catch(function(){});
+    }
+  }
+</script>
