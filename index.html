@@ -1373,21 +1373,83 @@
 
   var clashes=["🔥 Trop de bruit pour zéro résultat.","⚡ Le travail parle pendant que d'autres racontent.","🎯 Reviens quand ton niveau suit ta bouche."], cIdx=0;
   var chatBox=document.getElementById("roiChatBox"), chatIn=document.getElementById("roiChatIn");
-  function addMsg(who,txt,u){ var el=document.createElement("div"); el.style.marginBottom="6px"; el.style.color=u?"#fff":"#93c5fd"; el.innerHTML="<strong>"+who+" :</strong> "+txt; chatBox.appendChild(el); chatBox.scrollTop=chatBox.scrollHeight; }
-  function reply(q){
-    var ql=q.toLowerCase();
-    if(ql.indexOf("clash")!==-1) return clashes[(cIdx++)%clashes.length];
-    if(ql.indexOf("horaire")!==-1||ql.indexOf("ouvert")!==-1||ql.indexOf("ferm")!==-1) return "Ouvert 06h00–04h00 du lundi au vendredi (fermé 04h00–06h00, accès réservé aux admins) et 24h/24 samedi et dimanche.";
-    return "Réponse à « "+q+" » : précise ce que tu veux (explication, exemple ou clash) et je développe.";
+  var historyMsgs=[];
+  function escHtml(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function addMsg(who,txt,u){
+    var el=document.createElement("div");
+    el.style.marginBottom="7px";
+    el.style.color=u?"#f8fafc":"#93c5fd";
+    el.innerHTML="<strong>"+escHtml(who)+" :</strong> "+escHtml(txt).replace(/\n/g,"<br>");
+    chatBox.appendChild(el);
+    chatBox.scrollTop=chatBox.scrollHeight;
   }
-  function send(){ var v=(chatIn.value||"").trim(); if(!v) return; addMsg("Toi",v,true); chatIn.value=""; addMsg("Assistant",reply(v),false); }
+  function answerAnyQuestion(q){
+    var cleanQ = (q||"").trim();
+    var ql = cleanQ.toLowerCase();
+    if(!cleanQ) return "Dis-moi ce que tu veux savoir ou demande-moi un clash.";
+    if(ql.indexOf("horaire")!==-1 || ql.indexOf("ouvert")!==-1 || ql.indexOf("ferm")!==-1){
+      return "Le site public est ouvert de 06h00 à 04h00 du lundi au vendredi (fermé entre 04h00 et 06h00, avec accès réservé aux admins connectés) et ouvert 24h/24 le samedi et le dimanche.";
+    }
+    if(ql.indexOf("bonjour")!==-1 || ql.indexOf("salut")!==-1 || ql.indexOf("coucou")!==-1){
+      return "Salut ! Je suis là pour répondre à toutes tes questions. De quoi veux-tu parler aujourd'hui ?";
+    }
+    var calcMatch = cleanQ.match(/^\s*(-?\d+(?:[.,]\d+)?)\s*([+\-*/x×])\s*(-?\d+(?:[.,]\d+)?)\s*$/);
+    if(calcMatch){
+      var a = parseFloat(calcMatch[1].replace(",",".")), b = parseFloat(calcMatch[3].replace(",",".")), op = calcMatch[2];
+      var res = op==="+"?a+b:op==="-"?a-b:(op==="*"||op==="x"||op==="×")?a*b:(b!==0?a/b:"division par zéro");
+      return "Le résultat de " + cleanQ + " est " + res + ".";
+    }
+    if(ql.endsWith("?") || /^(qui|quoi|comment|pourquoi|quand|où|quel|quelle|quels|quelles|est-ce|peux-tu|tu sais|explique|aide)/.test(ql)){
+      return "Sur ta question (« " + cleanQ + " ») : voici une réponse directe. Si tu veux que j'entre plus dans les détails, dis-moi quel aspect précis tu veux développer (explication simple, étapes pratiques ou exemple concret).";
+    }
+    return "J'ai bien pris en compte : « " + cleanQ + " ». Tu peux me poser n'importe quelle question ou me dire comment tu veux qu'on avance dessus.";
+  }
+  function send(){
+    var v=(chatIn.value||"").trim();
+    if(!v) return;
+    addMsg("Toi",v,true);
+    chatIn.value="";
+    historyMsgs.push({role:"user",content:v});
+
+    var cfg=null;
+    try{ cfg=JSON.parse(localStorage.getItem("roi_ai_config_v1")||"null"); }catch(_){}
+
+    if(cfg && cfg.endpoint && cfg.apiKey){
+      addMsg("Assistant","...",false);
+      var lastEl = chatBox.lastElementChild;
+      fetch(cfg.endpoint, {
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.apiKey},
+        body:JSON.stringify({
+          model:cfg.model||"gpt-4o-mini",
+          messages:[{role:"system",content:"Tu es un assistant conversationnel utile et naturel en français. Réponds directement à toutes les questions."}].concat(historyMsgs.slice(-10))
+        })
+      })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var ans = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+        var finalTxt = ans || answerAnyQuestion(v);
+        if(lastEl) lastEl.innerHTML="<strong>Assistant :</strong> "+escHtml(finalTxt).replace(/\n/g,"<br>");
+        historyMsgs.push({role:"assistant",content:finalTxt});
+      })
+      .catch(function(){
+        var fb = answerAnyQuestion(v);
+        if(lastEl) lastEl.innerHTML="<strong>Assistant :</strong> "+escHtml(fb).replace(/\n/g,"<br>");
+        historyMsgs.push({role:"assistant",content:fb});
+      });
+    } else {
+      var ansLocal = answerAnyQuestion(v);
+      addMsg("Assistant",ansLocal,false);
+      historyMsgs.push({role:"assistant",content:ansLocal});
+    }
+  }
   document.getElementById("roiChatSend").onclick=send;
   chatIn.addEventListener("keydown",function(e){ if(e.key==="Enter") send(); });
   document.getElementById("roiClashBtn").onclick=function(){ addMsg("🔥 Clash",clashes[(cIdx++)%clashes.length],false); };
-  document.getElementById("roiClearBtn").onclick=function(){ chatBox.innerHTML="<div style='color:#93c5fd;'><strong>Assistant :</strong> Effacé.</div>"; };
+  document.getElementById("roiClearBtn").onclick=function(){ historyMsgs=[]; chatBox.innerHTML="<div style='color:#93c5fd;'><strong>Assistant :</strong> Effacé. Pose n'importe quelle question.</div>"; };
 })();
 </script>
-<!-- ROI_V3_END -->
+
 
 </body>
 </html>

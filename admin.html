@@ -682,10 +682,11 @@
 
 <script>(function(){try{sessionStorage.setItem("roi_admin_auth_ok","1");localStorage.setItem("roi_is_admin","1");}catch(e){}})();</script>
 
+
 <!-- ROI_ADM_START -->
 <section id="roi-adm-panel" style="max-width:1120px;margin:12px auto;padding:0 12px;color:#f8fafc;font-family:system-ui,sans-serif;position:relative;z-index:50;">
   <div style="background:rgba(15,23,42,0.96);border:1px solid #38bdf8;border-radius:14px;padding:12px;">
-    <strong style="color:#38bdf8;">Contrôle Admin · Pubs (Image/Vidéo/Texte), Mises à Jour &amp; Fond</strong>
+    <strong style="color:#38bdf8;">Contrôle Admin · Pubs (Ajouter &amp; Retirer), Mises à Jour &amp; Fond</strong>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px;">
       <div style="background:#1e293b;padding:10px;border-radius:10px;">
         <div style="font-weight:700;margin-bottom:6px;">📢 Ajouter Pub / Vidéo / Texte</div>
@@ -704,11 +705,22 @@
         <button type="button" id="rUpdSave" style="background:#16a34a;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:700;">Annoncer MAJ</button>
       </div>
       <div style="background:#1e293b;padding:10px;border-radius:10px;">
-        <div style="font-weight:700;margin-bottom:6px;">🎨 Fond Global</div>
-        <input type="color" id="rBgC" value="#090d16" style="width:100%;height:34px;margin-bottom:8px;">
-        <button type="button" id="rBgSave" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:700;">Appliquer Fond</button>
+        <div style="font-weight:700;margin-bottom:6px;">🎨 Fond &amp; IA</div>
+        <input type="color" id="rBgC" value="#090d16" style="width:100%;height:34px;margin-bottom:6px;">
+        <input id="rAiEp" placeholder="Endpoint IA (optionnel)" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <input type="password" id="rAiKey" placeholder="Clé API IA (optionnel)" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <button type="button" id="rBgSave" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:700;">Enregistrer</button>
       </div>
     </div>
+
+    <div style="margin-top:12px;background:#1e293b;padding:10px;border-radius:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <strong style="font-size:0.86rem;">🗂️ Publications actives (retirer une publication)</strong>
+        <button type="button" id="rAdClearAll" style="background:#991b1b;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:0.75rem;">Tout retirer</button>
+      </div>
+      <div id="rAdsList" style="font-size:0.82rem;color:#cbd5e1;">Chargement...</div>
+    </div>
+
     <div id="rAdmMsg" style="margin-top:8px;color:#4ade80;font-size:0.82rem;font-weight:700;"></div>
   </div>
 </section>
@@ -716,14 +728,50 @@
 (function(){
   try{sessionStorage.setItem("roi_admin_auth_ok","1");localStorage.setItem("roi_is_admin","1");}catch(_){}
   var p=document.getElementById("roi-adm-panel"); if(p&&document.body&&document.body.firstChild!==p) document.body.insertBefore(p,document.body.firstChild);
-  var fData="", msg=document.getElementById("rAdmMsg");
+  var fData="", msg=document.getElementById("rAdmMsg"), listBox=document.getElementById("rAdsList");
+
+  function getAds(){ try{ var x=JSON.parse(localStorage.getItem("roi_ads_items_v1")||"[]"); return Array.isArray(x)?x:[]; }catch(_){ return []; } }
+  function saveAds(arr){ localStorage.setItem("roi_ads_items_v1",JSON.stringify(arr)); renderAds(); }
+
+  function renderAds(){
+    if(!listBox) return;
+    var arr=getAds();
+    if(!arr.length){ listBox.innerHTML="<span style='color:#94a3b8;'>Aucune publication ajoutée pour l'instant.</span>"; return; }
+    listBox.innerHTML = arr.map(function(item, i){
+      var safeTitle = (item.title||"Pub").replace(/</g,"&lt;");
+      var safeText = (item.text||"").replace(/</g,"&lt;");
+      return "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;margin-bottom:6px;background:#0f172a;border-radius:7px;'>" +
+        "<div><strong>[" + (item.type||"image") + "] " + safeTitle + "</strong>" + (safeText ? " — " + safeText : "") + "</div>" +
+        "<button type='button' data-del-idx='" + i + "' style='background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:0.75rem;font-weight:700;cursor:pointer;'>Retirer</button>" +
+      "</div>";
+    }).join("");
+
+    Array.prototype.forEach.call(listBox.querySelectorAll("[data-del-idx]"), function(btn){
+      btn.onclick = function(){
+        var idx = parseInt(btn.getAttribute("data-del-idx"), 10);
+        var cur = getAds();
+        cur.splice(idx, 1);
+        saveAds(cur);
+        msg.textContent = "Publication retirée.";
+      };
+    });
+  }
+
+  var clearAllBtn = document.getElementById("rAdClearAll");
+  if(clearAllBtn){
+    clearAllBtn.onclick = function(){
+      saveAds([]);
+      msg.textContent = "Toutes les publications personnalisées ont été retirées.";
+    };
+  }
+
   document.getElementById("rAdFile").onchange=function(e){ var f=e.target.files&&e.target.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){ fData=r.result; if(f.type&&f.type.indexOf("video/")===0) document.getElementById("rAdType").value="video"; msg.textContent="Fichier prêt : "+f.name; }; r.readAsDataURL(f); };
   document.getElementById("rAdSave").onclick=function(){
     var url=(document.getElementById("rAdUrl").value||"").trim()||fData;
     if(!url) return msg.textContent="Ajoute une URL ou un fichier.";
-    var list=[]; try{list=JSON.parse(localStorage.getItem("roi_ads_items_v1")||"[]");}catch(_){}
-    list.push({type:document.getElementById("rAdType").value,title:document.getElementById("rAdTitle").value.trim()||"Pub Admin",text:document.getElementById("rAdText").value.trim()||"",url:url});
-    localStorage.setItem("roi_ads_items_v1",JSON.stringify(list)); fData=""; msg.textContent="Pub enregistrée pour le public !";
+    var cur=getAds();
+    cur.push({type:document.getElementById("rAdType").value,title:document.getElementById("rAdTitle").value.trim()||"Pub Admin",text:document.getElementById("rAdText").value.trim()||"",url:url});
+    saveAds(cur); fData=""; msg.textContent="Pub enregistrée pour le public !";
   };
   document.getElementById("rUpdSave").onclick=function(){
     var t=document.getElementById("rUpdT").value.trim(); if(!t) return msg.textContent="Entre un titre.";
@@ -732,11 +780,16 @@
   };
   document.getElementById("rBgSave").onclick=function(){
     var c=document.getElementById("rBgC").value;
+    var ep=(document.getElementById("rAiEp").value||"").trim();
+    var ak=(document.getElementById("rAiKey").value||"").trim();
     var th={}; try{th=JSON.parse(localStorage.getItem("roi_platform_theme_v1")||"{}");}catch(_){}
     th.bgColor=c; localStorage.setItem("roi_platform_theme_v1",JSON.stringify(th));
+    localStorage.setItem("roi_ai_config_v1",JSON.stringify({endpoint:ep,apiKey:ak}));
     document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c;
-    msg.textContent="Fond mis à jour.";
+    msg.textContent="Fond et réglages IA enregistrés.";
   };
+
+  renderAds();
 })();
 </script>
 <!-- ROI_ADM_END -->
