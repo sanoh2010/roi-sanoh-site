@@ -79,15 +79,15 @@
         <div>
           <label class="muted">Thème / Univers IA</label>
           <select id="ai-theme" style="margin:4px 0 8px">
-            <option value="Motivation">Motivation</option>
-            <option value="Parole de Joker">Parole de Joker</option>
-            <option value="Français & Style">Français & Style</option>
+            <option value="Clash">Clash</option>
+            <option value="Parole de Clash">Parole de Clash</option>
+            <option value="Clash">Clash</option>
             <option value="Média+224">Média+224</option>
           </select>
           <label class="muted">Message de l'image</label>
           <textarea id="ai-text" rows="3" style="margin:4px 0 8px">Chaque matin est une nouvelle chance de bâtir avec calme et discipline.</textarea>
           <label class="muted">Sous-titre</label>
-          <input id="ai-sub" value="Motivation • Parole de Joker • Français & Style" style="margin:4px 0 8px" />
+          <input id="ai-sub" value="Clash • Parole de Clash • Clash" style="margin:4px 0 8px" />
           <div class="actions">
             <button id="ai-gen-btn" type="button" class="btn-ok">✨ Générer Image</button>
             <button id="ai-idea-btn" type="button" class="btn-sec">💡 Idée IA</button>
@@ -107,23 +107,23 @@
       <div class="card">
         <h2><span>🧭 Univers & Rubriques</span></h2>
         <div class="row"><span>Visites page publique</span><span id="s-views" class="val">0</span></div>
-        <div class="row"><span>Motivation</span><span id="s-rub-mot" class="val">0</span></div>
-        <div class="row"><span>Parole de Joker</span><span id="s-rub-jok" class="val">0</span></div>
-        <div class="row"><span>Français & Style</span><span id="s-rub-fra" class="val">0</span></div>
+        <div class="row"><span>Clash</span><span id="s-rub-mot" class="val">0</span></div>
+        <div class="row"><span>Parole de Clash</span><span id="s-rub-jok" class="val">0</span></div>
+        <div class="row"><span>Clash</span><span id="s-rub-fra" class="val">0</span></div>
       </div>
       <div class="card">
         <h2><span>✨ Studio Citations & Paroles</span></h2>
         <div class="row"><span>Citations</span><span id="s-st-cit" class="val">0</span></div>
-        <div class="row"><span>Motivation</span><span id="s-st-mot" class="val">0</span></div>
-        <div class="row"><span>Joker</span><span id="s-st-jok" class="val">0</span></div>
-        <div class="row"><span>Français</span><span id="s-st-fra" class="val">0</span></div>
+        <div class="row"><span>Clash</span><span id="s-st-mot" class="val">0</span></div>
+        <div class="row"><span>Clash</span><span id="s-st-jok" class="val">0</span></div>
+        <div class="row"><span>Clash</span><span id="s-st-fra" class="val">0</span></div>
         <div class="row"><span>Nouvelle phrase</span><span id="s-st-new" class="val">0</span></div>
         <div class="row"><span>Copier</span><span id="s-st-copy" class="val">0</span></div>
       </div>
       <div class="card">
         <h2><span>💬 Assistant & Publications</span></h2>
         <div class="row"><span>Messages Assistant</span><span id="s-assist" class="val">0</span></div>
-        <div class="row"><span>Mots de Motivation</span><span class="val">3 actifs</span></div>
+        <div class="row"><span>Clash</span><span class="val">3 actifs</span></div>
         <div class="row"><span>Publications & À propos</span><span id="s-pubs" class="val">0</span></div>
         <div class="row"><span>Images IA publiées</span><span id="s-img-pub" class="val">0</span></div>
       </div>
@@ -153,20 +153,20 @@
   (function(){
     const SECRET="Sanoh2010",SESS="roi_admin_auth_v1",ST_KEY="roi_sanoh_stats_v1",PUB_KEY="roi_sanoh_admin_pubs_v1";
     const ideas={
-      "Motivation":["Reste constant dans l'ombre : ton travail parlera pour toi.","Chaque matin est une nouvelle chance de bâtir avec calme."],
-      "Parole de Joker":["Ce n'est pas la chute qui définit le combattant, mais la vitesse à laquelle il se relève."],
-      "Français & Style":["L'élégance du verbe réside dans la clarté et la justesse."],
-      "Média+224":["Média+224 en direct : motivation et partage quotidien."]
+      "Clash":["Reste constant dans l'ombre : ton travail parlera pour toi.","Chaque matin est une nouvelle chance de bâtir avec calme."],
+      "Parole de Clash":["Ce n'est pas la chute qui définit le combattant, mais la vitesse à laquelle il se relève."],
+      "Clash":["L'élégance du verbe réside dans la clarté et la justesse."],
+      "Média+224":["Média+224 en direct : Clash et partage quotidien."]
     };
     const lockScreen=document.getElementById("lock-screen"),adminPanel=document.getElementById("admin-panel"),badge=document.getElementById("status-badge");
     function getS(){
       try{const r=JSON.parse(localStorage.getItem(ST_KEY)||"{}");return{
-        pageViews:r.pageViews||0,rubriques:Object.assign({motivation:0,joker:0,francais:0},r.rubriques),
-        studio:Object.assign({citations:0,motivation:0,joker:0,francais:0,nouvellePhrase:0,copier:0},r.studio),
+        pageViews:r.pageViews||0,rubriques:Object.assign({Clash:0,Clash:0,francais:0},r.rubriques),
+        studio:Object.assign({citations:0,Clash:0,Clash:0,francais:0,nouvellePhrase:0,copier:0},r.studio),
         assistantMessages:r.assistantMessages||0,publicationsViews:r.publicationsViews||0,
         guideClicks:r.guideClicks||0,rulesClicks:r.rulesClicks||0,morningImageActions:r.morningImageActions||0,
         lastVisit:r.lastVisit||"—",lastDevice:r.lastDevice||(navigator.platform||"Appareil")
-      }}catch(_){return{pageViews:0,rubriques:{motivation:0,joker:0,francais:0},studio:{citations:0,motivation:0,joker:0,francais:0,nouvellePhrase:0,copier:0},assistantMessages:0,publicationsViews:0,guideClicks:0,rulesClicks:0,morningImageActions:0,lastVisit:"—",lastDevice:"—"}}
+      }}catch(_){return{pageViews:0,rubriques:{Clash:0,Clash:0,francais:0},studio:{citations:0,Clash:0,Clash:0,francais:0,nouvellePhrase:0,copier:0},assistantMessages:0,publicationsViews:0,guideClicks:0,rulesClicks:0,morningImageActions:0,lastVisit:"—",lastDevice:"—"}}
     }
     function drawImg(){
       const c=document.getElementById("ai-canvas");if(!c)return;const ctx=c.getContext("2d");
@@ -199,12 +199,12 @@
     function render(){
       const s=getS();
       document.getElementById("s-views").textContent=s.pageViews;
-      document.getElementById("s-rub-mot").textContent=s.rubriques.motivation;
-      document.getElementById("s-rub-jok").textContent=s.rubriques.joker;
+      document.getElementById("s-rub-mot").textContent=s.rubriques.Clash;
+      document.getElementById("s-rub-jok").textContent=s.rubriques.Clash;
       document.getElementById("s-rub-fra").textContent=s.rubriques.francais;
       document.getElementById("s-st-cit").textContent=s.studio.citations;
-      document.getElementById("s-st-mot").textContent=s.studio.motivation;
-      document.getElementById("s-st-jok").textContent=s.studio.joker;
+      document.getElementById("s-st-mot").textContent=s.studio.Clash;
+      document.getElementById("s-st-jok").textContent=s.studio.Clash;
       document.getElementById("s-st-fra").textContent=s.studio.francais;
       document.getElementById("s-st-new").textContent=s.studio.nouvellePhrase;
       document.getElementById("s-st-copy").textContent=s.studio.copier;
@@ -227,7 +227,7 @@
     }));
     document.getElementById("ai-gen-btn").addEventListener("click",drawImg);
     document.getElementById("ai-idea-btn").addEventListener("click",()=>{
-      const pool=ideas[document.getElementById("ai-theme").value]||ideas["Motivation"];
+      const pool=ideas[document.getElementById("ai-theme").value]||ideas["Clash"];
       document.getElementById("ai-text").value=pool[Math.floor(Math.random()*pool.length)];drawImg();
     });
     document.getElementById("ai-dl-btn").addEventListener("click",()=>{
@@ -591,7 +591,7 @@
         notify("Statistiques mises à jour à " + new Date().toLocaleTimeString() + ".");
       });
     } else if (mod.id === "commandes") {
-      var list = ["/aide", "/statut", "/motivation", "/joker", "/publications", "/fond"];
+      var list = ["/aide", "/statut", "/Clash", "/Clash", "/publications", "/fond"];
       content.innerHTML =
         "<div class='roi-fld'><label>Rechercher une commande</label><input type='text' id='roiSearchCmd' placeholder='Tape /...'></div>" +
         "<div id='roiCmdBtns' style='display:flex;flex-wrap:wrap;gap:6px;'></div>";
@@ -681,5 +681,65 @@
 
 
 <script>(function(){try{sessionStorage.setItem("roi_admin_auth_ok","1");localStorage.setItem("roi_is_admin","1");}catch(e){}})();</script>
+
+<!-- ROI_ADM_START -->
+<section id="roi-adm-panel" style="max-width:1120px;margin:12px auto;padding:0 12px;color:#f8fafc;font-family:system-ui,sans-serif;position:relative;z-index:50;">
+  <div style="background:rgba(15,23,42,0.96);border:1px solid #38bdf8;border-radius:14px;padding:12px;">
+    <strong style="color:#38bdf8;">Contrôle Admin · Pubs (Image/Vidéo/Texte), Mises à Jour &amp; Fond</strong>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px;">
+      <div style="background:#1e293b;padding:10px;border-radius:10px;">
+        <div style="font-weight:700;margin-bottom:6px;">📢 Ajouter Pub / Vidéo / Texte</div>
+        <select id="rAdType" style="width:100%;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;"><option value="image">Image</option><option value="video">Vidéo</option></select>
+        <input id="rAdTitle" placeholder="Titre pub" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <input id="rAdText" placeholder="Texte pub" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <input id="rAdUrl" placeholder="URL image ou vidéo" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <input type="file" id="rAdFile" accept="image/*,video/*" style="width:100%;margin-bottom:6px;font-size:0.75rem;">
+        <button type="button" id="rAdSave" style="background:#2563eb;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:700;">Publier Pub</button>
+      </div>
+      <div style="background:#1e293b;padding:10px;border-radius:10px;">
+        <div style="font-weight:700;margin-bottom:6px;">🚀 Nouvelle Mise à Jour Créateur</div>
+        <input id="rUpdT" placeholder="Titre mise à jour" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <input id="rUpdD" placeholder="Détail annoncé" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <input id="rUpdI" placeholder="URL image mise à jour" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <button type="button" id="rUpdSave" style="background:#16a34a;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:700;">Annoncer MAJ</button>
+      </div>
+      <div style="background:#1e293b;padding:10px;border-radius:10px;">
+        <div style="font-weight:700;margin-bottom:6px;">🎨 Fond Global</div>
+        <input type="color" id="rBgC" value="#090d16" style="width:100%;height:34px;margin-bottom:8px;">
+        <button type="button" id="rBgSave" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:700;">Appliquer Fond</button>
+      </div>
+    </div>
+    <div id="rAdmMsg" style="margin-top:8px;color:#4ade80;font-size:0.82rem;font-weight:700;"></div>
+  </div>
+</section>
+<script>
+(function(){
+  try{sessionStorage.setItem("roi_admin_auth_ok","1");localStorage.setItem("roi_is_admin","1");}catch(_){}
+  var p=document.getElementById("roi-adm-panel"); if(p&&document.body&&document.body.firstChild!==p) document.body.insertBefore(p,document.body.firstChild);
+  var fData="", msg=document.getElementById("rAdmMsg");
+  document.getElementById("rAdFile").onchange=function(e){ var f=e.target.files&&e.target.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){ fData=r.result; if(f.type&&f.type.indexOf("video/")===0) document.getElementById("rAdType").value="video"; msg.textContent="Fichier prêt : "+f.name; }; r.readAsDataURL(f); };
+  document.getElementById("rAdSave").onclick=function(){
+    var url=(document.getElementById("rAdUrl").value||"").trim()||fData;
+    if(!url) return msg.textContent="Ajoute une URL ou un fichier.";
+    var list=[]; try{list=JSON.parse(localStorage.getItem("roi_ads_items_v1")||"[]");}catch(_){}
+    list.push({type:document.getElementById("rAdType").value,title:document.getElementById("rAdTitle").value.trim()||"Pub Admin",text:document.getElementById("rAdText").value.trim()||"",url:url});
+    localStorage.setItem("roi_ads_items_v1",JSON.stringify(list)); fData=""; msg.textContent="Pub enregistrée pour le public !";
+  };
+  document.getElementById("rUpdSave").onclick=function(){
+    var t=document.getElementById("rUpdT").value.trim(); if(!t) return msg.textContent="Entre un titre.";
+    localStorage.setItem("roi_latest_update_v1",JSON.stringify({title:t,detail:document.getElementById("rUpdD").value.trim(),image:document.getElementById("rUpdI").value.trim()}));
+    msg.textContent="Mise à jour annoncée dans les pubs !";
+  };
+  document.getElementById("rBgSave").onclick=function(){
+    var c=document.getElementById("rBgC").value;
+    var th={}; try{th=JSON.parse(localStorage.getItem("roi_platform_theme_v1")||"{}");}catch(_){}
+    th.bgColor=c; localStorage.setItem("roi_platform_theme_v1",JSON.stringify(th));
+    document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c;
+    msg.textContent="Fond mis à jour.";
+  };
+})();
+</script>
+<!-- ROI_ADM_END -->
+
 </body>
 </html>
