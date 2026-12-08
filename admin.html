@@ -3,468 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROI_SANOH PANEL — Espace Privé</title>
+  <title>Espace Administrateur — ROI SANOH</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 16px;
-      background: #060811;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-    .shell {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-    .panel-box, .login-box, .drawer-box, .stat-card {
-      background: #121524;
-      border: 1px solid #252a40;
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .login-box {
-      max-width: 400px;
-      margin: 48px auto;
-      border: 2px solid #f59e0b;
-    }
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      color: #a5b4fc;
-      background: rgba(99, 102, 241, 0.14);
-      border: 1px solid rgba(129, 140, 248, 0.3);
-      padding: 5px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
-    }
-    .panel-title {
-      margin: 12px 0 4px;
-      font-size: 22px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-    .panel-sub {
-      margin: 0 0 16px;
-      font-size: 13px;
-      color: #94a3b8;
-    }
-    .sec-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      color: #94a3b8;
-      text-transform: uppercase;
-      margin: 6px 0 10px;
-    }
-    .mod-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    .mod-card {
-      background: #181c2e;
-      border: 1px solid #272d47;
-      border-radius: 12px;
-      padding: 14px;
-      text-align: left;
-      color: #f8fafc;
-      cursor: pointer;
-      transition: border-color 0.15s, transform 0.15s;
-    }
-    .mod-card:hover, .mod-card.active {
-      border-color: #f59e0b;
-      transform: translateY(-1px);
-    }
-    .mod-name {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: #f8fafc;
-    }
-    .mod-desc {
-      font-size: 12px;
-      color: #94a3b8;
-      line-height: 1.35;
-    }
-    .top-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      margin-bottom: 12px;
-    }
-    button, a.btn-link {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .btn-site {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-    }
-    .btn-amber {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #ffffff;
-    }
-    .btn-logout {
-      width: 100%;
-      margin-top: 14px;
-      background: #7f1d1d;
-      color: #fecaca;
-      border: 1px solid #991b1b;
-      padding: 12px;
-    }
-    .drawer-box {
-      margin-top: 14px;
-      background: #0e111d;
-    }
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .stat-card {
-      background: #161a2b;
-      padding: 12px;
-    }
-    .stat-val {
-      font-size: 22px;
-      font-weight: 800;
-      margin-top: 4px;
-    }
-    input, textarea, select {
-      width: 100%;
-      background: #090c14;
-      color: #f8fafc;
-      border: 1px solid #2d3452;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      margin-top: 6px;
-      margin-bottom: 10px;
-    }
-    .log-line {
-      padding: 7px 0;
-      border-bottom: 1px solid #1e2438;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-    .log-line:last-child { border-bottom: none; }
-    .notice {
-      font-size: 12px;
-      color: #4ade80;
-      min-height: 18px;
-      margin-top: 4px;
-    }
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .box { max-width: 780px; margin: 24px auto; background: #1e293b; padding: 24px; border-radius: 12px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .btn { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-block; }
+    .btn-public { background: #38bdf8; color: #0f172a; }
+    .btn-lock { background: #ef4444; color: #fff; }
+    .btn-primary { background: #22c55e; color: #0f172a; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+    .card { background: #0f172a; padding: 14px; border-radius: 8px; }
+    .num { font-size: 24px; font-weight: bold; color: #38bdf8; }
+    .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0 24px; }
+    .mod-card { background: #0f172a; padding: 14px; border-radius: 8px; border: 1px solid #334155; }
+    input { width: 100%; padding: 12px; margin: 12px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; }
+    .hidden { display: none; }
+    .logs { background: #0f172a; padding: 12px; border-radius: 8px; max-height: 220px; overflow-y: auto; font-size: 14px; }
   </style>
 </head>
 <body>
-  <div id="auth-screen" class="login-box" style="display:none;">
-    <span class="badge">Accès Privé</span>
-    <h2 class="panel-title" style="font-size:19px;">Connexion ROI_SANOH PANEL</h2>
-    <p class="panel-sub">Saisis ton mot de passe et appuie sur Entrée.</p>
-    <input type="password" id="pin-input" autocomplete="current-password" placeholder="Mot de passe administrateur..." />
-    <div id="pin-err" style="color:#f87171;font-size:12px;min-height:18px;"></div>
-    <div style="display:flex;gap:8px;margin-top:6px;">
-      <button type="button" id="pin-submit" class="btn-amber" style="flex:1;">Entrer</button>
-      <a href="./index.html" target="_self" onclick="window.location.href='./index.html';return false;" class="btn-link btn-site">Site public</a>
-    </div>
+  <div id="authGate" class="box">
+    <h2>Espace Administrateur</h2>
+    <p>Accès réservé uniquement aux administrateurs.</p>
+    <input type="password" id="adminPassInput" placeholder="Mot de passe administrateur..." />
+    <button class="btn btn-primary" onclick="verifierMotDePasse()">Connexion Admin</button>
+    <a href="index.html" class="btn btn-public">Site public</a>
+    <p id="authError" style="color: #f87171;"></p>
   </div>
 
-  <div id="panel-screen" class="shell" style="display:none;">
-    <div class="top-actions">
-      <a href="./index.html" target="_self" onclick="window.location.href='./index.html';return false;" class="btn-link btn-site">← Site public</a>
-    </div>
-
-    <div class="panel-box">
-      <span class="badge">✦ Nouvelle interface • Roi_Sanoh</span>
-      <h1 class="panel-title">⚡ ROI_SANOH PANEL</h1>
-      <p class="panel-sub">Espace de pilotage • <em>Roi Sanoh &amp; Média+224</em></p>
-
-      <div class="sec-label">Modules du panneau</div>
-      <div class="mod-grid" id="mod-grid">
-        <button type="button" class="mod-card active" data-mod="whatsapp">
-          <div class="mod-name">💬 WhatsApp Bot</div>
-          <div class="mod-desc">État de connexion, session et contrôle du bot</div>
-        </button>
-        <button type="button" class="mod-card" data-mod="commandes">
-          <div class="mod-name">⊞ Commandes</div>
-          <div class="mod-desc">Explorer et consulter le catalogue de commandes</div>
-        </button>
-        <button type="button" class="mod-card" data-mod="utilisateurs">
-          <div class="mod-name">🛡️ Utilisateurs</div>
-          <div class="mod-desc">Accès, rôles et gestion des comptes</div>
-        </button>
-        <button type="button" class="mod-card" data-mod="statistiques">
-          <div class="mod-name">📈 Statistiques</div>
-          <div class="mod-desc">Audience, visites et activité du site</div>
-        </button>
-        <button type="button" class="mod-card" data-mod="sliders">
-          <div class="mod-name">🎛️ Sliders &amp; Réglages</div>
-          <div class="mod-desc">Paramètres généraux et préférences du panel</div>
-        </button>
-        <button type="button" class="mod-card" data-mod="publications">
-          <div class="mod-name">📰 Publications</div>
-          <div class="mod-desc">Créer, publier et gérer les actus et photos</div>
-        </button>
-        <button type="button" class="mod-card" data-mod="theme">
-          <div class="mod-name">🎨 Mise à jour &amp; Photo fond</div>
-          <div class="mod-desc">Changer les couleurs, photo d'arrière-plan et publier</div>
-        </button>
+  <div id="adminPanel" class="box hidden">
+    <div class="top-bar">
+      <h2>Page Administrateur</h2>
+      <div>
+        <a href="index.html" class="btn btn-public">Site public</a>
+        <a href="admin-tv.html" class="btn btn-public">Admin TV</a>
+        <button class="btn btn-lock" onclick="deconnecterAdmin()">Verrouiller</button>
       </div>
-
-      <div id="mod-workspace" class="drawer-box"></div>
-
-      <button type="button" id="logout-btn" class="btn-logout">Déconnexion</button>
     </div>
+
+    <div class="stats">
+      <div class="card">
+        <div>Visites totales</div>
+        <div class="num" id="statVisites">0</div>
+      </div>
+      <div class="card">
+        <div>Clics totaux</div>
+        <div class="num" id="statClics">0</div>
+      </div>
+      <div class="card">
+        <div>Vocaux générés</div>
+        <div class="num" id="statVocaux">0</div>
+      </div>
+    </div>
+
+    <h3>Modules Administrateur & Bot</h3>
+    <div class="modules" id="adminModules"></div>
+
+    <h3>Journal d'activité</h3>
+    <div class="logs" id="adminLogs"></div>
   </div>
 
   <script>
-    (() => {
-      const STATS_KEY = "ROI_SANOH_TTS_ADMIN_STATS_V1";
-      const AUTH_KEY = "ROI_SANOH_ADMIN_UNLOCKED_V1";
-      const CFG_KEY = "ROI_SANOH_PANEL_CFG_V1";
-      const PINS = ["roi224", "sanoh2010"];
+    const REQUIRED_PASS = "RoiAdmin2026";
+    const AUTH_KEY = "roi_admin_auth_ok";
 
-      const defStats = () => ({ visits: 0, generations: 0, clicks: 0, downloads: 0, logs: [] });
-      const defCfg = () => ({
-        botStatus: "Connecté (Session active)",
-        prefix: "!",
-        autoReact: true,
-        bannerText: "Bienvenue sur l'espace Roi Sanoh & Média+224",
-        bgUrl: "",
-        accentColor: "#f59e0b",
-        posts: []
-      });
+    const MODULES = [
+      { icon: "🎛️", title: "Commandes", desc: "Explorer et consulter le catalogue de commandes" },
+      { icon: "🛡️", title: "Utilisateurs", desc: "Accès, rôles et gestion des comptes" },
+      { icon: "🤖", title: "Contrôle Bot", desc: "Préfixe, réactions automatiques et statut du bot" },
+      { icon: "📢", title: "Bannière & Annonces", desc: "Gestion du bandeau supérieur et des infos" }
+    ];
 
-      function getStats() {
-        try {
-          const p = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
-          if (!p) return defStats();
-          return {
-            visits: Number(p.visits) || 0,
-            generations: Number(p.generations) || 0,
-            clicks: Number(p.clicks) || 0,
-            downloads: Number(p.downloads) || 0,
-            logs: Array.isArray(p.logs) ? p.logs : []
-          };
-        } catch (_) {
-          return defStats();
-        }
+    function estConnecte() {
+      try {
+        return sessionStorage.getItem(AUTH_KEY) === "1";
+      } catch (_) {
+        return false;
       }
+    }
 
-      function getCfg() {
-        try {
-          return { ...defCfg(), ...(JSON.parse(localStorage.getItem(CFG_KEY) || "{}")) };
-        } catch (_) {
-          return defCfg();
-        }
+    function afficherEspaceAdmin() {
+      document.getElementById("authGate").classList.add("hidden");
+      document.getElementById("adminPanel").classList.remove("hidden");
+      chargerModules();
+      chargerStats();
+    }
+
+    function verifierMotDePasse() {
+      const saisie = document.getElementById("adminPassInput").value;
+      if (saisie === REQUIRED_PASS) {
+        try { sessionStorage.setItem(AUTH_KEY, "1"); } catch (_) {}
+        document.getElementById("authError").textContent = "";
+        afficherEspaceAdmin();
+      } else {
+        document.getElementById("authError").textContent = "Mot de passe incorrect.";
       }
+    }
 
-      function saveCfg(next) {
-        localStorage.setItem(CFG_KEY, JSON.stringify(next));
-      }
+    function deconnecterAdmin() {
+      try { sessionStorage.removeItem(AUTH_KEY); } catch (_) {}
+      window.location.href = "index.html";
+    }
 
-      let activeMod = "whatsapp";
+    function chargerModules() {
+      const container = document.getElementById("adminModules");
+      container.innerHTML = MODULES.map(m =>
+        `<div class="mod-card"><strong>${m.icon} ${m.title}</strong><p style="color:#94a3b8;font-size:13px;margin:6px 0 0;">${m.desc}</p></div>`
+      ).join("");
+    }
 
-      function renderWorkspace() {
-        const ws = document.getElementById("mod-workspace");
-        const cfg = getCfg();
-        const st = getStats();
+    function chargerStats() {
+      const visites = Number(localStorage.getItem("stats_visites") || 0);
+      const clics = Number(localStorage.getItem("stats_clics") || 0);
+      const vocaux = Number(localStorage.getItem("stats_vocaux") || 0);
+      const logs = JSON.parse(localStorage.getItem("admin_logs") || "[]");
 
-        if (activeMod === "whatsapp") {
-          ws.innerHTML = `
-            <h3 style="margin:0 0 8px;color:#fde68a;">💬 WhatsApp Bot</h3>
-            <p style="margin:0 0 10px;font-size:13px;color:#cbd5e1;">État actuel : <strong>${cfg.botStatus}</strong></p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="bot-toggle" class="btn-amber">Basculer État Session</button>
-              <button type="button" id="bot-ping" class="btn-site">Tester Ping Bot</button>
-            </div>
-            <div class="notice" id="ws-msg"></div>
-          `;
-          document.getElementById("bot-toggle")?.addEventListener("click", () => {
-            const c = getCfg();
-            c.botStatus = c.botStatus.includes("Connecté") ? "En veille (Session pause)" : "Connecté (Session active)";
-            saveCfg(c);
-            renderWorkspace();
-          });
-          document.getElementById("bot-ping")?.addEventListener("click", () => {
-            document.getElementById("ws-msg").textContent = "Bot opérationnel • Latence locale OK.";
-          });
-          return;
-        }
+      document.getElementById("statVisites").textContent = visites;
+      document.getElementById("statClics").textContent = clics;
+      document.getElementById("statVocaux").textContent = vocaux;
 
-        if (activeMod === "commandes") {
-          ws.innerHTML = `
-            <h3 style="margin:0 0 8px;color:#fde68a;">⊞ Commandes</h3>
-            <div class="log-line"><strong>${cfg.prefix}menu</strong> — Afficher le catalogue des commandes</div>
-            <div class="log-line"><strong>${cfg.prefix}ping</strong> — Vérifier la réactivité du bot</div>
-            <div class="log-line"><strong>${cfg.prefix}media</strong> — Infos chaîne &amp; réseaux Média+224</div>
-            <div class="log-line"><strong>${cfg.prefix}tts</strong> — Accès rapide module synthèse vocale</div>
-          `;
-          return;
-        }
+      const logsEl = document.getElementById("adminLogs");
+      logsEl.innerHTML = logs.length
+        ? logs.map(l => `<div>${l}</div>`).join("")
+        : "<div>Aucune activité enregistrée pour le moment.</div>";
+    }
 
-        if (activeMod === "utilisateurs") {
-          ws.innerHTML = `
-            <h3 style="margin:0 0 8px;color:#fde68a;">🛡️ Utilisateurs</h3>
-            <div class="log-line"><strong>Roi Sanoh</strong> — Administrateur Principal (Accès complet)</div>
-            <div class="log-line"><strong>Visiteurs publics</strong> — Lecture, synthèse vocale &amp; téléchargement audio</div>
-          `;
-          return;
-        }
-
-        if (activeMod === "statistiques") {
-          ws.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-              <h3 style="margin:0;color:#fde68a;">📈 Statistiques</h3>
-              <button type="button" id="reset-stats-btn" class="btn-logout" style="width:auto;margin:0;padding:7px 12px;">Réinitialiser stats</button>
-            </div>
-            <div class="stats-row">
-              <div class="stat-card"><div style="font-size:11px;color:#94a3b8;">VISITES</div><div class="stat-val" style="color:#38bdf8;">${st.visits}</div></div>
-              <div class="stat-card"><div style="font-size:11px;color:#94a3b8;">VOCAUX</div><div class="stat-val" style="color:#4ade80;">${st.generations}</div></div>
-              <div class="stat-card"><div style="font-size:11px;color:#94a3b8;">CLICS</div><div class="stat-val" style="color:#facc15;">${st.clicks}</div></div>
-              <div class="stat-card"><div style="font-size:11px;color:#94a3b8;">TÉLÉCHARGEMENTS</div><div class="stat-val" style="color:#c084fc;">${st.downloads}</div></div>
-            </div>
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">Historique récent :</div>
-            ${st.logs.length ? st.logs.slice(0, 20).map(l => `<div class="log-line"><b>[${l.time}]</b> ${l.type} : ${l.detail}</div>`).join("") : '<div class="log-line">Aucune activité enregistrée.</div>'}
-          `;
-          document.getElementById("reset-stats-btn")?.addEventListener("click", () => {
-            localStorage.setItem(STATS_KEY, JSON.stringify(defStats()));
-            renderWorkspace();
-          });
-          return;
-        }
-
-        if (activeMod === "sliders") {
-          ws.innerHTML = `
-            <h3 style="margin:0 0 8px;color:#fde68a;">🎛️ Sliders &amp; Réglages</h3>
-            <label style="font-size:12px;color:#cbd5e1;">Préfixe commandes</label>
-            <input type="text" id="cfg-prefix" value="${cfg.prefix}" />
-            <label style="font-size:12px;color:#cbd5e1;">Texte bandeau / annonce</label>
-            <input type="text" id="cfg-banner" value="${cfg.bannerText}" />
-            <button type="button" id="save-sliders" class="btn-amber">Enregistrer les réglages</button>
-            <div class="notice" id="ws-msg"></div>
-          `;
-          document.getElementById("save-sliders")?.addEventListener("click", () => {
-            const c = getCfg();
-            c.prefix = (document.getElementById("cfg-prefix")?.value || "!").trim() || "!";
-            c.bannerText = (document.getElementById("cfg-banner")?.value || "").trim();
-            saveCfg(c);
-            document.getElementById("ws-msg").textContent = "Réglages enregistrés.";
-          });
-          return;
-        }
-
-        if (activeMod === "publications") {
-          ws.innerHTML = `
-            <h3 style="margin:0 0 8px;color:#fde68a;">📰 Publications</h3>
-            <textarea id="post-text" rows="2" placeholder="Écrire une actu ou note de publication..."></textarea>
-            <button type="button" id="add-post-btn" class="btn-amber">Publier l'entrée</button>
-            <div style="margin-top:12px;">
-              ${cfg.posts.length ? cfg.posts.map(p => `<div class="log-line"><b>[${p.date}]</b> ${p.text}</div>`).join("") : '<div class="log-line">Aucune publication enregistrée.</div>'}
-            </div>
-          `;
-          document.getElementById("add-post-btn")?.addEventListener("click", () => {
-            const txt = (document.getElementById("post-text")?.value || "").trim();
-            if (!txt) return;
-            const c = getCfg();
-            c.posts.unshift({ date: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), text: txt });
-            saveCfg(c);
-            renderWorkspace();
-          });
-          return;
-        }
-
-        if (activeMod === "theme") {
-          ws.innerHTML = `
-            <h3 style="margin:0 0 8px;color:#fde68a;">🎨 Mise à jour &amp; Photo fond</h3>
-            <label style="font-size:12px;color:#cbd5e1;">URL photo d'arrière-plan (optionnel)</label>
-            <input type="text" id="cfg-bg" value="${cfg.bgUrl}" placeholder="https://..." />
-            <label style="font-size:12px;color:#cbd5e1;">Couleur d'accentuation</label>
-            <input type="color" id="cfg-accent" value="${cfg.accentColor}" style="height:42px;padding:4px;" />
-            <button type="button" id="save-theme" class="btn-amber">Appliquer &amp; Publier</button>
-            <div class="notice" id="ws-msg"></div>
-          `;
-          document.getElementById("save-theme")?.addEventListener("click", () => {
-            const c = getCfg();
-            c.bgUrl = (document.getElementById("cfg-bg")?.value || "").trim();
-            c.accentColor = document.getElementById("cfg-accent")?.value || "#f59e0b";
-            saveCfg(c);
-            applyTheme();
-            document.getElementById("ws-msg").textContent = "Apparence mise à jour.";
-          });
-        }
-      }
-
-      function applyTheme() {
-        const c = getCfg();
-        if (c.bgUrl) {
-          document.body.style.backgroundImage = `url("${c.bgUrl}")`;
-          document.body.style.backgroundSize = "cover";
-          document.body.style.backgroundPosition = "center";
-        }
-      }
-
-      function syncAuth() {
-        const unlocked = localStorage.getItem(AUTH_KEY) === "1";
-        document.getElementById("auth-screen").style.display = unlocked ? "none" : "block";
-        document.getElementById("panel-screen").style.display = unlocked ? "block" : "none";
-        if (unlocked) {
-          applyTheme();
-          renderWorkspace();
-        } else {
-          setTimeout(() => document.getElementById("pin-input")?.focus(), 40);
-        }
-      }
-
-      function handleLogin() {
-        const val = (document.getElementById("pin-input")?.value || "").trim().toLowerCase();
-        if (PINS.includes(val)) {
-          localStorage.setItem(AUTH_KEY, "1");
-          syncAuth();
-        } else {
-          document.getElementById("pin-err").textContent = "Mot de passe incorrect.";
-        }
-      }
-
-      document.getElementById("pin-submit")?.addEventListener("click", handleLogin);
-      document.getElementById("pin-input")?.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          handleLogin();
-        }
-      });
-
-      document.getElementById("logout-btn")?.addEventListener("click", () => {
-        localStorage.removeItem(AUTH_KEY);
-        syncAuth();
-      });
-
-      document.querySelectorAll(".mod-card").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".mod-card").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          activeMod = btn.dataset.mod || "whatsapp";
-          renderWorkspace();
-        });
-      });
-
-      syncAuth();
-    })();
+    if (estConnecte()) {
+      afficherEspaceAdmin();
+    }
   </script>
 </body>
 </html>

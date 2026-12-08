@@ -85,6 +85,10 @@
   <link rel="stylesheet" href="./roi-live-update.css" />
 </head>
 <body>
+<div id="roiTopAdminLink" style="position:sticky;top:0;z-index:9999;display:flex;justify-content:flex-end;padding:8px 14px;background:rgba(15,23,42,0.85);backdrop-filter:blur(6px);">
+  <a href="admin.html" onclick="event.preventDefault(); if (sessionStorage.getItem('roi_admin_auth_ok') === '1') { window.location.href = 'admin.html'; } else { const p = window.prompt('Mot de passe administrateur :'); if (p === 'RoiAdmin2026') { sessionStorage.setItem('roi_admin_auth_ok', '1'); window.location.href = 'admin.html'; } else if (p !== null) { window.alert('Mot de passe administrateur incorrect.'); } }" style="background:#38bdf8;color:#0f172a;padding:6px 12px;border-radius:8px;font-weight:bold;text-decoration:none;font-family:sans-serif;font-size:13px;">Admin connecté</a>
+</div>
+
 
 <!-- ROI_LIVE_TV_START -->
 
@@ -134,7 +138,7 @@
       try {
         sessionStorage.setItem(AUTH_KEY, "1");
       } catch (_) {}
-      syncVisibility();
+      window.location.href = "admin.html";
       return true;
     }
     window.alert("Mot de passe administrateur incorrect.");
