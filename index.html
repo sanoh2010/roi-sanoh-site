@@ -83,6 +83,45 @@ const defaut={
 let etat=JSON.parse(JSON.stringify(defaut));
 try{const s=JSON.parse(localStorage.getItem(CLE_E)||"{}");etat={...etat,...s,systeme:{...etat.systeme,...(s.systeme||{}),elements:Array.isArray(s.systeme?.elements)?s.systeme.elements:etat.systeme.elements},bot:{...etat.bot,...(s.bot||{})},stats:{...etat.stats,...(s.stats||{})},reglages:{...etat.reglages,...(s.reglages||{})},apparence:{...etat.apparence,...(s.apparence||{})},commandes:Array.isArray(s.commandes)?s.commandes:etat.commandes,utilisateurs:Array.isArray(s.utilisateurs)?s.utilisateurs:etat.utilisateurs,publications:Array.isArray(s.publications)?s.publications:[]}}catch{}
 etat.stats.visites=(Number(etat.stats.visites)||0)+1;etat.stats.derniereVisite=new Date().toLocaleString("fr-FR");
+const getDev = () => {
+  const ua = navigator.userAgent || "";
+  let nom = "Appareil Web";
+  if (/android/i.test(ua)) nom = "Android";
+  else if (/iphone/i.test(ua)) nom = "iPhone";
+  else if (/ipad/i.test(ua)) nom = "iPad";
+  else if (/windows/i.test(ua)) nom = "PC Windows";
+  else if (/mac/i.test(ua)) nom = "Mac";
+  else if (/linux/i.test(ua)) nom = "Linux";
+  const m = ua.match(/\(([^)]+)\)/);
+  return { nom, detail: m ? m[1].split(";").slice(0,2).join(" · ").trim() : "Web" };
+};
+const getNav = () => {
+  const ua = navigator.userAgent || "";
+  if (/edg\//i.test(ua)) return "Edge";
+  if (/opr\/|opera/i.test(ua)) return "Opera";
+  if (/firefox|fxios/i.test(ua)) return "Firefox";
+  if (/crios|chrome/i.test(ua)) return "Chrome";
+  if (/safari/i.test(ua)) return "Safari";
+  return "Autre";
+};
+async function logVisite() {
+  const d = getDev(), nav = getNav();
+  const scr = (screen.width||"?")+"x"+(screen.height||"?");
+  const cpu = navigator.hardwareConcurrency ? navigator.hardwareConcurrency+" cœurs" : "N/D";
+  const ram = navigator.deviceMemory ? navigator.deviceMemory+" Go RAM" : "N/D";
+  let bat = "N/D";
+  try { if (navigator.getBattery) { const b = await navigator.getBattery(); bat = Math.round((b.level||0)*100)+"%"; } } catch {}
+  let pays = "Détection...", ip = "N/D";
+  try { const r = await fetch("https://ipapi.co/json/"); if (r.ok) { const j = await r.json(); pays = j.country_name || "Inconnu"; ip = j.ip || "N/D"; } } catch { pays = "Indisponible"; }
+  etat.visitesDetails = Array.isArray(etat.visitesDetails) ? etat.visitesDetails : [];
+  etat.navigateursUtilises = Array.isArray(etat.navigateursUtilises) ? etat.navigateursUtilises : [];
+  if (!etat.navigateursUtilises.includes(nav)) etat.navigateursUtilises.push(nav);
+  etat.visitesDetails.unshift({ date: new Date().toLocaleString("fr-FR"), app: d.nom, detail: d.detail, nav, pays, ip, scr, cpu, ram, bat });
+  etat.visitesDetails = etat.visitesDetails.slice(0, 20);
+  if (!etat.systeme.elements.some((x)=>x.id==="sys-suivi")) etat.systeme.elements.push({id:"sys-suivi",titre:"Suivi appareils & visites",type:"Système",description:"Appareils, navigateurs et pays",lien:"",actif:true});
+  save();
+}
+
 const save=()=>{try{localStorage.setItem(CLE_E,JSON.stringify(etat))}catch{}};
 const logAdmin=()=>{etat.stats.actionsAdmin=(Number(etat.stats.actionsAdmin)||0)+1;save()};
 const esc=(v)=>String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -158,7 +197,13 @@ function renderMod(m){
     const draw=()=>{const el=document.getElementById("u-list");el.innerHTML="";etat.utilisateurs.forEach((u,i)=>{const d=document.createElement("div");d.className="item-carte";d.innerHTML=`<div><strong>${esc(u.nom)}</strong><div class="module-desc">${esc(u.role)}</div></div>`;const b=document.createElement("button");b.className="btn-suppr";b.textContent="Retirer";b.onclick=()=>{etat.utilisateurs.splice(i,1);logAdmin();draw()};d.appendChild(b);el.appendChild(d)})};draw();
     document.getElementById("u-add").onclick=()=>{const n=document.getElementById("u-nom").value.trim();if(!n)return;etat.utilisateurs.push({nom:n,role:document.getElementById("u-rol").value});logAdmin();document.getElementById("u-nom").value="";document.getElementById("fb").textContent="Ajouté.";draw()};
   }else if(m==="statistiques"){
-    work.innerHTML=`<h3>📈 Statistiques</h3><div class="stats-grille"><div class="stat-boite"><div class="stat-valeur">${etat.stats.visites}</div><div class="stat-libelle">Visites</div></div><div class="stat-boite"><div class="stat-valeur">${etat.systeme.elements.length}</div><div class="stat-libelle">Systèmes</div></div><div class="stat-boite"><div class="stat-valeur">${etat.publications.length}</div><div class="stat-libelle">Publications</div></div><div class="stat-boite"><div class="stat-valeur">${etat.stats.actionsAdmin}</div><div class="stat-libelle">Actions admin</div></div></div><p class="module-desc">Dernière visite : ${esc(etat.stats.derniereVisite)}</p>`;
+  const listV=Array.isArray(etat.visitesDetails)?etat.visitesDetails:[];
+  const last=listV[0]||{app:"Appareil",detail:"-",nav:"-",pays:"-",ip:"-",scr:"-",cpu:"-",ram:"-",bat:"-"};
+  const navs=(Array.isArray(etat.navigateursUtilises)&&etat.navigateursUtilises.length)?etat.navigateursUtilises.join(", "):last.nav;
+  work.innerHTML=`<h3>📈 Statistiques &amp; Appareils visiteurs</h3>
+  <div class="stats-grille"><div class="stat-boite"><div class="stat-valeur">${etat.stats.visites}</div><div class="stat-libelle">Visites</div></div><div class="stat-boite"><div class="stat-valeur">${etat.systeme.elements.length}</div><div class="stat-libelle">Systèmes</div></div><div class="stat-boite"><div class="stat-valeur">${etat.publications.length}</div><div class="stat-libelle">Publications</div></div><div class="stat-boite"><div class="stat-valeur">${etat.stats.actionsAdmin}</div><div class="stat-libelle">Actions admin</div></div></div>
+  <div class="sous-carte-bot"><strong>📱 Dernier appareil &amp; navigateurs</strong><div class="stats-grille"><div class="stat-boite"><div class="stat-libelle">Appareil</div><div><strong>${esc(last.app)}</strong> <span class="module-desc">(${esc(last.detail)})</span></div></div><div class="stat-boite"><div class="stat-libelle">Navigateurs utilisés</div><div><strong>${esc(navs)}</strong></div></div><div class="stat-boite"><div class="stat-libelle">Pays &amp; IP</div><div><strong>${esc(last.pays)}</strong> · <span class="module-desc">${esc(last.ip)}</span></div></div><div class="stat-boite"><div class="stat-libelle">Écran / Batterie</div><div><strong>${esc(last.scr)}</strong> · <span class="module-desc">${esc(last.bat)}</span></div></div><div class="stat-boite"><div class="stat-libelle">Processeur &amp; RAM</div><div><strong>${esc(last.cpu)}</strong> · <span class="module-desc">${esc(last.ram)}</span></div></div><div class="stat-boite"><div class="stat-libelle">Dernière visite</div><div><strong>${esc(etat.stats.derniereVisite)}</strong></div></div></div></div>
+  <div class="sous-carte-bot"><strong>🗂️ Historique des visites (${listV.length})</strong><div class="liste-items">${listV.map((v)=>`<div class="item-carte"><div><strong>${esc(v.app)}</strong> · ${esc(v.nav)} · <strong>${esc(v.pays)}</strong><div class="module-desc">${esc(v.date)} · ${esc(v.detail)} · Écran ${esc(v.scr)} · ${esc(v.cpu)} · ${esc(v.ram)} · Bat ${esc(v.bat)} · IP ${esc(v.ip)}</div></div></div>`).join("")||'<div class="module-desc">Aucune visite détaillée enregistrée.</div>'}</div></div>`;
   }else if(m==="sliders"){
     work.innerHTML=`<h3>🎛️ Sliders &amp; Réglages</h3><div class="champ-groupe"><label>Vitesse lettres : <strong id="v-val">${etat.reglages.vitesseAnimation} ms</strong></label><input type="range" id="v-rng" min="30" max="200" step="5" value="${etat.reglages.vitesseAnimation}"></div><div class="ligne-champs"><select id="a-act" class="select-champ"><option value="false" ${!etat.reglages.annonceActive?"selected":""}>Bandeau masqué</option><option value="true" ${etat.reglages.annonceActive?"selected":""}>Bandeau affiché</option></select><input id="a-txt" class="champ" value="${esc(etat.reglages.texteAnnonce)}" placeholder="Texte annonce"></div><div class="ligne-actions"><button class="btn btn-valider" id="r-save">Appliquer</button><span class="message-feedback" id="fb"></span></div>`;
     document.getElementById("v-rng").oninput=(e)=>document.getElementById("v-val").textContent=`${e.target.value} ms`;
@@ -188,6 +233,6 @@ document.getElementById("form-admin").onsubmit=(e)=>{e.preventDefault();if(inp.v
 document.getElementById("retour-site").onclick=showPub;
 document.getElementById("deconnexion-admin").onclick=()=>{sessionStorage.removeItem(CLE_S);showPub()};
 window.onpopstate=()=>{if(location.hash==="#admin"&&auth())showAdmin();else showPub()};
-renderPublic();save();animTitre();
+renderPublic();save();animTitre();if(typeof logVisite==="function")logVisite();
 if(location.hash==="#admin"&&auth())showAdmin();
 </script></body></html>
