@@ -3,7 +3,7 @@
   const LIVE_KEY = "ROI_SANOH_LIVE_STREAMS_V1";
   const ROTATION_SECONDS = 10;
 
-  // Vidéos de rotation 10s (YouTube s'affiche de manière fiable dans iframe)
+  // Vidéos YouTube fiables (défilement 10s en boucle)
   const DEFAULT_VIDEOS = [
     {
       id: "yt-pub-1",
@@ -53,10 +53,25 @@
   let rotationTimer = null;
   let countdownTimer = null;
 
+  function moveStudioToTop() {
+    if (!liveFeed) return;
+    const cardBox = liveFeed.closest("section, article, .card, .box, .panel, [class*='card'], [class*='box'], [class*='panel']") || liveFeed.parentElement;
+    if (!cardBox || !cardBox.parentElement) return;
+    const parent = cardBox.parentElement;
+    parent.style.display = "flex";
+    parent.style.flexDirection = "column";
+    cardBox.style.order = "-1";
+  }
+
   function normalizeItem(item, idx = 0) {
     if (!item || typeof item !== "object") return null;
     const rawUrl = String(item.url || item.streamUrl || "").trim();
     if (!rawUrl) return null;
+
+    // Évite les anciens liens Google Storage cassés qui affichent l'icône grisée
+    if (rawUrl.includes("commondatastorage.googleapis.com/gtv-videos-bucket/sample/")) {
+      return null;
+    }
 
     const rawCat = String(item.category || item.cat || "pubs").toLowerCase().trim();
     const category = ["pubs", "matchs", "series", "films"].includes(rawCat) ? rawCat : "pubs";
@@ -150,12 +165,25 @@
   function buildPlayerElement(url, heightCss) {
     const ytId = getYouTubeId(url);
     if (ytId) {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = `width:100%;height:${heightCss};position:relative;background:#000;border-radius:8px;overflow:hidden;`;
+
       const iframe = document.createElement("iframe");
       iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1`;
-      iframe.style.cssText = `width:100%;height:${heightCss};border:0;border-radius:8px;background:#000;display:block;`;
+      iframe.style.cssText = "width:100%;height:100%;border:0;display:block;";
       iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
       iframe.allowFullscreen = true;
-      return iframe;
+
+      const ytLink = document.createElement("a");
+      ytLink.href = `https://www.youtube.com/watch?v=${ytId}`;
+      ytLink.target = "_blank";
+      ytLink.rel = "noopener noreferrer";
+      ytLink.textContent = "▶ Ouvrir sur YouTube";
+      ytLink.style.cssText = "position:absolute;bottom:8px;right:8px;background:rgba(15,23,42,0.88);color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:5px 9px;border-radius:6px;border:1px solid #334155;";
+
+      wrap.appendChild(iframe);
+      wrap.appendChild(ytLink);
+      return wrap;
     }
 
     const video = document.createElement("video");
@@ -275,6 +303,7 @@
   }
 
   function renderCurrentVideo() {
+    moveStudioToTop();
     const playlist = getFilteredPlaylist();
     if (!playlist.length) return;
 
@@ -375,9 +404,11 @@
   });
 
   async function init() {
+    moveStudioToTop();
     renderManualAds();
     const local = loadLocalStreams();
     currentStreams = local.length ? local : DEFAULT_VIDEOS;
+    localStorage.setItem(LIVE_KEY, JSON.stringify(currentStreams));
     renderCurrentVideo();
 
     const remote = await loadRemoteStreams();
