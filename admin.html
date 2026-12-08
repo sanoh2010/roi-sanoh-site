@@ -1097,5 +1097,125 @@
 </script>
 <!-- ROI_LIVE_OPS_END -->
 
+
+<!-- ROI_ADMIN_TV_START -->
+<section id="roi-admin-tv-panel" style="display:none;max-width:1120px;margin:12px auto;padding:0 12px;color:#f8fafc;font-family:system-ui,sans-serif;position:relative;z-index:50;">
+  <div style="background:rgba(15,23,42,0.96);border:1px solid #38bdf8;border-radius:14px;padding:12px;">
+    <strong style="color:#38bdf8;">📺 Pilotage Télé Direct (Films, Séries &amp; Matchs importants)</strong>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px;">
+      <select id="rTvCat" style="background:#0f172a;color:#fff;padding:7px;border-radius:7px;border:1px solid #334155;">
+        <option value="matchs">Matchs en direct</option>
+        <option value="films">Films en direct</option>
+        <option value="series">Séries en direct</option>
+      </select>
+      <input id="rTvBadge" placeholder="Badge (ex: MATCH IMPORTANT · LIVE)" style="background:#0f172a;color:#fff;padding:7px;border-radius:7px;border:1px solid #334155;">
+      <input id="rTvTitle" placeholder="Titre du match / film / série" style="background:#0f172a;color:#fff;padding:7px;border-radius:7px;border:1px solid #334155;">
+      <input id="rTvInfo" placeholder="Infos (score, chaîne, heure...)" style="background:#0f172a;color:#fff;padding:7px;border-radius:7px;border:1px solid #334155;">
+      <input id="rTvUrl" placeholder="URL flux (.mp4 / YouTube / lien direct)" style="background:#0f172a;color:#fff;padding:7px;border-radius:7px;border:1px solid #334155;">
+      <input id="rTvPoster" placeholder="URL image d'affiche (optionnel)" style="background:#0f172a;color:#fff;padding:7px;border-radius:7px;border:1px solid #334155;">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <button type="button" id="rTvAdd" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:700;cursor:pointer;">Ajouter au Direct</button>
+      <button type="button" id="rTvReset" style="background:#334155;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:700;cursor:pointer;">Réinitialiser par défaut</button>
+    </div>
+    <div id="rTvList" style="margin-top:10px;font-size:0.8rem;color:#cbd5e1;"></div>
+    <div id="rTvMsg" style="margin-top:6px;font-size:0.8rem;color:#4ade80;font-weight:700;"></div>
+  </div>
+</section>
+<script>
+(function(){
+  var panel = document.getElementById("roi-admin-tv-panel");
+  var listBox = document.getElementById("rTvList");
+  var msg = document.getElementById("rTvMsg");
+  if (!panel) return;
+
+  var defaults = [
+    { id:"m1", cat:"matchs", badge:"MATCH IMPORTANT · LIVE", title:"Affiche Choc du Jour — Coup d'envoi en direct", info:"Suivi live · Temps fort & score", url:"", poster:"" },
+    { id:"f1", cat:"films", badge:"FILM EN DIRECT", title:"Ciné Direct — Session Film du Moment", info:"Diffusion sélectionnée · Canal Films", url:"", poster:"" },
+    { id:"s1", cat:"series", badge:"SÉRIE EN DIRECT", title:"Marathon Série — Épisode à l'antenne", info:"Diffusion sélectionnée · Canal Séries", url:"", poster:"" },
+    { id:"m2", cat:"matchs", badge:"MATCH LIVE", title:"Grand Match & Analyse — Avant-match / Direct", info:"Canal Sport & Matchs importants", url:"", poster:"" }
+  ];
+
+  function isUnlocked(){
+    try {
+      return sessionStorage.getItem("roi_admin_auth_ok") === "1" || sessionStorage.getItem("roi_admin_session") === "1";
+    } catch(_){ return false; }
+  }
+
+  function getChs(){
+    try {
+      var x = JSON.parse(localStorage.getItem("roi_live_tv_channels_v1") || "null");
+      if (Array.isArray(x)) return x;
+    } catch(_){}
+    return defaults.slice();
+  }
+
+  function saveChs(arr){
+    localStorage.setItem("roi_live_tv_channels_v1", JSON.stringify(arr));
+    renderChs();
+  }
+
+  function renderChs(){
+    if (!listBox) return;
+    var arr = getChs();
+    if (!arr.length) {
+      listBox.innerHTML = "<span style='color:#94a3b8;'>Aucun programme enregistré.</span>";
+      return;
+    }
+    listBox.innerHTML = arr.map(function(c, i){
+      return "<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;margin-bottom:6px;background:#0f172a;border-radius:7px;'>" +
+        "<div><strong>[" + (c.cat||"live").toUpperCase() + "]</strong> " + (c.title||"") + (c.info ? " — <span style='color:#94a3b8;'>" + c.info + "</span>" : "") + "</div>" +
+        "<button type='button' data-tvdel='" + i + "' style='background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:0.74rem;font-weight:700;cursor:pointer;'>Retirer</button>" +
+      "</div>";
+    }).join("");
+
+    Array.prototype.forEach.call(listBox.querySelectorAll("[data-tvdel]"), function(btn){
+      btn.onclick = function(){
+        var idx = parseInt(btn.getAttribute("data-tvdel"), 10);
+        var cur = getChs();
+        cur.splice(idx, 1);
+        saveChs(cur);
+        if (msg) msg.textContent = "Programme retiré.";
+      };
+    });
+  }
+
+  var addBtn = document.getElementById("rTvAdd");
+  if (addBtn) addBtn.onclick = function(){
+    var title = (document.getElementById("rTvTitle").value||"").trim();
+    if (!title) { if (msg) msg.textContent = "Entre un titre de film, série ou match."; return; }
+    var cur = getChs();
+    cur.unshift({
+      id: "tv_" + Date.now(),
+      cat: document.getElementById("rTvCat").value || "matchs",
+      badge: (document.getElementById("rTvBadge").value||"").trim() || "EN DIRECT",
+      title: title,
+      info: (document.getElementById("rTvInfo").value||"").trim(),
+      url: (document.getElementById("rTvUrl").value||"").trim(),
+      poster: (document.getElementById("rTvPoster").value||"").trim()
+    });
+    saveChs(cur);
+    document.getElementById("rTvTitle").value = "";
+    document.getElementById("rTvInfo").value = "";
+    if (msg) msg.textContent = "Programme ajouté au petit écran en direct !";
+  };
+
+  var resetBtn = document.getElementById("rTvReset");
+  if (resetBtn) resetBtn.onclick = function(){
+    saveChs(defaults.slice());
+    if (msg) msg.textContent = "Programmes par défaut restaurés.";
+  };
+
+  function syncTvLock(){
+    panel.style.display = isUnlocked() ? "block" : "none";
+  }
+
+  renderChs();
+  syncTvLock();
+  setInterval(syncTvLock, 500);
+})();
+</script>
+<!-- ROI_ADMIN_TV_END -->
+
 </body>
 </html>
