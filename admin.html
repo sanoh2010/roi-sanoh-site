@@ -1217,5 +1217,114 @@
 </script>
 <!-- ROI_ADMIN_TV_END -->
 
+
+<!-- ROI_GRAND_UPDATE_START -->
+<style id="roi-grand-update-style">
+  #roi-live-tv-box,
+  #roi-engage-zone,
+  #roi-adm-panel,
+  #roi-live-ops-panel,
+  #roi-admin-tv-panel {
+    font-size: 1.06rem !important;
+  }
+  #roi-live-tv-box strong,
+  #roi-engage-zone strong,
+  #roi-adm-panel strong,
+  #roi-live-ops-panel strong,
+  #roi-admin-tv-panel strong {
+    font-size: 1.08em !important;
+  }
+  #roi-live-tv-box button,
+  #roi-live-tv-box a,
+  #roi-engage-zone button,
+  #roi-adm-panel button,
+  #roi-live-ops-panel button,
+  #roi-admin-tv-panel button {
+    font-size: 0.9rem !important;
+    padding: 8px 13px !important;
+    border-radius: 9px !important;
+  }
+  #roi-live-tv-box input,
+  #roi-live-tv-box select,
+  #roi-engage-zone input,
+  #roi-adm-panel input,
+  #roi-adm-panel select,
+  #roi-live-ops-panel input,
+  #roi-live-ops-panel textarea,
+  #roi-admin-tv-panel input,
+  #roi-admin-tv-panel select {
+    font-size: 0.92rem !important;
+    padding: 9px 11px !important;
+  }
+  #roiTvMedia {
+    height: 215px !important;
+    min-height: 215px !important;
+  }
+  #roiTvGuide {
+    max-height: 265px !important;
+    gap: 8px !important;
+  }
+</style>
+<script id="roi-grand-update-script">
+(function(){
+  var iconMap = [
+    { from: "📺 Télé Direct · Films, Séries & Matchs", to: "📡 STUDIO LIVE · Films, Séries & Matchs" },
+    { from: "⚡ Drop & Statut du Moment", to: "🚀 DROP FLASH & STATUT LIVE" },
+    { from: "🗳️ Sondage Express", to: "📊 VOTE FLASH COMMUNAUTÉ" },
+    { from: "⚡ Drop & Statut Public", to: "🚀 PUBLIER DROP & STATUT" },
+    { from: "🗳️ Créer un Sondage Express", to: "📊 LANCER UN VOTE FLASH" },
+    { from: "📦 Sauvegarde & Transfert JSON", to: "💾 BACKUP & TRANSFERT JSON" },
+    { from: "📺 Pilotage Télé Direct (Films, Séries & Matchs importants)", to: "📡 RÉGIE LIVE (Films, Séries & Matchs)" }
+  ];
+
+  function upgradeIconsAndSize(){
+    var root = document.body;
+    if (!root) return;
+
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parentEl = node.parentElement;
+      if (!parentEl || parentEl.closest("script, style, textarea, input")) continue;
+      var val = node.nodeValue || "";
+      var updated = val;
+      for (var i = 0; i < iconMap.length; i++) {
+        if (updated.indexOf(iconMap[i].from) !== -1) {
+          updated = updated.split(iconMap[i].from).join(iconMap[i].to);
+        }
+      }
+      if (updated !== val) {
+        node.nodeValue = updated;
+      }
+    }
+
+    var sections = document.querySelectorAll("section, main > div");
+    Array.prototype.forEach.call(sections, function(sec){
+      if (!sec || sec.id === "roi-strict-login-overlay") return;
+      var txt = (sec.innerText || "");
+      if (/Assistant ROI_SANOH|Assistant Roi Sanoh|Mon Univers & rubriques|Publications récentes/i.test(txt)) {
+        if (!sec.getAttribute("data-roi-scaled")) {
+          sec.setAttribute("data-roi-scaled", "1");
+          var curSize = parseFloat(window.getComputedStyle(sec).fontSize) || 16;
+          if (curSize < 19) {
+            sec.style.fontSize = (curSize * 1.08).toFixed(1) + "px";
+          }
+          var btns = sec.querySelectorAll("button, a");
+          Array.prototype.forEach.call(btns, function(b){
+            if (b.offsetHeight > 0 && b.offsetHeight < 52) {
+              b.style.minHeight = "38px";
+            }
+          });
+        }
+      }
+    });
+  }
+
+  upgradeIconsAndSize();
+  setInterval(upgradeIconsAndSize, 1800);
+})();
+</script>
+<!-- ROI_GRAND_UPDATE_END -->
+
 </body>
 </html>
