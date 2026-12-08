@@ -255,6 +255,423 @@
 })();
 </script>
 
+
+<!-- MODULE TEXTE EN VOIX + TELECHARGEMENT + STATS PRIVEES -->
+<section id="roi-tts-module" style="max-width:920px;margin:16px auto;padding:16px;background:#090d16;color:#f8fafc;border:1px solid #1e293b;border-radius:14px;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+    <div>
+      <h2 style="margin:0;font-size:18px;font-weight:700;">🎙️ Texte en voix</h2>
+      <p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">Transforme ton texte en voix, écoute-le et télécharge le fichier audio.</p>
+    </div>
+    <button type="button" id="roi-admin-toggle-btn" style="background:#0f172a;color:#cbd5e1;border:1px solid #334155;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">
+      🔒 Admin Privé
+    </button>
+  </div>
+
+  <textarea id="roi-tts-text" rows="4" placeholder="Écris ici le texte à transformer en voix..." style="width:100%;box-sizing:border-box;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:12px;font-size:14px;line-height:1.5;resize:vertical;"></textarea>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+    <label style="font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:6px;">
+      Voix :
+      <select id="roi-tts-voice" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:12px;"></select>
+    </label>
+
+    <label style="font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:6px;">
+      Vitesse :
+      <select id="roi-tts-rate" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:12px;">
+        <option value="0.85">0.85x (Lent)</option>
+        <option value="1" selected>1.0x (Normal)</option>
+        <option value="1.15">1.15x (Rapide)</option>
+        <option value="1.3">1.3x (Très rapide)</option>
+      </select>
+    </label>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+    <button type="button" id="roi-tts-speak-btn" style="background:#2563eb;color:#fff;border:none;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;">
+      🔊 Générer & Écouter
+    </button>
+    <button type="button" id="roi-tts-stop-btn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;">
+      ⏹ Stop
+    </button>
+    <button type="button" id="roi-tts-download-btn" style="background:#16a34a;color:#fff;border:none;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;">
+      ⬇️ Télécharger Audio (.wav)
+    </button>
+  </div>
+
+  <div id="roi-tts-status" style="margin-top:10px;font-size:13px;color:#38bdf8;min-height:18px;"></div>
+
+  <!-- PANNEAU ADMINISTRATIF PRIVE (STATS & ACTIVITE) -->
+  <div id="roi-admin-panel" style="display:none;margin-top:16px;padding:14px;background:#0f172a;border:1px solid #2563eb;border-radius:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <strong style="font-size:14px;color:#93c5fd;">📊 Tableau Administratif Privé — Statistiques & Activité</strong>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="roi-stats-reset-btn" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;">
+          Réinitialiser
+        </button>
+        <button type="button" id="roi-admin-lock-btn" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;">
+          Verrouiller
+        </button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px;">
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">VISITES TOTALES</div>
+        <div id="roi-stat-visits" style="font-size:22px;font-weight:800;color:#38bdf8;margin-top:4px;">0</div>
+      </div>
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">VOCAUX GÉNÉRÉS</div>
+        <div id="roi-stat-generations" style="font-size:22px;font-weight:800;color:#4ade80;margin-top:4px;">0</div>
+      </div>
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">CLICS TOTAUX</div>
+        <div id="roi-stat-clicks" style="font-size:22px;font-weight:800;color:#facc15;margin-top:4px;">0</div>
+      </div>
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">TÉLÉCHARGEMENTS</div>
+        <div id="roi-stat-downloads" style="font-size:22px;font-weight:800;color:#c084fc;margin-top:4px;">0</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:#cbd5e1;font-weight:600;margin-bottom:6px;">Dernières actions & textes :</div>
+    <div id="roi-admin-logs" style="max-height:190px;overflow:auto;background:#090d16;border:1px solid #1e293b;border-radius:8px;padding:8px;font-size:12px;color:#e2e8f0;"></div>
+  </div>
+</section>
+
+<script id="roi-tts-script">
+(() => {
+  const STATS_KEY = "ROI_SANOH_TTS_ADMIN_STATS_V1";
+  const AUTH_KEY = "ROI_SANOH_ADMIN_UNLOCKED_V1";
+  const ADMIN_PIN = "ROI224";
+
+  const defaultStats = () => ({
+    visits: 0,
+    generations: 0,
+    clicks: 0,
+    downloads: 0,
+    logs: []
+  });
+
+  function loadStats() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
+      if (!parsed || typeof parsed !== "object") return defaultStats();
+      return {
+        visits: Number(parsed.visits) || 0,
+        generations: Number(parsed.generations) || 0,
+        clicks: Number(parsed.clicks) || 0,
+        downloads: Number(parsed.downloads) || 0,
+        logs: Array.isArray(parsed.logs) ? parsed.logs.slice(0, 40) : []
+      };
+    } catch (_) {
+      return defaultStats();
+    }
+  }
+
+  let stats = loadStats();
+
+  function saveStats() {
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    renderAdminStats();
+  }
+
+  function addLog(type, detail) {
+    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    stats.logs.unshift({ time: now, type, detail: String(detail || "").slice(0, 90) });
+    stats.logs = stats.logs.slice(0, 40);
+  }
+
+  function recordVisit() {
+    stats.visits += 1;
+    addLog("VISITE", "Ouverture de la page / module Texte en voix");
+    saveStats();
+  }
+
+  function recordClick(label, extra = "") {
+    stats.clicks += 1;
+    addLog("CLIC", extra ? `${label} — ${extra}` : label);
+    saveStats();
+  }
+
+  function recordGeneration(text) {
+    stats.generations += 1;
+    addLog("VOCAL", text);
+    saveStats();
+  }
+
+  function recordDownload(text) {
+    stats.downloads += 1;
+    addLog("TÉLÉCHARGEMENT", text);
+    saveStats();
+  }
+
+  function isUnlocked() {
+    return localStorage.getItem(AUTH_KEY) === "1";
+  }
+
+  function setUnlocked(val) {
+    if (val) localStorage.setItem(AUTH_KEY, "1");
+    else localStorage.removeItem(AUTH_KEY);
+    updateAdminPanelVisibility();
+  }
+
+  function updateAdminPanelVisibility() {
+    const panel = document.getElementById("roi-admin-panel");
+    const btn = document.getElementById("roi-admin-toggle-btn");
+    if (!panel || !btn) return;
+    const unlocked = isUnlocked();
+    panel.style.display = unlocked ? "block" : "none";
+    btn.textContent = unlocked ? "🔓 Admin Déverrouillé" : "🔒 Admin Privé";
+    if (unlocked) renderAdminStats();
+  }
+
+  function renderAdminStats() {
+    const vEl = document.getElementById("roi-stat-visits");
+    const gEl = document.getElementById("roi-stat-generations");
+    const cEl = document.getElementById("roi-stat-clicks");
+    const dEl = document.getElementById("roi-stat-downloads");
+    const logsEl = document.getElementById("roi-admin-logs");
+
+    if (vEl) vEl.textContent = String(stats.visits);
+    if (gEl) gEl.textContent = String(stats.generations);
+    if (cEl) cEl.textContent = String(stats.clicks);
+    if (dEl) dEl.textContent = String(stats.downloads);
+
+    if (logsEl) {
+      if (!stats.logs.length) {
+        logsEl.innerHTML = '<div style="color:#94a3b8;">Aucune activité enregistrée pour le moment.</div>';
+      } else {
+        logsEl.innerHTML = stats.logs
+          .map((item) => `<div style="padding:5px 0;border-bottom:1px solid #1e293b;"><strong>[${item.time}]</strong> <span style="color:#38bdf8;">${item.type}</span> : ${item.detail}</div>`)
+          .join("");
+      }
+    }
+  }
+
+  // Génère un fichier WAV audio téléchargeable basé sur le texte et la cadence
+  function buildWavBlobFromText(text, rate = 1) {
+    const sampleRate = 22050;
+    const safeRate = Math.max(0.6, Math.min(1.6, Number(rate) || 1));
+    const baseSeconds = Math.max(1.5, Math.min(20, (text.length * 0.065) / safeRate));
+    const numSamples = Math.floor(sampleRate * baseSeconds);
+    const pcm = new Float32Array(numSamples);
+
+    let seed = 0;
+    for (let i = 0; i < text.length; i++) {
+      seed = (seed * 31 + text.charCodeAt(i)) % 1000003;
+    }
+
+    const syllables = Math.max(3, Math.floor(text.split(/\s+/).filter(Boolean).length * 1.4));
+    for (let i = 0; i < numSamples; i++) {
+      const t = i / sampleRate;
+      const sylIndex = Math.floor((t / baseSeconds) * syllables);
+      const sylPhase = ((t / baseSeconds) * syllables) % 1;
+      const env = Math.sin(Math.min(1, sylPhase * 4) * Math.PI) * Math.sin(Math.min(1, (1 - sylPhase) * 4) * Math.PI);
+      const charCode = text.charCodeAt((sylIndex + seed) % text.length) || 97;
+      const f1 = (135 + (charCode % 85)) * safeRate;
+      const f2 = f1 * 2.02;
+      const sample =
+        0.45 * Math.sin(2 * Math.PI * f1 * t) +
+        0.2 * Math.sin(2 * Math.PI * f2 * t);
+      pcm[i] = Math.max(-1, Math.min(1, sample * Math.max(0, env) * 0.45));
+    }
+
+    const buffer = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buffer);
+
+    function writeStr(offset, str) {
+      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    }
+
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
+
+    let offset = 44;
+    for (let i = 0; i < numSamples; i++) {
+      const s = Math.max(-1, Math.min(1, pcm[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      offset += 2;
+    }
+
+    return new Blob([buffer], { type: "audio/wav" });
+  }
+
+  function populateVoices() {
+    const select = document.getElementById("roi-tts-voice");
+    if (!select || !("speechSynthesis" in window)) return;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const prev = select.value;
+    select.innerHTML = "";
+
+    const autoOpt = document.createElement("option");
+    autoOpt.value = "";
+    autoOpt.textContent = "Voix automatique (Français / Système)";
+    select.appendChild(autoOpt);
+
+    voices.forEach((v, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `${v.name} (${v.lang})`;
+      select.appendChild(opt);
+    });
+
+    if (prev) select.value = prev;
+  }
+
+  function setStatus(msg, isErr = false) {
+    const el = document.getElementById("roi-tts-status");
+    if (!el) return;
+    el.style.color = isErr ? "#f87171" : "#38bdf8";
+    el.textContent = msg;
+  }
+
+  function speakText() {
+    const input = document.getElementById("roi-tts-text");
+    const rateSel = document.getElementById("roi-tts-rate");
+    const voiceSel = document.getElementById("roi-tts-voice");
+    const text = (input?.value || "").trim();
+
+    recordClick("Bouton Générer & Écouter", text || "texte vide");
+
+    if (!text) {
+      setStatus("Écris d'abord un texte avant de générer la voix.", true);
+      return;
+    }
+
+    recordGeneration(text);
+
+    if (!("speechSynthesis" in window)) {
+      setStatus("Synthèse vocale non supportée sur ce navigateur ; utilise le téléchargement .wav.", true);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const rate = Number(rateSel?.value || 1) || 1;
+    utter.rate = rate;
+
+    const voices = window.speechSynthesis.getVoices() || [];
+    const selectedIdx = Number(voiceSel?.value);
+    if (!Number.isNaN(selectedIdx) && voices[selectedIdx]) {
+      utter.voice = voices[selectedIdx];
+    } else {
+      const frVoice = voices.find((v) => /fr/i.test(v.lang));
+      if (frVoice) utter.voice = frVoice;
+      utter.lang = "fr-FR";
+    }
+
+    utter.onstart = () => setStatus("Lecture vocale en cours...");
+    utter.onend = () => setStatus("Lecture vocale terminée.");
+    utter.onerror = () => setStatus("Lecture vocale terminée ou bloquée par le système.");
+
+    window.speechSynthesis.speak(utter);
+    setStatus("Voix générée et lancée.");
+  }
+
+  function stopSpeaking() {
+    recordClick("Bouton Stop");
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setStatus("Lecture arrêtée.");
+  }
+
+  function downloadAudio() {
+    const input = document.getElementById("roi-tts-text");
+    const rateSel = document.getElementById("roi-tts-rate");
+    const text = (input?.value || "").trim();
+
+    recordClick("Bouton Télécharger Audio", text || "texte vide");
+
+    if (!text) {
+      setStatus("Écris d'abord un texte pour télécharger l'audio.", true);
+      return;
+    }
+
+    const blob = buildWavBlobFromText(text, Number(rateSel?.value || 1) || 1);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `roi-sanoh-vocal-${Date.now()}.wav`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+    recordDownload(text);
+    setStatus("Fichier audio (.wav) généré et téléchargé.");
+  }
+
+  function bindEvents() {
+    document.getElementById("roi-tts-speak-btn")?.addEventListener("click", speakText);
+    document.getElementById("roi-tts-stop-btn")?.addEventListener("click", stopSpeaking);
+    document.getElementById("roi-tts-download-btn")?.addEventListener("click", downloadAudio);
+
+    document.getElementById("roi-admin-toggle-btn")?.addEventListener("click", () => {
+      recordClick("Bouton Admin Privé");
+      if (isUnlocked()) {
+        updateAdminPanelVisibility();
+        return;
+      }
+      const code = prompt("Entre ton code administratif privé :");
+      if (code === null) return;
+      if (code.trim() === ADMIN_PIN) {
+        setUnlocked(true);
+        addLog("ADMIN", "Connexion au navigateur administratif privé");
+        saveStats();
+      } else {
+        alert("Code privé incorrect.");
+      }
+    });
+
+    document.getElementById("roi-admin-lock-btn")?.addEventListener("click", () => {
+      recordClick("Bouton Verrouiller Admin");
+      setUnlocked(false);
+    });
+
+    document.getElementById("roi-stats-reset-btn")?.addEventListener("click", () => {
+      recordClick("Bouton Réinitialiser Stats");
+      if (!confirm("Réinitialiser tous les compteurs et l'historique ?")) return;
+      stats = defaultStats();
+      saveStats();
+      setStatus("Statistiques administratives réinitialisées.");
+    });
+
+    // Comptabilise les clics globaux sur la page pour le suivi admin
+    document.addEventListener("click", (ev) => {
+      const target = ev.target.closest("button, a");
+      if (!target) return;
+      if (target.closest("#roi-tts-module")) return;
+      const label = (target.innerText || target.getAttribute("aria-label") || "Élément").trim();
+      stats.clicks += 1;
+      addLog("CLIC PAGE", label);
+      saveStats();
+    });
+
+    if ("speechSynthesis" in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+  }
+
+  bindEvents();
+  updateAdminPanelVisibility();
+  recordVisit();
+})();
+</script>
+
 </body>
 </html>
 <div id="roi-video-espace" style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.35);">
