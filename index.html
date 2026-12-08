@@ -13,6 +13,7 @@
       --texte-doux: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #818cf8;
+      --or: #f59e0b;
     }
 
     * {
@@ -42,6 +43,10 @@
       gap: 28px;
     }
 
+    .cache {
+      display: none !important;
+    }
+
     .en-tete-lumineux {
       background: var(--bg-carte);
       border: 1px solid var(--bordure);
@@ -56,11 +61,16 @@
 
     h1 {
       margin: 0;
-      font-size: clamp(1.9rem, 6.2vw, 3.5rem);
+      font-size: clamp(1.85rem, 6vw, 3.4rem);
       font-weight: 800;
-      line-height: 1.22;
+      line-height: 1.25;
       letter-spacing: 0.4px;
       min-height: 2.4em;
+    }
+
+    .mot {
+      display: inline-block;
+      white-space: nowrap;
     }
 
     .lettre {
@@ -75,8 +85,9 @@
       animation: allumerLettre 0.35s ease forwards;
     }
 
-    .lettre.espace {
-      width: 0.35em;
+    .espace {
+      display: inline-block;
+      width: 0.34em;
     }
 
     @keyframes allumerLettre {
@@ -110,7 +121,6 @@
       50%, 100% { opacity: 0.15; }
     }
 
-    /* Emplacements réservés pour les futures fonctionnalités */
     .zones-reservees {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -139,10 +149,189 @@
       font-size: 0.78rem;
       opacity: 0.7;
     }
+
+    .pied-admin {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-acces-admin {
+      background: rgba(15, 23, 42, 0.8);
+      color: #cbd5e1;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-acces-admin:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+    }
+
+    .modale-fond {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modale-carte {
+      width: 100%;
+      max-width: 390px;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modale-carte h2 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      color: #ffffff;
+    }
+
+    .modale-carte p {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--texte-doux);
+    }
+
+    .champ-mdp {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #020617;
+      color: #ffffff;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .champ-mdp:focus {
+      border-color: var(--accent);
+    }
+
+    .erreur-mdp {
+      color: #f87171;
+      font-size: 0.84rem;
+      min-height: 1.2em;
+      margin-bottom: 10px;
+    }
+
+    .actions-modale {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-annuler {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    .btn-valider {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #ffffff;
+    }
+
+    .page-admin {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .barre-admin {
+      background: var(--bg-carte);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.12);
+    }
+
+    .badge-admin {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .titre-page-admin {
+      margin: 8px 0 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .groupe-boutons-admin {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-retour {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #e0f2fe;
+    }
+
+    .btn-deconnexion {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .panneau-admin-vide {
+      background: var(--bg-carte);
+      border: 1px dashed rgba(245, 158, 11, 0.35);
+      border-radius: 20px;
+      padding: 28px 22px;
+      color: var(--texte-doux);
+      line-height: 1.6;
+    }
+
+    .panneau-admin-vide h3 {
+      margin: 0 0 8px;
+      color: #f8fafc;
+      font-size: 1.1rem;
+    }
   </style>
 </head>
 <body>
-  <main class="plateforme">
+  <main class="plateforme" id="vue-publique">
     <header class="en-tete-lumineux">
       <h1><span id="titre-anime"></span><span class="curseur" aria-hidden="true">|</span></h1>
     </header>
@@ -161,33 +350,181 @@
         <span class="emplacement-statut">En attente de configuration</span>
       </div>
     </section>
+
+    <footer class="pied-admin">
+      <button type="button" class="btn-acces-admin" id="ouvrir-connexion-admin">
+        Se connecter en tant que admin
+      </button>
+    </footer>
   </main>
 
+  <section class="page-admin cache" id="vue-admin" aria-label="Espace Administrateur">
+    <div class="barre-admin">
+      <div>
+        <span class="badge-admin">Admin connecté</span>
+        <h2 class="titre-page-admin">Panneau d'administration — Roi Sanoh</h2>
+      </div>
+      <div class="groupe-boutons-admin">
+        <button type="button" class="btn btn-retour" id="retour-site">Voir le site</button>
+        <button type="button" class="btn btn-deconnexion" id="deconnexion-admin">Déconnexion</button>
+      </div>
+    </div>
+
+    <div class="panneau-admin-vide">
+      <h3>Espace administrateur prêt</h3>
+      <p>
+        Tu es bien sur la page séparée réservée aux administrateurs. Dis-moi quelles commandes ou quels outils tu veux installer ici pour gérer ton site.
+      </p>
+    </div>
+  </section>
+
+  <div class="modale-fond cache" id="modale-admin" role="dialog" aria-modal="true" aria-labelledby="titre-modale-admin">
+    <div class="modale-carte">
+      <h2 id="titre-modale-admin">Connexion Administrateur</h2>
+      <p>Saisis ton mot de passe pour ouvrir la page réservée aux administrateurs.</p>
+      <form id="form-admin">
+        <input
+          type="password"
+          id="input-mdp-admin"
+          class="champ-mdp"
+          placeholder="Mot de passe admin"
+          autocomplete="current-password"
+          required
+        />
+        <div class="erreur-mdp" id="msg-erreur-mdp"></div>
+        <div class="actions-modale">
+          <button type="button" class="btn btn-annuler" id="fermer-modale-admin">Annuler</button>
+          <button type="submit" class="btn btn-valider">Se connecter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
+    const MOT_DE_PASSE_ADMIN = "Sanoh2010";
+    const CLE_SESSION = "roi_sanoh_admin_connecte";
+
     const phrase = "Bienvenue sur le site officiel de Roi Sanoh";
     const conteneur = document.getElementById("titre-anime");
-    let pos = 0;
+    const mots = phrase.split(" ");
+    const elementsLettres = [];
 
-    function ajouterLettre() {
-      if (pos < phrase.length) {
-        const caractere = phrase.charAt(pos);
-        const span = document.createElement("span");
+    mots.forEach((mot, idxMot) => {
+      const spanMot = document.createElement("span");
+      spanMot.className = "mot";
 
-        if (caractere === " ") {
-          span.className = "lettre espace";
-          span.innerHTML = "&nbsp;";
-        } else {
-          span.className = "lettre";
-          span.textContent = caractere;
-        }
+      for (const caractere of mot) {
+        const spanLettre = document.createElement("span");
+        spanLettre.className = "lettre";
+        spanLettre.style.visibility = "hidden";
+        spanLettre.textContent = caractere;
+        spanMot.appendChild(spanLettre);
+        elementsLettres.push(spanLettre);
+      }
 
-        conteneur.appendChild(span);
-        pos++;
-        setTimeout(ajouterLettre, 75);
+      conteneur.appendChild(spanMot);
+
+      if (idxMot < mots.length - 1) {
+        const spanEspace = document.createElement("span");
+        spanEspace.className = "espace";
+        spanEspace.innerHTML = "&nbsp;";
+        conteneur.appendChild(spanEspace);
+      }
+    });
+
+    let indexLettre = 0;
+    function animerTitre() {
+      if (indexLettre < elementsLettres.length) {
+        const el = elementsLettres[indexLettre];
+        el.style.visibility = "visible";
+        el.style.animation = "none";
+        void el.offsetWidth;
+        el.style.animation = "allumerLettre 0.35s ease forwards";
+        indexLettre++;
+        setTimeout(animerTitre, 75);
+      }
+    }
+    animerTitre();
+
+    const vuePublique = document.getElementById("vue-publique");
+    const vueAdmin = document.getElementById("vue-admin");
+    const modaleAdmin = document.getElementById("modale-admin");
+    const inputMdp = document.getElementById("input-mdp-admin");
+    const msgErreur = document.getElementById("msg-erreur-mdp");
+
+    function estAdminConnecte() {
+      return sessionStorage.getItem(CLE_SESSION) === "true";
+    }
+
+    function afficherPageAdmin() {
+      vuePublique.classList.add("cache");
+      vueAdmin.classList.remove("cache");
+      if (window.location.hash !== "#admin") {
+        history.pushState({ page: "admin" }, "", "#admin");
       }
     }
 
-    ajouterLettre();
+    function afficherSitePublic() {
+      vueAdmin.classList.add("cache");
+      vuePublique.classList.remove("cache");
+      if (window.location.hash === "#admin") {
+        history.pushState({ page: "accueil" }, "", window.location.pathname);
+      }
+    }
+
+    document.getElementById("ouvrir-connexion-admin").addEventListener("click", () => {
+      if (estAdminConnecte()) {
+        afficherPageAdmin();
+        return;
+      }
+      msgErreur.textContent = "";
+      inputMdp.value = "";
+      modaleAdmin.classList.remove("cache");
+      setTimeout(() => inputMdp.focus(), 50);
+    });
+
+    document.getElementById("fermer-modale-admin").addEventListener("click", () => {
+      modaleAdmin.classList.add("cache");
+    });
+
+    modaleAdmin.addEventListener("click", (e) => {
+      if (e.target === modaleAdmin) {
+        modaleAdmin.classList.add("cache");
+      }
+    });
+
+    document.getElementById("form-admin").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (inputMdp.value === MOT_DE_PASSE_ADMIN) {
+        sessionStorage.setItem(CLE_SESSION, "true");
+        modaleAdmin.classList.add("cache");
+        afficherPageAdmin();
+      } else {
+        msgErreur.textContent = "Mot de passe incorrect.";
+        inputMdp.select();
+      }
+    });
+
+    document.getElementById("retour-site").addEventListener("click", () => {
+      afficherSitePublic();
+    });
+
+    document.getElementById("deconnexion-admin").addEventListener("click", () => {
+      sessionStorage.removeItem(CLE_SESSION);
+      afficherSitePublic();
+    });
+
+    window.addEventListener("popstate", () => {
+      if (window.location.hash === "#admin" && estAdminConnecte()) {
+        afficherPageAdmin();
+      } else {
+        afficherSitePublic();
+      }
+    });
+
+    if (window.location.hash === "#admin" && estAdminConnecte()) {
+      afficherPageAdmin();
+    }
   </script>
 </body>
 </html>
