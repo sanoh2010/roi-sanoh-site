@@ -301,7 +301,43 @@
 
   <div id="roi-tts-status" style="margin-top:10px;font-size:13px;color:#38bdf8;min-height:18px;"></div>
 
-  </section>
+  <!-- PANNEAU ADMINISTRATIF PRIVE (STATS & ACTIVITE) -->
+  <div id="roi-admin-panel" style="display:none;margin-top:16px;padding:14px;background:#0f172a;border:1px solid #2563eb;border-radius:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <strong style="font-size:14px;color:#93c5fd;">📊 Tableau Administratif Privé — Statistiques & Activité</strong>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="roi-stats-reset-btn" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;">
+          Réinitialiser
+        </button>
+        <button type="button" id="roi-admin-lock-btn" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;">
+          Verrouiller
+        </button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px;">
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">VISITES TOTALES</div>
+        <div id="roi-stat-visits" style="font-size:22px;font-weight:800;color:#38bdf8;margin-top:4px;">0</div>
+      </div>
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">VOCAUX GÉNÉRÉS</div>
+        <div id="roi-stat-generations" style="font-size:22px;font-weight:800;color:#4ade80;margin-top:4px;">0</div>
+      </div>
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">CLICS TOTAUX</div>
+        <div id="roi-stat-clicks" style="font-size:22px;font-weight:800;color:#facc15;margin-top:4px;">0</div>
+      </div>
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">TÉLÉCHARGEMENTS</div>
+        <div id="roi-stat-downloads" style="font-size:22px;font-weight:800;color:#c084fc;margin-top:4px;">0</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:#cbd5e1;font-weight:600;margin-bottom:6px;">Dernières actions & textes :</div>
+    <div id="roi-admin-logs" style="max-height:190px;overflow:auto;background:#090d16;border:1px solid #1e293b;border-radius:8px;padding:8px;font-size:12px;color:#e2e8f0;"></div>
+  </div>
+</section>
 
 <script id="roi-tts-script">
 (() => {
@@ -377,7 +413,7 @@
   function setUnlocked(val) {
     if (val) localStorage.setItem(AUTH_KEY, "1");
     else localStorage.removeItem(AUTH_KEY);
-    if (localStorage.getItem("ROI_SANOH_ADMIN_UNLOCKED_V1") === "1") { window.location.href = "./admin.html"; }
+    updateAdminPanelVisibility();
   }
 
   function updateAdminPanelVisibility() {
@@ -586,7 +622,7 @@
     document.getElementById("roi-admin-toggle-btn")?.addEventListener("click", () => {
       recordClick("Bouton Admin Privé");
       if (isUnlocked()) {
-        if (localStorage.getItem("ROI_SANOH_ADMIN_UNLOCKED_V1") === "1") { window.location.href = "./admin.html"; }
+        updateAdminPanelVisibility();
         return;
       }
       const code = prompt("Entre ton code administratif privé :");
@@ -631,7 +667,7 @@
   }
 
   bindEvents();
-  if (localStorage.getItem("ROI_SANOH_ADMIN_UNLOCKED_V1") === "1") { window.location.href = "./admin.html"; }
+  updateAdminPanelVisibility();
   recordVisit();
 })();
 </script>
