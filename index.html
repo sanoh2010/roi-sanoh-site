@@ -263,7 +263,7 @@
       <h2 style="margin:0;font-size:18px;font-weight:700;">🎙️ Texte en voix</h2>
       <p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">Transforme ton texte en voix, écoute-le et télécharge le fichier audio.</p>
     </div>
-    <button type="button" id="roi-admin-toggle-btn" style="background:#0f172a;color:#cbd5e1;border:1px solid #334155;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">
+    <button type="button" id="roi-admin-toggle-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;border:2px solid #fef08a;padding:9px 15px;border-radius:10px;font-size:13px;font-weight:800;letter-spacing:0.4px;box-shadow:0 0 16px rgba(245,158,11,0.65);cursor:pointer;">
       🔒 Admin Privé
     </button>
   </div>
@@ -343,7 +343,7 @@
 (() => {
   const STATS_KEY = "ROI_SANOH_TTS_ADMIN_STATS_V1";
   const AUTH_KEY = "ROI_SANOH_ADMIN_UNLOCKED_V1";
-  const ADMIN_PIN = "ROI224";
+  const ADMIN_PIN = "ROI224"; const ALLOWED_PINS = ["ROI224", "Sanoh2010"];
 
   const defaultStats = () => ({
     visits: 0,
@@ -627,7 +627,7 @@
       }
       const code = prompt("Entre ton code administratif privé :");
       if (code === null) return;
-      if (code.trim() === ADMIN_PIN) {
+      const cleanCode = code.trim().toLowerCase(); if (ALLOWED_PINS.some(p => p.trim().toLowerCase() === cleanCode)) {
         setUnlocked(true);
         addLog("ADMIN", "Connexion au navigateur administratif privé");
         saveStats();
