@@ -82,6 +82,7 @@
   }
 </style>
 
+  <link rel="stylesheet" href="./roi-live-update.css" />
 </head>
 <body>
 
@@ -1940,6 +1941,25 @@
 })();
 </script>
 <!-- ROI_GRAND_UPDATE_END -->
+
+
+<!-- ROI UPDATE: Pubs Admin + STUDIO LIVE Demain -->
+<section id="roi-top-admin-pubs" class="roi-top-pubs-section"></section>
+<section id="roi-studio-live" class="roi-studio-section">
+  <div class="roi-studio-header">
+    <span>📡 STUDIO LIVE — Programme de Demain</span>
+  </div>
+  <div class="roi-studio-filters">
+    <button type="button" class="active" data-roi-filter="tout">📺 Tout</button>
+    <button type="button" data-roi-filter="matchs">⚽ Matchs</button>
+    <button type="button" data-roi-filter="films">🎬 Films (Canal+ Action)</button>
+    <button type="button" data-roi-filter="series">🎭 Séries (Novelas TV)</button>
+    <button type="button" data-roi-filter="docs">🌍 Documentaires</button>
+    <button type="button" data-roi-filter="autresTv">📡 Autres TV</button>
+  </div>
+  <div id="roi-studio-live-feed" class="roi-studio-grid"></div>
+</section>
+<script src="./roi-live-update.js"></script>
 
 </body>
 </html>
