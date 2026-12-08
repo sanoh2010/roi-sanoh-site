@@ -1694,13 +1694,12 @@
   } catch(_){}
   var baseImgs = ["https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1400&q=85","https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=1400&q=85","https://images.unsplash.com/photo-1541562232579-512a21360020?auto=format&fit=crop&w=1400&q=85","https://images.unsplash.com/photo-1580477667995-2b94f01c9516?auto=format&fit=crop&w=1400&q=85","https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=1400&q=85","https://images.unsplash.com/photo-1519638399535-1b036603ac77?auto=format&fit=crop&w=1400&q=85"];
   var slides = [];
-  for (var i=1;i<=100;i++) slides.push({type:"image",src:baseImgs[(i-1)%baseImgs.length],t:"Otaku Pub #"+i,s:"Visuel "+i+" / 100 · ROI_SANOH"});
   try {
     var upd = JSON.parse(localStorage.getItem("roi_latest_update_v1")||"null");
     if (upd && upd.title) {
       var ub = document.getElementById("roiUpdBar");
       if (ub) { ub.style.display="block"; ub.textContent="🚀 Nouvelle mise à jour : "+upd.title+(upd.detail?" — "+upd.detail:""); }
-      slides.unshift({type:"image",src:upd.image||baseImgs[0],t:"🚀 Mise à jour : "+upd.title,s:upd.detail||"Annonce du créateur"});
+      slides.unshift({type:"image",src:upd.image||"",t:"🚀 Mise à jour : "+upd.title,s:upd.detail||"Annonce du créateur"});
     }
     var ads = JSON.parse(localStorage.getItem("roi_ads_items_v1")||"[]");
     if (Array.isArray(ads)) ads.slice().reverse().forEach(function(a){ slides.unshift({type:a.type||"image",src:a.url||baseImgs[0],t:a.title||"Pub Admin",s:a.text||""}); });
@@ -1963,3 +1962,4 @@
 
 </body>
 </html>
+
