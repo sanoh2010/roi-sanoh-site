@@ -87,6 +87,113 @@
 <div id="roi-admin-topbar" style="position:sticky;top:0;z-index:9999;display:flex;justify-content:flex-end;align-items:center;padding:10px 14px;background:rgba(7,11,20,0.92);backdrop-filter:blur(8px);border-bottom:1px solid #1e293b;">
   <a id="roi-admin-btn" href="./admin.html" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:#0284c7;color:#ffffff;border:1px solid #38bdf8;text-decoration:none;font-weight:700;font-size:0.9rem;box-shadow:0 4px 14px rgba(2,132,199,0.35);">🔐 Se connecter • Admin connecté</a>
 </div>
+<!-- ROI_ENGAGE_START -->
+<section id="roi-engage-zone" style="max-width:1120px;margin:12px auto;padding:0 12px;color:#f8fafc;font-family:system-ui,sans-serif;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+    <div id="roi-drop-card" style="background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+        <strong style="color:#38bdf8;font-size:0.88rem;">⚡ Drop &amp; Statut du Moment</strong>
+        <span id="roi-drop-badge" style="background:#0284c7;color:#fff;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:999px;">EN LIGNE</span>
+      </div>
+      <div id="roi-drop-title" style="font-weight:700;font-size:0.95rem;margin-bottom:4px;">Nouveau pack &amp; clashs ouverts</div>
+      <div id="roi-drop-body" style="font-size:0.82rem;color:#cbd5e1;">Vote sur le sondage ou lance une discussion / un clash juste à côté.</div>
+    </div>
+
+    <div id="roi-poll-card" style="background:rgba(15,23,42,0.92);border:1px solid rgba(168,85,247,0.35);border-radius:14px;padding:12px;">
+      <strong style="color:#c084fc;font-size:0.88rem;">🗳️ Sondage Express</strong>
+      <div id="roi-poll-q" style="font-weight:700;font-size:0.92rem;margin:6px 0 8px;">Quel contenu veux-tu voir en priorité ?</div>
+      <div id="roi-poll-opts" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div id="roi-poll-status" style="margin-top:8px;font-size:0.75rem;color:#94a3b8;"></div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function getDrop(){
+    try { return JSON.parse(localStorage.getItem("roi_active_drop_v1")||"null"); } catch(_){ return null; }
+  }
+  function getPoll(){
+    try {
+      var p = JSON.parse(localStorage.getItem("roi_active_poll_v1")||"null");
+      if (p && p.question && Array.isArray(p.options) && p.options.length >= 2) return p;
+    } catch(_){}
+    return {
+      id: "default_poll_1",
+      question: "Quel contenu veux-tu voir en priorité ?",
+      options: ["🔥 Plus de Clashs", "🎌 Images Otaku & Pubs", "💬 Discussions & Questions"],
+      votes: [0, 0, 0]
+    };
+  }
+  function getVotes(pollId, len){
+    try {
+      var v = JSON.parse(localStorage.getItem("roi_poll_votes_" + pollId) || "null");
+      if (Array.isArray(v) && v.length === len) return v;
+    } catch(_){}
+    return new Array(len).fill(0);
+  }
+  function saveVotes(pollId, v){
+    try { localStorage.setItem("roi_poll_votes_" + pollId, JSON.stringify(v)); } catch(_){}
+  }
+
+  function renderEngage(){
+    var d = getDrop();
+    var badgeEl = document.getElementById("roi-drop-badge");
+    var titleEl = document.getElementById("roi-drop-title");
+    var bodyEl = document.getElementById("roi-drop-body");
+    if (d && (d.title || d.text || d.status)) {
+      if (badgeEl) badgeEl.textContent = d.status || "DROP";
+      if (titleEl) titleEl.textContent = d.title || "Annonce du moment";
+      if (bodyEl) bodyEl.textContent = d.text || "";
+    }
+
+    var poll = getPoll();
+    var pid = poll.id || (poll.question + "_" + poll.options.length);
+    var votes = getVotes(pid, poll.options.length);
+    var total = votes.reduce(function(a,b){ return a + (parseInt(b,10)||0); }, 0);
+    var votedKey = "roi_voted_" + pid;
+    var alreadyVoted = false;
+    try { alreadyVoted = localStorage.getItem(votedKey) === "1"; } catch(_){}
+
+    var qEl = document.getElementById("roi-poll-q");
+    var optsEl = document.getElementById("roi-poll-opts");
+    var stEl = document.getElementById("roi-poll-status");
+    if (qEl) qEl.textContent = poll.question;
+
+    if (optsEl) {
+      optsEl.innerHTML = poll.options.map(function(opt, idx){
+        var cnt = parseInt(votes[idx], 10) || 0;
+        var pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+        return "<button type='button' data-pidx='" + idx + "' style='display:flex;justify-content:space-between;align-items:center;width:100%;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:7px 10px;font-size:0.82rem;font-weight:600;cursor:pointer;'>" +
+          "<span>" + esc(opt) + "</span>" +
+          "<span style='color:#c084fc;font-size:0.76rem;'>" + cnt + " (" + pct + "%)</span>" +
+        "</button>";
+      }).join("");
+
+      Array.prototype.forEach.call(optsEl.querySelectorAll("[data-pidx]"), function(btn){
+        btn.onclick = function(){
+          if (alreadyVoted) {
+            if (stEl) stEl.textContent = "Tu as déjà voté sur ce sondage (" + total + " vote(s)).";
+            return;
+          }
+          var i = parseInt(btn.getAttribute("data-pidx"), 10);
+          var cur = getVotes(pid, poll.options.length);
+          cur[i] = (parseInt(cur[i], 10) || 0) + 1;
+          saveVotes(pid, cur);
+          try { localStorage.setItem(votedKey, "1"); } catch(_){}
+          renderEngage();
+        };
+      });
+    }
+    if (stEl) stEl.textContent = total + " vote(s) enregistré(s).";
+  }
+
+  renderEngage();
+  setInterval(renderEngage, 1500);
+})();
+</script>
+<!-- ROI_ENGAGE_END -->
+
   <div class="wrap">
     <section class="card" id="sec-univers">
       <h2 class="title">🌐 Mon Univers &amp; rubriques</h2>
@@ -1451,113 +1558,6 @@
 </script>
 
 
-
-<!-- ROI_ENGAGE_START -->
-<section id="roi-engage-zone" style="max-width:1120px;margin:12px auto;padding:0 12px;color:#f8fafc;font-family:system-ui,sans-serif;">
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
-    <div id="roi-drop-card" style="background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-        <strong style="color:#38bdf8;font-size:0.88rem;">⚡ Drop &amp; Statut du Moment</strong>
-        <span id="roi-drop-badge" style="background:#0284c7;color:#fff;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:999px;">EN LIGNE</span>
-      </div>
-      <div id="roi-drop-title" style="font-weight:700;font-size:0.95rem;margin-bottom:4px;">Nouveau pack &amp; clashs ouverts</div>
-      <div id="roi-drop-body" style="font-size:0.82rem;color:#cbd5e1;">Vote sur le sondage ou lance une discussion / un clash juste à côté.</div>
-    </div>
-
-    <div id="roi-poll-card" style="background:rgba(15,23,42,0.92);border:1px solid rgba(168,85,247,0.35);border-radius:14px;padding:12px;">
-      <strong style="color:#c084fc;font-size:0.88rem;">🗳️ Sondage Express</strong>
-      <div id="roi-poll-q" style="font-weight:700;font-size:0.92rem;margin:6px 0 8px;">Quel contenu veux-tu voir en priorité ?</div>
-      <div id="roi-poll-opts" style="display:flex;flex-direction:column;gap:6px;"></div>
-      <div id="roi-poll-status" style="margin-top:8px;font-size:0.75rem;color:#94a3b8;"></div>
-    </div>
-  </div>
-</section>
-<script>
-(function(){
-  function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-  function getDrop(){
-    try { return JSON.parse(localStorage.getItem("roi_active_drop_v1")||"null"); } catch(_){ return null; }
-  }
-  function getPoll(){
-    try {
-      var p = JSON.parse(localStorage.getItem("roi_active_poll_v1")||"null");
-      if (p && p.question && Array.isArray(p.options) && p.options.length >= 2) return p;
-    } catch(_){}
-    return {
-      id: "default_poll_1",
-      question: "Quel contenu veux-tu voir en priorité ?",
-      options: ["🔥 Plus de Clashs", "🎌 Images Otaku & Pubs", "💬 Discussions & Questions"],
-      votes: [0, 0, 0]
-    };
-  }
-  function getVotes(pollId, len){
-    try {
-      var v = JSON.parse(localStorage.getItem("roi_poll_votes_" + pollId) || "null");
-      if (Array.isArray(v) && v.length === len) return v;
-    } catch(_){}
-    return new Array(len).fill(0);
-  }
-  function saveVotes(pollId, v){
-    try { localStorage.setItem("roi_poll_votes_" + pollId, JSON.stringify(v)); } catch(_){}
-  }
-
-  function renderEngage(){
-    var d = getDrop();
-    var badgeEl = document.getElementById("roi-drop-badge");
-    var titleEl = document.getElementById("roi-drop-title");
-    var bodyEl = document.getElementById("roi-drop-body");
-    if (d && (d.title || d.text || d.status)) {
-      if (badgeEl) badgeEl.textContent = d.status || "DROP";
-      if (titleEl) titleEl.textContent = d.title || "Annonce du moment";
-      if (bodyEl) bodyEl.textContent = d.text || "";
-    }
-
-    var poll = getPoll();
-    var pid = poll.id || (poll.question + "_" + poll.options.length);
-    var votes = getVotes(pid, poll.options.length);
-    var total = votes.reduce(function(a,b){ return a + (parseInt(b,10)||0); }, 0);
-    var votedKey = "roi_voted_" + pid;
-    var alreadyVoted = false;
-    try { alreadyVoted = localStorage.getItem(votedKey) === "1"; } catch(_){}
-
-    var qEl = document.getElementById("roi-poll-q");
-    var optsEl = document.getElementById("roi-poll-opts");
-    var stEl = document.getElementById("roi-poll-status");
-    if (qEl) qEl.textContent = poll.question;
-
-    if (optsEl) {
-      optsEl.innerHTML = poll.options.map(function(opt, idx){
-        var cnt = parseInt(votes[idx], 10) || 0;
-        var pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
-        return "<button type='button' data-pidx='" + idx + "' style='display:flex;justify-content:space-between;align-items:center;width:100%;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:7px 10px;font-size:0.82rem;font-weight:600;cursor:pointer;'>" +
-          "<span>" + esc(opt) + "</span>" +
-          "<span style='color:#c084fc;font-size:0.76rem;'>" + cnt + " (" + pct + "%)</span>" +
-        "</button>";
-      }).join("");
-
-      Array.prototype.forEach.call(optsEl.querySelectorAll("[data-pidx]"), function(btn){
-        btn.onclick = function(){
-          if (alreadyVoted) {
-            if (stEl) stEl.textContent = "Tu as déjà voté sur ce sondage (" + total + " vote(s)).";
-            return;
-          }
-          var i = parseInt(btn.getAttribute("data-pidx"), 10);
-          var cur = getVotes(pid, poll.options.length);
-          cur[i] = (parseInt(cur[i], 10) || 0) + 1;
-          saveVotes(pid, cur);
-          try { localStorage.setItem(votedKey, "1"); } catch(_){}
-          renderEngage();
-        };
-      });
-    }
-    if (stEl) stEl.textContent = total + " vote(s) enregistré(s).";
-  }
-
-  renderEngage();
-  setInterval(renderEngage, 1500);
-})();
-</script>
-<!-- ROI_ENGAGE_END -->
 
 </body>
 </html>
