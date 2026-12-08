@@ -2065,12 +2065,11 @@
     🎬 Vidéos &amp; Rediffusions (Lecture directe — même sans live)
   </div>
 
-  <video id="roiLiveFallbackPlayer" controls playsinline preload="metadata" style="width:100%;max-height:250px;border-radius:10px;background:#000;">
+<video id="roiLiveFallbackPlayer" controls playsinline preload="metadata" style="width:100%;max-height:250px;border-radius:10px;background:#000;">
     <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
     Votre navigateur ne supporte pas la lecture vidéo.
   </video>
-
-  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+  <div id="roiAdminTvControls" style="display:none;flex-wrap:wrap;gap:8px;margin-top:10px;">
     <button type="button" onclick="roiSwitchVideo('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4')" style="padding:7px 11px;border-radius:8px;border:none;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;">
       ▶ Vidéo 1
     </button>
@@ -2080,6 +2079,8 @@
     <button type="button" onclick="roiSwitchVideo('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4')" style="padding:7px 11px;border-radius:8px;border:none;background:#a855f7;color:#fff;font-weight:700;cursor:pointer;">
       ▶ Vidéo 3
     </button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
     <button type="button" onclick="roiPlayInPlace()" style="padding:7px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#1e293b;color:#fff;font-weight:700;cursor:pointer;">
       Ouvrir ici
     </button>
@@ -2087,13 +2088,24 @@
 </div>
 
 <script>
+  const ROI_TV_STORAGE_KEY = "roi_sanoh_tv_config_v1";
+
+  function roiIsAdminSession() {
+    return sessionStorage.getItem("roi_tv_admin_unlocked") === "1";
+  }
+
   function roiSwitchVideo(url) {
+    if (!roiIsAdminSession()) {
+      console.warn("Accès refusé : changement de flux TV réservé aux administrateurs.");
+      return;
+    }
     var v = document.getElementById('roiLiveFallbackPlayer');
-    if (!v) return;
+    if (!v || !url) return;
     v.src = url;
     v.load();
     v.play().catch(function(){});
   }
+
   function roiPlayInPlace() {
     var v = document.getElementById('roiLiveFallbackPlayer');
     if (!v) return;
@@ -2102,4 +2114,24 @@
       v.requestFullscreen().catch(function(){});
     }
   }
+
+  (function roiInitTvPlayer() {
+    var controls = document.getElementById("roiAdminTvControls");
+    if (controls && roiIsAdminSession()) {
+      controls.style.display = "flex";
+    }
+    var v = document.getElementById("roiLiveFallbackPlayer");
+    if (!v) return;
+    v.addEventListener("error", function() {
+      v.removeAttribute("src");
+      v.load();
+    });
+    try {
+      var saved = JSON.parse(localStorage.getItem(ROI_TV_STORAGE_KEY) || "null");
+      if (saved && saved.streamUrl) {
+        v.src = saved.streamUrl;
+        v.load();
+      }
+    } catch (_) {}
+  })();
 </script>

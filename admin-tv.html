@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin TV — Accès Réservé</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .card { max-width: 540px; margin: 20px auto; background: #1e293b; padding: 22px; border-radius: 12px; border: 1px solid #334155; }
+    h2 { margin-top: 0; }
+    label { display: block; margin-top: 12px; font-weight: bold; font-size: 14px; }
+    input, button { width: 100%; padding: 11px; margin-top: 6px; border-radius: 8px; border: 1px solid #475569; box-sizing: border-box; font-size: 15px; }
+    input { background: #0f172a; color: #fff; }
+    button { background: #e11d48; color: #fff; border: none; font-weight: bold; cursor: pointer; margin-top: 16px; }
+    button.secondary { background: #334155; }
+    .msg { margin-top: 12px; font-size: 14px; min-height: 20px; }
+    .ok { color: #4ade80; }
+    .err { color: #f87171; }
+    #adminPanel { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card" id="lockBox">
+    <h2>Connexion Administrateur TV</h2>
+    <p>Ouvre cette page dans ta fenêtre de navigation privée. Seuls les administrateurs peuvent modifier le système TV.</p>
+    <label for="passInput">Mot de passe administrateur</label>
+    <input id="passInput" type="password" placeholder="Entre le mot de passe admin" autocomplete="off" />
+    <button id="unlockBtn" type="button">Déverrouiller l'espace TV</button>
+    <div id="lockMsg" class="msg"></div>
+  </div>
+
+  <div class="card" id="adminPanel">
+    <h2>Contrôle Système TV (Admin)</h2>
+    <p>Modifie la diffusion active sans toucher aux fichiers par erreur.</p>
+
+    <label for="tvTitle">Titre de la diffusion / épisode</label>
+    <input id="tvTitle" type="text" placeholder="Ex. Épisode à l'affiche" />
+
+    <label for="streamUrl">URL vidéo directe (MP4 / flux valide)</label>
+    <input id="streamUrl" type="url" placeholder="https://..." />
+
+    <label for="adminToken">Token / Clé serveur (optionnel si API active)</label>
+    <input id="adminToken" type="password" placeholder="Clé API admin si utilisée" autocomplete="off" />
+
+    <button id="saveTvBtn" type="button">Enregistrer le système TV</button>
+    <button id="lockBtn" class="secondary" type="button">Verrouiller la session</button>
+    <div id="tvMsg" class="msg"></div>
+  </div>
+
+  <script>
+    // Remplace ce hash SHA-256 par celui de ton mot de passe admin choisi
+    const ADMIN_PASS_HASH = "4395a51431b7655fdbf2e82e24e5a3346cf0bff4c227a103f153064aead0da3d";
+    const STORAGE_KEY = "roi_sanoh_tv_config_v1";
+
+    async function sha256Hex(text) {
+      const enc = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    const lockBox = document.getElementById("lockBox");
+    const adminPanel = document.getElementById("adminPanel");
+    const lockMsg = document.getElementById("lockMsg");
+    const tvMsg = document.getElementById("tvMsg");
+
+    function showPanel() {
+      lockBox.style.display = "none";
+      adminPanel.style.display = "block";
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (saved.title) document.getElementById("tvTitle").value = saved.title;
+        if (saved.streamUrl) document.getElementById("streamUrl").value = saved.streamUrl;
+      } catch (_) {}
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", async () => {
+      const val = document.getElementById("passInput").value;
+      if (!val) {
+        lockMsg.className = "msg err";
+        lockMsg.textContent = "Entre ton mot de passe administrateur.";
+        return;
+      }
+      if (!ADMIN_PASS_HASH || ADMIN_PASS_HASH.length !== 64) {
+        lockMsg.className = "msg err";
+        lockMsg.textContent = "Configure d'abord ADMIN_PASS_HASH dans admin-tv.html.";
+        return;
+      }
+      const digest = await sha256Hex(val);
+      if (digest === ADMIN_PASS_HASH) {
+        sessionStorage.setItem("roi_tv_admin_unlocked", "1");
+        showPanel();
+      } else {
+        lockMsg.className = "msg err";
+        lockMsg.textContent = "Accès refusé : mot de passe incorrect.";
+      }
+    });
+
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("roi_tv_admin_unlocked");
+      adminPanel.style.display = "none";
+      lockBox.style.display = "block";
+      document.getElementById("passInput").value = "";
+      lockMsg.textContent = "";
+    });
+
+    document.getElementById("saveTvBtn").addEventListener("click", async () => {
+      const title = document.getElementById("tvTitle").value.trim();
+      const streamUrl = document.getElementById("streamUrl").value.trim();
+      const adminToken = document.getElementById("adminToken").value.trim();
+
+      if (!title || !streamUrl) {
+        tvMsg.className = "msg err";
+        tvMsg.textContent = "Titre et URL vidéo requis.";
+        return;
+      }
+
+      const payload = {
+        title,
+        streamUrl,
+        updatedAt: new Date().toISOString()
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+      if (adminToken) {
+        try {
+          const res = await fetch("/api/admin/tv", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${adminToken}`
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            tvMsg.className = "msg err";
+            tvMsg.textContent = "Sauvegardé en local, mais refusé par /api/admin/tv.";
+            return;
+          }
+        } catch (_) {
+          tvMsg.className = "msg ok";
+          tvMsg.textContent = "Enregistré localement (aucun serveur /api/admin/tv actif).";
+          return;
+        }
+      }
+
+      tvMsg.className = "msg ok";
+      tvMsg.textContent = "Système TV enregistré avec succès.";
+    });
+
+    if (sessionStorage.getItem("roi_tv_admin_unlocked") === "1") {
+      showPanel();
+    }
+  </script>
+</body>
+</html>
