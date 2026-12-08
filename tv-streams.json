@@ -4,34 +4,20 @@
     "badge": "📣 PUB MATCH",
     "title": "Affiches & Direct du Jour",
     "info": "Publicité Match",
-    "url": "https://TON_LIEN_PUB_1.mp4"
+    "url": "https://TON_VRAI_LIEN_PUB.mp4"
   },
   {
     "cat": "series",
     "badge": "📺 SÉRIE",
-    "title": "Épisode à l'affiche — Partie 1",
+    "title": "Épisode à l'affiche",
     "info": "Lecture Série",
-    "url": "https://TON_LIEN_SERIE_1.mp4"
+    "url": "https://TON_VRAI_LIEN_SERIE.mp4"
   },
   {
     "cat": "matchs",
     "badge": "⚽ VIDÉO MATCH",
     "title": "Temps forts & Direct",
     "info": "Football / Match",
-    "url": "https://TON_LIEN_MATCH_1.mp4"
-  },
-  {
-    "cat": "pubs",
-    "badge": "📣 PUB SPONSOR",
-    "title": "Promo Spéciale Matchs",
-    "info": "Publicité",
-    "url": "https://TON_LIEN_PUB_2.mp4"
-  },
-  {
-    "cat": "films",
-    "badge": "🎬 VIDÉO",
-    "title": "Sélection Vidéo du Jour",
-    "info": "Lecture Continue",
-    "url": "https://TON_LIEN_VIDEO_2.mp4"
+    "url": "https://TON_VRAI_LIEN_MATCH.mp4"
   }
 ]
