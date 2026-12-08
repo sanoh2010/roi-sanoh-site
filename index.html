@@ -146,111 +146,175 @@
   var cycleStart = Date.now();
   var manualLockUntil = 0;
 
-  function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function esc(s){
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-  function harvestPageImages(){
-    var box = document.getElementById("roi-live-tv-box");
-    var imgs = document.querySelectorAll("img");
-    var found = [];
-    var seen = {};
-    Array.prototype.forEach.call(imgs, function(img, idx){
-      if (!img || (box && box.contains(img))) return;
-      var src = (img.currentSrc || img.src || img.getAttribute("data-src") || "").trim();
-      if (!src || src.indexOf("data:image/svg") === 0 || seen[src]) return;
-      if (img.naturalWidth === 0 && !src.match(/^https?:///i)) return;
-      seen[src] = true;
-      var alt = (img.alt || img.title || "").trim();
-      var lower = (src + " " + alt).toLowerCase();
-      var cat = "pubs";
-      var badge = "📢 PUB & VISUEL · EN DIRECT";
-      if (/match|foot|sport|goal|score|ligue|cup|ballon/i.test(lower)) {
-        cat = "matchs";
-        badge = "⚽ MATCH EN DIRECT";
-      } else if (/film|cin[eé]|movie|cinema|affiche/i.test(lower)) {
-        cat = "films";
-        badge = "🎬 FILM EN DIRECT";
-      } else if (/s[eé]rie|episode|saison|anime|manga|otaku/i.test(lower)) {
-        cat = "series";
-        badge = "📺 SÉRIE & ANIME · LIVE";
+  function getYouTubeId(url){
+    try {
+      var u = new URL(url);
+      if (u.hostname.indexOf("youtu.be") !== -1) return u.pathname.replace("/", "");
+      if (u.hostname.indexOf("youtube.com") !== -1) {
+        if (u.searchParams.get("v")) return u.searchParams.get("v");
+        var parts = u.pathname.split("/").filter(Boolean);
+        var i = parts.findIndex(function(p){ return p === "embed" || p === "live" || p === "shorts"; });
+        if (i !== -1 && parts[i + 1]) return parts[i + 1];
       }
-      found.push({
-        id: "auto_img_" + idx,
-        cat: cat,
-        badge: badge,
-        title: alt || ("Diffusion Live #" + (found.length + 1)),
-        info: "Visuel en direct · Changement toutes les 10s",
-        url: "",
-        poster: src
-      });
-    });
-    return found;
+    } catch (_) {}
+    return null;
+  }
+
+  function normalizeItem(raw, idx){
+    if (!raw) return null;
+    var url = String(raw.url || raw.src || raw.stream || "").trim();
+    if (!url) return null;
+    return {
+      id: raw.id || ("roi_tv_" + idx),
+      cat: raw.cat || raw.category || "matchs",
+      badge: raw.badge || "● EN DIRECT",
+      title: raw.title || raw.titre || ("Vidéo #" + (idx + 1)),
+      info: raw.info || raw.detail || "Lecture active",
+      url: url,
+      poster: raw.poster || raw.image || ""
+    };
   }
 
   function getBaseChannels(){
     var list = [];
-    try {
-      var x = JSON.parse(localStorage.getItem("roi_live_tv_channels_v1") || "null");
-      if (Array.isArray(x) && x.length > 0) list = list.concat(x);
-    } catch(_){}
-
-    var harvested = harvestPageImages();
-    for (var i = 0; i < harvested.length; i++) {
-      var h = harvested[i];
-      var exists = list.some(function(item){ return item.poster && item.poster === h.poster; });
-      if (!exists) list.push(h);
-    }
-
-    if (!list.length) {
-      list = [
-        { id:"m1", cat:"matchs", badge:"⚽ MATCH IMPORTANT · LIVE", title:"Grand Match en Direct — Coup d'envoi & Actions", info:"Suivi live · Score & temps fort en direct", url:"", poster:"", bg:"linear-gradient(135deg,#064e3b,#0f172a)" },
-        { id:"f1", cat:"films", badge:"🎬 FILM EN DIRECT", title:"Cinéma Live — Film à l'affiche maintenant", info:"Diffusion continue · Salle Films", url:"", poster:"", bg:"linear-gradient(135deg,#4c1d95,#0f172a)" },
-        { id:"s1", cat:"series", badge:"📺 SÉRIE EN DIRECT", title:"Série Direct — Épisode diffusé maintenant", info:"Diffusion continue · Salle Séries", url:"", poster:"", bg:"linear-gradient(135deg,#0369a1,#0f172a)" },
-        { id:"p1", cat:"pubs", badge:"📢 PUB EN DIRECT", title:"Annonce & Pub du Moment — ROI_SANOH & Média+224", info:"Espace direct · Changement auto toutes les 10s", url:"", poster:"", bg:"linear-gradient(135deg,#991b1b,#0f172a)" }
-      ];
+    var keys = ["roi_live_tv_channels_v1", "ROI_SANOH_LIVE_STREAMS_V1"];
+    for (var k = 0; k < keys.length; k++) {
+      try {
+        var parsed = JSON.parse(localStorage.getItem(keys[k]) || "null");
+        if (Array.isArray(parsed)) {
+          for (var i = 0; i < parsed.length; i++) {
+            var item = normalizeItem(parsed[i], list.length);
+            if (item) list.push(item);
+          }
+        }
+      } catch (_) {}
     }
     return list;
   }
 
+  window.roiSetTvStreams = function(items){
+    var arr = Array.isArray(items) ? items : [];
+    localStorage.setItem("roi_live_tv_channels_v1", JSON.stringify(arr));
+    currentIdx = 0;
+    showByIndex(0, true);
+  };
+
+  window.roiAddTvStream = function(item){
+    var current = [];
+    try {
+      current = JSON.parse(localStorage.getItem("roi_live_tv_channels_v1") || "[]");
+      if (!Array.isArray(current)) current = [];
+    } catch (_) { current = []; }
+    current.push(item);
+    window.roiSetTvStreams(current);
+  };
+
   function getFiltered(){
     var all = getBaseChannels();
+    if (!all.length) return [];
     var f = all.filter(function(c){ return activeCat === "all" || c.cat === activeCat; });
     return f.length ? f : all;
   }
 
   function renderMedia(ch){
     var mediaBox = document.getElementById("roiTvMedia");
-    if (!mediaBox || !ch) return;
-    var u = (ch.url || "").trim();
-    if (/\.mp4($|\?)/i.test(u) || /\.webm($|\?)/i.test(u)) {
-      mediaBox.innerHTML = "<video src='" + esc(u) + "' controls autoplay muted playsinline loop style='width:100%;height:100%;object-fit:cover;background:#000;'></video>";
-    } else if (/youtube\.com\/watch\?v=|youtu\.be\//i.test(u)) {
-      var m1 = u.match(/v=([^&]+)/), m2 = u.match(/youtu\.be\/([^?&]+)/);
-      var vid = (m1 && m1[1]) || (m2 && m2[1]) || "";
-      if (vid) {
-        mediaBox.innerHTML = "<iframe src='https://www.youtube.com/embed/" + esc(vid) + "?autoplay=1&mute=1' style='width:100%;height:100%;border:0;' allow='autoplay; encrypted-media' allowfullscreen></iframe>";
-        return;
-      }
-    }
-    if (ch.poster) {
-      mediaBox.innerHTML =
-        "<img src='" + esc(ch.poster) + "' alt='" + esc(ch.title) + "' style='width:100%;height:100%;object-fit:cover;animation:roiTvZoom 10s ease-in-out infinite;'>" +
-        "<div style='position:absolute;top:8px;left:8px;background:rgba(220,38,38,0.92);color:#fff;font-size:0.7rem;font-weight:800;padding:3px 8px;border-radius:999px;'>" + esc(ch.badge || "● EN DIRECT") + "</div>" +
-        "<div style='position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.88));padding:18px 10px 7px;color:#fff;font-size:0.82rem;font-weight:700;'>" + esc(ch.title) + "</div>";
-    } else {
-      var bg = ch.bg || "linear-gradient(135deg,#1e3a8a,#0f172a)";
-      mediaBox.innerHTML =
-        "<div style='width:100%;height:100%;background:" + bg + ";display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;box-sizing:border-box;'>" +
-          "<div style='font-size:0.74rem;font-weight:900;color:#fca5a5;background:rgba(220,38,38,0.35);padding:3px 10px;border-radius:999px;margin-bottom:6px;'>" + esc(ch.badge || "● EN DIRECT") + "</div>" +
-          "<div style='font-size:1rem;font-weight:800;color:#ffffff;line-height:1.25;'>" + esc(ch.title) + "</div>" +
-          "<div style='font-size:0.78rem;color:#e2e8f0;margin-top:5px;'>" + esc(ch.info || "Diffusion en cours · Changement auto toutes les 10s") + "</div>" +
+    if (!mediaBox) return;
+    mediaBox.innerHTML = "";
+
+    if (!ch || !ch.url) {
+      mediaBox.innerHTML = "<div style='width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;color:#e2e8f0;background:#090d16;'>" +
+        "<div style='font-weight:800;font-size:0.95rem;margin-bottom:6px;'>Aucune vidéo configurée</div>" +
+        "<div style='font-size:0.78rem;color:#94a3b8;'>Ajoute tes liens (.mp4, .m3u8 ou YouTube) pour lancer tes vidéos.</div>" +
         "</div>";
+      return;
     }
+
+    var u = ch.url.trim();
+    if (window.location.protocol === "https:" && u.indexOf("http://") === 0) {
+      mediaBox.innerHTML = "<div style='width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:14px;color:#f87171;text-align:center;'>Lien HTTP bloqué sur HTTPS : utilise un lien HTTPS.</div>";
+      return;
+    }
+
+    var ytId = getYouTubeId(u);
+    if (ytId) {
+      var iframe = document.createElement("iframe");
+      iframe.src = "https://www.youtube.com/embed/" + encodeURIComponent(ytId) + "?autoplay=1&mute=1&playsinline=1";
+      iframe.style.cssText = "width:100%;height:100%;border:0;";
+      iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      iframe.allowFullscreen = true;
+      mediaBox.appendChild(iframe);
+      return;
+    }
+
+    var wrap = document.createElement("div");
+    wrap.style.cssText = "position:relative;width:100%;height:100%;background:#000;";
+
+    var vid = document.createElement("video");
+    vid.controls = true;
+    vid.autoplay = true;
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.loop = true;
+    vid.setAttribute("webkit-playsinline", "");
+    if (ch.poster) vid.poster = ch.poster;
+    vid.style.cssText = "width:100%;height:100%;object-fit:cover;background:#000;display:block;";
+
+    var isHls = u.toLowerCase().indexOf(".m3u8") !== -1;
+    if (isHls && window.Hls && window.Hls.isSupported()) {
+      var hls = new window.Hls({ enableWorker: true });
+      hls.loadSource(u);
+      hls.attachMedia(vid);
+      hls.on(window.Hls.Events.MANIFEST_PARSED, function(){
+        vid.play().catch(function(){});
+      });
+    } else {
+      vid.src = u;
+      vid.addEventListener("loadedmetadata", function(){
+        vid.play().catch(function(){});
+      }, { once: true });
+      vid.play().catch(function(){});
+    }
+
+    var soundBtn = document.createElement("button");
+    soundBtn.type = "button";
+    soundBtn.textContent = "🔊 Son";
+    soundBtn.style.cssText = "position:absolute;top:8px;right:8px;z-index:5;padding:5px 9px;border-radius:6px;border:1px solid rgba(255,255,255,0.25);background:rgba(15,23,42,0.85);color:#fff;font-size:0.75rem;font-weight:700;cursor:pointer;";
+    soundBtn.onclick = function(){
+      vid.muted = !vid.muted;
+      soundBtn.textContent = vid.muted ? "🔊 Son" : "🔇 Muet";
+      vid.play().catch(function(){});
+    };
+
+    wrap.appendChild(vid);
+    wrap.appendChild(soundBtn);
+    mediaBox.appendChild(wrap);
   }
 
   function showByIndex(idx, isManual){
     var allList = getBaseChannels();
     var list = getFiltered();
-    if (!list.length) return;
+    var tEl = document.getElementById("roiTvNowTitle");
+    var mEl = document.getElementById("roiTvNowMeta");
+    var openBtn = document.getElementById("roiTvOpenBtn");
+    var guide = document.getElementById("roiTvGuide");
+
+    if (!list.length) {
+      renderMedia(null);
+      if (tEl) tEl.textContent = "En attente de ta vidéo";
+      if (mEl) mEl.textContent = "Ajoute tes liens vidéo pour démarrer";
+      if (openBtn) openBtn.style.display = "none";
+      if (guide) guide.innerHTML = "";
+      return;
+    }
+
     currentIdx = ((idx % list.length) + list.length) % list.length;
     var ch = list[currentIdx];
     cycleStart = Date.now();
@@ -266,9 +330,6 @@
       ticker.textContent = line + "   ✦   " + line;
     }
 
-    var tEl = document.getElementById("roiTvNowTitle");
-    var mEl = document.getElementById("roiTvNowMeta");
-    var openBtn = document.getElementById("roiTvOpenBtn");
     if (tEl) tEl.textContent = ch.title || "Programme en direct";
     if (mEl) mEl.textContent = (ch.badge || "LIVE") + (ch.info ? " · " + ch.info : "");
     if (openBtn) {
@@ -276,7 +337,6 @@
       else { openBtn.style.display = "none"; }
     }
 
-    var guide = document.getElementById("roiTvGuide");
     if (guide) {
       guide.innerHTML = list.map(function(item, i){
         var active = i === currentIdx;
@@ -342,12 +402,10 @@
     var elapsed = now - cycleStart;
     var remSec = Math.max(1, Math.ceil((INTERVAL_MS - (elapsed % INTERVAL_MS)) / 1000));
     var pct = Math.min(100, Math.max(0, (elapsed / INTERVAL_MS) * 100));
-
     var cd = document.getElementById("roiTvCountdown");
     var bar = document.getElementById("roiTvProgress");
     if (cd) cd.textContent = "Changement dans " + remSec + "s";
     if (bar) bar.style.width = pct + "%";
-
     if (now >= manualLockUntil && elapsed >= INTERVAL_MS) {
       showByIndex(currentIdx + 1, false);
     }
