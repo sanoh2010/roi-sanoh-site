@@ -249,6 +249,39 @@ function creerWavBeat(dureeSec, style){
   }
   return new Blob([buf],{type:"audio/wav"});
 }
+
+function choisirBeatAuto(style, texte){
+  const t = (texte||"").toLowerCase();
+  if(/rap|flow|street|grind|trap|boom/i.test(t) || style==="Rap") return {nom:"Beat Urbain & Boom-Bap Auto", bpm:92, mode:"Rap"};
+  if(/afro|danse|fete|soleil|conakry|guinee|ambiance/i.test(t) || style==="Afro / Urbain") return {nom:"Beat Afro-Groove Auto", bpm:104, mode:"Afro / Urbain"};
+  return {nom:"Beat Mélodique Top Auto", bpm:116, mode:"Top"};
+}
+
+async function appelerApiExterne(payload){
+  const url = (etat.studioApiUrl || "").trim();
+  if(!url) return null;
+  const headers = {"Content-Type":"application/json"};
+  if((etat.studioApiKey || "").trim()){
+    headers["Authorization"] = "Bearer " + etat.studioApiKey.trim();
+  }
+  const resp = await fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload)
+  });
+  if(!resp.ok) throw new Error("Erreur API ("+resp.status+")");
+  const ct = resp.headers.get("content-type") || "";
+  if(ct.includes("audio/")){
+    const blob = await resp.blob();
+    return {audioUrl: URL.createObjectURL(blob), message: "Généré via API externe"};
+  }
+  const data = await resp.json();
+  return {
+    audioUrl: data.audioUrl || data.audio_url || data.url || "",
+    message: data.message || "Réponse reçue de l'API externe"
+  };
+}
+
 function ouvrirStudioPlateforme(){
   const zr=document.getElementById("zones-reservees");
   let box=document.getElementById("studio-musique-roi");
@@ -262,18 +295,52 @@ function ouvrirStudioPlateforme(){
       <button type="button" class="btn btn-annuler" id="fermer-studio-roi">Fermer</button>
     </div>
     <div class="module-desc">Limite fixée par l'admin : <strong>${lim}</strong> · Utilisé : <strong>${faits}</strong> / ${lim}</div>
-    <label class="champ"><span class="champ-label">Ton nom (obligatoire)</span><input type="text" id="st-nom" placeholder="Écris ton nom avant de générer..."></label>
-    <div class="studio-grid">
-      <label class="champ"><span class="champ-label">Style musical</span><select id="st-style"><option value="Rap">Rap</option><option value="Top">Top</option><option value="Afro / Urbain">Afro / Urbain</option></select></label>
-      <label class="champ"><span class="champ-label">Voix</span><select id="st-voix"><option value="Voix douce (fille)">Voix douce (fille)</option><option value="Voix d'homme">Voix d'homme</option></select></label>
+    <div id="st-etape-1">
+      <div class="module-desc"><strong>Étape 1 :</strong> Saisis ton nom et ton adresse e-mail avant de créer ta musique.</div>
+      <div class="studio-grid" style="margin-top:8px">
+        <label class="champ"><span class="champ-label">Ton nom (obligatoire)</span><input type="text" id="st-nom" placeholder="Écris ton nom..."></label>
+        <label class="champ"><span class="champ-label">Ton adresse e-mail (obligatoire)</span><input type="email" id="st-email" placeholder="exemple@mail.com"></label>
+      </div>
+      <div class="ligne-actions" style="margin-top:8px">
+        <button type="button" class="btn btn-valider" id="st-continuer">Continuer vers le studio</button>
+      </div>
     </div>
-    <label class="champ"><span class="champ-label">Texte / paroles de la chanson</span><textarea id="st-texte" rows="3" placeholder="Écris ton texte ici..."></textarea></label>
-    <div class="ligne-actions" id="st-actions"><button type="button" class="btn btn-valider" id="st-generer">Générer la chanson</button></div>
+    <div id="st-etape-2" style="display:none">
+      <div class="module-desc" id="st-identite-resume"></div>
+      <div class="studio-grid" style="margin-top:8px">
+        <label class="champ"><span class="champ-label">Style musical</span><select id="st-style"><option value="Rap">Rap</option><option value="Top">Top</option><option value="Afro / Urbain">Afro / Urbain</option></select></label>
+        <label class="champ"><span class="champ-label">Voix</span><select id="st-voix"><option value="Voix douce (fille)">Voix douce (fille)</option><option value="Voix d'homme">Voix d'homme</option></select></label>
+      </div>
+      <label class="champ" style="margin-top:8px"><span class="champ-label">Texte / paroles de la chanson</span><textarea id="st-texte" rows="3" placeholder="Écris ton texte ici..."></textarea></label>
+      <div class="ligne-actions" id="st-actions" style="margin-top:8px">
+        <button type="button" class="btn btn-valider" id="st-generer">Générer la chanson</button>
+        <button type="button" class="btn btn-retour" id="st-retour-1">Modifier nom / e-mail</button>
+      </div>
+    </div>
     <div id="st-resultat"></div>
   `;
+
   document.getElementById("fermer-studio-roi").onclick=()=>{stopBeatLive();box.remove();};
-  document.getElementById("st-generer").onclick=()=>{
+  document.getElementById("st-continuer").onclick=()=>{
     const nom=document.getElementById("st-nom").value.trim();
+    const email=document.getElementById("st-email").value.trim();
+    const res=document.getElementById("st-resultat");
+    if(!nom){res.innerHTML='<div class="module-desc">Écris d\'abord ton nom.</div>';return}
+    if(!email || !email.includes("@")){res.innerHTML='<div class="module-desc">Écris une adresse e-mail valide.</div>';return}
+    res.innerHTML="";
+    document.getElementById("st-etape-1").style.display="none";
+    document.getElementById("st-etape-2").style.display="block";
+    document.getElementById("st-identite-resume").innerHTML='Créateur : <strong>'+esc(nom)+'</strong> ('+esc(email)+') · Beat choisi automatiquement selon le texte et le style.';
+  };
+  document.getElementById("st-retour-1").onclick=()=>{
+    stopBeatLive();
+    document.getElementById("st-etape-2").style.display="none";
+    document.getElementById("st-etape-1").style.display="block";
+  };
+
+  document.getElementById("st-generer").onclick=async ()=>{
+    const nom=document.getElementById("st-nom").value.trim();
+    const email=document.getElementById("st-email").value.trim();
     const style=document.getElementById("st-style").value;
     const voix=document.getElementById("st-voix").value;
     const texte=document.getElementById("st-texte").value.trim();
@@ -281,29 +348,50 @@ function ouvrirStudioPlateforme(){
     const cur=Number(localStorage.getItem(cle)||0);
     const maxL=Number(etat.studioLimite ?? 3);
     if(!nom){res.innerHTML='<div class="module-desc">Écris d\'abord ton nom.</div>';return}
+    if(!email || !email.includes("@")){res.innerHTML='<div class="module-desc">Écris une adresse e-mail valide.</div>';return}
     if(!texte){res.innerHTML='<div class="module-desc">Écris le texte de la chanson.</div>';return}
     if(maxL<=0||cur>=maxL){res.innerHTML='<div class="module-desc">Limite de génération atteinte selon le réglage admin.</div>';return}
+
+    const beatAuto = choisirBeatAuto(style, texte);
+    res.innerHTML='<div class="module-desc">Génération en cours avec <strong>'+esc(beatAuto.nom)+'</strong>...</div>';
+
+    let url = "";
+    let sourceLabel = beatAuto.nom + " (local)";
+    try{
+      const apiRes = await appelerApiExterne({nom, email, style, voix, texte, beat: beatAuto});
+      if(apiRes && apiRes.audioUrl){
+        url = apiRes.audioUrl;
+        sourceLabel = apiRes.message;
+      }
+    }catch(err){
+      console.warn(err);
+    }
+
     localStorage.setItem(cle,String(cur+1));
     etat.studioNoms=Array.isArray(etat.studioNoms)?etat.studioNoms:[];
     etat.studioNoms.unshift(nom);
     etat.studioNoms=etat.studioNoms.slice(0,50);
     save();
-    const blob=creerWavBeat(12,style);
-    const url=URL.createObjectURL(blob);
-    const nomFichier=(nom+"_"+style).replace(/[^a-zA-Z0-9_-]/g,"_")+".wav";
+
+    if(!url){
+      const blob=creerWavBeat(12, beatAuto.mode);
+      url=URL.createObjectURL(blob);
+    }
+    const nomFichier=(nom+"_"+beatAuto.mode).replace(/[^a-zA-Z0-9_-]/g,"_")+".wav";
     res.innerHTML=`
       <div class="sous-carte-bot">
-        <div><strong>✅ Généré pour ${esc(nom)}</strong> · ${esc(style)} · ${esc(voix)}</div>
-        <div class="module-desc">${esc(texte)}</div>
+        <div><strong>✅ Généré pour ${esc(nom)}</strong> · ${esc(beatAuto.nom)} · ${esc(voix)}</div>
+        <div class="module-desc">Source : ${esc(sourceLabel)}</div>
+        <div class="module-desc" style="margin-top:4px">${esc(texte)}</div>
         <div class="ligne-actions" style="margin-top:8px">
           <button type="button" class="btn btn-valider" id="st-rejouer">▶ Beat + Voix</button>
           <button type="button" class="btn btn-annuler" id="st-stop">⏹ Stop</button>
-          <a class="btn btn-retour" href="${url}" download="${esc(nomFichier)}">Télécharger beat (.wav)</a>
+          <a class="btn btn-retour" href="${url}" download="${esc(nomFichier)}">Télécharger (.wav)</a>
         </div>
       </div>`;
-    document.getElementById("st-rejouer").onclick=()=>lancerBeatEtVoix(style,voix,texte);
+    document.getElementById("st-rejouer").onclick=()=>lancerBeatEtVoix(beatAuto.mode,voix,texte);
     document.getElementById("st-stop").onclick=()=>stopBeatLive();
-    lancerBeatEtVoix(style,voix,texte);
+    lancerBeatEtVoix(beatAuto.mode,voix,texte);
   };
 }
 
