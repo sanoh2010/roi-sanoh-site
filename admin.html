@@ -3,180 +3,146 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Espace Administrateur — ROI SANOH</title>
+  <title>ROI_SANOH PANEL — Espace Administrateur</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .box { max-width: 820px; margin: 20px auto; background: #1e293b; padding: 24px; border-radius: 12px; border: 1px solid #334155; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-    .btn { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-block; font-size: 14px; }
-    .btn-public { background: #38bdf8; color: #0f172a; }
-    .btn-lock { background: #ef4444; color: #fff; }
-    .btn-primary { background: #22c55e; color: #0f172a; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
-    .card { background: #0f172a; padding: 14px; border-radius: 8px; border: 1px solid #1e293b; }
-    .num { font-size: 24px; font-weight: bold; color: #38bdf8; margin-top: 4px; }
-    .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0 24px; }
-    .mod-card { background: #0f172a; padding: 14px; border-radius: 8px; border: 1px solid #334155; }
-    input { width: 100%; padding: 12px; margin: 12px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; font-size: 15px; }
-    .hidden { display: none; }
-    .logs { background: #0f172a; padding: 12px; border-radius: 8px; max-height: 240px; overflow-y: auto; font-size: 13px; line-height: 1.5; }
+    :root { --bg:#070b14; --panel:#111827; --card:#0b1220; --border:#1e293b; --accent:#38bdf8; --ok:#22c55e; --danger:#ef4444; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:18px; font-family:system-ui,Arial,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:920px; margin:0 auto; }
+    .box { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:18px; }
+    .badge { display:inline-block; font-size:11px; font-weight:700; padding:5px 10px; border-radius:999px; background:rgba(129,140,248,0.16); color:#c7d2fe; margin-bottom:10px; }
+    .top-bar { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+    h1 { margin:0 0 6px; font-size:24px; }
+    .sub { color:var(--muted); font-size:14px; margin:0; }
+    .section-title { font-size:12px; font-weight:700; letter-spacing:0.08em; color:var(--muted); margin:18px 0 12px; text-transform:uppercase; }
+    .grid-modules { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+    .mod-btn { text-align:left; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; color:var(--text); cursor:pointer; }
+    .mod-btn:hover, .mod-btn.active { border-color:var(--accent); background:#101d33; }
+    .mod-head { font-weight:700; font-size:15px; margin-bottom:5px; }
+    .mod-desc { font-size:12.5px; color:var(--muted); line-height:1.4; }
+    .btn { padding:9px 14px; border-radius:9px; border:none; font-weight:700; font-size:13px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn-public { background:var(--accent); color:#07111f; }
+    .btn-ok { background:var(--ok); color:#06210f; }
+    .btn-danger { background:var(--danger); color:#fff; }
+    .btn-ghost { background:#1e293b; color:var(--text); border:1px solid #334155; }
+    input, select, textarea { width:100%; padding:10px 12px; border-radius:9px; border:1px solid #334155; background:var(--card); color:var(--text); font-size:14px; margin:6px 0 12px; }
+    label { font-size:13px; color:#cbd5e1; font-weight:600; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; margin:10px 0 14px; }
+    .stat-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .stat-val { font-size:22px; font-weight:800; color:var(--accent); margin-top:4px; }
+    .list-item { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:13px; }
+    .pill { font-size:11px; padding:3px 8px; border-radius:999px; background:rgba(56,189,248,0.15); color:var(--accent); font-weight:700; }
+    .logs { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; max-height:220px; overflow-y:auto; font-size:12.5px; line-height:1.5; }
+    .hidden { display:none; }
+    .toast { margin-top:10px; font-size:13px; color:#4ade80; min-height:18px; }
   </style>
 </head>
 <body>
-  <div id="authGate" class="box">
-    <h2>Espace Administrateur</h2>
-    <p>Page réservée uniquement aux administrateurs.</p>
-    <input type="password" id="adminPassInput" placeholder="Entre ton mot de passe ou code admin..." />
-    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <button class="btn btn-primary" onclick="verifierMotDePasse()">Connexion Admin</button>
+<div class="wrap">
+  <div id="authGate" class="box" style="max-width:520px;margin:40px auto;">
+    <div class="badge">ACCÈS PRIVÉ · ROI_SANOH PANEL</div>
+    <h1>Connexion Administrateur</h1>
+    <p class="sub">Réservé uniquement aux administrateurs.</p>
+    <label for="adminPassInput">Mot de passe administrateur</label>
+    <input type="password" id="adminPassInput" placeholder="Entre ton mot de passe..." />
+    <div class="row">
+      <button class="btn btn-ok" onclick="verifierMotDePasse()">Entrer dans le panel</button>
       <a href="index.html" class="btn btn-public">Site public</a>
     </div>
-    <p id="authError" style="color: #f87171; margin-top: 10px;"></p>
+    <p id="authError" style="color:#f87171;margin-top:10px;font-size:13px;"></p>
   </div>
-
-  <div id="adminPanel" class="box hidden">
-    <div class="top-bar">
-      <h2>Page Administrateur</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="index.html" class="btn btn-public">Site public</a>
-        <a href="admin-tv.html" class="btn btn-public">Admin TV</a>
-        <button class="btn btn-lock" onclick="deconnecterAdmin()">Verrouiller</button>
+  <div id="adminApp" class="hidden">
+    <div class="box">
+      <div class="top-bar">
+        <div>
+          <div class="badge">✦ NOUVELLE INTERFACE · ROI_SANOH</div>
+          <h1>⚡ ROI_SANOH PANEL</h1>
+          <p class="sub">Espace de pilotage · Roi Sanoh &amp; Média+224</p>
+        </div>
+        <div class="row">
+          <a href="index.html" class="btn btn-public">Site public</a>
+          <a href="admin-tv.html" class="btn btn-ghost">Admin TV</a>
+          <button class="btn btn-danger" onclick="deconnecterAdmin()">Verrouiller</button>
+        </div>
+      </div>
+      <div class="section-title">Modules du panneau</div>
+      <div class="grid-modules">
+        <button class="mod-btn active" data-mod="bot" onclick="ouvrirModule('bot')"><div class="mod-head">🤖 WhatsApp Bot</div><div class="mod-desc">État de connexion, session et contrôle du bot</div></button>
+        <button class="mod-btn" data-mod="commandes" onclick="ouvrirModule('commandes')"><div class="mod-head">🎛️ Commandes</div><div class="mod-desc">Explorer et consulter le catalogue de commandes</div></button>
+        <button class="mod-btn" data-mod="utilisateurs" onclick="ouvrirModule('utilisateurs')"><div class="mod-head">🛡️ Utilisateurs</div><div class="mod-desc">Accès, rôles et gestion des comptes</div></button>
+        <button class="mod-btn" data-mod="stats" onclick="ouvrirModule('stats')"><div class="mod-head">📈 Statistiques</div><div class="mod-desc">Audience, visites et activité du site</div></button>
+        <button class="mod-btn" data-mod="sliders" onclick="ouvrirModule('sliders')"><div class="mod-head">⚙️ Sliders &amp; Réglages</div><div class="mod-desc">Paramètres généraux et préférences du panel</div></button>
+        <button class="mod-btn" data-mod="publications" onclick="ouvrirModule('publications')"><div class="mod-head">📁 Publications</div><div class="mod-desc">Créer, publier et gérer les actus et photos</div></button>
+        <button class="mod-btn" data-mod="theme" onclick="ouvrirModule('theme')"><div class="mod-head">🎨 Mise à jour &amp; Photo fond</div><div class="mod-desc">Changer les couleurs, photo d'arrière-plan et publier</div></button>
       </div>
     </div>
-
-    <div class="stats">
-      <div class="card">
-        <div>Visites totales</div>
-        <div class="num" id="statVisites">0</div>
-      </div>
-      <div class="card">
-        <div>Vocaux générés</div>
-        <div class="num" id="statVocaux">0</div>
-      </div>
-      <div class="card">
-        <div>Clics totaux</div>
-        <div class="num" id="statClics">0</div>
-      </div>
-      <div class="card">
-        <div>Téléchargements</div>
-        <div class="num" id="statDownloads">0</div>
-      </div>
-    </div>
-
-    <h3>Modules Administrateur & Bot</h3>
-    <div class="modules" id="adminModules"></div>
-
-    <h3>Journal d'activité</h3>
-    <div class="logs" id="adminLogs"></div>
+    <div id="moduleWorkspace" class="box"></div>
   </div>
-
-  <script>
-    const ALLOWED_CODES = ["Sanoh2010", "RoiAdmin2026", "roi-visites-zoom-style", "roiTopAdminLink", "roi_admin_auth_ok", "roi-panel-modules", "roiModulesGrid", "roiModuleDrawer", "roiDrawerTitle", "roiDrawerDesc", "roiDrawerClose", "roiAdminLockBtn", "admin", "roi_platform_theme_v1", "roi-studio-live", "roi-studio-section", "roi-studio-header", "roi-studio-filters", "roi-studio-live-feed", "roi-studio-grid", "roi-hide-removed-groups", "roi-live-tv-box", "roi-tts-module", "roi-admin-toggle-btn", "roi-tts-text", "roi-tts-voice", "roi-tts-rate", "roi-tts-speak-btn", "roi-tts-stop-btn", "roi-tts-download-btn", "roi-tts-status", "roi-admin-panel", "roi-stats-reset-btn", "roi-admin-lock-btn", "roi-stat-visits", "roi-stat-generations", "roi-stat-clicks", "roi-stat-downloads", "roi-admin-logs", "roi-tts-script", "ROI_SANOH_TTS_ADMIN_STATS_V1", "ROI_SANOH_ADMIN_UNLOCKED_V1", "ROI224", "ADMIN", "roi-admin-stats-panel", "roi-admin-solo-bar", "roiPrevDisp", "roiBoxPrevDisp", "roiTtsChildDisp", "roi-solo-back-btn", "password", "roi-video-espace", "roiLiveFallbackPlayer", "roiAdminTvControls", "roi_sanoh_tv_config_v1", "roi_tv_admin_unlocked"];
-    const AUTH_KEY = "roi_admin_auth_ok";
-
-    const MODULES = [
-      { icon: "🎛️", title: "Commandes", desc: "Explorer et consulter le catalogue de commandes" },
-      { icon: "🛡️", title: "Utilisateurs", desc: "Accès, rôles et gestion des comptes" },
-      { icon: "🤖", title: "Contrôle Bot", desc: "Préfixe, réactions automatiques et statut du bot" },
-      { icon: "📢", title: "Bannière & Annonces", desc: "Gestion du bandeau supérieur et des infos" }
-    ];
-
-    function estConnecte() {
-      try {
-        return localStorage.getItem(AUTH_KEY) === "1" || sessionStorage.getItem(AUTH_KEY) === "1";
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function codeValide(val) {
-      if (!val) return false;
-      const clean = String(val).trim().toLowerCase();
-      return ALLOWED_CODES.some(c => String(c).trim().toLowerCase() === clean);
-    }
-
-    function afficherEspaceAdmin() {
-      document.getElementById("authGate").classList.add("hidden");
-      document.getElementById("adminPanel").classList.remove("hidden");
-      chargerModules();
-      chargerStats();
-    }
-
-    function verifierMotDePasse() {
-      const saisie = document.getElementById("adminPassInput").value;
-      if (codeValide(saisie)) {
-        try {
-          localStorage.setItem(AUTH_KEY, "1");
-          sessionStorage.setItem(AUTH_KEY, "1");
-        } catch (_) {}
-        document.getElementById("authError").textContent = "";
-        afficherEspaceAdmin();
-      } else {
-        document.getElementById("authError").textContent = "Mot de passe ou code incorrect.";
-      }
-    }
-
-    function deconnecterAdmin() {
-      try {
-        localStorage.removeItem(AUTH_KEY);
-        sessionStorage.removeItem(AUTH_KEY);
-      } catch (_) {}
-      window.location.href = "index.html";
-    }
-
-    function chargerModules() {
-      const container = document.getElementById("adminModules");
-      container.innerHTML = MODULES.map(m =>
-        "<div class='mod-card'><strong>" + m.icon + " " + m.title + "</strong><p style='color:#94a3b8;font-size:13px;margin:6px 0 0;'>" + m.desc + "</p></div>"
-      ).join("");
-    }
-
-    function chargerStats() {
-      let visits = Number(localStorage.getItem("stats_visites") || 0);
-      let generations = Number(localStorage.getItem("stats_vocaux") || 0);
-      let clicks = Number(localStorage.getItem("stats_clics") || 0);
-      let downloads = Number(localStorage.getItem("stats_downloads") || 0);
-      let logs = [];
-
-      try {
-        const rawLogs = localStorage.getItem("admin_logs");
-        if (rawLogs) logs = JSON.parse(rawLogs);
-      } catch (_) {}
-
-      // Récupération automatique si les stats sont stockées dans un objet JSON du site
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k || k === AUTH_KEY) continue;
-        try {
-          const parsed = JSON.parse(localStorage.getItem(k));
-          if (parsed && typeof parsed === "object") {
-            if (typeof parsed.visits === "number") visits = Math.max(visits, parsed.visits);
-            if (typeof parsed.generations === "number") generations = Math.max(generations, parsed.generations);
-            if (typeof parsed.clicks === "number") clicks = Math.max(clicks, parsed.clicks);
-            if (typeof parsed.downloads === "number") downloads = Math.max(downloads, parsed.downloads);
-            if (Array.isArray(parsed.logs) && parsed.logs.length > logs.length) {
-              logs = parsed.logs.map(entry =>
-                typeof entry === "string" ? entry : "[" + (entry.time || "") + "] " + (entry.type || "INFO") + ": " + (entry.detail || entry.text || "")
-              );
-            }
-          }
-        } catch (_) {}
-      }
-
-      document.getElementById("statVisites").textContent = String(visits);
-      document.getElementById("statVocaux").textContent = String(generations);
-      document.getElementById("statClics").textContent = String(clicks);
-      document.getElementById("statDownloads").textContent = String(downloads);
-
-      const logsEl = document.getElementById("adminLogs");
-      logsEl.innerHTML = logs.length
-        ? logs.map(l => "<div>" + l + "</div>").join("")
-        : "<div>Aucune activité enregistrée pour le moment.</div>";
-    }
-
-    if (estConnecte()) {
-      afficherEspaceAdmin();
-    }
-  </script>
+</div>
+<script>
+const ALLOWED_CODES = ["Sanoh2010", "RoiAdmin2026", "roisanoh224", "roi224", "admin224"];
+const AUTH_KEY = "roi_admin_auth_ok";
+const KEYS = { bot:"roi_panel_bot_v1", cmds:"roi_panel_cmds_v1", users:"roi_panel_users_v1", settings:"roi_panel_settings_v1", posts:"roi_panel_posts_v1", theme:"roi_platform_theme_v1" };
+const loadJson = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch(_) { return f; } };
+const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(_) {} };
+function addAdminLog(type, detail) { const t = new Date().toLocaleTimeString("fr-FR",{hour12:false}); const l = loadJson("admin_logs",[]); l.unshift(`[${t}] ${type}: ${detail}`); saveJson("admin_logs", l.slice(0,80)); }
+function estConnecte() { try { return localStorage.getItem(AUTH_KEY)==="1" || sessionStorage.getItem(AUTH_KEY)==="1"; } catch(_) { return false; } }
+function verifierMotDePasse() { const s = (document.getElementById("adminPassInput").value||"").trim().toLowerCase(); if (ALLOWED_CODES.some(c=>c.toLowerCase()===s)) { try { localStorage.setItem(AUTH_KEY,"1"); sessionStorage.setItem(AUTH_KEY,"1"); } catch(_){} addAdminLog("ADMIN","Connexion réussie au ROI_SANOH PANEL"); afficherPanel(); } else { document.getElementById("authError").textContent="Mot de passe incorrect."; } }
+function deconnecterAdmin() { addAdminLog("ADMIN","Verrouillage du panel"); try { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(AUTH_KEY); } catch(_){} window.location.href="index.html"; }
+function afficherPanel() { document.getElementById("authGate").classList.add("hidden"); document.getElementById("adminApp").classList.remove("hidden"); ouvrirModule("bot"); }
+function setActiveButton(m) { document.querySelectorAll(".mod-btn").forEach(b=>b.classList.toggle("active",b.dataset.mod===m)); }
+function showToast(msg, err=false) { const el=document.getElementById("wsToast"); if(!el)return; el.style.color=err?"#f87171":"#4ade80"; el.textContent=msg; }
+function getStats() {
+  let visits=Number(localStorage.getItem("stats_visites")||0), generations=Number(localStorage.getItem("stats_vocaux")||0), clicks=Number(localStorage.getItem("stats_clics")||0), downloads=Number(localStorage.getItem("stats_downloads")||0), logs=loadJson("admin_logs",[]);
+  for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||k===AUTH_KEY)continue; try{ const p=JSON.parse(localStorage.getItem(k)); if(p&&typeof p==="object"){ if(typeof p.visits==="number")visits=Math.max(visits,p.visits); if(typeof p.generations==="number")generations=Math.max(generations,p.generations); if(typeof p.clicks==="number")clicks=Math.max(clicks,p.clicks); if(typeof p.downloads==="number")downloads=Math.max(downloads,p.downloads); if(Array.isArray(p.logs)&&p.logs.length>logs.length)logs=p.logs.map(e=>typeof e==="string"?e:`[${e.time||""}] ${e.type||"INFO"}: ${e.detail||e.text||""}`); } }catch(_){} }
+  return {visits,generations,clicks,downloads,logs};
+}
+function ouvrirModule(modKey) {
+  setActiveButton(modKey);
+  const ws = document.getElementById("moduleWorkspace");
+  if (modKey==="bot") {
+    const b = loadJson(KEYS.bot,{active:true,prefix:".",autoReact:true,sessionName:"ROI_BOT_224",statusMsg:"Connecté · Média+224"});
+    ws.innerHTML = `<h2>🤖 WhatsApp Bot</h2><p class="sub">État de connexion, session et contrôle du bot</p><div class="stats-grid"><div class="stat-card"><div>État</div><div class="stat-val">${b.active?"ACTIF":"PAUSE"}</div></div><div class="stat-card"><div>Préfixe</div><div class="stat-val">${b.prefix}</div></div><div class="stat-card"><div>Auto-réaction</div><div class="stat-val">${b.autoReact?"ON":"OFF"}</div></div></div><label>Nom de session</label><input id="botSession" value="${b.sessionName}"/><label>Préfixe</label><input id="botPrefix" value="${b.prefix}" maxlength="5"/><label>Statut</label><input id="botStatus" value="${b.statusMsg}"/><label>État</label><select id="botActive"><option value="true" ${b.active?"selected":""}>Actif</option><option value="false" ${!b.active?"selected":""}>En pause</option></select><label>Réactions auto</label><select id="botReact"><option value="true" ${b.autoReact?"selected":""}>Activées</option><option value="false" ${!b.autoReact?"selected":""}>Désactivées</option></select><button class="btn btn-ok" onclick="saveBot()">Enregistrer</button><div id="wsToast" class="toast"></div>`;
+  }
+  if (modKey==="commandes") {
+    const cmds = loadJson(KEYS.cmds,[{name:"menu",desc:"Menu principal Média+224",enabled:true},{name:"ping",desc:"État du bot",enabled:true},{name:"tts",desc:"Texte en vocal",enabled:true}]);
+    ws.innerHTML = `<h2>🎛️ Commandes</h2><p class="sub">Explorer et consulter le catalogue de commandes</p><label>Commande</label><input id="cmdName" placeholder="Ex: sticker"/><label>Description</label><input id="cmdDesc" placeholder="Ex: Crée un sticker"/><button class="btn btn-ok" onclick="addCmd()">Ajouter</button><div class="section-title">Catalogue (${cmds.length})</div>${cmds.map((c,i)=>`<div class="list-item"><div><strong>.${c.name}</strong> — <span style="color:#94a3b8">${c.desc}</span></div><div class="row"><button class="btn btn-ghost" onclick="toggleCmd(${i})">${c.enabled?"Activée":"Off"}</button><button class="btn btn-danger" onclick="delCmd(${i})">Suppr</button></div></div>`).join("")}<div id="wsToast" class="toast"></div>`;
+  }
+  if (modKey==="utilisateurs") {
+    const users = loadJson(KEYS.users,[{name:"Roi Sanoh",role:"Super Admin"},{name:"Modérateur Média+224",role:"Modérateur"}]);
+    ws.innerHTML = `<h2>🛡️ Utilisateurs</h2><p class="sub">Accès, rôles et gestion des comptes</p><label>Nom</label><input id="userName" placeholder="Nom utilisateur"/><label>Rôle</label><select id="userRole"><option>Super Admin</option><option>Modérateur</option><option>VIP</option></select><button class="btn btn-ok" onclick="addUser()">Ajouter</button><div class="section-title">Comptes (${users.length})</div>${users.map((u,i)=>`<div class="list-item"><div><strong>${u.name}</strong> <span class="pill">${u.role}</span></div><button class="btn btn-danger" onclick="delUser(${i})">Retirer</button></div>`).join("")}<div id="wsToast" class="toast"></div>`;
+  }
+  if (modKey==="stats") {
+    const s = getStats();
+    ws.innerHTML = `<h2>📈 Statistiques</h2><p class="sub">Audience, visites et activité du site</p><div class="stats-grid"><div class="stat-card"><div>Visites</div><div class="stat-val">${s.visits}</div></div><div class="stat-card"><div>Vocaux</div><div class="stat-val">${s.generations}</div></div><div class="stat-card"><div>Clics</div><div class="stat-val">${s.clicks}</div></div><div class="stat-card"><div>Téléchargements</div><div class="stat-val">${s.downloads}</div></div></div><button class="btn btn-danger" onclick="resetStats()">Réinitialiser</button><div class="section-title">Journal d'activité</div><div class="logs">${s.logs.length?s.logs.map(l=>`<div>${l}</div>`).join(""):"<div>Aucune activité.</div>"}</div><div id="wsToast" class="toast"></div>`;
+  }
+  if (modKey==="sliders") {
+    const cfg = loadJson(KEYS.settings,{siteName:"ROI SANOH — Média+224",bannerText:"Bienvenue sur Roi Sanoh & Média+224",bannerEnabled:true,voiceSpeed:1});
+    ws.innerHTML = `<h2>⚙️ Sliders &amp; Réglages</h2><p class="sub">Paramètres généraux et préférences du panel</p><label>Nom du site</label><input id="cfgName" value="${cfg.siteName}"/><label>Bannière</label><input id="cfgBanner" value="${cfg.bannerText}"/><label>Afficher bannière</label><select id="cfgBannerOn"><option value="true" ${cfg.bannerEnabled?"selected":""}>Oui</option><option value="false" ${!cfg.bannerEnabled?"selected":""}>Non</option></select><label>Vitesse vocale : <span id="speedVal">${cfg.voiceSpeed}x</span></label><input type="range" id="cfgSpeed" min="0.5" max="2" step="0.1" value="${cfg.voiceSpeed}" oninput="document.getElementById('speedVal').textContent=this.value+'x'"/><button class="btn btn-ok" onclick="saveSettings()">Sauvegarder</button><div id="wsToast" class="toast"></div>`;
+  }
+  if (modKey==="publications") {
+    const posts = loadJson(KEYS.posts,[]);
+    ws.innerHTML = `<h2>📁 Publications</h2><p class="sub">Créer, publier et gérer les actus et photos</p><label>Titre</label><input id="postTitle" placeholder="Titre actu ou photo"/><label>Lien photo (optionnel)</label><input id="postImg" placeholder="https://..."/><label>Description</label><textarea id="postBody" rows="3" placeholder="Écris ton annonce..."></textarea><button class="btn btn-ok" onclick="addPost()">Publier</button><div class="section-title">Publications (${posts.length})</div>${posts.length?posts.map((p,i)=>`<div class="list-item"><div><strong>${p.title}</strong> <span class="pill">${p.date}</span><div style="color:#94a3b8;margin-top:4px;">${p.body||""}</div></div><button class="btn btn-danger" onclick="delPost(${i})">Suppr</button></div>`).join(""):"<p class='sub'>Aucune publication.</p>"}<div id="wsToast" class="toast"></div>`;
+  }
+  if (modKey==="theme") {
+    const th = loadJson(KEYS.theme,{bgColor:"#070b14",bgImage:""});
+    ws.innerHTML = `<h2>🎨 Mise à jour &amp; Photo fond</h2><p class="sub">Changer les couleurs, photo d'arrière-plan et publier</p><label>Couleur fond</label><input type="color" id="themeColor" value="${th.bgColor||"#070b14"}" style="height:44px;padding:4px;"/><label>URL photo d'arrière-plan</label><input id="themeImg" value="${th.bgImage||""}" placeholder="https://..."/><div class="row"><button class="btn btn-ok" onclick="saveTheme()">Publier le thème</button><button class="btn btn-ghost" onclick="resetTheme()">Réinitialiser</button></div><div id="wsToast" class="toast"></div>`;
+  }
+}
+function saveBot(){ saveJson(KEYS.bot,{sessionName:botSession.value.trim()||"ROI_BOT_224",prefix:botPrefix.value.trim()||".",statusMsg:botStatus.value.trim()||"En ligne",active:botActive.value==="true",autoReact:botReact.value==="true"}); addAdminLog("BOT","Config enregistrée"); ouvrirModule("bot"); showToast("Bot enregistré."); }
+function addCmd(){ const n=(cmdName.value||"").trim().replace(/^\.+/,""); if(!n)return showToast("Nom requis.",true); const c=loadJson(KEYS.cmds,[]); c.unshift({name:n,desc:(cmdDesc.value||"").trim()||"Commande",enabled:true}); saveJson(KEYS.cmds,c); addAdminLog("COMMANDES","Ajout ."+n); ouvrirModule("commandes"); showToast("Commande ajoutée."); }
+function toggleCmd(i){ const c=loadJson(KEYS.cmds,[]); if(c[i]){ c[i].enabled=!c[i].enabled; saveJson(KEYS.cmds,c); ouvrirModule("commandes"); } }
+function delCmd(i){ const c=loadJson(KEYS.cmds,[]); c.splice(i,1); saveJson(KEYS.cmds,c); ouvrirModule("commandes"); }
+function addUser(){ const n=(userName.value||"").trim(); if(!n)return showToast("Nom requis.",true); const u=loadJson(KEYS.users,[]); u.unshift({name:n,role:userRole.value}); saveJson(KEYS.users,u); addAdminLog("UTILISATEURS","Ajout "+n); ouvrirModule("utilisateurs"); showToast("Utilisateur ajouté."); }
+function delUser(i){ const u=loadJson(KEYS.users,[]); u.splice(i,1); saveJson(KEYS.users,u); ouvrirModule("utilisateurs"); }
+function resetStats(){ ["stats_visites","stats_vocaux","stats_clics","stats_downloads"].forEach(k=>localStorage.setItem(k,"0")); saveJson("admin_logs",[]); ouvrirModule("stats"); showToast("Stats réinitialisées."); }
+function saveSettings(){ saveJson(KEYS.settings,{siteName:cfgName.value.trim()||"ROI SANOH",bannerText:cfgBanner.value.trim(),bannerEnabled:cfgBannerOn.value==="true",voiceSpeed:Number(cfgSpeed.value||1)}); addAdminLog("RÉGLAGES","Réglages sauvés"); ouvrirModule("sliders"); showToast("Réglages sauvés."); }
+function addPost(){ const t=(postTitle.value||"").trim(); if(!t)return showToast("Titre requis.",true); const p=loadJson(KEYS.posts,[]); p.unshift({title:t,body:(postBody.value||"").trim(),img:(postImg.value||"").trim(),date:new Date().toLocaleDateString("fr-FR")}); saveJson(KEYS.posts,p); addAdminLog("PUBLICATIONS","Publié: "+t); ouvrirModule("publications"); showToast("Publication enregistrée."); }
+function delPost(i){ const p=loadJson(KEYS.posts,[]); p.splice(i,1); saveJson(KEYS.posts,p); ouvrirModule("publications"); }
+function saveTheme(){ const th={bgColor:themeColor.value,bgImage:themeImg.value.trim()}; saveJson(KEYS.theme,th); document.body.style.backgroundColor=th.bgColor; document.body.style.backgroundImage=th.bgImage?`url("${th.bgImage}")`:"none"; addAdminLog("THÈME","Thème publié"); ouvrirModule("theme"); showToast("Thème publié."); }
+function resetTheme(){ saveJson(KEYS.theme,{bgColor:"#070b14",bgImage:""}); document.body.style.backgroundColor="#070b14"; document.body.style.backgroundImage="none"; ouvrirModule("theme"); showToast("Thème réinitialisé."); }
+if (estConnecte()) afficherPanel();
+</script>
 </body>
 </html>
