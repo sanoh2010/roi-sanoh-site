@@ -585,4 +585,112 @@ document.getElementById("deconnexion-admin").onclick=()=>{sessionStorage.removeI
 window.onpopstate=()=>{if(location.hash==="#admin"&&auth())showAdmin();else showPub()};
 renderPublic();save();animTitre();if(typeof logVisite==="function")logVisite();
 if(location.hash==="#admin"&&auth())showAdmin();
+
+(function(){
+  if(window.__roiStudioApiFinalLoaded) return;
+  window.__roiStudioApiFinalLoaded = true;
+  window.etat = window.etat || {};
+  if(typeof window.etat.studioLimite !== "number") window.etat.studioLimite = Number(window.etat.studioLimite ?? 3);
+  if(!Array.isArray(window.etat.studioNoms)) window.etat.studioNoms = [];
+  if(typeof window.etat.studioApiUrl !== "string") window.etat.studioApiUrl = "";
+
+  function sauverEtat(){
+    try { if(typeof save === "function") save(); } catch(e){}
+    try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
+  }
+
+  window.choisirBeatAuto = function(style, texte){
+    const t = (texte || "").toLowerCase();
+    if(/rap|flow|street|grind|trap|boom/i.test(t) || style === "Rap") return { nom: "Beat Urbain & Boom-Bap Auto", bpm: 92, mode: "Rap" };
+    if(/afro|danse|fete|soleil|conakry|guinee|ambiance/i.test(t) || style === "Afro / Urbain") return { nom: "Beat Afro-Groove Auto", bpm: 104, mode: "Afro / Urbain" };
+    return { nom: "Beat Mélodique Top Auto", bpm: 116, mode: "Top" };
+  };
+
+  window.genererAvecApiReelle = async function(payload){
+    const endpoint = (window.etat.studioApiUrl || "").trim();
+    if(!endpoint) return { ok: false, raison: "Aucune URL d'API configurée dans Contrôle de musique." };
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok){
+      const txt = await res.text().catch(()=>"");
+      return { ok: false, raison: "API externe (" + res.status + ") : " + txt.slice(0, 120) };
+    }
+    const ct = res.headers.get("content-type") || "";
+    if(ct.includes("audio/")){
+      const blob = await res.blob();
+      return { ok: true, audioUrl: URL.createObjectURL(blob), source: "API externe (audio direct)" };
+    }
+    const data = await res.json().catch(()=>({}));
+    const url = data.audioUrl || data.audio_url || data.url || "";
+    if(!url){
+      return { ok: false, raison: data.error || "L'API n'a pas retourné de lien audio." };
+    }
+    return { ok: true, audioUrl: url, source: data.message || "API externe" };
+  };
+
+  function rendreControleMusiqueAdmin(){
+    if(document.getElementById("roi-controle-musique-card")) return;
+    const texte = document.body ? document.body.innerText : "";
+    if(!texte.includes("ROI_SANOH PANEL")) return;
+
+    const lim = Number(window.etat.studioLimite ?? 3);
+    const noms = Array.isArray(window.etat.studioNoms) ? window.etat.studioNoms : [];
+    const apiUrl = window.etat.studioApiUrl || "";
+
+    const card = document.createElement("div");
+    card.id = "roi-controle-musique-card";
+    card.style.cssText = "margin-top:14px;padding:14px;border-radius:12px;border:1px solid rgba(96,165,250,0.45);background:rgba(15,23,42,0.95);color:#f8fafc;";
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong>🎛️ Contrôle de musique (Admin)</strong>
+        <span>Limite active : <strong id="roi-cm-limite-badge">${lim}</strong> / personne</span>
+      </div>
+      <div style="display:grid;gap:10px;margin-top:10px">
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">
+          <span>Nombre maximum de générations par utilisateur</span>
+          <input type="number" id="roi-cm-limite-input" min="0" max="999" value="${lim}" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">
+          <span>URL de l'API externe / serveur (POST)</span>
+          <input type="text" id="roi-cm-api-input" value="${apiUrl.replace(/"/g,"&quot;")}" placeholder="https://ton-serveur/api/generer-musique" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff">
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" id="roi-cm-save" style="padding:8px 12px;border-radius:8px;border:0;background:#16a34a;color:#fff;font-weight:600">Enregistrer</button>
+        <button type="button" id="roi-cm-moins" style="padding:8px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">-1</button>
+        <button type="button" id="roi-cm-plus" style="padding:8px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">+1</button>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:#cbd5e1">
+        <strong>Utilisateurs enregistrés (${noms.length}) :</strong> ${noms.length ? noms.join(", ") : "Aucun pour l'instant"}
+      </div>
+      <div id="roi-cm-status" style="margin-top:6px;font-size:12px;color:#4ade80"></div>
+    `;
+
+    const hote = document.querySelector(".panel-card") || document.querySelector("main") || document.body;
+    hote.appendChild(card);
+
+    const appliquer = (val)=>{
+      const propre = Math.max(0, Number(val) || 0);
+      window.etat.studioLimite = propre;
+      window.etat.studioApiUrl = (document.getElementById("roi-cm-api-input")?.value || "").trim();
+      sauverEtat();
+      const inp = document.getElementById("roi-cm-limite-input");
+      const badge = document.getElementById("roi-cm-limite-badge");
+      const st = document.getElementById("roi-cm-status");
+      if(inp) inp.value = String(propre);
+      if(badge) badge.textContent = String(propre);
+      if(st) st.textContent = "Enregistré : limite fixée à " + propre + " et URL API mise à jour.";
+    };
+
+    document.getElementById("roi-cm-save").onclick = ()=>appliquer(document.getElementById("roi-cm-limite-input").value);
+    document.getElementById("roi-cm-moins").onclick = ()=>appliquer((Number(document.getElementById("roi-cm-limite-input").value) || 0) - 1);
+    document.getElementById("roi-cm-plus").onclick = ()=>appliquer((Number(document.getElementById("roi-cm-limite-input").value) || 0) + 1);
+  }
+
+  setInterval(rendreControleMusiqueAdmin, 500);
+})();
+
 </script></body></html>
