@@ -5,392 +5,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Site officiel de Roi Sanoh</title>
   <style>
-    :root {
-      --bg-fond: #050814;
-      --bg-carte: rgba(15, 23, 42, 0.72);
-      --bordure: rgba(56, 189, 248, 0.22);
-      --texte-clair: #f8fafc;
-      --texte-doux: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --or: #f59e0b;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16), transparent 55%),
-        radial-gradient(circle at 80% 25%, rgba(129, 140, 248, 0.12), transparent 45%),
-        var(--bg-fond);
-      color: var(--texte-clair);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      padding: 40px 18px 48px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .plateforme {
-      width: 100%;
-      max-width: 860px;
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-
-    .cache {
-      display: none !important;
-    }
-
-    .en-tete-lumineux {
-      background: var(--bg-carte);
-      border: 1px solid var(--bordure);
-      border-radius: 22px;
-      padding: 28px 20px;
-      text-align: center;
-      box-shadow:
-        0 0 25px rgba(56, 189, 248, 0.14),
-        inset 0 0 24px rgba(56, 189, 248, 0.05);
-      backdrop-filter: blur(10px);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(1.85rem, 6vw, 3.4rem);
-      font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: 0.4px;
-      min-height: 2.4em;
-    }
-
-    .mot {
-      display: inline-block;
-      white-space: nowrap;
-    }
-
-    .lettre {
-      display: inline-block;
-      opacity: 0;
-      transform: translateY(6px) scale(0.92);
-      color: #ffffff;
-      text-shadow:
-        0 0 10px rgba(56, 189, 248, 0.95),
-        0 0 22px rgba(56, 189, 248, 0.65),
-        0 0 38px rgba(129, 140, 248, 0.45);
-      animation: allumerLettre 0.35s ease forwards;
-    }
-
-    .espace {
-      display: inline-block;
-      width: 0.34em;
-    }
-
-    @keyframes allumerLettre {
-      0% {
-        opacity: 0;
-        transform: translateY(6px) scale(0.9);
-        text-shadow: 0 0 28px rgba(255, 255, 255, 1), 0 0 45px rgba(56, 189, 248, 1);
-      }
-      60% {
-        opacity: 1;
-        transform: translateY(0) scale(1.04);
-        text-shadow: 0 0 16px rgba(56, 189, 248, 1), 0 0 34px rgba(129, 140, 248, 0.75);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        text-shadow: 0 0 10px rgba(56, 189, 248, 0.7), 0 0 22px rgba(129, 140, 248, 0.35);
-      }
-    }
-
-    .curseur {
-      display: inline-block;
-      margin-left: 4px;
-      color: var(--accent);
-      text-shadow: 0 0 12px var(--accent);
-      animation: clignoter 0.85s infinite;
-    }
-
-    @keyframes clignoter {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0.15; }
-    }
-
-    .zones-reservees {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
-    }
-
-    .emplacement-reserve {
-      min-height: 120px;
-      border-radius: 18px;
-      border: 1px dashed rgba(148, 163, 184, 0.28);
-      background: rgba(15, 23, 42, 0.35);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      color: var(--texte-doux);
-      font-size: 0.9rem;
-    }
-
-    .emplacement-titre {
-      font-weight: 600;
-      color: #cbd5e1;
-    }
-
-    .emplacement-statut {
-      font-size: 0.78rem;
-      opacity: 0.7;
-    }
-
-    .pied-admin {
-      margin-top: 24px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .btn-acces-admin {
-      background: rgba(15, 23, 42, 0.8);
-      color: #cbd5e1;
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      border-radius: 999px;
-      padding: 12px 22px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-acces-admin:hover {
-      border-color: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
-    }
-
-    .modale-fond {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.82);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
-    }
-
-    .modale-carte {
-      width: 100%;
-      max-width: 390px;
-      background: #0f172a;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
-
-    .modale-carte h2 {
-      margin: 0 0 8px;
-      font-size: 1.25rem;
-      color: #ffffff;
-    }
-
-    .modale-carte p {
-      margin: 0 0 16px;
-      font-size: 0.88rem;
-      color: var(--texte-doux);
-    }
-
-    .champ-mdp {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      background: #020617;
-      color: #ffffff;
-      font-size: 1rem;
-      outline: none;
-      margin-bottom: 10px;
-    }
-
-    .champ-mdp:focus {
-      border-color: var(--accent);
-    }
-
-    .erreur-mdp {
-      color: #f87171;
-      font-size: 0.84rem;
-      min-height: 1.2em;
-      margin-bottom: 10px;
-    }
-
-    .actions-modale {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-annuler {
-      background: rgba(148, 163, 184, 0.16);
-      color: #cbd5e1;
-    }
-
-    .btn-valider {
-      background: linear-gradient(135deg, #0284c7, #4f46e5);
-      color: #ffffff;
-    }
-
-    .page-admin {
-      width: 100%;
-      max-width: 860px;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    .barre-admin {
-      background: var(--bg-carte);
-      border: 1px solid rgba(245, 158, 11, 0.38);
-      border-radius: 20px;
-      padding: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 0 24px rgba(245, 158, 11, 0.12);
-    }
-
-    .badge-admin {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fcd34d;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    .titre-page-admin {
-      margin: 8px 0 0;
-      font-size: 1.45rem;
-      font-weight: 800;
-    }
-
-    .groupe-boutons-admin {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-retour {
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #e0f2fe;
-    }
-
-    .btn-deconnexion {
-      background: rgba(239, 68, 68, 0.18);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
-    }
-
-    .panneau-admin-vide {
-      background: var(--bg-carte);
-      border: 1px dashed rgba(245, 158, 11, 0.35);
-      border-radius: 20px;
-      padding: 28px 22px;
-      color: var(--texte-doux);
-      line-height: 1.6;
-    }
-
-    .panneau-admin-vide h3 {
-      margin: 0 0 8px;
-      color: #f8fafc;
-      font-size: 1.1rem;
-    }
+    :root { --bg:#050814; --carte:rgba(15,23,42,.8); --bord:rgba(56,189,248,.25); --txt:#f8fafc; --doux:#94a3b8; --acc:#38bdf8; --acc2:#818cf8; --or:#f59e0b; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background-color:var(--bg); background-image:radial-gradient(circle at 50% 0%,rgba(56,189,248,.16),transparent 55%),radial-gradient(circle at 80% 25%,rgba(129,140,248,.12),transparent 45%); background-size:cover; background-position:center; background-attachment:fixed; color:var(--txt); font-family:system-ui,sans-serif; padding:32px 14px 56px; display:flex; flex-direction:column; align-items:center; }
+    body.avec-photo-fond::before { content:""; position:fixed; inset:0; background:rgba(5,8,20,.72); pointer-events:none; z-index:0; }
+    body > * { position:relative; z-index:1; }
+    .plateforme, .page-admin { width:100%; max-width:900px; display:flex; flex-direction:column; gap:20px; }
+    .cache { display:none !important; }
+    .en-tete-lumineux { background:var(--carte); border:1px solid var(--bord); border-radius:20px; padding:24px 18px; text-align:center; }
+    h1 { margin:0; font-size:clamp(1.8rem,6vw,3.2rem); font-weight:800; line-height:1.25; min-height:2.4em; }
+    .mot { display:inline-block; white-space:nowrap; }
+    .lettre { display:inline-block; opacity:0; transform:translateY(6px) scale(.92); color:#fff; text-shadow:0 0 10px var(--acc),0 0 22px var(--acc),0 0 36px var(--acc2); animation:allumer .35s ease forwards; }
+    .espace { display:inline-block; width:.34em; }
+    @keyframes allumer { 0%{opacity:0;transform:translateY(6px) scale(.9);text-shadow:0 0 28px #fff,0 0 45px var(--acc)} 60%{opacity:1;transform:translateY(0) scale(1.04);text-shadow:0 0 16px var(--acc),0 0 34px var(--acc2)} 100%{opacity:1;transform:translateY(0) scale(1);text-shadow:0 0 10px var(--acc),0 0 22px var(--acc2)} }
+    .curseur { display:inline-block; margin-left:4px; color:var(--acc); animation:clignoter .85s infinite; }
+    @keyframes clignoter { 0%,49%{opacity:1} 50%,100%{opacity:.15} }
+    .bandeau-annonce-public { background:rgba(56,189,248,.12); border:1px solid var(--bord); border-radius:14px; padding:12px 16px; text-align:center; }
+    .zones-reservees, .publications-publiques, .grille-modules, .ligne-champs, .stats-grille { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    .emplacement-reserve, .carte-pub-publique, .espace-travail-module, .panel-entete { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:16px; }
+    .emplacement-reserve { border-style:dashed; display:flex; flex-direction:column; gap:6px; color:var(--doux); }
+    .emplacement-titre { font-weight:700; color:var(--txt); }
+    .emplacement-statut { font-size:.78rem; color:var(--acc); }
+    .carte-pub-publique img { width:100%; max-height:220px; object-fit:cover; border-radius:12px; margin-top:8px; }
+    .pied-admin { display:flex; justify-content:center; margin-top:8px; }
+    .btn-acces-admin { background:var(--carte); color:#cbd5e1; border:1px solid var(--bord); border-radius:999px; padding:11px 20px; font-weight:600; cursor:pointer; }
+    .modale-fond { position:fixed; inset:0; background:rgba(2,6,23,.85); display:flex; align-items:center; justify-content:center; padding:18px; z-index:100; }
+    .modale-carte { width:100%; max-width:380px; background:#0f172a; border:1px solid var(--bord); border-radius:18px; padding:22px; }
+    .champ, .zone-texte, .select-champ { width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(148,163,184,.3); background:#020617; color:var(--txt); font-family:inherit; }
+    .zone-texte { min-height:80px; resize:vertical; }
+    .erreur-mdp { color:#f87171; font-size:.84rem; min-height:1.2em; margin:8px 0; }
+    .actions-modale, .ligne-actions, .groupe-boutons-admin { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .btn { border:none; border-radius:10px; padding:10px 15px; font-weight:600; cursor:pointer; }
+    .btn-annuler { background:rgba(148,163,184,.18); color:#cbd5e1; }
+    .btn-valider { background:linear-gradient(135deg,#0284c7,#4f46e5); color:#fff; }
+    .panel-entete { border-color:rgba(245,158,11,.35); display:flex; justify-content:space-between; align-items:center; }
+    .pill-nouveau { display:inline-block; background:rgba(129,140,248,.22); color:#c7d2fe; font-size:.72rem; font-weight:700; padding:4px 10px; border-radius:999px; margin-bottom:6px; }
+    .panel-titre { margin:0; font-size:1.5rem; }
+    .panel-sous-titre { margin:4px 0 0; color:var(--doux); font-size:.9rem; }
+    .btn-retour { background:rgba(56,189,248,.16); border:1px solid rgba(56,189,248,.4); color:#e0f2fe; }
+    .btn-deconnexion { background:rgba(239,68,68,.18); border:1px solid rgba(239,68,68,.45); color:#fecaca; }
+    .carte-module { text-align:left; background:var(--carte); border:1px solid rgba(148,163,184,.22); border-radius:16px; padding:15px; color:var(--txt); cursor:pointer; display:flex; flex-direction:column; gap:5px; }
+    .carte-module.actif { border-color:var(--or); }
+    .module-desc { font-size:.82rem; color:var(--doux); }
+    .champ-groupe { display:flex; flex-direction:column; gap:5px; }
+    .message-feedback { font-size:.85rem; color:#34d399; }
+    .liste-items { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+    .item-carte { background:rgba(2,6,23,.65); border:1px solid rgba(148,163,184,.2); border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .btn-suppr { background:rgba(239,68,68,.18); color:#fca5a5; border:1px solid rgba(239,68,68,.35); border-radius:8px; padding:6px 10px; cursor:pointer; }
+    .stat-boite { background:rgba(2,6,23,.65); border:1px solid rgba(148,163,184,.2); border-radius:12px; padding:14px; }
+    .stat-valeur { font-size:1.45rem; font-weight:800; color:var(--acc); }
   </style>
 </head>
 <body>
   <main class="plateforme" id="vue-publique">
     <header class="en-tete-lumineux">
-      <h1><span id="titre-anime"></span><span class="curseur" aria-hidden="true">|</span></h1>
+      <h1><span id="titre-anime"></span><span class="curseur">|</span></h1>
     </header>
-
-    <section class="zones-reservees" aria-label="Emplacements réservés">
-      <div class="emplacement-reserve" id="slot-1">
-        <span class="emplacement-titre">Espace réservé 1</span>
-        <span class="emplacement-statut">En attente de configuration</span>
-      </div>
-      <div class="emplacement-reserve" id="slot-2">
-        <span class="emplacement-titre">Espace réservé 2</span>
-        <span class="emplacement-statut">En attente de configuration</span>
-      </div>
-      <div class="emplacement-reserve" id="slot-3">
-        <span class="emplacement-titre">Espace réservé 3</span>
-        <span class="emplacement-statut">En attente de configuration</span>
-      </div>
+    <div class="bandeau-annonce-public cache" id="bandeau-annonce-public"></div>
+    <section class="zones-reservees">
+      <div class="emplacement-reserve"><span class="emplacement-titre" id="slot-1-titre">Espace réservé 1</span><span id="slot-1-texte">En attente de configuration</span><span class="emplacement-statut" id="slot-1-statut">Libre</span></div>
+      <div class="emplacement-reserve"><span class="emplacement-titre" id="slot-2-titre">Espace réservé 2</span><span id="slot-2-texte">En attente de configuration</span><span class="emplacement-statut" id="slot-2-statut">Libre</span></div>
+      <div class="emplacement-reserve"><span class="emplacement-titre" id="slot-3-titre">Espace réservé 3</span><span id="slot-3-texte">En attente de configuration</span><span class="emplacement-statut" id="slot-3-statut">Libre</span></div>
     </section>
-
+    <section class="publications-publiques cache" id="publications-publiques"></section>
     <footer class="pied-admin">
-      <button type="button" class="btn-acces-admin" id="ouvrir-connexion-admin">
-        Se connecter en tant que admin
-      </button>
+      <button type="button" class="btn-acces-admin" id="ouvrir-connexion-admin">Se connecter en tant que admin</button>
     </footer>
   </main>
 
-  <section class="page-admin cache" id="vue-admin" aria-label="Espace Administrateur">
-    <div class="barre-admin">
+  <section class="page-admin cache" id="vue-admin">
+    <div class="panel-entete">
       <div>
-        <span class="badge-admin">Admin connecté</span>
-        <h2 class="titre-page-admin">Panneau d'administration — Roi Sanoh</h2>
+        <span class="pill-nouveau">✦ NOUVELLE INTERFACE · ROI_SANOH</span>
+        <h2 class="panel-titre">⚡ ROI_SANOH PANEL</h2>
+        <p class="panel-sous-titre">Espace de pilotage · Roi Sanoh &amp; Média+224</p>
       </div>
       <div class="groupe-boutons-admin">
         <button type="button" class="btn btn-retour" id="retour-site">Voir le site</button>
         <button type="button" class="btn btn-deconnexion" id="deconnexion-admin">Déconnexion</button>
       </div>
     </div>
-
-    <div class="panneau-admin-vide">
-      <h3>Espace administrateur prêt</h3>
-      <p>
-        Tu es bien sur la page séparée réservée aux administrateurs. Dis-moi quelles commandes ou quels outils tu veux installer ici pour gérer ton site.
-      </p>
+    <div class="grille-modules" id="grille-modules">
+      <button type="button" class="carte-module actif" data-module="whatsapp"><strong>🤖 WhatsApp Bot</strong><span class="module-desc">État de connexion, session et contrôle du bot</span></button>
+      <button type="button" class="carte-module" data-module="commandes"><strong>⌨️ Commandes</strong><span class="module-desc">Explorer et consulter le catalogue de commandes</span></button>
+      <button type="button" class="carte-module" data-module="utilisateurs"><strong>🛡️ Utilisateurs</strong><span class="module-desc">Accès, rôles et gestion des comptes</span></button>
+      <button type="button" class="carte-module" data-module="statistiques"><strong>📈 Statistiques</strong><span class="module-desc">Audience, visites et activité du site</span></button>
+      <button type="button" class="carte-module" data-module="sliders"><strong>🎛️ Sliders &amp; Réglages</strong><span class="module-desc">Paramètres généraux et préférences du panel</span></button>
+      <button type="button" class="carte-module" data-module="publications"><strong>📁 Publications</strong><span class="module-desc">Créer, publier et gérer les actus et photos</span></button>
+      <button type="button" class="carte-module" data-module="apparence"><strong>🎨 Mise à jour &amp; Photo fond</strong><span class="module-desc">Changer les couleurs, photo d'arrière-plan et publier</span></button>
     </div>
+    <div class="espace-travail-module" id="espace-travail-module"></div>
   </section>
 
-  <div class="modale-fond cache" id="modale-admin" role="dialog" aria-modal="true" aria-labelledby="titre-modale-admin">
+  <div class="modale-fond cache" id="modale-admin">
     <div class="modale-carte">
-      <h2 id="titre-modale-admin">Connexion Administrateur</h2>
-      <p>Saisis ton mot de passe pour ouvrir la page réservée aux administrateurs.</p>
+      <h2>Connexion Administrateur</h2>
+      <p>Saisis ton mot de passe pour ouvrir la page administrateur.</p>
       <form id="form-admin">
-        <input
-          type="password"
-          id="input-mdp-admin"
-          class="champ-mdp"
-          placeholder="Mot de passe admin"
-          autocomplete="current-password"
-          required
-        />
+        <input type="password" id="input-mdp-admin" class="champ" placeholder="Mot de passe admin" required />
         <div class="erreur-mdp" id="msg-erreur-mdp"></div>
         <div class="actions-modale">
           <button type="button" class="btn btn-annuler" id="fermer-modale-admin">Annuler</button>
@@ -399,132 +111,115 @@
       </form>
     </div>
   </div>
-
   <script>
-    const MOT_DE_PASSE_ADMIN = "Sanoh2010";
-    const CLE_SESSION = "roi_sanoh_admin_connecte";
+    const MDP = "Sanoh2010", CLE_S = "roi_sanoh_admin_connecte", CLE_E = "roi_sanoh_panel_etat_v1";
+    const defaut = {
+      bot: { actif: true, session: "MEDIA224-SESSION-01", prefixe: ".", note: "Bot prêt pour Média+224." },
+      commandes: [{ nom: ".ping", description: "Vérifie l'état du bot" }, { nom: ".info", description: "Infos Roi Sanoh & Média+224" }],
+      utilisateurs: [{ nom: "Roi Sanoh", role: "Super Admin" }],
+      stats: { visites: 0, actionsAdmin: 0, derniereVisite: "" },
+      reglages: { vitesseAnimation: 75, annonceActive: false, texteAnnonce: "", slots: [{ texte: "En attente de configuration", actif: false }, { texte: "En attente de configuration", actif: false }, { texte: "En attente de configuration", actif: false }] },
+      publications: [],
+      apparence: { couleurAccent: "#38bdf8", couleurSecondaire: "#818cf8", photoFond: "" }
+    };
+    let etat = JSON.parse(JSON.stringify(defaut));
+    try { const s = JSON.parse(localStorage.getItem(CLE_E) || "{}"); etat = { ...etat, ...s, bot:{...etat.bot,...s.bot}, stats:{...etat.stats,...s.stats}, reglages:{...etat.reglages,...s.reglages, slots:Array.isArray(s.reglages?.slots)&&s.reglages.slots.length===3?s.reglages.slots:etat.reglages.slots}, apparence:{...etat.apparence,...s.apparence}, commandes:Array.isArray(s.commandes)?s.commandes:etat.commandes, utilisateurs:Array.isArray(s.utilisateurs)?s.utilisateurs:etat.utilisateurs, publications:Array.isArray(s.publications)?s.publications:[] }; } catch {}
+    etat.stats.visites = (Number(etat.stats.visites) || 0) + 1;
+    etat.stats.derniereVisite = new Date().toLocaleString("fr-FR");
+    const save = () => { try { localStorage.setItem(CLE_E, JSON.stringify(etat)); } catch {} };
+    const logAdmin = () => { etat.stats.actionsAdmin = (Number(etat.stats.actionsAdmin) || 0) + 1; save(); };
+    const esc = (v) => String(v || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
-    const phrase = "Bienvenue sur le site officiel de Roi Sanoh";
-    const conteneur = document.getElementById("titre-anime");
-    const mots = phrase.split(" ");
-    const elementsLettres = [];
-
-    mots.forEach((mot, idxMot) => {
-      const spanMot = document.createElement("span");
-      spanMot.className = "mot";
-
-      for (const caractere of mot) {
-        const spanLettre = document.createElement("span");
-        spanLettre.className = "lettre";
-        spanLettre.style.visibility = "hidden";
-        spanLettre.textContent = caractere;
-        spanMot.appendChild(spanLettre);
-        elementsLettres.push(spanLettre);
-      }
-
-      conteneur.appendChild(spanMot);
-
-      if (idxMot < mots.length - 1) {
-        const spanEspace = document.createElement("span");
-        spanEspace.className = "espace";
-        spanEspace.innerHTML = "&nbsp;";
-        conteneur.appendChild(spanEspace);
-      }
-    });
-
-    let indexLettre = 0;
-    function animerTitre() {
-      if (indexLettre < elementsLettres.length) {
-        const el = elementsLettres[indexLettre];
-        el.style.visibility = "visible";
-        el.style.animation = "none";
-        void el.offsetWidth;
-        el.style.animation = "allumerLettre 0.35s ease forwards";
-        indexLettre++;
-        setTimeout(animerTitre, 75);
-      }
-    }
-    animerTitre();
-
-    const vuePublique = document.getElementById("vue-publique");
-    const vueAdmin = document.getElementById("vue-admin");
-    const modaleAdmin = document.getElementById("modale-admin");
-    const inputMdp = document.getElementById("input-mdp-admin");
-    const msgErreur = document.getElementById("msg-erreur-mdp");
-
-    function estAdminConnecte() {
-      return sessionStorage.getItem(CLE_SESSION) === "true";
+    function renderPublic() {
+      document.documentElement.style.setProperty("--acc", etat.apparence.couleurAccent || "#38bdf8");
+      document.documentElement.style.setProperty("--acc2", etat.apparence.couleurSecondaire || "#818cf8");
+      if (etat.apparence.photoFond) { document.body.style.backgroundImage = `url("${etat.apparence.photoFond}")`; document.body.classList.add("avec-photo-fond"); }
+      else { document.body.style.backgroundImage = "radial-gradient(circle at 50% 0%,rgba(56,189,248,.16),transparent 55%),radial-gradient(circle at 80% 25%,rgba(129,140,248,.12),transparent 45%)"; document.body.classList.remove("avec-photo-fond"); }
+      const b = document.getElementById("bandeau-annonce-public");
+      if (etat.reglages.annonceActive && etat.reglages.texteAnnonce.trim()) { b.textContent = etat.reglages.texteAnnonce.trim(); b.classList.remove("cache"); } else b.classList.add("cache");
+      etat.reglages.slots.forEach((sl, i) => {
+        document.getElementById(`slot-${i+1}-texte`).textContent = sl.texte || "En attente de configuration";
+        document.getElementById(`slot-${i+1}-statut`).textContent = sl.actif ? "Actif" : "En attente de configuration";
+      });
+      const zp = document.getElementById("publications-publiques"); zp.innerHTML = "";
+      if (etat.publications.length) {
+        zp.classList.remove("cache");
+        etat.publications.forEach((p) => {
+          const art = document.createElement("article"); art.className = "carte-pub-publique";
+          art.innerHTML = `<h3>${esc(p.titre)}</h3><p>${esc(p.contenu)}</p>${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.titre)}">` : ""}`;
+          zp.appendChild(art);
+        });
+      } else zp.classList.add("cache");
     }
 
-    function afficherPageAdmin() {
-      vuePublique.classList.add("cache");
-      vueAdmin.classList.remove("cache");
-      if (window.location.hash !== "#admin") {
-        history.pushState({ page: "admin" }, "", "#admin");
+    const phrase = "Bienvenue sur le site officiel de Roi Sanoh", box = document.getElementById("titre-anime"), lettres = [];
+    phrase.split(" ").forEach((mot, im) => {
+      const sm = document.createElement("span"); sm.className = "mot";
+      for (const c of mot) { const sl = document.createElement("span"); sl.className = "lettre"; sl.style.visibility = "hidden"; sl.textContent = c; sm.appendChild(sl); lettres.push(sl); }
+      box.appendChild(sm);
+      if (im < phrase.split(" ").length - 1) { const se = document.createElement("span"); se.className = "espace"; se.innerHTML = "&nbsp;"; box.appendChild(se); }
+    });
+    let timerAnim = null;
+    function animTitre() {
+      clearTimeout(timerAnim);
+      lettres.forEach((el) => { el.style.visibility = "hidden"; el.style.animation = "none"; });
+      let idx = 0; const d = Math.max(25, Math.min(250, Number(etat.reglages.vitesseAnimation) || 75));
+      (function step() { if (idx < lettres.length) { const el = lettres[idx++]; el.style.visibility = "visible"; void el.offsetWidth; el.style.animation = "allumer .35s ease forwards"; timerAnim = setTimeout(step, d); } })();
+    }
+
+    let mod = "whatsapp"; const work = document.getElementById("espace-travail-module");
+    function renderMod(m) {
+      mod = m;
+      document.querySelectorAll(".carte-module").forEach((b) => b.classList.toggle("actif", b.dataset.module === m));
+      if (m === "whatsapp") {
+        work.innerHTML = `<h3>🤖 WhatsApp Bot</h3><div class="ligne-champs"><div class="champ-groupe"><label>État</label><select id="b-act" class="select-champ"><option value="true" ${etat.bot.actif?"selected":""}>Connecté / Actif</option><option value="false" ${!etat.bot.actif?"selected":""}>Hors ligne</option></select></div><div class="champ-groupe"><label>Session</label><input id="b-ses" class="champ" value="${esc(etat.bot.session)}"></div><div class="champ-groupe"><label>Préfixe</label><input id="b-pre" class="champ" value="${esc(etat.bot.prefixe)}"></div></div><div class="champ-groupe"><label>Note</label><textarea id="b-not" class="zone-texte">${esc(etat.bot.note)}</textarea></div><div class="ligne-actions"><button class="btn btn-valider" id="b-save">Enregistrer</button><span class="message-feedback" id="fb"></span></div>`;
+        document.getElementById("b-save").onclick = () => { etat.bot={actif:document.getElementById("b-act").value==="true",session:document.getElementById("b-ses").value.trim()||".",prefixe:document.getElementById("b-pre").value.trim()||".",note:document.getElementById("b-not").value}; logAdmin(); document.getElementById("fb").textContent="Bot enregistré."; };
+      } else if (m === "commandes") {
+        work.innerHTML = `<h3>⌨️ Commandes</h3><div class="ligne-champs"><input id="c-nom" class="champ" placeholder=".menu"><input id="c-dsc" class="champ" placeholder="Description"></div><div class="ligne-actions"><button class="btn btn-valider" id="c-add">Ajouter</button><span class="message-feedback" id="fb"></span></div><div class="liste-items" id="c-list"></div>`;
+        const draw = () => { const el=document.getElementById("c-list"); el.innerHTML=""; etat.commandes.forEach((c,i)=>{ const d=document.createElement("div"); d.className="item-carte"; d.innerHTML=`<div><strong>${esc(c.nom)}</strong><div class="module-desc">${esc(c.description)}</div></div>`; const b=document.createElement("button"); b.className="btn-suppr"; b.textContent="Suppr"; b.onclick=()=>{etat.commandes.splice(i,1);logAdmin();draw();}; d.appendChild(b); el.appendChild(d); }); };
+        draw();
+        document.getElementById("c-add").onclick = () => { const n=document.getElementById("c-nom").value.trim(); if(!n)return; etat.commandes.unshift({nom:n,description:document.getElementById("c-dsc").value.trim()||"Commande"}); logAdmin(); document.getElementById("c-nom").value=""; document.getElementById("c-dsc").value=""; document.getElementById("fb").textContent="Ajoutée."; draw(); };
+      } else if (m === "utilisateurs") {
+        work.innerHTML = `<h3>🛡️ Utilisateurs</h3><div class="ligne-champs"><input id="u-nom" class="champ" placeholder="Nom"><select id="u-rol" class="select-champ"><option>Admin</option><option>Modérateur</option><option>VIP</option></select></div><div class="ligne-actions"><button class="btn btn-valider" id="u-add">Ajouter</button><span class="message-feedback" id="fb"></span></div><div class="liste-items" id="u-list"></div>`;
+        const draw = () => { const el=document.getElementById("u-list"); el.innerHTML=""; etat.utilisateurs.forEach((u,i)=>{ const d=document.createElement("div"); d.className="item-carte"; d.innerHTML=`<div><strong>${esc(u.nom)}</strong><div class="module-desc">${esc(u.role)}</div></div>`; const b=document.createElement("button"); b.className="btn-suppr"; b.textContent="Retirer"; b.onclick=()=>{etat.utilisateurs.splice(i,1);logAdmin();draw();}; d.appendChild(b); el.appendChild(d); }); };
+        draw();
+        document.getElementById("u-add").onclick = () => { const n=document.getElementById("u-nom").value.trim(); if(!n)return; etat.utilisateurs.push({nom:n,role:document.getElementById("u-rol").value}); logAdmin(); document.getElementById("u-nom").value=""; document.getElementById("fb").textContent="Ajouté."; draw(); };
+      } else if (m === "statistiques") {
+        work.innerHTML = `<h3>📈 Statistiques</h3><div class="stats-grille"><div class="stat-boite"><div class="stat-valeur">${etat.stats.visites}</div><div class="stat-libelle">Visites (navigateur)</div></div><div class="stat-boite"><div class="stat-valeur">${etat.publications.length}</div><div class="stat-libelle">Publications</div></div><div class="stat-boite"><div class="stat-valeur">${etat.commandes.length}</div><div class="stat-libelle">Commandes</div></div><div class="stat-boite"><div class="stat-valeur">${etat.stats.actionsAdmin}</div><div class="stat-libelle">Actions admin</div></div></div><p class="module-desc">Dernière visite : ${esc(etat.stats.derniereVisite)}</p>`;
+      } else if (m === "sliders") {
+        work.innerHTML = `<h3>🎛️ Sliders &amp; Réglages</h3><div class="champ-groupe"><label>Vitesse lettres : <strong id="v-val">${etat.reglages.vitesseAnimation} ms</strong></label><input type="range" id="v-rng" min="30" max="200" step="5" value="${etat.reglages.vitesseAnimation}"></div><div class="ligne-champs"><select id="a-act" class="select-champ"><option value="false" ${!etat.reglages.annonceActive?"selected":""}>Bandeau masqué</option><option value="true" ${etat.reglages.annonceActive?"selected":""}>Bandeau affiché</option></select><input id="a-txt" class="champ" value="${esc(etat.reglages.texteAnnonce)}" placeholder="Texte annonce"></div><div class="ligne-champs"><input id="s1" class="champ" value="${esc(etat.reglages.slots[0].texte)}"><input id="s2" class="champ" value="${esc(etat.reglages.slots[1].texte)}"><input id="s3" class="champ" value="${esc(etat.reglages.slots[2].texte)}"></div><div class="ligne-actions"><button class="btn btn-valider" id="r-save">Appliquer</button><span class="message-feedback" id="fb"></span></div>`;
+        document.getElementById("v-rng").oninput = (e) => document.getElementById("v-val").textContent = `${e.target.value} ms`;
+        document.getElementById("r-save").onclick = () => { etat.reglages.vitesseAnimation=Number(document.getElementById("v-rng").value); etat.reglages.annonceActive=document.getElementById("a-act").value==="true"; etat.reglages.texteAnnonce=document.getElementById("a-txt").value; [1,2,3].forEach((n)=>{ const t=document.getElementById(`s${n}`).value.trim(); if(t){etat.reglages.slots[n-1].texte=t;etat.reglages.slots[n-1].actif=true;} }); logAdmin(); renderPublic(); animTitre(); document.getElementById("fb").textContent="Appliqué."; };
+      } else if (m === "publications") {
+        work.innerHTML = `<h3>📁 Publications</h3><div class="champ-groupe"><input id="p-tit" class="champ" placeholder="Titre"><textarea id="p-txt" class="zone-texte" placeholder="Contenu"></textarea><input id="p-img" class="champ" placeholder="URL image (optionnel)"></div><div class="ligne-actions"><button class="btn btn-valider" id="p-add">Publier</button><span class="message-feedback" id="fb"></span></div><div class="liste-items" id="p-list"></div>`;
+        const draw = () => { const el=document.getElementById("p-list"); el.innerHTML=""; etat.publications.forEach((p,i)=>{ const d=document.createElement("div"); d.className="item-carte"; d.innerHTML=`<div><strong>${esc(p.titre)}</strong><div class="module-desc">${esc(p.contenu)}</div></div>`; const b=document.createElement("button"); b.className="btn-suppr"; b.textContent="Suppr"; b.onclick=()=>{etat.publications.splice(i,1);logAdmin();renderPublic();draw();}; d.appendChild(b); el.appendChild(d); }); };
+        draw();
+        document.getElementById("p-add").onclick = () => { const t=document.getElementById("p-tit").value.trim(), c=document.getElementById("p-txt").value.trim(); if(!t&&!c)return; etat.publications.unshift({titre:t||"Publication",contenu:c,image:document.getElementById("p-img").value.trim()}); logAdmin(); renderPublic(); document.getElementById("p-tit").value=""; document.getElementById("p-txt").value=""; document.getElementById("p-img").value=""; document.getElementById("fb").textContent="Publié."; draw(); };
+      } else if (m === "apparence") {
+        work.innerHTML = `<h3>🎨 Mise à jour &amp; Photo fond</h3><div class="ligne-champs"><div class="champ-groupe"><label>Couleur 1</label><input type="color" id="c1" class="champ" value="${esc(etat.apparence.couleurAccent)}" style="height:44px;padding:3px"></div><div class="champ-groupe"><label>Couleur 2</label><input type="color" id="c2" class="champ" value="${esc(etat.apparence.couleurSecondaire)}" style="height:44px;padding:3px"></div></div><div class="champ-groupe"><label>Photo fond (URL ou fichier)</label><input id="f-url" class="champ" value="${esc(etat.apparence.photoFond)}" placeholder="https://..."><input type="file" id="f-file" accept="image/*"></div><div class="ligne-actions"><button class="btn btn-valider" id="f-save">Publier fond</button><button class="btn btn-annuler" id="f-rst">Réinitialiser</button><span class="message-feedback" id="fb"></span></div>`;
+        let tempImg = "";
+        document.getElementById("f-file").onchange = (e) => { const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{tempImg=String(r.result||"");document.getElementById("fb").textContent="Image prête, clique sur Publier fond.";}; r.readAsDataURL(f); };
+        document.getElementById("f-save").onclick = () => { etat.apparence.couleurAccent=document.getElementById("c1").value; etat.apparence.couleurSecondaire=document.getElementById("c2").value; etat.apparence.photoFond=tempImg||document.getElementById("f-url").value.trim(); logAdmin(); renderPublic(); document.getElementById("fb").textContent="Fond publié."; };
+        document.getElementById("f-rst").onclick = () => { etat.apparence=JSON.parse(JSON.stringify(defaut.apparence)); tempImg=""; logAdmin(); renderPublic(); renderMod("apparence"); };
       }
     }
 
-    function afficherSitePublic() {
-      vueAdmin.classList.add("cache");
-      vuePublique.classList.remove("cache");
-      if (window.location.hash === "#admin") {
-        history.pushState({ page: "accueil" }, "", window.location.pathname);
-      }
-    }
+    document.querySelectorAll(".carte-module").forEach((b) => b.onclick = () => renderMod(b.dataset.module));
+    const vp=document.getElementById("vue-publique"), va=document.getElementById("vue-admin"), modale=document.getElementById("modale-admin"), inp=document.getElementById("input-mdp-admin"), err=document.getElementById("msg-erreur-mdp");
+    const auth = () => sessionStorage.getItem(CLE_S) === "true";
+    function showAdmin(){ vp.classList.add("cache"); va.classList.remove("cache"); renderMod(mod); if(location.hash!=="#admin") history.pushState({p:"admin"},"","#admin"); }
+    function showPub(){ va.classList.add("cache"); vp.classList.remove("cache"); if(location.hash==="#admin") history.pushState({p:"pub"},"",location.pathname); }
 
-    document.getElementById("ouvrir-connexion-admin").addEventListener("click", () => {
-      if (estAdminConnecte()) {
-        afficherPageAdmin();
-        return;
-      }
-      msgErreur.textContent = "";
-      inputMdp.value = "";
-      modaleAdmin.classList.remove("cache");
-      setTimeout(() => inputMdp.focus(), 50);
-    });
+    document.getElementById("ouvrir-connexion-admin").onclick = () => { if(auth()){showAdmin();return;} err.textContent=""; inp.value=""; modale.classList.remove("cache"); setTimeout(()=>inp.focus(),50); };
+    document.getElementById("fermer-modale-admin").onclick = () => modale.classList.add("cache");
+    modale.onclick = (e) => { if(e.target===modale) modale.classList.add("cache"); };
+    document.getElementById("form-admin").onsubmit = (e) => { e.preventDefault(); if(inp.value===MDP){ sessionStorage.setItem(CLE_S,"true"); modale.classList.add("cache"); logAdmin(); showAdmin(); } else { err.textContent="Mot de passe incorrect."; inp.select(); } };
+    document.getElementById("retour-site").onclick = showPub;
+    document.getElementById("deconnexion-admin").onclick = () => { sessionStorage.removeItem(CLE_S); showPub(); };
+    window.onpopstate = () => { if(location.hash==="#admin"&&auth()) showAdmin(); else showPub(); };
 
-    document.getElementById("fermer-modale-admin").addEventListener("click", () => {
-      modaleAdmin.classList.add("cache");
-    });
-
-    modaleAdmin.addEventListener("click", (e) => {
-      if (e.target === modaleAdmin) {
-        modaleAdmin.classList.add("cache");
-      }
-    });
-
-    document.getElementById("form-admin").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (inputMdp.value === MOT_DE_PASSE_ADMIN) {
-        sessionStorage.setItem(CLE_SESSION, "true");
-        modaleAdmin.classList.add("cache");
-        afficherPageAdmin();
-      } else {
-        msgErreur.textContent = "Mot de passe incorrect.";
-        inputMdp.select();
-      }
-    });
-
-    document.getElementById("retour-site").addEventListener("click", () => {
-      afficherSitePublic();
-    });
-
-    document.getElementById("deconnexion-admin").addEventListener("click", () => {
-      sessionStorage.removeItem(CLE_SESSION);
-      afficherSitePublic();
-    });
-
-    window.addEventListener("popstate", () => {
-      if (window.location.hash === "#admin" && estAdminConnecte()) {
-        afficherPageAdmin();
-      } else {
-        afficherSitePublic();
-      }
-    });
-
-    if (window.location.hash === "#admin" && estAdminConnecte()) {
-      afficherPageAdmin();
-    }
+    renderPublic(); save(); animTitre();
+    if(location.hash==="#admin"&&auth()) showAdmin();
   </script>
 </body>
 </html>
