@@ -955,5 +955,147 @@
 </script>
 <!-- ROI_CMD_LITEAPKS_END -->
 
+
+<!-- ROI_LIVE_OPS_START -->
+<section id="roi-live-ops-panel" style="display:none;max-width:1120px;margin:12px auto;padding:0 12px;color:#f8fafc;font-family:system-ui,sans-serif;position:relative;z-index:50;">
+  <div style="background:rgba(15,23,42,0.96);border:1px solid #c084fc;border-radius:14px;padding:12px;">
+    <strong style="color:#c084fc;">📡 Pilotage Drop / Statuts, Sondages &amp; État Système</strong>
+
+    <div id="roi-sys-status-bar" style="margin-top:8px;background:#0f172a;border:1px solid #334155;border-radius:9px;padding:8px 10px;font-size:0.78rem;color:#cbd5e1;">
+      Vérification des statuts...
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:10px;">
+      <div style="background:#1e293b;padding:10px;border-radius:10px;">
+        <div style="font-weight:700;margin-bottom:6px;">⚡ Drop &amp; Statut Public</div>
+        <input id="rDropStatus" placeholder="Statut (ex: EN LIGNE, DROP, NOUVEAU)" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <input id="rDropTitle" placeholder="Titre du drop / statut" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <input id="rDropText" placeholder="Message court pour les visiteurs" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <button type="button" id="rDropSave" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:700;">Publier Drop / Statut</button>
+      </div>
+
+      <div style="background:#1e293b;padding:10px;border-radius:10px;">
+        <div style="font-weight:700;margin-bottom:6px;">🗳️ Créer un Sondage Express</div>
+        <input id="rPollQ" placeholder="Question du sondage" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <input id="rPollOpt1" placeholder="Option 1" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <input id="rPollOpt2" placeholder="Option 2" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <input id="rPollOpt3" placeholder="Option 3 (optionnel)" style="width:100%;box-sizing:border-box;margin-bottom:6px;background:#0f172a;color:#fff;padding:6px;border-radius:6px;">
+        <button type="button" id="rPollSave" style="background:#9333ea;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:700;">Lancer Sondage</button>
+      </div>
+
+      <div style="background:#1e293b;padding:10px;border-radius:10px;">
+        <div style="font-weight:700;margin-bottom:6px;">📦 Sauvegarde &amp; Transfert JSON</div>
+        <div style="font-size:0.75rem;color:#94a3b8;margin-bottom:6px;">Exporte ou importe pubs, drop, sondage et thème en un clic.</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <button type="button" id="rCfgExport" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:0.78rem;font-weight:700;">Exporter JSON</button>
+          <button type="button" id="rCfgImportBtn" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:0.78rem;font-weight:700;">Importer JSON</button>
+        </div>
+        <textarea id="rCfgBox" rows="3" placeholder="Colle un JSON ici pour importer..." style="width:100%;box-sizing:border-box;background:#0f172a;color:#e2e8f0;padding:6px;border-radius:6px;font-size:0.72rem;"></textarea>
+      </div>
+    </div>
+
+    <div id="rOpsMsg" style="margin-top:8px;color:#4ade80;font-size:0.82rem;font-weight:700;"></div>
+  </div>
+</section>
+<script>
+(function(){
+  var panel = document.getElementById("roi-live-ops-panel");
+  var statusBar = document.getElementById("roi-sys-status-bar");
+  var msg = document.getElementById("rOpsMsg");
+  if (!panel) return;
+
+  function isUnlocked(){
+    try {
+      return sessionStorage.getItem("roi_admin_auth_ok") === "1" || sessionStorage.getItem("roi_admin_session") === "1";
+    } catch(_){ return false; }
+  }
+
+  function refreshStatus(){
+    var ok = isUnlocked();
+    panel.style.display = ok ? "block" : "none";
+    if (!ok || !statusBar) return;
+
+    var adsCount = 0;
+    try { var a = JSON.parse(localStorage.getItem("roi_ads_items_v1")||"[]"); if(Array.isArray(a)) adsCount = a.length; } catch(_){}
+    var hasUpd = false;
+    try { hasUpd = !!JSON.parse(localStorage.getItem("roi_latest_update_v1")||"null"); } catch(_){}
+    var hasDrop = false;
+    try { hasDrop = !!JSON.parse(localStorage.getItem("roi_active_drop_v1")||"null"); } catch(_){}
+    var hasPoll = false;
+    try { hasPoll = !!JSON.parse(localStorage.getItem("roi_active_poll_v1")||"null"); } catch(_){}
+
+    var now = new Date();
+    var day = now.getDay();
+    var hr = now.getHours();
+    var isWeekend = (day === 0 || day === 6);
+    var isClosedWindow = (!isWeekend && hr >= 4 && hr < 6);
+    var siteStatus = isWeekend ? "OUVERT 24H/24 (Week-end)" : (isClosedWindow ? "FERMÉ PUBLIC 04h-06h (Admin actif)" : "OUVERT PUBLIC 06h-04h");
+
+    statusBar.innerHTML =
+      "<strong>Statut Site :</strong> " + siteStatus +
+      " &nbsp;|&nbsp; <strong>Pubs actives :</strong> " + adsCount +
+      " &nbsp;|&nbsp; <strong>Mise à jour :</strong> " + (hasUpd ? "Active" : "Aucune") +
+      " &nbsp;|&nbsp; <strong>Drop :</strong> " + (hasDrop ? "Actif" : "Par défaut") +
+      " &nbsp;|&nbsp; <strong>Sondage :</strong> " + (hasPoll ? "Personnalisé" : "Par défaut") +
+      " &nbsp;|&nbsp; <strong>Commandes :</strong> liteapks.com";
+  }
+
+  document.getElementById("rDropSave").onclick = function(){
+    var st = (document.getElementById("rDropStatus").value||"").trim() || "DROP";
+    var ti = (document.getElementById("rDropTitle").value||"").trim();
+    var tx = (document.getElementById("rDropText").value||"").trim();
+    if (!ti && !tx) { if(msg) msg.textContent = "Entre un titre ou un message pour le drop."; return; }
+    localStorage.setItem("roi_active_drop_v1", JSON.stringify({ status: st, title: ti || "Annonce du moment", text: tx }));
+    if (msg) msg.textContent = "Drop / statut publié sur la page publique !";
+    refreshStatus();
+  };
+
+  document.getElementById("rPollSave").onclick = function(){
+    var q = (document.getElementById("rPollQ").value||"").trim();
+    var o1 = (document.getElementById("rPollOpt1").value||"").trim();
+    var o2 = (document.getElementById("rPollOpt2").value||"").trim();
+    var o3 = (document.getElementById("rPollOpt3").value||"").trim();
+    var opts = [o1, o2, o3].filter(Boolean);
+    if (!q || opts.length < 2) { if(msg) msg.textContent = "Entre une question et au moins 2 options."; return; }
+    var pollObj = { id: "poll_" + Date.now(), question: q, options: opts };
+    localStorage.setItem("roi_active_poll_v1", JSON.stringify(pollObj));
+    if (msg) msg.textContent = "Nouveau sondage activé sur la page publique !";
+    refreshStatus();
+  };
+
+  var cfgBox = document.getElementById("rCfgBox");
+  document.getElementById("rCfgExport").onclick = function(){
+    var bundle = {
+      roi_ads_items_v1: JSON.parse(localStorage.getItem("roi_ads_items_v1")||"[]"),
+      roi_latest_update_v1: JSON.parse(localStorage.getItem("roi_latest_update_v1")||"null"),
+      roi_active_drop_v1: JSON.parse(localStorage.getItem("roi_active_drop_v1")||"null"),
+      roi_active_poll_v1: JSON.parse(localStorage.getItem("roi_active_poll_v1")||"null"),
+      roi_platform_theme_v1: JSON.parse(localStorage.getItem("roi_platform_theme_v1")||"{}")
+    };
+    if (cfgBox) cfgBox.value = JSON.stringify(bundle);
+    if (msg) msg.textContent = "Configuration exportée en JSON dans la zone ci-dessous.";
+  };
+
+  document.getElementById("rCfgImportBtn").onclick = function(){
+    try {
+      var data = JSON.parse((cfgBox && cfgBox.value) || "{}");
+      if (Array.isArray(data.roi_ads_items_v1)) localStorage.setItem("roi_ads_items_v1", JSON.stringify(data.roi_ads_items_v1));
+      if (data.roi_latest_update_v1) localStorage.setItem("roi_latest_update_v1", JSON.stringify(data.roi_latest_update_v1));
+      if (data.roi_active_drop_v1) localStorage.setItem("roi_active_drop_v1", JSON.stringify(data.roi_active_drop_v1));
+      if (data.roi_active_poll_v1) localStorage.setItem("roi_active_poll_v1", JSON.stringify(data.roi_active_poll_v1));
+      if (data.roi_platform_theme_v1) localStorage.setItem("roi_platform_theme_v1", JSON.stringify(data.roi_platform_theme_v1));
+      if (msg) msg.textContent = "Configuration JSON importée avec succès !";
+      refreshStatus();
+    } catch(_){
+      if (msg) msg.textContent = "JSON invalide : vérifie le texte collé.";
+    }
+  };
+
+  refreshStatus();
+  setInterval(refreshStatus, 600);
+})();
+</script>
+<!-- ROI_LIVE_OPS_END -->
+
 </body>
 </html>
