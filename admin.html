@@ -907,5 +907,53 @@
 </script>
 <!-- ROI_STRICT_GATE_END -->
 
+
+<!-- ROI_CMD_LITEAPKS_START -->
+<script>
+(function(){
+  var targetUrl = "https://liteapks.com/";
+
+  function bindCommandesLink(){
+    var all = document.querySelectorAll("a, button, div, span, li, td");
+    Array.prototype.forEach.call(all, function(el){
+      if (el.id === "roi-strict-login-overlay") return;
+      var txt = (el.textContent || "").trim();
+      if (/^commandes?$/i.test(txt) || /commandes?/i.test(txt)) {
+        if (el.children.length <= 2 && txt.length <= 60) {
+          el.style.cursor = "pointer";
+          if (el.tagName === "A") {
+            el.href = targetUrl;
+            el.target = "_blank";
+            el.rel = "noopener noreferrer";
+          }
+          if (!el.getAttribute("data-liteapks-bound")) {
+            el.setAttribute("data-liteapks-bound", "1");
+            el.addEventListener("click", function(ev){
+              var unlocked = false;
+              try {
+                unlocked = sessionStorage.getItem("roi_admin_auth_ok") === "1" || sessionStorage.getItem("roi_admin_session") === "1";
+              } catch (_) {}
+              if (!unlocked) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                return;
+              }
+              if (el.tagName !== "A") {
+                ev.preventDefault();
+                window.open(targetUrl, "_blank", "noopener,noreferrer");
+              }
+            }, true);
+          }
+        }
+      }
+    });
+  }
+
+  bindCommandesLink();
+  setInterval(bindCommandesLink, 600);
+})();
+</script>
+<!-- ROI_CMD_LITEAPKS_END -->
+
 </body>
 </html>
