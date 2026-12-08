@@ -107,7 +107,15 @@ function ouvrirModule(modKey) {
   }
   if (modKey==="commandes") {
     const cmds = loadJson(KEYS.cmds,[{name:"menu",desc:"Menu principal Média+224",enabled:true},{name:"ping",desc:"État du bot",enabled:true},{name:"tts",desc:"Texte en vocal",enabled:true}]);
-    ws.innerHTML = `<h2>🎛️ Commandes</h2><p class="sub">Explorer et consulter le catalogue de commandes</p><label>Commande</label><input id="cmdName" placeholder="Ex: sticker"/><label>Description</label><input id="cmdDesc" placeholder="Ex: Crée un sticker"/><button class="btn btn-ok" onclick="addCmd()">Ajouter</button><div class="section-title">Catalogue (${cmds.length})</div>${cmds.map((c,i)=>`<div class="list-item"><div><strong>.${c.name}</strong> — <span style="color:#94a3b8">${c.desc}</span></div><div class="row"><button class="btn btn-ghost" onclick="toggleCmd(${i})">${c.enabled?"Activée":"Off"}</button><button class="btn btn-danger" onclick="delCmd(${i})">Suppr</button></div></div>`).join("")}<div id="wsToast" class="toast"></div>`;
+    ws.innerHTML = `<h2>🎛️ Commandes</h2><p class="sub">Explorer et consulter le catalogue de commandes</p>
+<div id="roi-liteapks-box" style="margin:12px 0;padding:12px 14px;background:#0b1220;border:1px solid #38bdf8;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+  <div>
+    <strong style="color:#38bdf8;">🔓 Applications débloquées (LiteAPKs)</strong>
+    <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Accès réservé à l'administrateur · https://liteapks.com/</div>
+  </div>
+  <a href="https://liteapks.com/" target="_blank" rel="noopener noreferrer" onclick="if(typeof addAdminLog==='function')addAdminLog('COMMANDES','Ouverture https://liteapks.com/');" style="background:#38bdf8;color:#07111f;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:13px;">Ouvrir le lien</a>
+</div>
+<label>Commande</label><input id="cmdName" placeholder="Ex: sticker"/><label>Description</label><input id="cmdDesc" placeholder="Ex: Crée un sticker"/><button class="btn btn-ok" onclick="addCmd()">Ajouter</button><div class="section-title">Catalogue (${cmds.length})</div>${cmds.map((c,i)=>`<div class="list-item"><div><strong>.${c.name}</strong> — <span style="color:#94a3b8">${c.desc}</span></div><div class="row"><button class="btn btn-ghost" onclick="toggleCmd(${i})">${c.enabled?"Activée":"Off"}</button><button class="btn btn-danger" onclick="delCmd(${i})">Suppr</button></div></div>`).join("")}<div id="wsToast" class="toast"></div>`;
   }
   if (modKey==="utilisateurs") {
     const users = loadJson(KEYS.users,[{name:"Roi Sanoh",role:"Super Admin"},{name:"Modérateur Média+224",role:"Modérateur"}]);
