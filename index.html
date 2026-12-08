@@ -395,6 +395,88 @@ function ouvrirStudioPlateforme(){
   };
 }
 
+
+function injecterControleMusiquePanel(){
+  if(document.getElementById("roi-panel-musique-box")) return;
+  const ancres = [
+    document.getElementById("zones-reservees"),
+    document.querySelector(".panel-body"),
+    document.querySelector("main"),
+    document.body
+  ];
+  const cible = ancres.find(Boolean);
+  if(!cible) return;
+
+  const limActuelle = Number(etat.studioLimite ?? 3);
+  const nomsListe = Array.isArray(etat.studioNoms) ? etat.studioNoms : [];
+  const box = document.createElement("div");
+  box.id = "roi-panel-musique-box";
+  box.className = "sous-carte-bot";
+  box.style.marginTop = "12px";
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <strong>🎵 Personnalisation Studio Musique &amp; Rap (Admin)</strong>
+      <span class="module-desc">Limite actuelle : <strong id="roi-lim-badge">${limActuelle}</strong> / utilisateur</span>
+    </div>
+    <div class="studio-grid" style="margin-top:8px">
+      <label class="champ">
+        <span class="champ-label">Nombre max de musiques par utilisateur</span>
+        <input type="number" id="roi-input-lim-musique" min="0" max="999" value="${limActuelle}">
+      </label>
+      <label class="champ">
+        <span class="champ-label">URL API externe (optionnel)</span>
+        <input type="text" id="roi-input-api-url" value="${esc(etat.studioApiUrl || "")}" placeholder="https://...">
+      </label>
+    </div>
+    <div class="ligne-actions" style="margin-top:8px">
+      <button type="button" class="btn btn-valider" id="roi-btn-save-musique">Enregistrer réglage musique</button>
+      <button type="button" class="btn btn-retour" id="roi-btn-moins-1">-1 limite</button>
+      <button type="button" class="btn btn-retour" id="roi-btn-plus-1">+1 limite</button>
+    </div>
+    <div class="module-desc" style="margin-top:8px">
+      <strong>Utilisateurs enregistrés (${nomsListe.length}) :</strong> ${nomsListe.length ? esc(nomsListe.join(", ")) : "Aucun pour le moment"}
+    </div>
+    <div id="roi-msg-musique" class="module-desc" style="margin-top:4px"></div>
+  `;
+
+  const zoneCmd = document.getElementById("commandes") || document.querySelector("[data-section='commandes']") || cible;
+  if(zoneCmd && zoneCmd.parentNode){
+    zoneCmd.after(box);
+  } else {
+    cible.appendChild(box);
+  }
+
+  const majLimite = (nouvelleVal)=>{
+    const propre = Math.max(0, Number(nouvelleVal) || 0);
+    etat.studioLimite = propre;
+    etat.studioApiUrl = (document.getElementById("roi-input-api-url")?.value || "").trim();
+    if(typeof save === "function") save();
+    const inp = document.getElementById("roi-input-lim-musique");
+    const badge = document.getElementById("roi-lim-badge");
+    const msg = document.getElementById("roi-msg-musique");
+    if(inp) inp.value = String(propre);
+    if(badge) badge.textContent = String(propre);
+    if(msg) msg.textContent = "Enregistré : limite fixée à " + propre + " musique(s) par utilisateur.";
+  };
+
+  document.getElementById("roi-btn-save-musique").onclick = ()=>{
+    majLimite(document.getElementById("roi-input-lim-musique").value);
+  };
+  document.getElementById("roi-btn-moins-1").onclick = ()=>{
+    majLimite((Number(document.getElementById("roi-input-lim-musique").value) || 0) - 1);
+  };
+  document.getElementById("roi-btn-plus-1").onclick = ()=>{
+    majLimite((Number(document.getElementById("roi-input-lim-musique").value) || 0) + 1);
+  };
+}
+
+setInterval(()=>{
+  const estPanel = document.body.innerText.includes("ROI_SANOH PANEL");
+  if(estPanel && !document.getElementById("roi-panel-musique-box")){
+    injecterControleMusiquePanel();
+  }
+}, 400);
+
 function renderPublic(){
   document.documentElement.style.setProperty("--acc",etat.apparence.couleurAccent||"#38bdf8");
   document.documentElement.style.setProperty("--acc2",etat.apparence.couleurSecondaire||"#818cf8");
