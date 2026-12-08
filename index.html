@@ -222,7 +222,7 @@
 
     function getBaseChannels(){
       var list = readStoredChannels();
-      if (!list.length && !window.__roiStreamsJsonFetched) {
+      if (!window.__roiStreamsJsonFetched) {
         window.__roiStreamsJsonFetched = true;
         fetch("./tv-streams.json?v=" + Date.now(), { cache: "no-store" })
           .then(function(r){ return r.ok ? r.json() : []; })
