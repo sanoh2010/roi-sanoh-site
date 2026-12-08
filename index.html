@@ -172,6 +172,83 @@ function creerWavTone(freq, dureeSec, style){
   }
   return new Blob([buf],{type:"audio/wav"});
 }
+
+let roiBeatCtx = null, roiBeatTimer = null;
+function stopBeatLive(){
+  if(roiBeatTimer){clearInterval(roiBeatTimer);roiBeatTimer=null;}
+  if("speechSynthesis" in window){try{window.speechSynthesis.cancel();}catch(e){}}
+  if(roiBeatCtx){try{roiBeatCtx.close();}catch(e){}roiBeatCtx=null;}
+}
+function lancerBeatEtVoix(style, voix, texte){
+  stopBeatLive();
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(Ctx){
+    roiBeatCtx = new Ctx();
+    const bpm = style==="Rap"?92:style==="Afro / Urbain"?104:116;
+    const stepMs = (60/bpm/2)*1000;
+    let step = 0;
+    const notesBasse = style==="Rap"?[65.41,65.41,77.78,87.31]:style==="Afro / Urbain"?[73.42,87.31,98.0,87.31]:[82.41,98.0,110.0,98.0];
+    roiBeatTimer = setInterval(()=>{
+      if(!roiBeatCtx||roiBeatCtx.state==="closed")return;
+      const now = roiBeatCtx.currentTime;
+      const isKick = (style==="Rap")?(step%4===0||step===6):(step%2===0);
+      const isSnare = (step%4===2);
+      if(isKick){
+        const o=roiBeatCtx.createOscillator(), g=roiBeatCtx.createGain();
+        o.type="sine"; o.frequency.setValueAtTime(135,now); o.frequency.exponentialRampToValueAtTime(42,now+0.14);
+        g.gain.setValueAtTime(0.45,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.16);
+        o.connect(g); g.connect(roiBeatCtx.destination); o.start(now); o.stop(now+0.17);
+      }
+      if(isSnare){
+        const o=roiBeatCtx.createOscillator(), g=roiBeatCtx.createGain();
+        o.type="triangle"; o.frequency.setValueAtTime(220,now); o.frequency.exponentialRampToValueAtTime(90,now+0.09);
+        g.gain.setValueAtTime(0.22,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.1);
+        o.connect(g); g.connect(roiBeatCtx.destination); o.start(now); o.stop(now+0.11);
+      }
+      const ho=roiBeatCtx.createOscillator(), hg=roiBeatCtx.createGain();
+      ho.type="square"; ho.frequency.setValueAtTime(6200,now);
+      hg.gain.setValueAtTime(0.04,now); hg.gain.exponentialRampToValueAtTime(0.001,now+0.04);
+      ho.connect(hg); hg.connect(roiBeatCtx.destination); ho.start(now); ho.stop(now+0.05);
+      if(step%2===0){
+        const bo=roiBeatCtx.createOscillator(), bg=roiBeatCtx.createGain(), flt=roiBeatCtx.createBiquadFilter();
+        bo.type="sawtooth"; bo.frequency.setValueAtTime(notesBasse[Math.floor(step/2)%notesBasse.length],now);
+        flt.type="lowpass"; flt.frequency.setValueAtTime(style==="Rap"?380:520,now);
+        bg.gain.setValueAtTime(0.18,now); bg.gain.exponentialRampToValueAtTime(0.001,now+0.28);
+        bo.connect(flt); flt.connect(bg); bg.connect(roiBeatCtx.destination); bo.start(now); bo.stop(now+0.29);
+      }
+      step++;
+    }, stepMs);
+  }
+  if("speechSynthesis" in window){
+    const u = new SpeechSynthesisUtterance(texte);
+    u.lang = "fr-FR";
+    const isFille = /fille|douce/i.test(voix);
+    u.pitch = isFille ? 1.18 : 0.78;
+    u.rate = style==="Rap" ? 1.06 : 0.92;
+    u.volume = 1;
+    window.speechSynthesis.speak(u);
+  }
+}
+function creerWavBeat(dureeSec, style){
+  const sr=22050, n=Math.floor(sr*dureeSec), buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  const bpm = style==="Rap"?92:style==="Afro / Urbain"?104:116;
+  const spb = 60/bpm;
+  const notes = style==="Rap"?[65.41,77.78,87.31,77.78]:style==="Afro / Urbain"?[73.42,87.31,98.0,87.31]:[82.41,98.0,110.0,98.0];
+  for(let i=0;i<n;i++){
+    const t=i/sr, beatIdx=Math.floor(t/spb), bPos=(t%spb)/spb;
+    const kickEnv=bPos<0.22?(1-bPos/0.22):0;
+    const kick=Math.sin(2*Math.PI*(55+kickEnv*75)*t)*kickEnv*0.42;
+    const snareHit=(beatIdx%2===1)&&bPos<0.14;
+    const snare=snareHit?((Math.sin(i*12.9898)*43758.5453)%1)*(1-bPos/0.14)*0.22:0;
+    const chordFreq=notes[beatIdx%notes.length];
+    const bass=Math.sin(2*Math.PI*chordFreq*t)*0.22+Math.sin(2*Math.PI*(chordFreq*1.5)*t)*0.08;
+    const mix=Math.max(-1,Math.min(1,kick+snare+bass));
+    v.setInt16(44+i*2,mix*32767,true);
+  }
+  return new Blob([buf],{type:"audio/wav"});
+}
 function ouvrirStudioPlateforme(){
   const zr=document.getElementById("zones-reservees");
   let box=document.getElementById("studio-musique-roi");
@@ -188,13 +265,13 @@ function ouvrirStudioPlateforme(){
     <label class="champ"><span class="champ-label">Ton nom (obligatoire)</span><input type="text" id="st-nom" placeholder="Écris ton nom avant de générer..."></label>
     <div class="studio-grid">
       <label class="champ"><span class="champ-label">Style musical</span><select id="st-style"><option value="Rap">Rap</option><option value="Top">Top</option><option value="Afro / Urbain">Afro / Urbain</option></select></label>
-      <label class="champ"><span class="champ-label">Voix</span><select id="st-voix"><option value="Voix de fille">Voix de fille</option><option value="Voix d'homme">Voix d'homme</option></select></label>
+      <label class="champ"><span class="champ-label">Voix</span><select id="st-voix"><option value="Voix douce (fille)">Voix douce (fille)</option><option value="Voix d'homme">Voix d'homme</option></select></label>
     </div>
     <label class="champ"><span class="champ-label">Texte / paroles de la chanson</span><textarea id="st-texte" rows="3" placeholder="Écris ton texte ici..."></textarea></label>
     <div class="ligne-actions" id="st-actions"><button type="button" class="btn btn-valider" id="st-generer">Générer la chanson</button></div>
     <div id="st-resultat"></div>
   `;
-  document.getElementById("fermer-studio-roi").onclick=()=>box.remove();
+  document.getElementById("fermer-studio-roi").onclick=()=>{stopBeatLive();box.remove();};
   document.getElementById("st-generer").onclick=()=>{
     const nom=document.getElementById("st-nom").value.trim();
     const style=document.getElementById("st-style").value;
@@ -211,23 +288,22 @@ function ouvrirStudioPlateforme(){
     etat.studioNoms.unshift(nom);
     etat.studioNoms=etat.studioNoms.slice(0,50);
     save();
-    const freq=voix==="Voix de fille"?330:196;
-    const blob=creerWavTone(freq,5,style);
+    const blob=creerWavBeat(12,style);
     const url=URL.createObjectURL(blob);
     const nomFichier=(nom+"_"+style).replace(/[^a-zA-Z0-9_-]/g,"_")+".wav";
     res.innerHTML=`
       <div class="sous-carte-bot">
         <div><strong>✅ Généré pour ${esc(nom)}</strong> · ${esc(style)} · ${esc(voix)}</div>
         <div class="module-desc">${esc(texte)}</div>
-        <audio controls src="${url}" style="width:100%;margin-top:8px"></audio>
-        <div class="ligne-actions" style="margin-top:8px"><a class="btn btn-valider" href="${url}" download="${esc(nomFichier)}">Télécharger</a></div>
+        <div class="ligne-actions" style="margin-top:8px">
+          <button type="button" class="btn btn-valider" id="st-rejouer">▶ Beat + Voix</button>
+          <button type="button" class="btn btn-annuler" id="st-stop">⏹ Stop</button>
+          <a class="btn btn-retour" href="${url}" download="${esc(nomFichier)}">Télécharger beat (.wav)</a>
+        </div>
       </div>`;
-    if("speechSynthesis" in window){
-      const u=new SpeechSynthesisUtterance(texte);
-      u.pitch=voix==="Voix de fille"?1.35:0.82;
-      u.rate=style==="Rap"?1.15:0.98;
-      window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
-    }
+    document.getElementById("st-rejouer").onclick=()=>lancerBeatEtVoix(style,voix,texte);
+    document.getElementById("st-stop").onclick=()=>stopBeatLive();
+    lancerBeatEtVoix(style,voix,texte);
   };
 }
 
