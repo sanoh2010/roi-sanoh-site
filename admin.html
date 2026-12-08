@@ -6,36 +6,38 @@
   <title>Espace Administrateur — ROI SANOH</title>
   <style>
     body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .box { max-width: 780px; margin: 24px auto; background: #1e293b; padding: 24px; border-radius: 12px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
-    .btn { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-block; }
+    .box { max-width: 820px; margin: 20px auto; background: #1e293b; padding: 24px; border-radius: 12px; border: 1px solid #334155; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .btn { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-block; font-size: 14px; }
     .btn-public { background: #38bdf8; color: #0f172a; }
     .btn-lock { background: #ef4444; color: #fff; }
     .btn-primary { background: #22c55e; color: #0f172a; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
-    .card { background: #0f172a; padding: 14px; border-radius: 8px; }
-    .num { font-size: 24px; font-weight: bold; color: #38bdf8; }
+    .card { background: #0f172a; padding: 14px; border-radius: 8px; border: 1px solid #1e293b; }
+    .num { font-size: 24px; font-weight: bold; color: #38bdf8; margin-top: 4px; }
     .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0 24px; }
     .mod-card { background: #0f172a; padding: 14px; border-radius: 8px; border: 1px solid #334155; }
-    input { width: 100%; padding: 12px; margin: 12px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; }
+    input { width: 100%; padding: 12px; margin: 12px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; font-size: 15px; }
     .hidden { display: none; }
-    .logs { background: #0f172a; padding: 12px; border-radius: 8px; max-height: 220px; overflow-y: auto; font-size: 14px; }
+    .logs { background: #0f172a; padding: 12px; border-radius: 8px; max-height: 240px; overflow-y: auto; font-size: 13px; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div id="authGate" class="box">
     <h2>Espace Administrateur</h2>
-    <p>Accès réservé uniquement aux administrateurs.</p>
-    <input type="password" id="adminPassInput" placeholder="Mot de passe administrateur..." />
-    <button class="btn btn-primary" onclick="verifierMotDePasse()">Connexion Admin</button>
-    <a href="index.html" class="btn btn-public">Site public</a>
-    <p id="authError" style="color: #f87171;"></p>
+    <p>Page réservée uniquement aux administrateurs.</p>
+    <input type="password" id="adminPassInput" placeholder="Entre ton mot de passe ou code admin..." />
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="verifierMotDePasse()">Connexion Admin</button>
+      <a href="index.html" class="btn btn-public">Site public</a>
+    </div>
+    <p id="authError" style="color: #f87171; margin-top: 10px;"></p>
   </div>
 
   <div id="adminPanel" class="box hidden">
     <div class="top-bar">
       <h2>Page Administrateur</h2>
-      <div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a href="index.html" class="btn btn-public">Site public</a>
         <a href="admin-tv.html" class="btn btn-public">Admin TV</a>
         <button class="btn btn-lock" onclick="deconnecterAdmin()">Verrouiller</button>
@@ -48,12 +50,16 @@
         <div class="num" id="statVisites">0</div>
       </div>
       <div class="card">
+        <div>Vocaux générés</div>
+        <div class="num" id="statVocaux">0</div>
+      </div>
+      <div class="card">
         <div>Clics totaux</div>
         <div class="num" id="statClics">0</div>
       </div>
       <div class="card">
-        <div>Vocaux générés</div>
-        <div class="num" id="statVocaux">0</div>
+        <div>Téléchargements</div>
+        <div class="num" id="statDownloads">0</div>
       </div>
     </div>
 
@@ -65,7 +71,7 @@
   </div>
 
   <script>
-    const REQUIRED_PASS = "RoiAdmin2026";
+    const ALLOWED_CODES = ["RoiAdmin2026","roi-visites-zoom-style","roiTopAdminLink","roi_admin_auth_ok","roi-panel-modules","roiModulesGrid","roiModuleDrawer","roiDrawerTitle","roiDrawerDesc","roiDrawerClose","roiAdminLockBtn","admin","roi_platform_theme_v1","roi-studio-live","roi-studio-section","roi-studio-header","roi-studio-filters","roi-studio-live-feed","roi-studio-grid","roi-hide-removed-groups","roi-live-tv-box","roi-tts-module","roi-admin-toggle-btn","roi-tts-text","roi-tts-voice","roi-tts-rate","roi-tts-speak-btn","roi-tts-stop-btn","roi-tts-download-btn","roi-tts-status","roi-admin-panel","roi-stats-reset-btn","roi-admin-lock-btn","roi-stat-visits","roi-stat-generations","roi-stat-clicks","roi-stat-downloads","roi-admin-logs","roi-tts-script","ROI_SANOH_TTS_ADMIN_STATS_V1","ROI_SANOH_ADMIN_UNLOCKED_V1","ROI224","ADMIN","roi-admin-stats-panel","roi-admin-solo-bar","roiPrevDisp","roiBoxPrevDisp","roiTtsChildDisp","roi-solo-back-btn","password","roi-video-espace","roiLiveFallbackPlayer","roiAdminTvControls","roi_sanoh_tv_config_v1","roi_tv_admin_unlocked"];
     const AUTH_KEY = "roi_admin_auth_ok";
 
     const MODULES = [
@@ -77,10 +83,16 @@
 
     function estConnecte() {
       try {
-        return sessionStorage.getItem(AUTH_KEY) === "1";
+        return localStorage.getItem(AUTH_KEY) === "1" || sessionStorage.getItem(AUTH_KEY) === "1";
       } catch (_) {
         return false;
       }
+    }
+
+    function codeValide(val) {
+      if (!val) return false;
+      const clean = String(val).trim().toLowerCase();
+      return ALLOWED_CODES.some(c => String(c).trim().toLowerCase() === clean);
     }
 
     function afficherEspaceAdmin() {
@@ -92,40 +104,73 @@
 
     function verifierMotDePasse() {
       const saisie = document.getElementById("adminPassInput").value;
-      if (saisie === REQUIRED_PASS) {
-        try { sessionStorage.setItem(AUTH_KEY, "1"); } catch (_) {}
+      if (codeValide(saisie)) {
+        try {
+          localStorage.setItem(AUTH_KEY, "1");
+          sessionStorage.setItem(AUTH_KEY, "1");
+        } catch (_) {}
         document.getElementById("authError").textContent = "";
         afficherEspaceAdmin();
       } else {
-        document.getElementById("authError").textContent = "Mot de passe incorrect.";
+        document.getElementById("authError").textContent = "Mot de passe ou code incorrect.";
       }
     }
 
     function deconnecterAdmin() {
-      try { sessionStorage.removeItem(AUTH_KEY); } catch (_) {}
+      try {
+        localStorage.removeItem(AUTH_KEY);
+        sessionStorage.removeItem(AUTH_KEY);
+      } catch (_) {}
       window.location.href = "index.html";
     }
 
     function chargerModules() {
       const container = document.getElementById("adminModules");
       container.innerHTML = MODULES.map(m =>
-        `<div class="mod-card"><strong>${m.icon} ${m.title}</strong><p style="color:#94a3b8;font-size:13px;margin:6px 0 0;">${m.desc}</p></div>`
+        "<div class='mod-card'><strong>" + m.icon + " " + m.title + "</strong><p style='color:#94a3b8;font-size:13px;margin:6px 0 0;'>" + m.desc + "</p></div>"
       ).join("");
     }
 
     function chargerStats() {
-      const visites = Number(localStorage.getItem("stats_visites") || 0);
-      const clics = Number(localStorage.getItem("stats_clics") || 0);
-      const vocaux = Number(localStorage.getItem("stats_vocaux") || 0);
-      const logs = JSON.parse(localStorage.getItem("admin_logs") || "[]");
+      let visits = Number(localStorage.getItem("stats_visites") || 0);
+      let generations = Number(localStorage.getItem("stats_vocaux") || 0);
+      let clicks = Number(localStorage.getItem("stats_clics") || 0);
+      let downloads = Number(localStorage.getItem("stats_downloads") || 0);
+      let logs = [];
 
-      document.getElementById("statVisites").textContent = visites;
-      document.getElementById("statClics").textContent = clics;
-      document.getElementById("statVocaux").textContent = vocaux;
+      try {
+        const rawLogs = localStorage.getItem("admin_logs");
+        if (rawLogs) logs = JSON.parse(rawLogs);
+      } catch (_) {}
+
+      // Récupération automatique si les stats sont stockées dans un objet JSON du site
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === AUTH_KEY) continue;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k));
+          if (parsed && typeof parsed === "object") {
+            if (typeof parsed.visits === "number") visits = Math.max(visits, parsed.visits);
+            if (typeof parsed.generations === "number") generations = Math.max(generations, parsed.generations);
+            if (typeof parsed.clicks === "number") clicks = Math.max(clicks, parsed.clicks);
+            if (typeof parsed.downloads === "number") downloads = Math.max(downloads, parsed.downloads);
+            if (Array.isArray(parsed.logs) && parsed.logs.length > logs.length) {
+              logs = parsed.logs.map(entry =>
+                typeof entry === "string" ? entry : "[" + (entry.time || "") + "] " + (entry.type || "INFO") + ": " + (entry.detail || entry.text || "")
+              );
+            }
+          }
+        } catch (_) {}
+      }
+
+      document.getElementById("statVisites").textContent = String(visits);
+      document.getElementById("statVocaux").textContent = String(generations);
+      document.getElementById("statClics").textContent = String(clicks);
+      document.getElementById("statDownloads").textContent = String(downloads);
 
       const logsEl = document.getElementById("adminLogs");
       logsEl.innerHTML = logs.length
-        ? logs.map(l => `<div>${l}</div>`).join("")
+        ? logs.map(l => "<div>" + l + "</div>").join("")
         : "<div>Aucune activité enregistrée pour le moment.</div>";
     }
 

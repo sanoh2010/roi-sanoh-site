@@ -425,7 +425,7 @@
     const btn = document.getElementById("roi-admin-toggle-btn");
     if (!panel || !btn) return;
     const unlocked = isUnlocked();
-    panel.style.display = unlocked ? "block" : "none";
+    panel.style.display = "none";
     btn.textContent = unlocked ? "🔓 Admin Déverrouillé" : "🔒 Admin Privé";
     if (unlocked) renderAdminStats();
   }
@@ -625,16 +625,11 @@
 
     document.getElementById("roi-admin-toggle-btn")?.addEventListener("click", () => {
       recordClick("Bouton Admin Privé");
-      if (isUnlocked()) {
-        updateAdminPanelVisibility();
-        return;
-      }
+      if (isUnlocked()) { window.location.href = "admin.html"; return; }
       const code = prompt("Entre ton code administratif privé :");
       if (code === null) return;
       const cleanCode = code.trim().toLowerCase(); if (ALLOWED_PINS.some(p => p.trim().toLowerCase() === cleanCode)) {
-        setUnlocked(true);
-        addLog("ADMIN", "Connexion au navigateur administratif privé");
-        saveStats();
+        setUnlocked(true); addLog("ADMIN", "Connexion au navigateur administratif privé"); saveStats(); window.location.href = "admin.html";
       } else {
         alert("Code privé incorrect.");
       }
