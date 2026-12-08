@@ -183,51 +183,72 @@
     };
   }
 
-  function getBaseChannels(){
-    var list = [];
-    var keys = ["roi_live_tv_channels_v1", "ROI_SANOH_LIVE_STREAMS_V1"];
-    for (var k = 0; k < keys.length; k++) {
-      try {
-        var parsed = JSON.parse(localStorage.getItem(keys[k]) || "null");
-        if (Array.isArray(parsed)) {
-          for (var i = 0; i < parsed.length; i++) {
-            var item = normalizeItem(parsed[i], list.length);
-            if (item) list.push(item);
+  function readStoredChannels(){
+      if (Array.isArray(window.__roiLiveChannelsMemory) && window.__roiLiveChannelsMemory.length) {
+        return window.__roiLiveChannelsMemory.slice();
+      }
+      var list = [];
+      var keys = ["roi_live_tv_channels_v1", "ROI_SANOH_LIVE_STREAMS_V1"];
+      for (var k = 0; k < keys.length; k++) {
+        try {
+          var raw = localStorage.getItem(keys[k]);
+          var parsed = raw ? JSON.parse(raw) : null;
+          if (Array.isArray(parsed)) {
+            for (var i = 0; i < parsed.length; i++) {
+              var item = normalizeItem(parsed[i], list.length);
+              if (item) list.push(item);
+            }
           }
-        }
+        } catch (_) {}
+      }
+      if (list.length) {
+        window.__roiLiveChannelsMemory = list.slice();
+      }
+      return list;
+    }
+
+    function writeStoredChannels(arr){
+      var safe = Array.isArray(arr) ? arr : [];
+      var normalized = [];
+      for (var i = 0; i < safe.length; i++) {
+        var item = normalizeItem(safe[i], normalized.length);
+        if (item) normalized.push(item);
+      }
+      window.__roiLiveChannelsMemory = normalized.slice();
+      try {
+        localStorage.setItem("roi_live_tv_channels_v1", JSON.stringify(safe));
       } catch (_) {}
     }
-    if (!list.length && !window.__roiStreamsJsonFetched) {
-      window.__roiStreamsJsonFetched = true;
-      fetch("./tv-streams.json?v=" + Date.now())
-        .then(function(r){ return r.ok ? r.json() : []; })
-        .then(function(data){
-          if (Array.isArray(data) && data.length) {
-            localStorage.setItem("roi_live_tv_channels_v1", JSON.stringify(data));
-            showByIndex(0, false);
-          }
-        })
-        .catch(function(){});
+
+    function getBaseChannels(){
+      var list = readStoredChannels();
+      if (!list.length && !window.__roiStreamsJsonFetched) {
+        window.__roiStreamsJsonFetched = true;
+        fetch("./tv-streams.json?v=" + Date.now(), { cache: "no-store" })
+          .then(function(r){ return r.ok ? r.json() : []; })
+          .then(function(data){
+            if (Array.isArray(data) && data.length) {
+              writeStoredChannels(data);
+              currentIdx = 0;
+              showByIndex(0, true);
+            }
+          })
+          .catch(function(){});
+      }
+      return list;
     }
-    return list;
-  }
 
-  window.roiSetTvStreams = function(items){
-    var arr = Array.isArray(items) ? items : [];
-    localStorage.setItem("roi_live_tv_channels_v1", JSON.stringify(arr));
-    currentIdx = 0;
-    showByIndex(0, true);
-  };
-
-  window.roiAddTvStream = function(item){
-    var current = [];
-    try {
-      current = JSON.parse(localStorage.getItem("roi_live_tv_channels_v1") || "[]");
-      if (!Array.isArray(current)) current = [];
-    } catch (_) { current = []; }
-    current.push(item);
-    window.roiSetTvStreams(current);
-  };
+    window.roiSetTvStreams = function(items){
+      var arr = Array.isArray(items) ? items : [];
+      writeStoredChannels(arr);
+      currentIdx = 0;
+      showByIndex(0, true);
+    };
+    window.roiAddTvStream = function(item){
+      var current = readStoredChannels();
+      current.push(item);
+      window.roiSetTvStreams(current);
+    };
 
   function getFiltered(){
     var all = getBaseChannels();
@@ -294,6 +315,13 @@
       }, { once: true });
       vid.play().catch(function(){});
     }
+    vid.addEventListener("error", function(){
+      var titre = (ch && ch.title) ? ch.title : "Pub Match & Direct du Jour";
+      mediaBox.innerHTML = "<div style='width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;color:#fff;background:linear-gradient(135deg,#1e1b4b,#0f172a);'>" +
+        "<div style='font-weight:800;font-size:0.95rem;margin-bottom:6px;'>📣 " + titre + "</div>" +
+        "<div style='font-size:0.8rem;color:#cbd5e1;'>Flux indisponible dans le lecteur — utilise Ouvrir ou change d'onglet (Pubs / Séries).</div>" +
+        "</div>";
+    }, { once: true });
 
     var soundBtn = document.createElement("button");
     soundBtn.type = "button";
