@@ -37,6 +37,10 @@ h1{margin:0;font-size:clamp(1.8rem,6vw,3.2rem);font-weight:800;line-height:1.25;
 
 .fiche-infos-box{background:rgba(2,6,23,.72);border:1px solid var(--bord);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .btn-wa-icone{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;gap:8px}
+
+.studio-box{background:rgba(2,6,23,.78);border:1px solid var(--bord);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.studio-grid{grid-template-columns:1fr}}
 </style></head><body>
 <main class="plateforme" id="vue-publique">
   <header class="en-tete-lumineux"><h1><span id="titre-anime"></span><span class="curseur">|</span></h1></header>
@@ -73,7 +77,7 @@ const defaut={
     {id:"sys-bot",titre:"Bot WhatsApp Roi_Sanoh",type:"Bot",description:"Jumelage & studio @roi_sanoh5",lien:"https://botmd.site/adminroi_sanoh",actif:true},
     {id:"sys-slot-1",titre:"Roi Sanoh · Infos & Contact",type:"Profil",description:"Infos officielles, contact WhatsApp & chaîne Média+224",lien:"https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S",actif:true,ficheInfos:true},
     {id:"sys-slot-2",titre:"Espace plateforme 2",type:"Plateforme",description:"En attente de configuration",lien:"",actif:true},
-    {id:"sys-slot-3",titre:"Espace plateforme 3",type:"Plateforme",description:"En attente de configuration",lien:"",actif:true}
+    {id:"sys-slot-3",titre:"Studio Musique & Rap",type:"Studio",description:"Texte, style Rap/Top, voix fille/homme & téléchargement",lien:"",actif:true,studioMusique:true}
   ]},
   bot:{actif:true,nomBot:"Roi_Sanoh",proprietaire:"roi_sanoh5",numeroProprietaire:"224627301956",chaineUrl:"https://whatsapp.com/channel/0029",sitePairUrl:"https://botmd.site/adminroi_sanoh",parrainageUrl:"",siteWebUrl:"https://sanoh2010.github.io/roi-sanoh-site/",photoBot:"",prefixe:".",numeroPair:"224627301956",dernierCodePair:"",note:"Bot Roi_Sanoh prêt pour Média+224."},
   commandes:[{nom:".ping",description:"Vérifie l'état du bot"},{nom:".info",description:"Infos Roi Sanoh & Média+224"}],
@@ -156,6 +160,77 @@ function ouvrirFichePlateforme(el){
   document.getElementById("fermer-fiche-roi").onclick=()=>box.remove();
 }
 
+
+function creerWavTone(freq, dureeSec, style){
+  const sr=22050, n=Math.floor(sr*dureeSec), buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){
+    const t=i/sr, beat=(t*2.2)%1, env=Math.max(0,1-beat*1.4), f=style==="Rap"?freq*(beat<0.5?1:1.25):freq*(1+0.15*Math.sin(2*Math.PI*1.5*t));
+    const s=Math.sin(2*Math.PI*f*t)*0.35*env;
+    v.setInt16(44+i*2,Math.max(-32767,Math.min(32767,s*32767)),true);
+  }
+  return new Blob([buf],{type:"audio/wav"});
+}
+function ouvrirStudioPlateforme(){
+  const zr=document.getElementById("zones-reservees");
+  let box=document.getElementById("studio-musique-roi");
+  if(!box){box=document.createElement("div");box.id="studio-musique-roi";box.className="studio-box";zr.after(box)}
+  const lim=Number(etat.studioLimite ?? 3);
+  const cle="roi_gen_"+(navigator.userAgent||"").length;
+  const faits=Number(localStorage.getItem(cle)||0);
+  box.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <strong>🎵 Studio Création Musicale &amp; Rap</strong>
+      <button type="button" class="btn btn-annuler" id="fermer-studio-roi">Fermer</button>
+    </div>
+    <div class="module-desc">Limite fixée par l'admin : <strong>${lim}</strong> · Utilisé : <strong>${faits}</strong> / ${lim}</div>
+    <label class="champ"><span class="champ-label">Ton nom (obligatoire)</span><input type="text" id="st-nom" placeholder="Écris ton nom avant de générer..."></label>
+    <div class="studio-grid">
+      <label class="champ"><span class="champ-label">Style musical</span><select id="st-style"><option value="Rap">Rap</option><option value="Top">Top</option><option value="Afro / Urbain">Afro / Urbain</option></select></label>
+      <label class="champ"><span class="champ-label">Voix</span><select id="st-voix"><option value="Voix de fille">Voix de fille</option><option value="Voix d'homme">Voix d'homme</option></select></label>
+    </div>
+    <label class="champ"><span class="champ-label">Texte / paroles de la chanson</span><textarea id="st-texte" rows="3" placeholder="Écris ton texte ici..."></textarea></label>
+    <div class="ligne-actions" id="st-actions"><button type="button" class="btn btn-valider" id="st-generer">Générer la chanson</button></div>
+    <div id="st-resultat"></div>
+  `;
+  document.getElementById("fermer-studio-roi").onclick=()=>box.remove();
+  document.getElementById("st-generer").onclick=()=>{
+    const nom=document.getElementById("st-nom").value.trim();
+    const style=document.getElementById("st-style").value;
+    const voix=document.getElementById("st-voix").value;
+    const texte=document.getElementById("st-texte").value.trim();
+    const res=document.getElementById("st-resultat");
+    const cur=Number(localStorage.getItem(cle)||0);
+    const maxL=Number(etat.studioLimite ?? 3);
+    if(!nom){res.innerHTML='<div class="module-desc">Écris d\'abord ton nom.</div>';return}
+    if(!texte){res.innerHTML='<div class="module-desc">Écris le texte de la chanson.</div>';return}
+    if(maxL<=0||cur>=maxL){res.innerHTML='<div class="module-desc">Limite de génération atteinte selon le réglage admin.</div>';return}
+    localStorage.setItem(cle,String(cur+1));
+    etat.studioNoms=Array.isArray(etat.studioNoms)?etat.studioNoms:[];
+    etat.studioNoms.unshift(nom);
+    etat.studioNoms=etat.studioNoms.slice(0,50);
+    save();
+    const freq=voix==="Voix de fille"?330:196;
+    const blob=creerWavTone(freq,5,style);
+    const url=URL.createObjectURL(blob);
+    const nomFichier=(nom+"_"+style).replace(/[^a-zA-Z0-9_-]/g,"_")+".wav";
+    res.innerHTML=`
+      <div class="sous-carte-bot">
+        <div><strong>✅ Généré pour ${esc(nom)}</strong> · ${esc(style)} · ${esc(voix)}</div>
+        <div class="module-desc">${esc(texte)}</div>
+        <audio controls src="${url}" style="width:100%;margin-top:8px"></audio>
+        <div class="ligne-actions" style="margin-top:8px"><a class="btn btn-valider" href="${url}" download="${esc(nomFichier)}">Télécharger</a></div>
+      </div>`;
+    if("speechSynthesis" in window){
+      const u=new SpeechSynthesisUtterance(texte);
+      u.pitch=voix==="Voix de fille"?1.35:0.82;
+      u.rate=style==="Rap"?1.15:0.98;
+      window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
+    }
+  };
+}
+
 function renderPublic(){
   document.documentElement.style.setProperty("--acc",etat.apparence.couleurAccent||"#38bdf8");
   document.documentElement.style.setProperty("--acc2",etat.apparence.couleurSecondaire||"#818cf8");
@@ -167,7 +242,7 @@ function renderPublic(){
   const b=document.getElementById("bandeau-annonce-public");
   if(etat.reglages.annonceActive&&etat.reglages.texteAnnonce.trim()){b.textContent=etat.reglages.texteAnnonce.trim();b.classList.remove("cache")}else b.classList.add("cache");
   const zr=document.getElementById("zones-reservees");zr.innerHTML="";
-  etat.systeme.elements.forEach((el)=>{const d=document.createElement("div");d.className="emplacement-reserve";const u=safeUrl(el.lien);d.innerHTML=`<span class="emplacement-titre">${esc(el.titre)}</span><span>${el.actif?esc(el.description):"Fonctionnalité coupée par le système"}</span><span class="emplacement-statut">${el.actif?"Actif":"Coupé"}</span>${el.actif?`<div class="ligne-actions">${(el.ficheInfos||el.id==="sys-slot-1")?`<button type="button" class="btn btn-valider btn-voir-infos">Voir infos</button>`:""}${u?`<a class="btn btn-retour" href="${esc(u)}" target="_blank" rel="noopener">Chaîne</a>`:""}</div>`:""}`;if(el.actif&&(el.ficheInfos||el.id==="sys-slot-1")){d.style.cursor="pointer";d.onclick=(ev)=>{if(!ev.target.closest("a"))ouvrirFichePlateforme(el)}}zr.appendChild(d)});
+  etat.systeme.elements.forEach((el)=>{const d=document.createElement("div");d.className="emplacement-reserve";const u=safeUrl(el.lien);d.innerHTML=`<span class="emplacement-titre">${esc(el.titre)}</span><span>${el.actif?esc(el.description):"Fonctionnalité coupée par le système"}</span><span class="emplacement-statut">${el.actif?"Actif":"Coupé"}</span>${el.actif?`<div class="ligne-actions">${(el.ficheInfos||el.id==="sys-slot-1")?`<button type="button" class="btn btn-valider btn-voir-infos">Voir infos</button>`:""}${u?`<a class="btn btn-retour" href="${esc(u)}" target="_blank" rel="noopener">Chaîne</a>`:""}</div>`:""}`;if(el.actif&&(el.ficheInfos||el.id==="sys-slot-1")){d.style.cursor="pointer";d.onclick=(ev)=>{if(!ev.target.closest("a"))ouvrirFichePlateforme(el)}}else if(el.actif&&(el.studioMusique||el.id==="sys-slot-3")){d.style.cursor="pointer";d.onclick=()=>ouvrirStudioPlateforme()}zr.appendChild(d)});
   const zp=document.getElementById("publications-publiques");zp.innerHTML="";
   const pubsActives=etat.publications.filter((p)=>p.actif!==false);
   if(pubsActives.length){zp.classList.remove("cache");pubsActives.forEach((p)=>{const art=document.createElement("article");art.className="carte-pub-publique";const u=safeUrl(p.image);art.innerHTML=`<h3>${esc(p.titre)}</h3><p>${esc(p.contenu)}</p>${u?`<img src="${esc(u)}" alt="${esc(p.titre)}">`:""}`;zp.appendChild(art)})}else zp.classList.add("cache");
