@@ -4,20 +4,20 @@
     "badge": "📣 PUB MATCH",
     "title": "Affiches & Direct du Jour",
     "info": "Publicité Match",
-    "url": "https://REMPLACE_PAR_VRAI_LIEN_PUB"
+    "url": "https://TON_LIEN_REEL_PUB"
   },
   {
     "cat": "series",
     "badge": "📺 SÉRIE",
     "title": "Épisode à l'affiche",
     "info": "Lecture Série",
-    "url": "https://REMPLACE_PAR_VRAI_LIEN_SERIE"
+    "url": "https://TON_LIEN_REEL_SERIE"
   },
   {
     "cat": "matchs",
     "badge": "⚽ VIDÉO MATCH",
     "title": "Temps forts & Direct",
     "info": "Football / Match",
-    "url": "https://REMPLACE_PAR_VRAI_LIEN_MATCH"
+    "url": "https://TON_LIEN_REEL_MATCH"
   }
 ]
