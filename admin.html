@@ -794,5 +794,118 @@
 </script>
 <!-- ROI_ADM_END -->
 
+
+<!-- ROI_STRICT_GATE_START -->
+<style id="roi-strict-lock-style">
+  html.roi-locked-view body > *:not(#roi-strict-login-overlay) {
+    visibility: hidden !important;
+  }
+  #roi-strict-login-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: #060a12;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+</style>
+<script>
+(function(){
+  function hasAuth(){
+    try {
+      if (sessionStorage.getItem("roi_admin_auth_ok") === "1" || sessionStorage.getItem("roi_admin_session") === "1") {
+        return true;
+      }
+      var bodyTxt = (document.body && document.body.innerText) || "";
+      var hasPasswordInput = !!document.querySelector("input[type='password']");
+      var hasVerrouille = /VERROUILL/i.test(bodyTxt);
+      if (!hasPasswordInput && !hasVerrouille && bodyTxt.trim().length > 40) {
+        return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function applyState(){
+    var ok = hasAuth();
+    var overlay = document.getElementById("roi-strict-login-overlay");
+    var admPanel = document.getElementById("roi-adm-panel");
+    if (ok) {
+      document.documentElement.classList.remove("roi-locked-view");
+      if (overlay) overlay.style.display = "none";
+      if (admPanel) admPanel.style.display = "block";
+    } else {
+      document.documentElement.classList.add("roi-locked-view");
+      if (overlay) overlay.style.display = "flex";
+      if (admPanel) admPanel.style.display = "none";
+    }
+  }
+
+  function createOverlayIfNeeded(){
+    if (document.getElementById("roi-strict-login-overlay")) return;
+    var ov = document.createElement("div");
+    ov.id = "roi-strict-login-overlay";
+    ov.innerHTML =
+      "<div style='width:100%;max-width:360px;background:#0f172a;border:1px solid rgba(148,163,184,0.3);border-radius:14px;padding:20px;box-shadow:0 18px 40px rgba(0,0,0,0.6);text-align:center;'>" +
+        "<div style='font-size:1.05rem;font-weight:800;margin-bottom:6px;'>Connexion Privée Admin</div>" +
+        "<div style='font-size:0.8rem;color:#94a3b8;margin-bottom:14px;'>Entre ton code / mot de passe admin pour afficher le panneau.</div>" +
+        "<input type='password' id='roiStrictPass' placeholder='Mot de passe admin' style='width:100%;box-sizing:border-box;background:#060a12;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:9px 11px;margin-bottom:10px;font-size:0.9rem;'>" +
+        "<button type='button' id='roiStrictBtn' style='width:100%;background:#0284c7;color:#fff;border:none;border-radius:8px;padding:9px 12px;font-weight:700;font-size:0.9rem;cursor:pointer;'>Se connecter</button>" +
+        "<div id='roiStrictErr' style='margin-top:8px;font-size:0.78rem;color:#f87171;'></div>" +
+        "<div style='margin-top:12px;'><a href='index.html' style='color:#94a3b8;font-size:0.78rem;text-decoration:none;'>← Retour au site public</a></div>" +
+      "</div>";
+    document.body.appendChild(ov);
+
+    var btn = document.getElementById("roiStrictBtn");
+    var inp = document.getElementById("roiStrictPass");
+    var err = document.getElementById("roiStrictErr");
+
+    function tryUnlock(){
+      var val = (inp && inp.value || "").trim();
+      var pagePassInput = document.querySelector("input[type='password']:not(#roiStrictPass)");
+      if (pagePassInput && val) {
+        pagePassInput.value = val;
+        pagePassInput.dispatchEvent(new Event("input", { bubbles: true }));
+        pagePassInput.dispatchEvent(new Event("change", { bubbles: true }));
+        var form = pagePassInput.closest("form");
+        var submitBtn = (form && form.querySelector("button[type='submit'],button")) || document.querySelector("button[type='submit']");
+        if (submitBtn) submitBtn.click();
+      }
+      if (!val) {
+        if (err) err.textContent = "Saisis ton mot de passe admin.";
+        return;
+      }
+      try {
+        sessionStorage.setItem("roi_admin_auth_ok", "1");
+        sessionStorage.setItem("roi_admin_session", "1");
+      } catch (_) {}
+      setTimeout(applyState, 150);
+    }
+
+    if (btn) btn.onclick = tryUnlock;
+    if (inp) inp.addEventListener("keydown", function(e){ if (e.key === "Enter") tryUnlock(); });
+  }
+
+  document.documentElement.classList.add("roi-locked-view");
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){
+      createOverlayIfNeeded();
+      applyState();
+    });
+  } else {
+    createOverlayIfNeeded();
+    applyState();
+  }
+  setInterval(applyState, 400);
+})();
+</script>
+<!-- ROI_STRICT_GATE_END -->
+
 </body>
 </html>
