@@ -148,7 +148,36 @@
       tvMsg.textContent = "Système TV enregistré avec succès.";
     });
 
-    if (sessionStorage.getItem("roi_tv_admin_unlocked") === "1") {
+    
+      const STREAMS_KEY = "ROI_SANOH_LIVE_STREAMS_V1";
+      try {
+        const existingStreams = JSON.parse(localStorage.getItem(STREAMS_KEY) || "[]");
+        const nextList = Array.isArray(existingStreams) ? existingStreams : [];
+        nextList.unshift({
+          id: "admin-" + Date.now(),
+          category: "pubs",
+          badge: "📣 PUB ADMIN 10S",
+          titre: title,
+          info: "Ajoutée depuis Admin TV",
+          url: streamUrl
+        });
+        localStorage.setItem(STREAMS_KEY, JSON.stringify(nextList));
+      } catch (_) {}
+
+      if (adminToken) {
+        try {
+          await fetch("/api/admin/tv/streams", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + adminToken
+            },
+            body: JSON.stringify({ title, streamUrl, category: "pubs" })
+          });
+        } catch (_) {}
+      }
+
+if (sessionStorage.getItem("roi_tv_admin_unlocked") === "1") {
       showPanel();
     }
   </script>
