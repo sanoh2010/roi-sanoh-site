@@ -81,23 +81,13 @@
   </div>
 </div>
 <script>
-const ALLOWED_CODES = ["Sanoh2010", "RoiAdmin2026", "roisanoh224", "roi224", "admin224"];
+const ADMIN_PASS = "Sanoh2010";
 const AUTH_KEY = "roi_admin_auth_ok";
 const KEYS = { bot:"roi_panel_bot_v1", cmds:"roi_panel_cmds_v1", users:"roi_panel_users_v1", settings:"roi_panel_settings_v1", posts:"roi_panel_posts_v1", theme:"roi_platform_theme_v1" };
 const loadJson = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch(_) { return f; } };
 const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(_) {} };
 function addAdminLog(type, detail) { const t = new Date().toLocaleTimeString("fr-FR",{hour12:false}); const l = loadJson("admin_logs",[]); l.unshift(`[${t}] ${type}: ${detail}`); saveJson("admin_logs", l.slice(0,80)); }
-function estConnecte() { try { return localStorage.getItem(AUTH_KEY)==="1" || sessionStorage.getItem(AUTH_KEY)==="1"; } catch(_) { return false; } }
-function verifierMotDePasse() { const s = (document.getElementById("adminPassInput").value||"").trim().toLowerCase(); if (ALLOWED_CODES.some(c=>c.toLowerCase()===s)) { try { localStorage.setItem(AUTH_KEY,"1"); sessionStorage.setItem(AUTH_KEY,"1"); } catch(_){} addAdminLog("ADMIN","Connexion réussie au ROI_SANOH PANEL"); afficherPanel(); } else { document.getElementById("authError").textContent="Mot de passe incorrect."; } }
-function deconnecterAdmin() { addAdminLog("ADMIN","Verrouillage du panel"); try { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(AUTH_KEY); } catch(_){} window.location.href="index.html"; }
-function afficherPanel() { document.getElementById("authGate").classList.add("hidden"); document.getElementById("adminApp").classList.remove("hidden"); ouvrirModule("bot"); }
-function setActiveButton(m) { document.querySelectorAll(".mod-btn").forEach(b=>b.classList.toggle("active",b.dataset.mod===m)); }
-function showToast(msg, err=false) { const el=document.getElementById("wsToast"); if(!el)return; el.style.color=err?"#f87171":"#4ade80"; el.textContent=msg; }
-function getStats() {
-  let visits=Number(localStorage.getItem("stats_visites")||0), generations=Number(localStorage.getItem("stats_vocaux")||0), clicks=Number(localStorage.getItem("stats_clics")||0), downloads=Number(localStorage.getItem("stats_downloads")||0), logs=loadJson("admin_logs",[]);
-  for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||k===AUTH_KEY)continue; try{ const p=JSON.parse(localStorage.getItem(k)); if(p&&typeof p==="object"){ if(typeof p.visits==="number")visits=Math.max(visits,p.visits); if(typeof p.generations==="number")generations=Math.max(generations,p.generations); if(typeof p.clicks==="number")clicks=Math.max(clicks,p.clicks); if(typeof p.downloads==="number")downloads=Math.max(downloads,p.downloads); if(Array.isArray(p.logs)&&p.logs.length>logs.length)logs=p.logs.map(e=>typeof e==="string"?e:`[${e.time||""}] ${e.type||"INFO"}: ${e.detail||e.text||""}`); } }catch(_){} }
-  return {visits,generations,clicks,downloads,logs};
-}
+function estConnecte() { try { return sessionStorage.getItem(AUTH_KEY) === "1"; } catch(_) { return false; } }
 function ouvrirModule(modKey) {
   setActiveButton(modKey);
   const ws = document.getElementById("moduleWorkspace");
