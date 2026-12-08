@@ -5,54 +5,189 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Site officiel de Roi Sanoh</title>
   <style>
+    :root {
+      --bg-fond: #050814;
+      --bg-carte: rgba(15, 23, 42, 0.72);
+      --bordure: rgba(56, 189, 248, 0.22);
+      --texte-clair: #f8fafc;
+      --texte-doux: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16), transparent 55%),
+        radial-gradient(circle at 80% 25%, rgba(129, 140, 248, 0.12), transparent 45%),
+        var(--bg-fond);
+      color: var(--texte-clair);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 40px 18px 48px;
       display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      background-color: #0b1120;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .plateforme {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .en-tete-lumineux {
+      background: var(--bg-carte);
+      border: 1px solid var(--bordure);
+      border-radius: 22px;
+      padding: 28px 20px;
       text-align: center;
-      padding: 48px 20px 24px;
-      box-sizing: border-box;
+      box-shadow:
+        0 0 25px rgba(56, 189, 248, 0.14),
+        inset 0 0 24px rgba(56, 189, 248, 0.05);
+      backdrop-filter: blur(10px);
     }
+
     h1 {
-      font-size: clamp(2rem, 6vw, 3.6rem);
-      font-weight: 800;
-      line-height: 1.2;
       margin: 0;
-      letter-spacing: 0.5px;
+      font-size: clamp(1.9rem, 6.2vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: 0.4px;
+      min-height: 2.4em;
     }
+
+    .lettre {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(6px) scale(0.92);
+      color: #ffffff;
+      text-shadow:
+        0 0 10px rgba(56, 189, 248, 0.95),
+        0 0 22px rgba(56, 189, 248, 0.65),
+        0 0 38px rgba(129, 140, 248, 0.45);
+      animation: allumerLettre 0.35s ease forwards;
+    }
+
+    .lettre.espace {
+      width: 0.35em;
+    }
+
+    @keyframes allumerLettre {
+      0% {
+        opacity: 0;
+        transform: translateY(6px) scale(0.9);
+        text-shadow: 0 0 28px rgba(255, 255, 255, 1), 0 0 45px rgba(56, 189, 248, 1);
+      }
+      60% {
+        opacity: 1;
+        transform: translateY(0) scale(1.04);
+        text-shadow: 0 0 16px rgba(56, 189, 248, 1), 0 0 34px rgba(129, 140, 248, 0.75);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        text-shadow: 0 0 10px rgba(56, 189, 248, 0.7), 0 0 22px rgba(129, 140, 248, 0.35);
+      }
+    }
+
     .curseur {
       display: inline-block;
       margin-left: 4px;
-      animation: clignote 0.8s infinite;
+      color: var(--accent);
+      text-shadow: 0 0 12px var(--accent);
+      animation: clignoter 0.85s infinite;
     }
-    @keyframes clignote {
-      0%, 50% { opacity: 1; }
-      51%, 100% { opacity: 0; }
+
+    @keyframes clignoter {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+
+    /* Emplacements réservés pour les futures fonctionnalités */
+    .zones-reservees {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .emplacement-reserve {
+      min-height: 120px;
+      border-radius: 18px;
+      border: 1px dashed rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.35);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--texte-doux);
+      font-size: 0.9rem;
+    }
+
+    .emplacement-titre {
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .emplacement-statut {
+      font-size: 0.78rem;
+      opacity: 0.7;
     }
   </style>
 </head>
 <body>
-  <h1><span id="texte-anime"></span><span class="curseur" aria-hidden="true">|</span></h1>
+  <main class="plateforme">
+    <header class="en-tete-lumineux">
+      <h1><span id="titre-anime"></span><span class="curseur" aria-hidden="true">|</span></h1>
+    </header>
+
+    <section class="zones-reservees" aria-label="Emplacements réservés">
+      <div class="emplacement-reserve" id="slot-1">
+        <span class="emplacement-titre">Espace réservé 1</span>
+        <span class="emplacement-statut">En attente de configuration</span>
+      </div>
+      <div class="emplacement-reserve" id="slot-2">
+        <span class="emplacement-titre">Espace réservé 2</span>
+        <span class="emplacement-statut">En attente de configuration</span>
+      </div>
+      <div class="emplacement-reserve" id="slot-3">
+        <span class="emplacement-titre">Espace réservé 3</span>
+        <span class="emplacement-statut">En attente de configuration</span>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const texte = "Bienvenue sur le site officiel de Roi Sanoh";
-    const cible = document.getElementById("texte-anime");
-    let index = 0;
+    const phrase = "Bienvenue sur le site officiel de Roi Sanoh";
+    const conteneur = document.getElementById("titre-anime");
+    let pos = 0;
 
-    function ecrireLettre() {
-      if (index < texte.length) {
-        cible.textContent += texte.charAt(index);
-        index++;
-        setTimeout(ecrireLettre, 65);
+    function ajouterLettre() {
+      if (pos < phrase.length) {
+        const caractere = phrase.charAt(pos);
+        const span = document.createElement("span");
+
+        if (caractere === " ") {
+          span.className = "lettre espace";
+          span.innerHTML = "&nbsp;";
+        } else {
+          span.className = "lettre";
+          span.textContent = caractere;
+        }
+
+        conteneur.appendChild(span);
+        pos++;
+        setTimeout(ajouterLettre, 75);
       }
     }
 
-    ecrireLettre();
+    ajouterLettre();
   </script>
 </body>
 </html>
