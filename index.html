@@ -589,467 +589,261 @@ if(location.hash==="#admin"&&auth())showAdmin();
 </script>
 
 
+
 <script>
 (function(){
-  if(window.__roiUniqueTvPublications) return;
-  window.__roiUniqueTvPublications = true;
+  if(window.__roiOrdreHautV1) return;
+  window.__roiOrdreHautV1 = true;
 
-  const DUREE_60S = 60;
-  const CATEGORIES = [
-    { cle: "Manga", label: "Manga", chaine: "Manga FR Officiel · Studio VF", accent: "#38bdf8" },
-    { cle: "Otaku", label: "Otaku", chaine: "Otaku France & Média+224", accent: "#facc15" },
-    { cle: "Musique", label: "Musique", chaine: "Musique FR Express · Hits Francophones", accent: "#4ade80" },
-    { cle: "Série", label: "Série", chaine: "Séries VF & Divertissement FR", accent: "#f472b6" },
-    { cle: "Film", label: "Film", chaine: "Cinéma & Film FR · Sélection 224", accent: "#a78bfa" }
-  ];
-
+  const DUREE = 60;
+  const CATS = ["Manga", "Otaku", "Musique", "Série", "Film"];
   window.etat = window.etat || {};
   if(!window.etat.tvUnique){
-    window.etat.tvUnique = {
-      actif: true,
-      categorie: "Manga",
-      titreSaisi: "",
-      urlVideo: "",
-      etape: 0,
-      rang: 1,
-      secondes: DUREE_60S,
-      vus: []
-    };
+    window.etat.tvUnique = { actif: true, categorie: "Manga", titreSaisi: "", urlVideo: "", etape: 0, rang: 1, secondes: DUREE };
   }
-  if(typeof window.etat.tvUnique.secondes !== "number") window.etat.tvUnique.secondes = DUREE_60S;
-  if(typeof window.etat.tvUnique.rang !== "number") window.etat.tvUnique.rang = 1;
-  if(typeof window.etat.tvUnique.etape !== "number") window.etat.tvUnique.etape = 0;
-  if(!Array.isArray(window.etat.tvUnique.vus)) window.etat.tvUnique.vus = [];
+  if(!window.etat.publicationAdminSeparee){
+    window.etat.publicationAdminSeparee = { actif: true, titre: "Nouvelle annonce · Roi Sanoh", message: "Contenus et fonctionnalités en français." };
+  }
 
-  let catSelection = window.etat.tvUnique.categorie || "Manga";
-  let zoneClavierActive = false;
-  let volume = 0.8;
+  let catSel = window.etat.tvUnique.categorie || "Manga";
+  let clavOk = false;
+  let vol = 0.8;
   let muet = true;
-  let rafId = null;
+  let raf = null;
 
-  function sauvegarder(){
+  function sauver(){
     try { if(typeof save === "function") save(); } catch(e){}
     try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
   }
 
-  function getCat(cle){
-    return CATEGORIES.find(c => c.cle.toLowerCase() === String(cle || "").toLowerCase()) || CATEGORIES[0];
-  }
-
-  function lireFrancais(texte){
+  function parler(txt){
     try {
-      if(muet || volume <= 0 || typeof window.speechSynthesis === "undefined") return;
+      if(muet || vol <= 0 || typeof window.speechSynthesis === "undefined") return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(texte);
+      const u = new SpeechSynthesisUtterance(txt);
       u.lang = "fr-FR";
-      u.volume = Math.max(0, Math.min(1, volume));
-      const v = window.speechSynthesis.getVoices().find(voix => (voix.lang || "").toLowerCase().startsWith("fr"));
-      if(v) u.voice = v;
+      u.volume = Math.max(0, Math.min(1, vol));
       window.speechSynthesis.speak(u);
     } catch(e){}
   }
 
-  function construireProgramme(tv){
-    const cat = getCat(tv.categorie || "Manga");
-    const rang = Math.max(1, Number(tv.rang || 1));
-    const etape = Math.max(0, Number(tv.etape || 0));
-    const nom = (tv.titreSaisi || "").trim();
-    const formats = ["Film en Français", "Série VF", "Vidéo & Chronique FR", "Épisode Spécial FR"];
-    const fmt = formats[etape % formats.length];
-
-    if(nom){
-      if(etape === 0){
-        return {
-          cat,
-          titre: nom + " — " + cat.label + " en Français (60s)",
-          chaine: cat.chaine,
-          sortieYt: "Sortie YouTube FR : " + nom + " (" + cat.label + " · 60s)",
-          parole: "Diffusion en français de " + nom + " pendant 60 secondes."
-        };
-      }
-      return {
-        cat,
-        titre: fmt + " · Suite après " + nom + " (#" + rang + ")",
-        chaine: cat.chaine,
-        sortieYt: "Sortie YouTube FR : " + fmt + " après " + nom + " (60s)",
-        parole: "Suite en français après " + nom + " : " + fmt + " pendant 60 secondes."
-      };
-    }
-
-    return {
-      cat,
-      titre: fmt + " · " + cat.label + " FR (#" + rang + ")",
-      chaine: cat.chaine,
-      sortieYt: "Sortie YouTube FR : " + fmt + " en français (60s)",
-      parole: "Diffusion en français de " + fmt + " (" + cat.label + ") pendant 60 secondes."
-    };
-  }
-
-  function purgerAutresLecteurs(){
-    const anciensIds = ["roi-ecran-tv-visiteur", "roi-vrai-lecteur-60s", "roi-lecteur-auto-60s", "roi-tv-unique-public"];
-    anciensIds.forEach(id => {
-      document.querySelectorAll("#" + id).forEach(el => el.remove());
-    });
-    const uniques = document.querySelectorAll("#roi-plateforme-video-unique");
-    uniques.forEach((el, idx) => {
-      if(idx > 0) el.remove();
-    });
-  }
-
-  function trouverZonePlateformes(){
-    const reperes = ["Bot WhatsApp Roi_Sanoh", "Studio Musique & Rap", "Espace plateforme 2", "Suivi appareils & visites"];
-    const els = Array.from(document.querySelectorAll("div, section, ul, nav"));
-    for(const el of els){
-      const t = el.innerText || "";
-      const c = reperes.filter(r => t.includes(r)).length;
-      if(c >= 2 && el.offsetHeight > 40 && el.offsetHeight < 1500){
-        return el;
-      }
-    }
-    return null;
-  }
-
-  function lancerContenu(cle, nomSaisi, urlSaisie){
+  function progActuel(){
     const tv = window.etat.tvUnique;
-    const cat = getCat(cle);
-    const idCourant = (tv.categorie || "Manga") + "-" + (tv.rang || 1) + "-" + (tv.etape || 0);
-    if(!tv.vus.includes(idCourant)) tv.vus.push(idCourant);
+    const c = tv.categorie || "Manga";
+    const nom = (tv.titreSaisi || "").trim();
+    const et = Number(tv.etape || 0);
+    const rg = Number(tv.rang || 1);
+    const formes = ["Film en Français", "Série VF", "Vidéo FR", "Épisode Spécial FR"];
+    const f = formes[et % formes.length];
+    const titre = nom ? (et === 0 ? nom + " · " + c + " FR (60s)" : f + " après " + nom + " #" + rg) : (f + " · " + c + " FR #" + rg);
+    return { cat: c, titre, parole: "Diffusion en français : " + titre + " pendant 60 secondes." };
+  }
 
+  function lancer(cat, nom, url){
+    const tv = window.etat.tvUnique;
     tv.actif = true;
-    tv.categorie = cat.cle;
-    tv.titreSaisi = (nomSaisi || "").trim();
-    if(typeof urlSaisie === "string") tv.urlVideo = urlSaisie.trim();
+    tv.categorie = cat || "Manga";
+    tv.titreSaisi = (nom || "").trim();
+    if(typeof url === "string") tv.urlVideo = url.trim();
     tv.etape = 0;
     tv.rang = Number(tv.rang || 1) + 1;
-    tv.secondes = DUREE_60S;
-
-    sauvegarder();
-    rendrePlateformeUnique(true);
-    lireFrancais(construireProgramme(tv).parole);
+    tv.secondes = DUREE;
+    sauver();
+    organiser();
+    parler(progActuel().parole);
   }
 
-  function avancerAvant(avecVoix){
+  function suivant(avecVoix){
     const tv = window.etat.tvUnique;
-    const idCourant = (tv.categorie || "Manga") + "-" + (tv.rang || 1) + "-" + (tv.etape || 0);
-    if(!tv.vus.includes(idCourant)) tv.vus.push(idCourant);
-
     tv.etape = Number(tv.etape || 0) + 1;
     tv.rang = Number(tv.rang || 1) + 1;
-    tv.secondes = DUREE_60S;
-
-    sauvegarder();
-    rendrePlateformeUnique(true);
-    if(avecVoix) lireFrancais(construireProgramme(tv).parole);
+    tv.secondes = DUREE;
+    sauver();
+    organiser();
+    if(avecVoix) parler(progActuel().parole);
   }
 
-  function animerSecours(prog, secRest){
-    const vid = document.getElementById("roi-unique-video-tag");
-    const cv = document.getElementById("roi-unique-canvas-tag");
+  function dessin(sec){
+    const vid = document.getElementById("roi-g-vid");
+    const cv = document.getElementById("roi-g-cv");
     if(vid) vid.style.display = "none";
     if(!cv) return;
     cv.style.display = "block";
     const ctx = cv.getContext("2d");
     if(!ctx) return;
-
-    if(rafId) cancelAnimationFrame(rafId);
-    function boucle(ts){
+    if(raf) cancelAnimationFrame(raf);
+    const p = progActuel();
+    function loop(ts){
       const t = ts / 1000;
-      const w = cv.width, hC = cv.height;
-      const grd = ctx.createLinearGradient(0, 0, w, hC);
-      grd.addColorStop(0, "#081226");
-      grd.addColorStop(1, "#1e3a8a");
-      ctx.fillStyle = grd;
-      ctx.fillRect(0, 0, w, hC);
-
-      const r = 30 + Math.sin(t * 3.5) * 7;
-      const x = w * 0.5 + Math.cos(t * 1.4) * 38;
-      const y = hC * 0.34;
+      ctx.fillStyle = "#081226";
+      ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = prog.cat.accent || "#38bdf8";
-      ctx.globalAlpha = 0.32;
+      ctx.arc(cv.width/2 + Math.cos(t*1.5)*45, cv.height*0.35, 34 + Math.sin(t*3)*7, 0, Math.PI*2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.globalAlpha = 0.3;
       ctx.fill();
       ctx.globalAlpha = 1;
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 15px sans-serif";
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 18px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(prog.titre.slice(0, 48), w * 0.5, hC * 0.62);
-
+      ctx.fillText(p.titre.slice(0, 50), cv.width/2, cv.height*0.64);
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "13px sans-serif";
-      ctx.fillText("Français · " + secRest + "s / 60s · Vers l'avant", w * 0.5, hC * 0.80);
-
-      rafId = requestAnimationFrame(boucle);
+      ctx.fillText("Français · " + sec + "s / 60s", cv.width/2, cv.height*0.80);
+      raf = requestAnimationFrame(loop);
     }
-    rafId = requestAnimationFrame(boucle);
+    raf = requestAnimationFrame(loop);
   }
 
-  function rendrePlateformeUnique(forcer){
-    purgerAutresLecteurs();
-    const tv = window.etat.tvUnique;
-    let box = document.getElementById("roi-plateforme-video-unique");
-    if(tv.actif === false){
-      if(box) box.remove();
-      return;
-    }
-
-    const cible = trouverZonePlateformes();
-    if(!cible || !cible.parentNode) return;
-
-    const prog = construireProgramme(tv);
-    const sec = Math.max(1, Math.min(DUREE_60S, Number(tv.secondes ?? DUREE_60S)));
-    const pct = Math.round(((DUREE_60S - sec) / DUREE_60S) * 100);
-    const urlVid = (tv.urlVideo || "").trim();
-
-    if(!box){
-      box = document.createElement("div");
-      box.id = "roi-plateforme-video-unique";
-      box.style.cssText = "margin:10px auto 16px auto;max-width:1100px;padding:12px;border-radius:14px;border:1px solid rgba(56,189,248,0.65);background:#0b1324;color:#f8fafc;box-shadow:0 10px 26px rgba(0,0,0,0.5);position:relative;z-index:25;";
-      cible.parentNode.insertBefore(box, cible);
-    } else if(box.nextSibling !== cible){
-      cible.parentNode.insertBefore(box, cible);
-    }
-
-    const cleSync = prog.titre + "|" + urlVid;
-    if(box.getAttribute("data-sync") === cleSync && !forcer && box.querySelector("#roi-u-sec") && box.querySelector("#roi-u-bar")){
-      box.querySelector("#roi-u-sec").textContent = sec + "s";
-      box.querySelector("#roi-u-bar").style.width = pct + "%";
-      return;
-    }
-
-    box.setAttribute("data-sync", cleSync);
-    const lblSon = muet ? "🔇 Son coupé (Cliquer pour son)" : ("🔊 Volume " + Math.round(volume * 100) + "%");
-
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.18);color:${prog.cat.accent}">
-          🎬 PLATEFORME VIDÉO UNIQUE · ${prog.cat.label.toUpperCase()} · <span id="roi-u-sec">${sec}s</span>
-        </span>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-          <button type="button" id="roi-u-btn-son" style="padding:5px 10px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#ffffff;font-weight:700;font-size:11px;cursor:pointer">
-            ${lblSon}
-          </button>
-          <input type="range" id="roi-u-range" min="0" max="100" value="${muet ? 0 : Math.round(volume * 100)}" aria-label="Volume" style="width:72px;accent-color:#38bdf8">
-          <button type="button" id="roi-u-btn-suiv" style="padding:5px 10px;border-radius:8px;border:0;background:#2563eb;color:#ffffff;font-weight:700;font-size:11px;cursor:pointer">
-            Suivante ▶
-          </button>
-        </div>
-      </div>
-
-      <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,0.3);background:#020617">
-        <video id="roi-unique-video-tag" src="${urlVid.replace(/"/g, "&quot;")}" autoplay playsinline controls preload="auto" style="width:100%;max-height:220px;display:${urlVid ? "block" : "none"};background:#020617"></video>
-        <canvas id="roi-unique-canvas-tag" width="640" height="220" style="width:100%;max-height:220px;display:${urlVid ? "none" : "block"}"></canvas>
-        <div style="padding:10px 12px;background:#0b1324">
-          <div style="font-size:14px;font-weight:800;color:#ffffff">${prog.titre.replace(/</g, "&lt;")}</div>
-          <div style="font-size:12px;color:#38bdf8;margin-top:2px">📺 Chaîne : ${prog.chaine.replace(/</g, "&lt;")}</div>
-          <div style="font-size:12px;color:#e2e8f0;margin-top:2px">▶️ ${prog.sortieYt.replace(/</g, "&lt;")}</div>
-          <div style="font-size:11px;color:#cbd5e1;margin-top:4px">🗣️ Français : ${prog.parole.replace(/</g, "&lt;")}</div>
-        </div>
-        <div style="height:4px;width:100%;background:#1e293b">
-          <div id="roi-u-bar" style="height:100%;width:${pct}%;background:${prog.cat.accent};transition:width 0.5s linear"></div>
-        </div>
-      </div>
-    `;
-
-    if(urlVid){
-      const vid = document.getElementById("roi-unique-video-tag");
-      if(vid){
-        vid.volume = Math.max(0, Math.min(1, volume));
-        vid.muted = muet || volume <= 0;
-        vid.onerror = () => animerSecours(prog, sec);
-        vid.play().catch(() => {
-          vid.muted = true;
-          vid.play().catch(() => animerSecours(prog, sec));
-        });
-      }
-    } else {
-      animerSecours(prog, sec);
-    }
-
-    const bSon = document.getElementById("roi-u-btn-son");
-    if(bSon){
-      bSon.onclick = () => {
-        muet = !muet;
-        if(!muet && volume <= 0) volume = 0.8;
-        rendrePlateformeUnique(true);
-        if(!muet) lireFrancais(prog.parole);
-      };
-    }
-
-    const rVol = document.getElementById("roi-u-range");
-    if(rVol){
-      rVol.oninput = (e) => {
-        const v = Number(e.target.value || 0) / 100;
-        volume = v;
-        muet = v <= 0;
-        const vid = document.getElementById("roi-unique-video-tag");
-        if(vid){
-          vid.volume = Math.max(0, Math.min(1, volume));
-          vid.muted = muet || volume <= 0;
-        }
-        if(bSon){
-          bSon.textContent = muet ? "🔇 Son coupé (Cliquer pour son)" : ("🔊 Volume " + Math.round(volume * 100) + "%");
-        }
-      };
-    }
-
-    const bSuiv = document.getElementById("roi-u-btn-suiv");
-    if(bSuiv){
-      bSuiv.onclick = () => avancerAvant(true);
-    }
-  }
-
-  function trouverSectionPublications(){
-    const els = Array.from(document.querySelectorAll("div, section"));
-    for(const el of els){
-      const txt = (el.innerText || "").trim();
-      if(txt.includes("Publications (synchronisées avec Système)") && el.offsetHeight > 50 && el.offsetHeight < 950){
-        return el;
-      }
+  function trouverPlateformes(){
+    const reps = ["Bot WhatsApp Roi_Sanoh", "Studio Musique & Rap", "Espace plateforme 2", "Suivi appareils & visites"];
+    for(const el of document.querySelectorAll("div, section, ul, nav")){
+      if(el.id && el.id.startsWith("roi-")) continue;
+      const t = el.innerText || "";
+      if(reps.filter(r => t.includes(r)).length >= 2 && el.offsetHeight > 40 && el.offsetHeight < 1500) return el;
     }
     return null;
   }
 
-  function rendrePanneauDansPublications(){
-    const secPub = trouverSectionPublications();
-    let box = document.getElementById("roi-admin-controles-publications");
-    if(!secPub){
-      if(box) box.remove();
-      return;
+  function trouverBienvenue(){
+    for(const el of document.querySelectorAll("h1, h2, h3, div, p")){
+      if(el.id && el.id.startsWith("roi-")) continue;
+      if((el.innerText || "").trim() === "Bienvenue sur le site officiel de Roi Sanoh" && el.offsetHeight > 12 && el.offsetHeight < 240) return el;
+    }
+    return null;
+  }
+
+  function organiser(){
+    const plats = trouverPlateformes();
+    if(!plats || !plats.parentNode) return;
+    const parent = plats.parentNode;
+    const tv = window.etat.tvUnique;
+    const pub = window.etat.publicationAdminSeparee;
+    const p = progActuel();
+    const sec = Math.max(1, Math.min(DUREE, Number(tv.secondes ?? DUREE)));
+    const pct = Math.round(((DUREE - sec) / DUREE) * 100);
+    const url = (tv.urlVideo || "").trim();
+
+    let grand = document.getElementById("roi-grand-ecran-principal");
+    if(!grand){
+      grand = document.createElement("div");
+      grand.id = "roi-grand-ecran-principal";
+      grand.style.cssText = "margin:10px auto 8px auto;max-width:1120px;padding:12px;border-radius:14px;border:1px solid #38bdf8;background:#0b1324;color:#fff;";
+    }
+    grand.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <span style="font-size:11px;font-weight:800;color:#38bdf8">🎬 ${p.cat.toUpperCase()} FR · ${sec}s</span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button type="button" id="roi-v-btn" style="padding:4px 9px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:11px;font-weight:700">${muet ? "🔇 Son coupé" : "🔊 " + Math.round(vol*100) + "%"}</button>
+          <input type="range" id="roi-v-rng" min="0" max="100" value="${muet ? 0 : Math.round(vol*100)}" style="width:70px">
+          <button type="button" id="roi-n-btn" style="padding:4px 9px;border-radius:7px;border:0;background:#2563eb;color:#fff;font-size:11px;font-weight:700">Suivante ▶</button>
+        </div>
+      </div>
+      <video id="roi-g-vid" src="${url.replace(/"/g,"&quot;")}" autoplay playsinline controls style="width:100%;height:280px;object-fit:cover;display:${url?"block":"none"};background:#020617;border-radius:10px"></video>
+      <canvas id="roi-g-cv" width="700" height="280" style="width:100%;height:280px;display:${url?"none":"block"};border-radius:10px"></canvas>
+      <div style="font-size:13px;font-weight:700;margin-top:8px">${p.titre.replace(/</g,"&lt;")}</div>
+      <div style="height:4px;background:#1e293b;margin-top:6px;border-radius:4px"><div style="height:100%;width:${pct}%;background:#38bdf8"></div></div>
+    `;
+    parent.insertBefore(grand, plats);
+
+    if(url){
+      const v = document.getElementById("roi-g-vid");
+      if(v){ v.volume = vol; v.muted = muet || vol <= 0; v.onerror = () => dessin(sec); v.play().catch(()=>{ v.muted = true; v.play().catch(()=>dessin(sec)); }); }
+    } else {
+      dessin(sec);
     }
 
-    const tv = window.etat.tvUnique;
-    const cat = getCat(catSelection);
-    const prevNom = (document.getElementById("roi-pub-nom") || {}).value ?? (tv.titreSaisi || "");
-    const prevUrl = (document.getElementById("roi-pub-url") || {}).value ?? (tv.urlVideo || "");
+    document.getElementById("roi-v-btn").onclick = () => { muet = !muet; if(!muet && vol <= 0) vol = 0.8; organiser(); if(!muet) parler(p.parole); };
+    document.getElementById("roi-v-rng").oninput = e => { vol = Number(e.target.value||0)/100; muet = vol <= 0; organiser(); };
+    document.getElementById("roi-n-btn").onclick = () => suivant(true);
 
+    let apres = grand;
+    const bv = trouverBienvenue();
+    if(bv && bv.parentNode){
+      bv.style.fontSize = "14px";
+      bv.style.margin = "6px auto";
+      bv.style.textAlign = "center";
+      bv.parentNode.insertBefore(bv, apres.nextSibling);
+      apres = bv;
+    }
+
+    let petit = document.getElementById("roi-petit-ecran-publication");
+    if(pub && pub.actif !== false){
+      if(!petit){
+        petit = document.createElement("div");
+        petit.id = "roi-petit-ecran-publication";
+        petit.style.cssText = "margin:6px auto 12px auto;max-width:1120px;padding:9px 12px;border-radius:10px;border:1px solid #facc15;background:#0f172a;color:#fff;";
+      }
+      petit.innerHTML = `<div style="font-size:10px;font-weight:800;color:#facc15">📢 PUBLICATION ADMIN</div><div style="font-size:13px;font-weight:700">${(pub.titre||"").replace(/</g,"&lt;")}</div><div style="font-size:12px;color:#cbd5e1">${(pub.message||"").replace(/</g,"&lt;")}</div>`;
+      apres.parentNode.insertBefore(petit, apres.nextSibling);
+    } else if(petit){
+      petit.remove();
+    }
+  }
+
+  function adminPub(){
+    const secPub = Array.from(document.querySelectorAll("div, section")).find(el => (el.innerText||"").includes("Publications (synchronisées avec Système)") && el.offsetHeight > 50 && el.offsetHeight < 950);
+    let box = document.getElementById("roi-systeme-separe-admin");
+    if(!secPub){ if(box) box.remove(); return; }
     if(!box){
       box = document.createElement("div");
-      box.id = "roi-admin-controles-publications";
-      box.style.cssText = "margin-top:12px;padding:12px;border-radius:12px;border:1px solid rgba(56,189,248,0.6);background:#0f172a;color:#f8fafc;display:grid;gap:8px;";
+      box.id = "roi-systeme-separe-admin";
+      box.style.cssText = "margin-top:10px;display:grid;gap:10px;";
       secPub.appendChild(box);
     }
-
-    const boutonsCats = CATEGORIES.map(c => {
-      const actif = c.cle.toLowerCase() === cat.cle.toLowerCase();
-      return `<button type="button" data-roi-pub-cat="${c.cle}" style="padding:7px 11px;border-radius:8px;border:1px solid ${actif ? c.accent : "#334155"};background:${actif ? "#1d4ed8" : "#020617"};color:#ffffff;font-weight:700;font-size:12px;cursor:pointer">${c.label}</button>`;
-    }).join("");
+    const pub = window.etat.publicationAdminSeparee;
+    const oT = (document.getElementById("roi-p-t")||{}).value ?? (pub.titre||"");
+    const oM = (document.getElementById("roi-p-m")||{}).value ?? (pub.message||"");
+    const oN = (document.getElementById("roi-p-n")||{}).value ?? "";
+    const oU = (document.getElementById("roi-p-u")||{}).value ?? "";
 
     box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <strong style="font-size:13px;color:#38bdf8">🎛️ Contrôle des Plateformes · Publications &amp; Publicité (60s)</strong>
-        <span style="font-size:11px;color:#4ade80;font-weight:700">Choix : ${cat.label}</span>
+      <div style="padding:10px;border-radius:10px;border:1px solid #facc15;background:#091122;display:grid;gap:6px">
+        <strong style="font-size:12px;color:#facc15">✍️ Publication / Publicité (À part)</strong>
+        <input id="roi-p-t" placeholder="Titre" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
+        <textarea id="roi-p-m" rows="2" placeholder="Message" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155"></textarea>
+        <button type="button" id="roi-p-send" style="padding:7px;border-radius:7px;border:0;background:#d97706;color:#fff;font-weight:700">Publier</button>
       </div>
-
-      <div style="font-size:12px;color:#cbd5e1">
-        Clique sur une catégorie, choisis un lancement direct ou ouvre le champ clavier pour écrire le nom et publier sur le site public :
-      </div>
-
-      <div style="display:flex;gap:6px;flex-wrap:wrap">${boutonsCats}</div>
-
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" id="roi-pub-choix-direct" style="padding:7px 11px;border-radius:8px;border:0;background:#16a34a;color:#ffffff;font-weight:700;font-size:12px;cursor:pointer">
-          Choix 1 : Lancer ${cat.label} (60s)
-        </button>
-        <button type="button" id="roi-pub-choix-clavier" style="padding:7px 11px;border-radius:8px;border:1px solid #38bdf8;background:#020617;color:#ffffff;font-weight:700;font-size:12px;cursor:pointer">
-          Choix 2 : Écrire le nom (clavier)
-        </button>
-      </div>
-
-      ${zoneClavierActive ? `
-        <div style="display:grid;gap:8px;margin-top:4px;padding:10px;border-radius:10px;background:#020617;border:1px solid #1e293b">
-          <label for="roi-pub-nom" style="font-size:12px;font-weight:700;color:#ffffff">
-            Écris le nom à diffuser / modifier (manga, otaku, film, série, musique) :
-          </label>
-          <input type="text" id="roi-pub-nom" placeholder="Ex. : Naruto, film manga..." autocomplete="off" style="padding:9px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#ffffff;font-size:13px">
-          <label for="roi-pub-url" style="font-size:11px;color:#cbd5e1">
-            Lien vidéo .mp4 optionnel :
-          </label>
-          <input type="text" id="roi-pub-url" placeholder="https://.../video.mp4 (optionnel)" autocomplete="off" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#ffffff;font-size:12px">
-          <button type="button" id="roi-pub-valider" style="padding:8px 12px;border-radius:8px;border:0;background:#2563eb;color:#ffffff;font-weight:700;font-size:12px;cursor:pointer">
-            Publier &amp; envoyer sur le public (60s)
-          </button>
+      <div style="padding:10px;border-radius:10px;border:1px solid #38bdf8;background:#091122;display:grid;gap:6px">
+        <strong style="font-size:12px;color:#38bdf8">📺 Plateforme Film · ${catSel} (60s)</strong>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">${CATS.map(c => `<button type="button" data-c="${c}" style="padding:6px 9px;border-radius:7px;border:1px solid #38bdf8;background:${c===catSel?"#1d4ed8":"#0f172a"};color:#fff;font-size:11px;font-weight:700">${c}</button>`).join("")}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" id="roi-p-dir" style="padding:6px 10px;border-radius:7px;border:0;background:#16a34a;color:#fff;font-size:11px;font-weight:700">Lancer ${catSel}</button>
+          <button type="button" id="roi-p-klv" style="padding:6px 10px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:11px;font-weight:700">Écrire nom (clavier)</button>
         </div>
-      ` : ""}
-
-      <div id="roi-pub-message" style="font-size:12px;color:#4ade80">
-        En diffusion sur le site public : ${construireProgramme(tv).titre}
+        ${clavOk ? `<div style="display:grid;gap:6px"><input id="roi-p-n" placeholder="Nom (ex. Naruto)" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #475569"><input id="roi-p-u" placeholder="URL .mp4 (optionnel)" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155"><button type="button" id="roi-p-go" style="padding:7px;border-radius:7px;border:0;background:#2563eb;color:#fff;font-weight:700">Diffuser (60s)</button></div>` : ""}
       </div>
     `;
+    if(document.getElementById("roi-p-t")) document.getElementById("roi-p-t").value = oT;
+    if(document.getElementById("roi-p-m")) document.getElementById("roi-p-m").value = oM;
+    if(document.getElementById("roi-p-n")) document.getElementById("roi-p-n").value = oN;
+    if(document.getElementById("roi-p-u")) document.getElementById("roi-p-u").value = oU;
 
-    const iNom = document.getElementById("roi-pub-nom");
-    const iUrl = document.getElementById("roi-pub-url");
-    if(iNom && prevNom) iNom.value = prevNom;
-    if(iUrl && prevUrl) iUrl.value = prevUrl;
-
-    box.querySelectorAll("[data-roi-pub-cat]").forEach(btn => {
-      btn.onclick = () => {
-        catSelection = btn.getAttribute("data-roi-pub-cat") || "Manga";
-        zoneClavierActive = true;
-        rendrePanneauDansPublications();
-        setTimeout(() => {
-          const el = document.getElementById("roi-pub-nom");
-          if(el) el.focus();
-        }, 60);
-      };
-    });
-
-    const bDirect = document.getElementById("roi-pub-choix-direct");
-    if(bDirect){
-      bDirect.onclick = () => {
-        const nomVal = iNom ? iNom.value : "";
-        const urlVal = iUrl ? iUrl.value : "";
-        lancerContenu(catSelection, nomVal, urlVal);
-        const msg = document.getElementById("roi-pub-message");
-        if(msg) msg.textContent = "Envoyé sur le public : " + (nomVal.trim() || catSelection) + " (60s)";
-      };
-    }
-
-    const bClav = document.getElementById("roi-pub-choix-clavier");
-    if(bClav){
-      bClav.onclick = () => {
-        zoneClavierActive = !zoneClavierActive;
-        rendrePanneauDansPublications();
-        if(zoneClavierActive){
-          setTimeout(() => {
-            const el = document.getElementById("roi-pub-nom");
-            if(el) el.focus();
-          }, 60);
-        }
-      };
-    }
-
-    const bVal = document.getElementById("roi-pub-valider");
-    if(bVal){
-      bVal.onclick = () => {
-        const nomVal = iNom ? iNom.value : "";
-        const urlVal = iUrl ? iUrl.value : "";
-        lancerContenu(catSelection, nomVal, urlVal);
-        const msg = document.getElementById("roi-pub-message");
-        if(msg) msg.textContent = "Publié sur le public : " + (nomVal.trim() || catSelection) + " (60s)";
-      };
-    }
+    document.getElementById("roi-p-send").onclick = () => {
+      pub.titre = (document.getElementById("roi-p-t").value || "").trim() || "Publication";
+      pub.message = (document.getElementById("roi-p-m").value || "").trim();
+      sauver(); organiser();
+    };
+    box.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { catSel = b.getAttribute("data-c"); clavOk = true; adminPub(); });
+    document.getElementById("roi-p-dir").onclick = () => lancer(catSel, (document.getElementById("roi-p-n")||{}).value||"", (document.getElementById("roi-p-u")||{}).value||"");
+    document.getElementById("roi-p-klv").onclick = () => { clavOk = !clavOk; adminPub(); };
+    const bGo = document.getElementById("roi-p-go");
+    if(bGo) bGo.onclick = () => lancer(catSel, (document.getElementById("roi-p-n")||{}).value||"", (document.getElementById("roi-p-u")||{}).value||"");
   }
 
   setInterval(() => {
     const tv = window.etat.tvUnique;
     if(!tv || tv.actif === false) return;
-    let s = Number(tv.secondes ?? DUREE_60S) - 1;
-    if(s <= 0){
-      avancerAvant(false);
-      return;
-    }
+    let s = Number(tv.secondes ?? DUREE) - 1;
+    if(s <= 0){ suivant(false); return; }
     tv.secondes = s;
-    rendrePlateformeUnique(false);
+    organiser();
   }, 1000);
 
   setInterval(() => {
-    rendrePlateformeUnique(false);
+    organiser();
     const act = document.activeElement;
-    if(!act || !["roi-pub-nom", "roi-pub-url"].includes(act.id)){
-      rendrePanneauDansPublications();
-    }
+    if(!act || !["roi-p-t","roi-p-m","roi-p-n","roi-p-u"].includes(act.id)) adminPub();
   }, 1500);
 })();
 </script>
