@@ -1035,5 +1035,140 @@
   });
 </script>
 
+
+<script>
+window.openModuleIn4Squares = function(modName) {
+  const zone = document.getElementById('active-module-4squares-zone');
+  const grid = document.getElementById('module-4squares-grid');
+  const titleEl = document.getElementById('active-module-title');
+  if (zone) zone.style.display = 'block';
+  if (!grid || !titleEl) return;
+
+  const visits = parseInt(localStorage.getItem('roi_visits_count') || '1', 10);
+  const pubs = JSON.parse(localStorage.getItem('roi_admin_pubs') || '[]');
+  const cmds = JSON.parse(localStorage.getItem('roi_admin_cmds') || '[]');
+  const users = JSON.parse(localStorage.getItem('roi_admin_users') || '[]');
+  const s = JSON.parse(localStorage.getItem('roi_admin_settings') || '{}');
+  const r = s.cardRadius || 16;
+  const esc = v => String(v || '').replace(/"/g, '&quot;');
+
+  const card = (head, badge, body, footBtn) =>
+    '<div class="square-card" style="border-radius:' + r + 'px;"><div><div class="square-header"><span class="square-title">' + head + '</span><span class="badge-actif">' + badge + '</span></div>' + body + '</div>' + (footBtn || '') + '</div>';
+
+  if (modName === 'publications') {
+    titleEl.textContent = "📁 Publications — 4 Carrés d'édition";
+    grid.innerHTML =
+      card("1. Ajouter Actu / Photo", "Ajouter",
+        '<div class="admin-control-group"><label>Titre</label><input type="text" id="admin-pub-title" placeholder="Nouveau titre..." /><label>Lien photo / vidéo</label><input type="text" id="admin-pub-url" placeholder="https://..." /></div>',
+        '<button class="btn btn-purple" style="width:100%;" onclick="adminAddPublication()">Ajouter publication</button>') +
+      card("2. Liste Publications", pubs.length + " actu(s)",
+        '<div style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">' + (pubs.length ? pubs.map((p,i)=>'• <strong>' + p.title + '</strong> (' + p.date + ') <button class="btn btn-red" style="padding:2px 7px;font-size:0.72rem;" onclick="deletePubItem(' + i + ')">Suppr</button>').join('<br/>') : 'Aucune publication.') + '</div>',
+        '<p class="status-text">Modification instantanée</p>') +
+      card("3. Modifier Bannière", "Top",
+        '<div class="admin-control-group"><label>Texte bannière</label><input type="text" id="admin-banner-text" value="' + esc(s.bannerText) + '" placeholder="Texte de la bannière..." /><label><input type="checkbox" id="admin-banner-active" ' + (s.bannerActive ? 'checked' : '') + ' /> Activer bannière</label></div>',
+        '<button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Enregistrer bannière</button>') +
+      card("4. Carrés Publics", "Visibilité",
+        '<div class="admin-control-group"><label><input type="checkbox" id="toggle-tv" ' + (s.showTv !== false ? 'checked' : '') + ' /> Carré 1 : TV & Manga</label><label><input type="checkbox" id="toggle-studio" ' + (s.showStudio !== false ? 'checked' : '') + ' /> Carré 2 : Audio & Beats</label><label><input type="checkbox" id="toggle-ia" ' + (s.showIa !== false ? 'checked' : '') + ' /> Carré 3 : Assistant IA</label><label><input type="checkbox" id="toggle-infos" ' + (s.showInfos !== false ? 'checked' : '') + ' /> Carré 4 : Infos & Liens</label></div>',
+        '<button class="btn btn-green" style="width:100%;" onclick="saveAdminSettings()">Appliquer visibilité</button>');
+  } else if (modName === 'commandes') {
+    titleEl.textContent = "🎛️ Commandes — 4 Carrés de gestion";
+    grid.innerHTML =
+      card("1. Ajouter Commande", "Ajouter",
+        '<div class="admin-control-group"><label>Nouvelle commande</label><input type="text" id="admin-new-cmd" placeholder="Ex: /manga - Épisodes" /></div>',
+        '<button class="btn btn-blue" style="width:100%;" onclick="adminAddCommand()">Ajouter commande</button>') +
+      card("2. Commandes Système", "Actif",
+        '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.6;">• <strong>/tv</strong> — Chaînes TV & Manga<br/>• <strong>/stem</strong> — Pistes audio<br/>• <strong>/ia</strong> — Assistant Roi IA<br/>• <strong>/stats</strong> — Statistiques</p>',
+        '<p class="status-text">Commandes principales</p>') +
+      card("3. Commandes Perso", cmds.length + " cmd",
+        '<p style="font-size:0.84rem;color:#cbd5e1;line-height:1.5;">' + (cmds.length ? cmds.map((c,i)=>'• ' + c + ' <button class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="deleteCmdItem(' + i + ')">X</button>').join('<br/>') : 'Aucune commande ajoutée.') + '</p>',
+        '<p class="status-text">Catalogue admin</p>') +
+      card("4. Ajouter Vidéo TV", "TV / Manga",
+        '<div class="admin-control-group"><label>Nom vidéo / chaîne</label><input type="text" id="admin-new-tv-name" placeholder="Ex: Anime FR" /><label>Lien YouTube ou .mp4</label><input type="text" id="admin-new-tv-url" placeholder="https://..." /></div>',
+        '<button class="btn btn-green" style="width:100%;" onclick="adminAddTvChannel()">Ajouter à la TV</button>');
+  } else if (modName === 'utilisateurs') {
+    titleEl.textContent = "🛡️ Utilisateurs — 4 Carrés d'accès & rôles";
+    grid.innerHTML =
+      card("1. Ajouter Utilisateur", "Ajouter",
+        '<div class="admin-control-group"><label>Nom ou pseudo</label><input type="text" id="admin-new-user" placeholder="Nom utilisateur..." /></div>',
+        '<button class="btn btn-green" style="width:100%;" onclick="adminAddUser()">Ajouter utilisateur</button>') +
+      card("2. Super Admin", "Principal",
+        '<p style="font-size:0.86rem;color:#f8fafc;">Roi Sanoh — Super Administrateur</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Contrôle complet actif.</p>',
+        '<p class="status-text">Compte principal</p>') +
+      card("3. Membres & Comptes", (users.length + 1) + " total",
+        '<div style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• Roi Sanoh (Admin)<br/>' + users.map((u,i)=>'• ' + u + ' <button class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="deleteUserItem(' + i + ')">X</button>').join('<br/>') + '</div>',
+        '<p class="status-text">Gestion des rôles</p>') +
+      card("4. Appareil & Écran", "Session",
+        '<p style="font-size:0.84rem;color:#cbd5e1;">Plateforme : ' + (navigator.platform || 'Web') + '</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Écran : ' + window.innerWidth + ' × ' + window.innerHeight + ' px</p>',
+        '<p class="status-text">Session active</p>');
+  } else if (modName === 'sliders') {
+    titleEl.textContent = "🎚️ Sliders & Réglages — 4 Carrés de paramètres";
+    grid.innerHTML =
+      card("1. Slider Arrondi", r + "px",
+        '<div class="admin-control-group"><label>Arrondi carrés : <span id="slider-radius-val">' + r + '</span>px</label><input type="range" id="admin-card-radius" min="8" max="28" value="' + r + '" style="width:100%;" oninput="document.getElementById('slider-radius-val').textContent=this.value" /></div>',
+        '<button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Enregistrer slider</button>') +
+      card("2. Message Accueil IA", "IA",
+        '<div class="admin-control-group"><label>Texte d'accueil IA</label><input type="text" id="admin-ia-welcome" value="' + esc(s.iaWelcome) + '" placeholder="Bonjour !..." /></div>',
+        '<button class="btn btn-purple" style="width:100%;" onclick="saveAdminSettings()">Enregistrer IA</button>') +
+      card("3. Lien WhatsApp", "Chaîne",
+        '<div class="admin-control-group"><label>URL chaîne WhatsApp</label><input type="text" id="admin-wa-link" value="' + esc(s.waLink) + '" placeholder="https://whatsapp.com/channel/..." /></div>',
+        '<button class="btn btn-green" style="width:100%;" onclick="saveAdminSettings()">Enregistrer WhatsApp</button>') +
+      card("4. Lien TikTok", "Réseau",
+        '<div class="admin-control-group"><label>URL TikTok officiel</label><input type="text" id="admin-tt-link" value="' + esc(s.ttLink) + '" placeholder="https://www.tiktok.com/@roisanoh6" /></div>',
+        '<button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Enregistrer TikTok</button>');
+  } else if (modName === 'theme') {
+    titleEl.textContent = "🎨 Mise à jour & Photo fond — 4 Carrés visuels";
+    grid.innerHTML =
+      card("1. Couleur de Fond", "Couleur",
+        '<div class="admin-control-group"><label>Couleur (ex: #070d19)</label><input type="text" id="admin-bg-color" value="' + esc(s.bgColor) + '" placeholder="#070d19" /></div>',
+        '<button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Appliquer couleur</button>') +
+      card("2. Photo d'Arrière-Plan", "Photo",
+        '<div class="admin-control-group"><label>URL photo de fond</label><input type="text" id="admin-bg-photo" value="' + esc(s.bgPhoto) + '" placeholder="https://.../fond.jpg" /></div>',
+        '<button class="btn btn-purple" style="width:100%;" onclick="saveAdminSettings()">Publier photo fond</button>') +
+      card("3. Slider Bordures", r + "px",
+        '<div class="admin-control-group"><label>Arrondi : <span id="slider-radius-val">' + r + '</span>px</label><input type="range" id="admin-card-radius" min="8" max="28" value="' + r + '" style="width:100%;" oninput="document.getElementById('slider-radius-val').textContent=this.value" /></div>',
+        '<button class="btn btn-green" style="width:100%;" onclick="saveAdminSettings()">Appliquer style</button>') +
+      card("4. Réinitialiser Fond", "Défaut",
+        '<p style="font-size:0.84rem;color:#cbd5e1;">Revenir au thème sombre standard du site.</p>',
+        '<button class="btn btn-red" style="width:100%;" onclick="resetThemeDefault()">Réinitialiser</button>');
+  } else {
+    titleEl.textContent = "📈 Statistiques — 4 Carrés d'analyse";
+    grid.innerHTML =
+      card("1. Audience & Visites", "Live",
+        '<p style="font-size:1.4rem;font-weight:800;color:#38bdf8;margin-bottom:8px;">' + visits + ' ' + (visits > 1 ? 'visites' : 'visite') + '</p><div style="display:flex;align-items:flex-end;gap:8px;height:56px;"><div style="flex:1;height:40%;background:#0284c7;"></div><div style="flex:1;height:65%;background:#38bdf8;"></div><div style="flex:1;height:80%;background:#22c55e;"></div><div style="flex:1;height:100%;background:#8b5cf6;"></div></div>',
+        '<p class="status-text">Visites enregistrées</p>') +
+      card("2. Appareil & Écran", "Actif",
+        '<p style="font-size:0.86rem;color:#f8fafc;">' + (/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Ordinateur') + ' · ' + (navigator.platform || 'Web') + '</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Résolution : ' + window.innerWidth + ' × ' + window.innerHeight + ' px</p>',
+        '<p class="status-text">Appareil détecté</p>') +
+      card("3. Modules du Site", "4 Carrés",
+        '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• TV, Vidéos & Manga : Actif<br/>• Séparateur Audio : Actif<br/>• Assistant Roi IA : Actif<br/>• Infos & Liens : Actif</p>',
+        '<p class="status-text">Modules en ligne</p>') +
+      card("4. Totaux Panel", "Données",
+        '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• Publications : <strong>' + pubs.length + '</strong><br/>• Commandes : <strong>' + cmds.length + '</strong><br/>• Utilisateurs : <strong>' + users.length + '</strong></p>',
+        '<p class="status-text">Données sauvegardées</p>');
+  }
+  zone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+
+window.deleteCmdItem = function(i) {
+  const c = JSON.parse(localStorage.getItem('roi_admin_cmds') || '[]');
+  c.splice(i, 1);
+  localStorage.setItem('roi_admin_cmds', JSON.stringify(c));
+  openModuleIn4Squares('commandes');
+};
+
+window.deleteUserItem = function(i) {
+  const u = JSON.parse(localStorage.getItem('roi_admin_users') || '[]');
+  u.splice(i, 1);
+  localStorage.setItem('roi_admin_users', JSON.stringify(u));
+  openModuleIn4Squares('utilisateurs');
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (document.getElementById('module-4squares-grid')) {
+    window.openModuleIn4Squares('statistiques');
+  }
+});
+</script>
+
 </body>
 </html>
