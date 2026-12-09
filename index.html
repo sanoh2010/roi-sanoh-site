@@ -150,6 +150,158 @@
       padding-top: 6px;
     }
   </style>
+
+  <style id="roi-admin-style">
+    .admin-footer-bar {
+      max-width: 1080px;
+      margin: 14px auto 36px;
+      padding: 0 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .admin-trigger-btn {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .admin-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .admin-modal-backdrop.open {
+      display: flex;
+    }
+    .admin-modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0b1324;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+    }
+    .admin-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .admin-modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+    .admin-close-btn {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .admin-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: #060b16;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
+    .admin-submit-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: #38bdf8;
+      color: #060b16;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .admin-error-msg {
+      color: #f87171;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    .admin-panel-box {
+      display: none;
+      margin-top: 8px;
+    }
+    .admin-panel-box.active {
+      display: block;
+    }
+    .admin-squares-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+    .admin-square-btn {
+      --adm-color: #38bdf8;
+      --adm-bg: rgba(56, 189, 248, 0.14);
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      background: var(--adm-bg);
+      border: 1.5px solid var(--adm-color);
+      color: var(--adm-color);
+      font-size: clamp(0.68rem, 2vw, 0.88rem);
+      font-weight: 800;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 6px;
+      cursor: pointer;
+    }
+    .admin-square-btn.active,
+    .admin-square-btn:hover {
+      background: var(--adm-color);
+      color: #060b16;
+    }
+    .admin-big-square-box {
+      --adm-big-accent: #38bdf8;
+      --adm-big-bg: rgba(56, 189, 248, 0.08);
+      width: 100%;
+      min-height: 220px;
+      border-radius: 14px;
+      background: var(--adm-big-bg);
+      border: 2px solid var(--adm-big-accent);
+      padding: 16px;
+    }
+    .admin-big-square-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--adm-big-accent);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .admin-big-square-body {
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+  </style>
 </head>
 <body>
   <header class="site-top-header" id="roi-sanoh-top-header">
@@ -329,6 +481,136 @@
       if (grid && grid.parentElement !== dock) dock.appendChild(grid);
       if (stage && stage.parentElement !== dock) dock.appendChild(stage);
       if (adminBar && adminBar.parentElement !== dock) dock.appendChild(adminBar);
+    })();
+  </script>
+
+  <div class="admin-footer-bar" id="roi-admin-bar">
+    <button type="button" class="admin-trigger-btn" id="open-admin-btn">Se connecter en tant que admin</button>
+  </div>
+
+  <div class="admin-modal-backdrop" id="admin-modal" aria-hidden="true">
+    <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+      <div class="admin-modal-top">
+        <h2 class="admin-modal-title" id="admin-modal-title">Page Administrateur</h2>
+        <button type="button" class="admin-close-btn" id="close-admin-btn">Fermer</button>
+      </div>
+
+      <form id="admin-auth-form">
+        <label for="admin-pass-input" style="font-size:0.9rem;color:#cbd5e1;">Entrer le mot de passe administrateur :</label>
+        <input type="password" id="admin-pass-input" class="admin-input" placeholder="Mot de passe" autocomplete="off" required />
+        <button type="submit" class="admin-submit-btn">Valider</button>
+        <div class="admin-error-msg" id="admin-error-msg"></div>
+      </form>
+
+      <div class="admin-panel-box" id="admin-dashboard-view">
+        <p style="font-weight:800;color:#4ade80;margin-bottom:4px;">Espace Administrateur — 20 Carrés</p>
+        <p style="font-size:0.86rem;color:#cbd5e1;">Clique sur un carré de 1 à 20 pour ouvrir son espace dans le grand carré.</p>
+        <div class="admin-squares-grid" id="admin-squares-grid"></div>
+        <div class="admin-big-square-box" id="admin-big-square">
+          <h3 class="admin-big-square-title" id="admin-big-square-title">Grand Carré Admin</h3>
+          <div class="admin-big-square-body" id="admin-big-square-body">Sélectionne un carré (1 à 20) ci-dessus.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script id="roi-admin-script">
+    (function() {
+      const SECRET_CODE = "Sanoh2010";
+      const modal = document.getElementById("admin-modal");
+      const openBtn = document.getElementById("open-admin-btn");
+      const closeBtn = document.getElementById("close-admin-btn");
+      const form = document.getElementById("admin-auth-form");
+      const input = document.getElementById("admin-pass-input");
+      const errEl = document.getElementById("admin-error-msg");
+      const dashEl = document.getElementById("admin-dashboard-view");
+      const grid = document.getElementById("admin-squares-grid");
+      const bigBox = document.getElementById("admin-big-square");
+      const bigTitle = document.getElementById("admin-big-square-title");
+      const bigBody = document.getElementById("admin-big-square-body");
+
+      const dock = document.getElementById("roi-bottom-dock-zone");
+      const bar = document.getElementById("roi-admin-bar");
+      if (dock && bar && bar.parentElement !== dock) {
+        dock.appendChild(bar);
+      }
+
+      if (openBtn && modal) {
+        openBtn.addEventListener("click", function() {
+          modal.classList.add("open");
+          modal.setAttribute("aria-hidden", "false");
+          if (errEl) errEl.textContent = "";
+          if (input) {
+            input.value = "";
+            input.focus();
+          }
+        });
+      }
+
+      if (closeBtn && modal) {
+        closeBtn.addEventListener("click", function() {
+          modal.classList.remove("open");
+          modal.setAttribute("aria-hidden", "true");
+        });
+      }
+
+      if (modal) {
+        modal.addEventListener("click", function(e) {
+          if (e.target === modal) {
+            modal.classList.remove("open");
+            modal.setAttribute("aria-hidden", "true");
+          }
+        });
+      }
+
+      if (form) {
+        form.addEventListener("submit", function(e) {
+          e.preventDefault();
+          const val = input ? input.value : "";
+          if (val === SECRET_CODE) {
+            if (errEl) errEl.textContent = "";
+            form.style.display = "none";
+            if (dashEl) dashEl.classList.add("active");
+          } else {
+            if (errEl) errEl.textContent = "Mot de passe incorrect.";
+          }
+        });
+      }
+
+      if (grid && bigBox && bigTitle && bigBody) {
+        const palette = [
+          { color: "#38bdf8", bg: "rgba(56, 189, 248, 0.15)" },
+          { color: "#a855f7", bg: "rgba(168, 85, 247, 0.15)" },
+          { color: "#ec4899", bg: "rgba(236, 72, 153, 0.15)" },
+          { color: "#f59e0b", bg: "rgba(245, 158, 11, 0.15)" },
+          { color: "#10b981", bg: "rgba(16, 185, 129, 0.15)" },
+          { color: "#fb7185", bg: "rgba(251, 113, 133, 0.15)" },
+          { color: "#818cf8", bg: "rgba(129, 140, 248, 0.15)" },
+          { color: "#2dd4bf", bg: "rgba(45, 212, 191, 0.15)" },
+          { color: "#fb923c", bg: "rgba(251, 146, 60, 0.15)" },
+          { color: "#a3e635", bg: "rgba(163, 230, 53, 0.15)" }
+        ];
+        grid.innerHTML = "";
+        for (let i = 1; i <= 20; i++) {
+          const pal = palette[(i - 1) % palette.length];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "admin-square-btn";
+          btn.textContent = "Carré " + i;
+          btn.style.setProperty("--adm-color", pal.color);
+          btn.style.setProperty("--adm-bg", pal.bg);
+          btn.addEventListener("click", function() {
+            grid.querySelectorAll(".admin-square-btn").forEach(function(b) {
+              b.classList.toggle("active", b === btn);
+            });
+            bigBox.style.setProperty("--adm-big-accent", pal.color);
+            bigBox.style.setProperty("--adm-big-bg", pal.bg);
+            bigTitle.textContent = "Admin — Carré " + i;
+            bigBody.innerHTML = "<p>Espace administrateur du <strong>Carré " + i + "</strong> prêt.</p>";
+          });
+          grid.appendChild(btn);
+        }
+      }
     })();
   </script>
 </body>
