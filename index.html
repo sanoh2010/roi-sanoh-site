@@ -1170,57 +1170,105 @@ if(location.hash==="#admin"&&auth())showAdmin();
 })();
 
 
-(function(){
-  if(window.__roiLecteur60sHaut) return;
-  window.__roiLecteur60sHaut = true;
 
-  const DUREE_CYCLE_SEC = 60;
+(function(){
+  if(window.__roiLecteur60sInfini) return;
+  window.__roiLecteur60sInfini = true;
+
+  const DUREE_VIDEO_SEC = 60;
 
   window.etat = window.etat || {};
   if(!window.etat.ecranTv){
     window.etat.ecranTv = {
       actif: true,
       indexSpot: 0,
+      dernierIndex: -1,
       titre: "",
       sousTitre: "",
       urlVideo: "",
-      secondesRestantes: DUREE_CYCLE_SEC
+      secondesRestantes: DUREE_VIDEO_SEC,
+      compteurCycle: 1
     };
   }
   if(typeof window.etat.ecranTv.secondesRestantes !== "number"){
-    window.etat.ecranTv.secondesRestantes = DUREE_CYCLE_SEC;
+    window.etat.ecranTv.secondesRestantes = DUREE_VIDEO_SEC;
+  }
+  if(typeof window.etat.ecranTv.compteurCycle !== "number"){
+    window.etat.ecranTv.compteurCycle = 1;
   }
 
-  const PROGRAMMES_60S = [
+  const CATALOGUE_VIDEOS = [
     {
-      badge: "VIDÉO 1 · 60s · CANAL+ GUINÉE",
-      titre: "CANAL+ Guinée Conakry — Cinéma, Séries & Football",
-      sousTitre: "Diffusion 60 secondes : grands matchs, séries et divertissement en Guinée.",
-      accent: "#38bdf8",
-      visuelBg: "linear-gradient(135deg,#0f294a 0%,#1d4ed8 55%,#090e1a 100%)",
-      url: ""
+      source: "YouTube · Hors Direct",
+      titre: "Canal+ Guinée & Afrique — Clips, Sport & Divertissement",
+      sousTitre: "Vidéo 60s · Passage automatique à une autre vidéo après 1 minute",
+      url: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&mute=1&start=0&end=60&rel=0",
+      accent: "#38bdf8"
     },
     {
-      badge: "VIDÉO 2 · 60s · CONAKRY & MÉDIA+224",
-      titre: "Média+224 & Roi Sanoh — Infos, Décodeurs & Services",
-      sousTitre: "Passage automatique après 60 secondes · Contact : +224 627 30 19 56 (@roi_sanoh5).",
-      accent: "#facc15",
-      visuelBg: "linear-gradient(135deg,#3b2506 0%,#b45309 55%,#090e1a 100%)",
-      url: ""
+      source: "YouTube · Hors Direct",
+      titre: "Ambiance Musicale & Créations — Session 60s",
+      sousTitre: "Vidéo différente de la précédente · 60 secondes puis suivant",
+      url: "https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1&mute=1&start=0&end=60&rel=0",
+      accent: "#4ade80"
     },
     {
-      badge: "VIDÉO 3 · 60s · STUDIO & CRÉATION",
-      titre: "Studio Musique, Voix & Vidéo — Sortie Contrôlée",
-      sousTitre: "Cycle de 60 secondes · Autre programme suivant prêt à s'enchaîner.",
-      accent: "#4ade80",
-      visuelBg: "linear-gradient(135deg,#062e1e 0%,#059669 55%,#090e1a 100%)",
-      url: ""
+      source: "YouTube · Hors Direct",
+      titre: "Découverte, Culture & Visuels — Programme 60s",
+      sousTitre: "Nouvelle vidéo à l'écran · Enchaînement infini sans répétition immédiate",
+      url: "https://www.youtube.com/embed/5qap5aO4i9A?autoplay=1&mute=1&start=0&end=60&rel=0",
+      accent: "#facc15"
+    },
+    {
+      source: "YouTube · Hors Direct",
+      titre: "Écran Vitrine Conakry — Sélection Vidéo 60s",
+      sousTitre: "Lecture hors direct · Autre vidéo automatique après 60 secondes",
+      url: "https://www.youtube.com/embed/aqz-KE-bpKQ?autoplay=1&mute=1&start=0&end=60&rel=0",
+      accent: "#f472b6"
+    },
+    {
+      source: "YouTube · Hors Direct",
+      titre: "Studio & Média+224 — Vitrine Vidéo Continue",
+      sousTitre: "Cycle 60s · Chaque passage amène une autre vidéo",
+      url: "https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=1&mute=1&start=0&end=60&rel=0",
+      accent: "#a78bfa"
     }
   ];
 
-  function sauver60s(){
+  function sauverInfini(){
     try { if(typeof save === "function") save(); } catch(e){}
     try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
+  }
+
+  function convertirLienVideo(urlBrute){
+    const u = (urlBrute || "").trim();
+    if(!u) return { type: "none", src: "" };
+    const watchMatch = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+    if(watchMatch && watchMatch[1]){
+      return {
+        type: "iframe",
+        src: "https://www.youtube.com/embed/" + watchMatch[1] + "?autoplay=1&mute=1&start=0&end=60&rel=0"
+      };
+    }
+    if(u.includes("youtube.com/embed/")){
+      const sep = u.includes("?") ? "&" : "?";
+      return {
+        type: "iframe",
+        src: u + sep + "autoplay=1&mute=1&start=0&end=60&rel=0"
+      };
+    }
+    return { type: "video", src: u };
+  }
+
+  function choisirProchainIndexDifferent(indexActuel, pas){
+    const total = CATALOGUE_VIDEOS.length;
+    if(total <= 1) return 0;
+    const base = Math.abs(Number(indexActuel || 0)) % total;
+    let suivant = (base + (pas >= 0 ? 1 : total - 1)) % total;
+    if(suivant === base){
+      suivant = (base + 1) % total;
+    }
+    return suivant;
   }
 
   function trouverCiblePlateformes(){
@@ -1236,7 +1284,7 @@ if(location.hash==="#admin"&&auth())showAdmin();
     return null;
   }
 
-  function rendreLecteurHaut(){
+  function rendreLecteurInfini(forcerRechargeMedia){
     const tv = window.etat.ecranTv || {};
     let ecran = document.getElementById("roi-ecran-tv-visiteur");
     if(tv.actif === false){
@@ -1247,78 +1295,108 @@ if(location.hash==="#admin"&&auth())showAdmin();
     const cible = trouverCiblePlateformes();
     if(!cible || !cible.parentNode) return;
 
-    const idx = Math.abs(Number(tv.indexSpot || 0)) % PROGRAMMES_60S.length;
-    const prog = PROGRAMMES_60S[idx];
-    const reste = Math.max(1, Math.min(DUREE_CYCLE_SEC, Number(tv.secondesRestantes ?? DUREE_CYCLE_SEC)));
-    const titreAff = (tv.titre && tv.titre.trim()) ? tv.titre.trim() : prog.titre;
-    const sousAff = (tv.sousTitre && tv.sousTitre.trim()) ? tv.sousTitre.trim() : prog.sousTitre;
-    const urlVid = ((tv.urlVideo || (window.etat.videoStudioAdmin && window.etat.videoStudioAdmin.url) || prog.url) || "").trim();
+    const total = CATALOGUE_VIDEOS.length;
+    const idx = Math.abs(Number(tv.indexSpot || 0)) % total;
+    const item = CATALOGUE_VIDEOS[idx];
+    const reste = Math.max(1, Math.min(DUREE_VIDEO_SEC, Number(tv.secondesRestantes ?? DUREE_VIDEO_SEC)));
+    const cycleNum = Number(tv.compteurCycle || 1);
+    const titreAff = (tv.titre && tv.titre.trim()) ? tv.titre.trim() : item.titre;
+    const sousAff = (tv.sousTitre && tv.sousTitre.trim()) ? tv.sousTitre.trim() : item.sousTitre;
+    const lienActif = (tv.urlVideo && tv.urlVideo.trim()) ? tv.urlVideo.trim() : item.url;
+    const media = convertirLienVideo(lienActif);
 
     if(!ecran){
       ecran = document.createElement("div");
       ecran.id = "roi-ecran-tv-visiteur";
-      ecran.style.cssText = "margin:10px auto 16px auto;max-width:1100px;padding:12px 14px;border-radius:14px;border:1px solid rgba(56,189,248,0.5);background:#0b1324;color:#f8fafc;box-shadow:0 10px 26px rgba(0,0,0,0.45);position:relative;z-index:15;";
+      ecran.style.cssText = "margin:10px auto 16px auto;max-width:1100px;padding:12px 14px;border-radius:14px;border:1px solid rgba(56,189,248,0.55);background:#0b1324;color:#f8fafc;box-shadow:0 10px 26px rgba(0,0,0,0.45);position:relative;z-index:15;";
       cible.parentNode.insertBefore(ecran, cible);
     } else if(ecran.nextSibling !== cible){
       cible.parentNode.insertBefore(ecran, cible);
     }
 
-    const progressionPct = Math.round(((DUREE_CYCLE_SEC - reste) / DUREE_CYCLE_SEC) * 100);
+    const barrePct = Math.round(((DUREE_VIDEO_SEC - reste) / DUREE_VIDEO_SEC) * 100);
+    const enteteDejaLa = ecran.querySelector("#roi-60s-timer") && ecran.querySelector("#roi-60s-barre");
+    const mediaDejaLa = ecran.getAttribute("data-media-src") === media.src;
+
+    if(enteteDejaLa && mediaDejaLa && !forcerRechargeMedia){
+      ecran.querySelector("#roi-60s-timer").textContent = reste + "s";
+      ecran.querySelector("#roi-60s-barre").style.width = barrePct + "%";
+      return;
+    }
+
+    ecran.setAttribute("data-media-src", media.src);
+
+    const mediaHtml = media.type === "iframe"
+      ? `<iframe src="${media.src.replace(/"/g,"&quot;")}" title="${titreAff.replace(/"/g,"&quot;")}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:215px;border:0;display:block;background:#000"></iframe>`
+      : (media.type === "video"
+        ? `<video autoplay muted loop playsinline controls preload="metadata" src="${media.src.replace(/"/g,"&quot;")}" style="width:100%;max-height:220px;display:block;background:#000"></video>`
+        : `<div style="padding:18px;color:#fff">Vidéo indisponible — passage automatique à la suivante...</div>`
+      );
 
     ecran.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.16);color:${prog.accent}">🎬 ${prog.badge} · <span id="roi-60s-timer">${reste}s</span></span>
+        <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.16);color:${item.accent}">
+          🎬 VIDÉO #${cycleNum} · 60s · ${item.source} · <span id="roi-60s-timer">${reste}s</span>
+        </span>
         <div style="display:flex;gap:6px">
-          <button type="button" id="roi-tv-prev" style="padding:4px 9px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:11px">◀ Précédente</button>
+          <button type="button" id="roi-tv-prev" style="padding:4px 9px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:11px">◀ Autre</button>
           <button type="button" id="roi-tv-next" style="padding:4px 9px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:11px">Suivante ▶</button>
         </div>
       </div>
 
-      <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,0.25);background:${prog.visuelBg}">
-        ${urlVid
-          ? `<video id="roi-haut-video-tag" autoplay muted loop playsinline controls preload="metadata" src="${urlVid.replace(/"/g,"&quot;")}" style="width:100%;max-height:220px;display:block;background:#000"></video>`
-          : `<div style="padding:18px 14px;min-height:130px;display:flex;flex-direction:column;justify-content:center;gap:6px">
-               <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#ffffff;opacity:0.95">
-                 <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80"></span>
-                 LECTURE VIDÉO EN COURS (60 SECONDES PAR VIDÉO)
-               </div>
-               <div style="font-size:16px;font-weight:800;color:#ffffff">${titreAff.replace(/</g,"&lt;")}</div>
-               <div style="font-size:12px;color:#e2e8f0">${sousAff.replace(/</g,"&lt;")}</div>
-             </div>`
-        }
-        <div style="height:4px;width:100%;background:rgba(15,23,42,0.7)">
-          <div id="roi-60s-barre" style="height:100%;width:${progressionPct}%;background:${prog.accent};transition:width 0.5s linear"></div>
+      <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,0.25);background:#020617">
+        ${mediaHtml}
+        <div style="padding:10px 12px;background:#0b1324">
+          <div style="font-size:14px;font-weight:800;color:#ffffff">${titreAff.replace(/</g,"&lt;")}</div>
+          <div style="font-size:12px;color:#cbd5e1;margin-top:2px">${sousAff.replace(/</g,"&lt;")}</div>
+        </div>
+        <div style="height:4px;width:100%;background:rgba(15,23,42,0.8)">
+          <div id="roi-60s-barre" style="height:100%;width:${barrePct}%;background:${item.accent};transition:width 0.5s linear"></div>
         </div>
       </div>
     `;
 
-    const allerSuivante = (pas)=>{
-      window.etat.ecranTv.indexSpot = (idx + pas + PROGRAMMES_60S.length) % PROGRAMMES_60S.length;
+    const changerVideo = (pas)=>{
+      const actuel = Math.abs(Number(window.etat.ecranTv.indexSpot || 0)) % total;
+      const suivant = choisirProchainIndexDifferent(actuel, pas);
+      window.etat.ecranTv.dernierIndex = actuel;
+      window.etat.ecranTv.indexSpot = suivant;
       window.etat.ecranTv.titre = "";
       window.etat.ecranTv.sousTitre = "";
-      window.etat.ecranTv.secondesRestantes = DUREE_CYCLE_SEC;
-      sauver60s();
-      rendreLecteurHaut();
+      window.etat.ecranTv.urlVideo = "";
+      window.etat.ecranTv.secondesRestantes = DUREE_VIDEO_SEC;
+      window.etat.ecranTv.compteurCycle = Number(window.etat.ecranTv.compteurCycle || 1) + 1;
+      sauverInfini();
+      rendreLecteurInfini(true);
     };
 
-    document.getElementById("roi-tv-prev").onclick = ()=>allerSuivante(-1);
-    document.getElementById("roi-tv-next").onclick = ()=>allerSuivante(1);
+    document.getElementById("roi-tv-prev").onclick = ()=>changerVideo(-1);
+    document.getElementById("roi-tv-next").onclick = ()=>changerVideo(1);
   }
 
   setInterval(()=>{
     if(!window.etat || !window.etat.ecranTv || window.etat.ecranTv.actif === false) return;
-    let reste = Number(window.etat.ecranTv.secondesRestantes ?? DUREE_CYCLE_SEC) - 1;
+    let reste = Number(window.etat.ecranTv.secondesRestantes ?? DUREE_VIDEO_SEC) - 1;
     if(reste <= 0){
-      reste = DUREE_CYCLE_SEC;
-      window.etat.ecranTv.indexSpot = (Math.abs(Number(window.etat.ecranTv.indexSpot || 0)) + 1) % PROGRAMMES_60S.length;
+      const total = CATALOGUE_VIDEOS.length;
+      const actuel = Math.abs(Number(window.etat.ecranTv.indexSpot || 0)) % total;
+      const suivant = choisirProchainIndexDifferent(actuel, 1);
+      window.etat.ecranTv.dernierIndex = actuel;
+      window.etat.ecranTv.indexSpot = suivant;
       window.etat.ecranTv.titre = "";
       window.etat.ecranTv.sousTitre = "";
+      window.etat.ecranTv.urlVideo = "";
+      window.etat.ecranTv.secondesRestantes = DUREE_VIDEO_SEC;
+      window.etat.ecranTv.compteurCycle = Number(window.etat.ecranTv.compteurCycle || 1) + 1;
+      sauverInfini();
+      rendreLecteurInfini(true);
+      return;
     }
     window.etat.ecranTv.secondesRestantes = reste;
-    rendreLecteurHaut();
+    rendreLecteurInfini(false);
   }, 1000);
 
-  setInterval(rendreLecteurHaut, 1500);
+  setInterval(()=>rendreLecteurInfini(false), 1500);
 })();
 
 </script></body></html>
