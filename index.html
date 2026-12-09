@@ -465,53 +465,109 @@
   </div>
 </div>
 
-<!-- FENÊTRE ADMINISTRATEUR -->
+<!-- MODALE CONNEXION ADMIN -->
 <div class="modal-overlay" id="admin-modal">
-  <div class="modal-box">
+  <div class="modal-box" style="max-width:420px;">
     <div class="square-header">
-      <span class="square-title">Panneau Administrateur · Roi Sanoh</span>
+      <span class="square-title">Connexion Administrateur</span>
       <button class="btn btn-red" onclick="closeAdminModal()">Fermer</button>
     </div>
-
-    <div id="admin-login-section">
-      <div class="admin-control-group">
-        <label>Mot de passe administrateur :</label>
-        <input type="password" id="admin-pass-input" placeholder="Entrez votre code admin (défaut: 224)" />
-        <button class="btn btn-blue" onclick="loginAdmin()">Accéder au contrôle système</button>
-      </div>
-    </div>
-
-    <div id="admin-controls-section" style="display:none;">
-      <div class="admin-control-group">
-        <label>Bannière d'annonce en haut du site :</label>
-        <input type="text" id="admin-banner-text" placeholder="Ex: Nouvelle vidéo Manga disponible !" />
-        <label><input type="checkbox" id="admin-banner-active" /> Afficher la bannière sur le site public</label>
-      </div>
-
-      <div class="admin-control-group">
-        <label>Visibilité des 4 Carrés sur la page publique :</label>
-        <label><input type="checkbox" id="toggle-tv" checked /> Afficher Carré 1 (TV, Vidéos & Manga)</label>
-        <label><input type="checkbox" id="toggle-studio" checked /> Afficher Carré 2 (Séparateur Musique & Beats)</label>
-        <label><input type="checkbox" id="toggle-ia" checked /> Afficher Carré 3 (Assistant Roi IA)</label>
-        <label><input type="checkbox" id="toggle-infos" checked /> Afficher Carré 4 (Bot WhatsApp & Infos)</label>
-      </div>
-
-      <div class="admin-control-group">
-        <label>Ajouter un lien vidéo / chaîne TV / Manga (MP4 ou lien direct) :</label>
-        <input type="text" id="admin-new-tv-name" placeholder="Nom du bouton (ex: Naruto Episode)" />
-        <input type="text" id="admin-new-tv-url" placeholder="Lien URL de la vidéo (.mp4)" />
-        <button class="btn btn-green" onclick="adminAddTvChannel()">Ajouter à la TV</button>
-      </div>
-
-      <div class="admin-control-group">
-        <label>Lien officiel de la chaîne WhatsApp :</label>
-        <input type="text" id="admin-wa-link" placeholder="https://whatsapp.com/channel/..." />
-      </div>
-
-      <button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Enregistrer et appliquer sur le site</button>
+    <div class="admin-control-group">
+      <label>Mot de passe administrateur :</label>
+      <input type="password" id="admin-pass-input" placeholder="Entrez votre mot de passe admin" onkeypress="if(event.key==='Enter') loginAdmin()" />
+      <button class="btn btn-blue" style="width:100%;" onclick="loginAdmin()">Entrer dans la Plateforme Admin</button>
     </div>
   </div>
 </div>
+
+<!-- PLATEFORME ADMINISTRATEUR DÉDIÉE (4 CARRÉS CLASSÉS, RÉSERVÉE AUX ADMINS) -->
+<section id="admin-platform-view" style="display:none;">
+  <div class="square-header" style="background:#0e172a; padding:14px 18px; border-radius:14px; border:1px solid #38bdf8; margin-bottom:18px;">
+    <div>
+      <span class="square-title">Plateforme Administrateur · Roi Sanoh</span>
+      <p style="font-size:0.82rem; color:#94a3b8; margin-top:3px;">Espace réservé exclusivement aux administrateurs · Tous les contrôles du site</p>
+    </div>
+    <button class="btn btn-red" onclick="logoutAdminPlatform()">Quitter l'Admin</button>
+  </div>
+
+  <div class="four-squares-grid">
+    <!-- ADMIN CARRÉ 1 : BANNIÈRE & VISIBILITÉ -->
+    <div class="square-card">
+      <div>
+        <div class="square-header">
+          <span class="square-title">Admin 1. Bannière & 4 Carrés</span>
+          <span class="badge-actif">Contrôle</span>
+        </div>
+        <div class="admin-control-group">
+          <label>Texte de la bannière en haut du site :</label>
+          <input type="text" id="admin-banner-text" placeholder="Ex: Nouveaux épisodes Manga & Beats !" />
+          <label><input type="checkbox" id="admin-banner-active" /> Activer la bannière sur le site public</label>
+        </div>
+        <div class="admin-control-group">
+          <label>Affichage des 4 Carrés publics :</label>
+          <label><input type="checkbox" id="toggle-tv" checked /> Carré 1 : TV, Vidéos & Manga</label>
+          <label><input type="checkbox" id="toggle-studio" checked /> Carré 2 : Séparateur Musique & Beats</label>
+          <label><input type="checkbox" id="toggle-ia" checked /> Carré 3 : Assistant Roi IA</label>
+          <label><input type="checkbox" id="toggle-infos" checked /> Carré 4 : Bot WhatsApp & Infos</label>
+        </div>
+      </div>
+      <button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Enregistrer Bannière & Carrés</button>
+    </div>
+
+    <!-- ADMIN CARRÉ 2 : TV, VIDÉOS & MANGA -->
+    <div class="square-card">
+      <div>
+        <div class="square-header">
+          <span class="square-title">Admin 2. TV, Vidéos & Manga</span>
+          <span class="badge-actif">Médias</span>
+        </div>
+        <div class="admin-control-group">
+          <label>Ajouter une chaîne TV, vidéo ou épisode Manga :</label>
+          <input type="text" id="admin-new-tv-name" placeholder="Nom du bouton (ex: One Piece VOSTFR)" />
+          <input type="text" id="admin-new-tv-url" placeholder="Lien URL vidéo (.mp4)" />
+          <button class="btn btn-green" style="width:100%;" onclick="adminAddTvChannel()">Ajouter à la TV publique</button>
+        </div>
+        <p style="font-size:0.82rem; color:#94a3b8;">Les chaînes ajoutées apparaissent immédiatement dans le Carré 1 du site public.</p>
+      </div>
+      <p class="status-text" id="admin-tv-feedback">Prêt à ajouter des vidéos.</p>
+    </div>
+
+    <!-- ADMIN CARRÉ 3 : STUDIO AUDIO & ASSISTANT IA -->
+    <div class="square-card">
+      <div>
+        <div class="square-header">
+          <span class="square-title">Admin 3. Studio Audio & IA</span>
+          <span class="badge-actif">Système</span>
+        </div>
+        <div class="admin-control-group">
+          <label>Message d'accueil de l'Assistant Roi IA :</label>
+          <input type="text" id="admin-ia-welcome" placeholder="Bonjour ! Bienvenue sur l'espace Roi Sanoh..." />
+          <button class="btn btn-purple" style="width:100%;" onclick="saveAdminSettings()">Mettre à jour l'IA</button>
+        </div>
+        <p style="font-size:0.82rem; color:#94a3b8;">Le séparateur audio gère l'import galerie, l'extraction (Voix, Instru, Basse, Batterie) et le téléchargement WAV.</p>
+      </div>
+      <p class="status-text">Studio & IA actifs.</p>
+    </div>
+
+    <!-- ADMIN CARRÉ 4 : LIENS OFFICIELS & SUIVI -->
+    <div class="square-card">
+      <div>
+        <div class="square-header">
+          <span class="square-title">Admin 4. WhatsApp, Liens & Suivi</span>
+          <span class="badge-actif">Réseau</span>
+        </div>
+        <div class="admin-control-group">
+          <label>Lien officiel de la chaîne WhatsApp :</label>
+          <input type="text" id="admin-wa-link" placeholder="https://whatsapp.com/channel/..." />
+          <label>Lien TikTok officiel :</label>
+          <input type="text" id="admin-tt-link" placeholder="https://www.tiktok.com/@roisanoh6" />
+        </div>
+        <p style="font-size:0.82rem; color:#94a3b8;" id="admin-device-summary">Suivi actif sur ce navigateur.</p>
+      </div>
+      <button class="btn btn-green" style="width:100%;" onclick="saveAdminSettings()">Enregistrer les liens officiels</button>
+    </div>
+  </div>
+</section>
 
 <script>
   function playTvMedia(url, title) {
@@ -805,11 +861,24 @@
     const pass = document.getElementById('admin-pass-input').value.trim();
     const validCodes = ['Sanoh2010', 'sanoh2010', '224', 'admin'];
     if (validCodes.includes(pass)) {
-      document.getElementById('admin-login-section').style.display = 'none';
-      document.getElementById('admin-controls-section').style.display = 'block';
+      closeAdminModal();
+      document.querySelector('main.four-squares-grid').style.display = 'none';
+      document.querySelector('header').style.display = 'none';
+      document.querySelector('.admin-footer').style.display = 'none';
+      document.getElementById('admin-platform-view').style.display = 'block';
+      document.getElementById('admin-pass-input').value = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       alert("Mot de passe incorrect.");
     }
+  }
+
+  function logoutAdminPlatform() {
+    document.getElementById('admin-platform-view').style.display = 'none';
+    document.querySelector('header').style.display = 'block';
+    document.querySelector('main.four-squares-grid').style.display = 'grid';
+    document.querySelector('.admin-footer').style.display = 'block';
+    applyAdminSettings();
   }
 
   function adminAddTvChannel() {
@@ -843,11 +912,13 @@
       showStudio: document.getElementById('toggle-studio').checked,
       showIa: document.getElementById('toggle-ia').checked,
       showInfos: document.getElementById('toggle-infos').checked,
-      waLink: document.getElementById('admin-wa-link').value
+      waLink: document.getElementById('admin-wa-link').value,
+      ttLink: document.getElementById('admin-tt-link').value,
+      iaWelcome: document.getElementById('admin-ia-welcome').value
     };
     localStorage.setItem('roi_admin_settings', JSON.stringify(settings));
     applyAdminSettings();
-    closeAdminModal();
+    alert("Paramètres enregistrés sur la plateforme admin !");
   }
 
   function applyAdminSettings() {
@@ -868,8 +939,11 @@
     document.getElementById('card-ia').style.display = s.showIa !== false ? 'flex' : 'none';
     document.getElementById('card-infos').style.display = s.showInfos !== false ? 'flex' : 'none';
 
-    if (s.waLink) {
-      document.getElementById('link-whatsapp-channel').href = s.waLink;
+    if (s.waLink) document.getElementById('link-whatsapp-channel').href = s.waLink;
+    if (s.ttLink) document.getElementById('link-tiktok').href = s.ttLink;
+    if (s.iaWelcome) {
+      const firstBot = document.querySelector('#ia-chat-box .msg-bot');
+      if (firstBot) firstBot.textContent = s.iaWelcome;
     }
   }
 
