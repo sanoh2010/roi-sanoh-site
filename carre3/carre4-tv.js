@@ -67,10 +67,23 @@
     return `<video src="${ch.url}" controls autoplay ${enabled ? '' : 'muted'} playsinline style="width:100%;max-height:210px;border-radius:8px;background:#000;"></video>`;
   }
 
-  function findTvBox() {
+  function isAdminContextActive() {
+    const modal = document.querySelector('.admin-modal-backdrop.open, .admin-modal.open, #admin-dashboard.open, #admin-dashboard:not([style*="display: none"])');
+    if (modal) return true;
+    const adminGrid = document.querySelector('#admin-squares-grid, .admin-squares-grid');
+    if (adminGrid && adminGrid.offsetParent !== null) return true;
+    return false;
+  }
+
+  function findPublicTvFrame() {
+    const direct = document.getElementById('roi-tv-screen-frame');
+    if (direct && !direct.closest('.admin-modal-backdrop, .admin-modal, #admin-dashboard')) {
+      return direct;
+    }
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) {
+      if (n.parentElement?.closest('.admin-modal-backdrop, .admin-modal, #admin-dashboard')) continue;
       const t = (n.nodeValue || '').toLowerCase();
       if (t.includes('chaîne tv 1') || t.includes('écran tv prêt')) {
         let el = n.parentElement;
@@ -85,20 +98,10 @@
     return null;
   }
 
-  function findGrandBox() {
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let n;
-    while ((n = w.nextNode())) {
-      const t = (n.nodeValue || '').trim().toLowerCase();
-      if (t.includes('grand carré') || t.includes('espace administrateur du carré 4') || t === 'admin — carré 4') {
-        let el = n.parentElement;
-        for (let i = 0; i < 3 && el?.parentElement; i++) {
-          const r = el.getBoundingClientRect();
-          if (r.height >= 160) return el;
-          el = el.parentElement;
-        }
-        return n.parentElement;
-      }
+  function findAdminGrandBox() {
+    const candidates = document.querySelectorAll('.admin-modal-card .big-square-box, .admin-modal-card #big-square-display, #admin-dashboard .big-square-box, #admin-dashboard #big-square-display, .admin-big-square-body');
+    for (const el of candidates) {
+      if (el.offsetParent !== null) return el;
     }
     return null;
   }
@@ -116,9 +119,9 @@
   let c4On = false;
   let lastTvKey = '';
 
-  function renderTvScreen(s, force = false) {
+  function renderPublicTv(s, force = false) {
     fixLabelsCarre4();
-    const box = findTvBox();
+    const box = findPublicTvFrame();
     if (!box) return;
     const ch = s.channels[0];
     const off = computeOffset(s, ch?.durationSec);
@@ -136,14 +139,15 @@
     }
   }
 
-  function renderCarre4Panel(force = false) {
-    if (!c4On) return;
-    const c = findGrandBox();
+  function renderCarre4AdminPanel(force = false) {
+    if (!c4On || !isAdminContextActive()) return;
+    const c = findAdminGrandBox();
     if (!c) return;
+
     if (!c.querySelector('#c4-grand-root')) {
       c.innerHTML = `<div id="c4-grand-root" style="text-align:left;padding:12px;border-radius:12px;background:#11152b;border:1px solid #2d3768;color:#f8fafc;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:10px;border-radius:8px;background:rgba(59,130,246,0.14);border:1px solid rgba(59,130,246,0.4);">
-          <div><strong id="c4-st">Admin Carré 4 — TV — Chaîne TV 1</strong><div style="font-size:12px;color:#94a3b8;">Direct continu sans retour en arrière</div></div>
+          <div><strong id="c4-st">Admin Carré 4 — TV — Chaîne TV 1</strong><div style="font-size:12px;color:#94a3b8;">Espace administrateur — Direct continu sans retour en arrière</div></div>
           <button id="c4-pub" type="button" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:8px 14px;font-weight:700;">Publier</button>
         </div>
         <form id="c4-tv-form" style="display:grid;gap:8px;margin-bottom:12px;padding:10px;border-radius:10px;background:#171d3b;border:1px solid #2d3768;">
@@ -165,7 +169,8 @@
         s.lastPublishedAt = Date.now();
         saveTvState(s);
         lastTvKey = '';
-        syncC4(true);
+        renderPublicTv(s, true);
+        renderCarre4AdminPanel(true);
       };
 
       c.querySelector('#c4-tv-form').onsubmit = (e) => {
@@ -180,7 +185,8 @@
         s.lastPublishedAt = Date.now();
         saveTvState(s);
         lastTvKey = '';
-        syncC4(true);
+        renderPublicTv(s, true);
+        renderCarre4AdminPanel(true);
       };
 
       c.querySelector('#c4-aud-btn').onclick = () => {
@@ -188,7 +194,8 @@
         s.audio.enabled = !s.audio.enabled;
         saveTvState(s);
         lastTvKey = '';
-        syncC4(true);
+        renderPublicTv(s, true);
+        renderCarre4AdminPanel(true);
       };
     }
 
@@ -207,25 +214,25 @@
 
   function syncC4(force = false) {
     const s = loadTvState();
-    renderTvScreen(s, force);
-    renderCarre4Panel(force);
+    renderPublicTv(s, force);
+    renderCarre4AdminPanel(force);
   }
 
   document.addEventListener('click', (e) => {
-    const b = e.target?.closest?.('[data-square], button, .roi-square');
+    const b = e.target?.closest?.('[data-square], button, .roi-square, .admin-square-btn');
     if (!b) return;
     const l = (b.getAttribute('data-square') || b.textContent || '').trim().toLowerCase();
-    if (l === '4' || l.includes('carré 4')) {
+    if (l === '4' || l === '04' || l.includes('carré 4') || l.includes('carré 04')) {
       c4On = true;
-      setTimeout(() => syncC4(true), 60);
-    } else if (b.matches('[data-square], .roi-square')) {
+      setTimeout(() => renderCarre4AdminPanel(true), 60);
+    } else if (b.matches('[data-square], .roi-square, .admin-square-btn')) {
       c4On = false;
     }
   });
 
   window.addEventListener('DOMContentLoaded', () => {
-    syncC4(false);
-    setInterval(() => syncC4(false), 1000);
+    renderPublicTv(loadTvState(), false);
+    setInterval(() => renderPublicTv(loadTvState(), false), 1000);
   });
 
   window.RoiCarre4 = { STORAGE_KEY, loadTvState, saveTvState, syncC4 };
