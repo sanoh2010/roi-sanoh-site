@@ -121,7 +121,7 @@
       panel = document.createElement('div');
       panel.id = 'roi-c2-c5-mini-panel';
       panel.setAttribute('data-sq', activeAdminSquare);
-      panel.style.cssText = 'width:100%;max-width:none;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:12px;background:#0b1024;border:1px solid #38bdf8;color:#f8fafc;display:grid;gap:10px;';padding:10px;border-radius:10px;background:#0b1024;border:1px solid #334155;color:#f8fafc;display:grid;gap:8px;';
+      panel.style.cssText = 'width:100%;max-width:none;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:12px;background:#0b1024;border:1px solid #38bdf8;color:#f8fafc;display:grid;gap:10px;';box-sizing:border-box;margin-top:12px;padding:14px;border-radius:12px;background:#0b1024;border:1px solid #38bdf8;color:#f8fafc;display:grid;gap:10px;';padding:10px;border-radius:10px;background:#0b1024;border:1px solid #334155;color:#f8fafc;display:grid;gap:8px;';
 
       if (activeAdminSquare === '2') {
         panel.innerHTML = `
