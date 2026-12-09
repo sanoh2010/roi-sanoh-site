@@ -212,48 +212,7 @@
           imgInput.value = dataUrl;
           updatePreview(dataUrl);
           statusMsg.style.color = '#86efac';
-          statusMsg.textContent = 'Image prête. Clique sur "Publier Pub" pour diffuser.';
-        } catch (_) {
-          statusMsg.style.color = '#fca5a5';
-          statusMsg.textContent = 'Impossible de charger cette image.';
-        }
-      };
-
-      imgInput.oninput = (e) => {
-        draftImageUrl = e.target.value;
-        updatePreview(draftImageUrl);
-      };
-
-      c.querySelector('#c5-aclear-img').onclick = () => {
-        draftImageUrl = '';
-        fileInput.value = '';
-        imgInput.value = '';
-        updatePreview('');
-        statusMsg.style.color = '#cbd5e1';
-        statusMsg.textContent = 'Image effacée.';
-      };
-
-      c.querySelector('#c5-af').onsubmit = (e) => {
-        e.preventDefault();
-        const cur = loadState();
-        const chosenImg = imgInput.value.trim() || draftImageUrl.trim();
-        const res = publishAd({
-          ...cur,
-          ads: {
-            active: true,
-            headline: c.querySelector('#c5-ah').value,
-            text: c.querySelector('#c5-at').value,
-            imageUrl: chosenImg,
-            linkUrl: c.querySelector('#c5-al').value
-          }
-        });
-        if (!res.saved) {
-          statusMsg.style.color = '#fca5a5';
-          statusMsg.textContent = 'Image trop lourde pour le stockage local, choisis une image plus légère.';
-          return;
-        }
-        statusMsg.style.color = '#86efac';
-        statusMsg.textContent = 'Publicité publiée !';
+        statusMsg.textContent = 'Publicité publiée sur le Petit Écran Vidéo !';
         renderPublicAd(res.state);
         renderCarre5AdminPanel(true);
       };
@@ -261,11 +220,20 @@
 
     const s = loadState();
     const ad = s.ads || defaultState.ads;
+    const st = { ...defaultStyle, ...(ad.style || {}) };
     const hEl = c.querySelector('#c5-ah');
     const tEl = c.querySelector('#c5-at');
     const iEl = c.querySelector('#c5-ai');
     const lEl = c.querySelector('#c5-al');
     const pBox = c.querySelector('#c5-apreview');
+    const fontEl = c.querySelector('#c5-sfont');
+    const sizeEl = c.querySelector('#c5-ssize');
+    const presetEl = c.querySelector('#c5-scolor-preset');
+    const colorEl = c.querySelector('#c5-scolor');
+    const weightEl = c.querySelector('#c5-sweight');
+    const italicEl = c.querySelector('#c5-sitalic');
+    const alignEl = c.querySelector('#c5-salign');
+    const textPreview = c.querySelector('#c5-tpreview');
 
     if (force || document.activeElement !== hEl) hEl.value = ad.headline || '';
     if (force || document.activeElement !== tEl) tEl.value = ad.text || '';
@@ -274,6 +242,27 @@
       draftImageUrl = ad.imageUrl || '';
     }
     if (force || document.activeElement !== lEl) lEl.value = ad.linkUrl || '';
+
+    if (force) {
+      fontEl.value = st.fontFamily;
+      sizeEl.value = st.fontSize;
+      colorEl.value = st.textColor;
+      const match = Array.from(presetEl.options).find((o) => o.value.toLowerCase() === st.textColor.toLowerCase());
+      if (match) presetEl.value = match.value;
+      weightEl.value = st.fontWeight;
+      italicEl.value = st.fontStyle;
+      alignEl.value = st.textAlign;
+    }
+
+    textPreview.style.cssText = `padding:8px;border-radius:6px;background:#090d1f;border:1px dashed #334155;min-height:28px;${buildTextStyleCss({
+      fontFamily: fontEl.value,
+      fontSize: sizeEl.value,
+      textColor: colorEl.value,
+      fontWeight: weightEl.value,
+      fontStyle: italicEl.value,
+      textAlign: alignEl.value
+    })}`;
+    textPreview.textContent = (hEl.value || tEl.value || 'Aperçu du style d’écriture').trim();
 
     if (draftImageUrl) {
       pBox.style.display = 'block';
@@ -286,8 +275,9 @@
     c.querySelector('#c5-pub-st').textContent = `Admin Carré 5 — Publicité (${new Date(s.lastPublishedAt).toLocaleTimeString('fr-FR')})`;
   }
 
-  function syncC5(force = false) {
-    const s = loadState();
+  function syncC5(forceOrState = false) {
+    const s = (forceOrState && typeof forceOrState === 'object') ? forceOrState : loadState();
+    const force = typeof forceOrState === 'boolean' ? forceOrState : false;
     renderPublicAd(s);
     renderCarre5AdminPanel(force);
   }
@@ -299,6 +289,15 @@
     if (l === '5' || l === '05' || l.includes('carré 5') || l.includes('carré 05')) {
       c5On = true;
       setTimeout(() => renderCarre5AdminPanel(true), 60);
+    } else if (l === '2' || l === '02' || l.includes('carré 2') || l.includes('carré 02')) {
+      const cur = loadState();
+      if (cur.activeSource === 'c5') {
+        const next = { ...cur, activeSource: 'c2', ads: { ...cur.ads, active: false } };
+        saveState(next);
+        renderPublicAd(next);
+      }
+      c5On = false;
+      renderCarre5AdminPanel(false);
     } else if (b.matches('[data-square], .roi-square, .admin-square-btn')) {
       c5On = false;
       renderCarre5AdminPanel(false);
@@ -310,5 +309,5 @@
     setInterval(() => renderPublicAd(loadState()), 1000);
   });
 
-  window.RoiCarre5 = { STORAGE_KEY, loadState, saveState, publishAd, syncC5 };
+  window.RoiCarre5 = { STORAGE_KEY, loadState, saveState, publishAd, hideAdOnMiniScreen, syncC5 };
 })();
