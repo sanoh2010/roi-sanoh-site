@@ -124,6 +124,32 @@
       line-height: 1.5;
     }
   </style>
+
+  <style id="roi-bottom-layout-css">
+    #site-main-content {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 84px);
+    }
+    .bottom-dock-zone {
+      margin-top: auto;
+      padding-top: 24px;
+      padding-bottom: 28px;
+      width: 100%;
+    }
+    .bottom-dock-zone .squares-grid {
+      padding-top: 0;
+      padding-bottom: 12px;
+    }
+    .bottom-dock-zone .big-stage-wrapper {
+      padding-top: 6px;
+      padding-bottom: 14px;
+    }
+    .bottom-dock-zone .admin-footer-bar {
+      margin-bottom: 0;
+      padding-top: 6px;
+    }
+  </style>
 </head>
 <body>
   <header class="site-top-header" id="roi-sanoh-top-header">
@@ -280,6 +306,29 @@
           }
         });
       });
+    })();
+  </script>
+
+  <script id="roi-bottom-dock-script">
+    (function() {
+      const main = document.getElementById("site-main-content");
+      if (!main) return;
+
+      let dock = document.getElementById("roi-bottom-dock-zone");
+      if (!dock) {
+        dock = document.createElement("div");
+        dock.id = "roi-bottom-dock-zone";
+        dock.className = "bottom-dock-zone";
+        main.appendChild(dock);
+      }
+
+      const grid = document.getElementById("squares-grid");
+      const stage = document.querySelector(".big-stage-wrapper");
+      const adminBar = document.getElementById("roi-admin-bar") || document.querySelector(".admin-footer-bar");
+
+      if (grid && grid.parentElement !== dock) dock.appendChild(grid);
+      if (stage && stage.parentElement !== dock) dock.appendChild(stage);
+      if (adminBar && adminBar.parentElement !== dock) dock.appendChild(adminBar);
     })();
   </script>
 </body>
