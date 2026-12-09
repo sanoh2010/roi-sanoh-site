@@ -87,6 +87,21 @@
     return null;
   }
 
+  
+  function hideLegacyC2Box() {
+    document.querySelectorAll('div, section, form').forEach((el) => {
+      if (el.id === 'roi-c2-c5-mini-panel' || el.closest('#roi-c2-c5-mini-panel')) return;
+      const t = (el.textContent || '');
+      if (
+        (t.includes('Espace TV & Liens Vidéo') || t.includes('Tous les liens TV ajoutés') || t.includes('Ajouter un lien TV / Chaîne')) &&
+        t.length < 1600 &&
+        el.offsetParent !== null
+      ) {
+        el.style.display = 'none';
+      }
+    });
+  }
+
   function syncAdminPanel() {
     const existing = document.getElementById('roi-c2-c5-mini-panel');
     if (activeAdminSquare !== '2' && activeAdminSquare !== '5') {
@@ -106,7 +121,7 @@
       panel = document.createElement('div');
       panel.id = 'roi-c2-c5-mini-panel';
       panel.setAttribute('data-sq', activeAdminSquare);
-      panel.style.cssText = 'margin-top:12px;padding:10px;border-radius:10px;background:#0b1024;border:1px solid #334155;color:#f8fafc;display:grid;gap:8px;';
+      panel.style.cssText = 'width:100%;max-width:none;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:12px;background:#0b1024;border:1px solid #38bdf8;color:#f8fafc;display:grid;gap:10px;';padding:10px;border-radius:10px;background:#0b1024;border:1px solid #334155;color:#f8fafc;display:grid;gap:8px;';
 
       if (activeAdminSquare === '2') {
         panel.innerHTML = `
@@ -239,7 +254,8 @@
       setTimeout(syncAdminPanel, 50);
     } else if (/^carré\s*\d+$/.test(raw) || /^\d+$/.test(raw)) {
       activeAdminSquare = null;
-      syncAdminPanel();
+      hideLegacyC2Box();
+    syncAdminPanel();
     } else if (raw.includes('fermer') || raw.includes('retour site public')) {
       activeAdminSquare = null;
       syncAdminPanel();
