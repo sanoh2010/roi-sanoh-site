@@ -1213,54 +1213,38 @@ window.openModuleIn4Squares = function(modName) {
 <script>
 <script>
 <script>
+<script>
 /* === ROI_SANOH_4SQUARES_ADMIN_FIX === */
 (function() {
   const esc = v => String(v || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const getS = () => { try { return JSON.parse(localStorage.getItem("roi_admin_settings") || "{}"); } catch (e) { return {}; } };
+  const setS = obj => { localStorage.setItem("roi_admin_settings", JSON.stringify(obj)); };
+  const getVids = () => { try { return JSON.parse(localStorage.getItem("roi_tv_videos_list") || "[]"); } catch (e) { return []; } };
+  const setVids = arr => { localStorage.setItem("roi_tv_videos_list", JSON.stringify(arr)); };
+  const getCmds = () => { try { return JSON.parse(localStorage.getItem("roi_admin_cmds") || "[]"); } catch (e) { return []; } };
 
-  function getSettings() {
-    try { return JSON.parse(localStorage.getItem("roi_admin_settings") || "{}"); } catch (e) { return {}; }
-  }
-  function saveSettingsObj(obj) {
-    localStorage.setItem("roi_admin_settings", JSON.stringify(obj));
-  }
-  function getVideos() {
-    try { return JSON.parse(localStorage.getItem("roi_tv_videos_list") || "[]"); } catch (e) { return []; }
-  }
-  function saveVideos(list) {
-    localStorage.setItem("roi_tv_videos_list", JSON.stringify(list));
-  }
-  function getCmds() {
-    try { return JSON.parse(localStorage.getItem("roi_admin_cmds") || "[]"); } catch (e) { return []; }
-  }
-
-  // Suivi des visites et du temps passé sur la plateforme
   let visits = parseInt(localStorage.getItem("roi_visits_count") || "0", 10);
   if (!sessionStorage.getItem("roi_session_counted")) {
     visits += 1;
     localStorage.setItem("roi_visits_count", String(visits));
     sessionStorage.setItem("roi_session_counted", "1");
   }
-  let totalSec = parseInt(localStorage.getItem("roi_time_spent_sec") || "0", 10);
+
+  let secSpent = parseInt(localStorage.getItem("roi_time_spent_sec") || "0", 10);
+  function fmtTime(s) {
+    return Math.floor(s / 60) + " min " + (s % 60) + " s";
+  }
   setInterval(function() {
-    totalSec += 1;
-    localStorage.setItem("roi_time_spent_sec", String(totalSec));
+    secSpent += 1;
+    localStorage.setItem("roi_time_spent_sec", String(secSpent));
     const el = document.getElementById("roi-live-time-spent");
-    if (el) el.textContent = formatDuration(totalSec);
+    if (el) el.textContent = fmtTime(secSpent);
   }, 1000);
 
-  function formatDuration(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return m + " min " + s + " s";
-  }
-
   function applyPublicState() {
-    const st = getSettings();
-    const vids = getVideos();
-
-    if (st.bgColor) {
-      document.body.style.backgroundColor = st.bgColor;
-    }
+    const st = getS();
+    const vids = getVids();
+    if (st.bgColor) document.body.style.backgroundColor = st.bgColor;
     if (st.bgPhoto) {
       document.body.style.backgroundImage = "url('" + String(st.bgPhoto).replace(/'/g, "%27") + "')";
       document.body.style.backgroundSize = "cover";
@@ -1268,191 +1252,166 @@ window.openModuleIn4Squares = function(modName) {
       document.body.style.backgroundAttachment = "fixed";
     }
     if (st.platformColor) {
-      document.querySelectorAll(".square-card, .card, section > div").forEach(function(boxEl) {
-        if (!boxEl.closest("#admin-platform-view")) {
-          boxEl.style.borderColor = st.platformColor;
-        }
+      document.querySelectorAll(".square-card").forEach(function(el) {
+        if (!el.closest("#admin-platform-view")) el.style.borderColor = st.platformColor;
       });
     }
     if (st.customText) {
-      const banner = document.getElementById("roi-top-banner") || document.querySelector("[data-banner]") || document.querySelector(".top-banner");
-      if (banner) {
-        banner.textContent = st.customText;
-        banner.style.display = "block";
-      }
+      const b = document.getElementById("roi-top-banner") || document.querySelector("[data-banner]") || document.querySelector(".top-banner");
+      if (b) { b.textContent = st.customText; b.style.display = "block"; }
     }
-
-    // Visibilité des sections / plateformes publiques
-    const mapVis = [
+    const vis = [
       ["showTv", ["tv-section", "section-tv", "tv-card", "carre-tv"]],
       ["showStudio", ["studio-section", "section-studio", "audio-section", "carre-audio"]],
       ["showIa", ["ia-section", "section-ia", "ai-section", "carre-ia"]],
       ["showInfos", ["infos-section", "section-infos", "links-section", "carre-infos"]]
     ];
-    mapVis.forEach(function(pair) {
-      if (typeof st[pair[0]] === "boolean") {
-        pair[1].forEach(function(id) {
+    vis.forEach(function(item) {
+      if (typeof st[item[0]] === "boolean") {
+        item[1].forEach(function(id) {
           const el = document.getElementById(id);
-          if (el) el.style.display = st[pair[0]] ? "" : "none";
+          if (el) el.style.display = st[item[0]] ? "" : "none";
         });
       }
     });
-
-    // État de la TV publique (allumée / éteinte + vidéo active)
-    const tvOff = st.tvPowerOff === true;
-    const activeUrl = st.activeTvUrl || (vids.length ? vids[vids.length - 1].url : "");
-    const tvContainers = document.querySelectorAll("#tv-player-wrap, #tv-container, #video-player-box, .tv-box, iframe[src*='youtube'], iframe[src*='youtu.be'], video");
-    tvContainers.forEach(function(el) {
+    const off = st.tvPowerOff === true;
+    const url = st.activeTvUrl || (vids.length ? vids[vids.length - 1].url : "");
+    document.querySelectorAll("#tv-player-wrap, #tv-container, #video-player-box, .tv-box, iframe[src*='youtube'], iframe[src*='youtu.be'], video").forEach(function(el) {
       if (el.closest("#admin-platform-view")) return;
-      if (tvOff) {
+      if (off) {
         if (el.tagName === "VIDEO") { try { el.pause(); } catch (e) {} }
         el.style.display = "none";
       } else {
         el.style.display = "";
-        if (activeUrl && el.tagName === "VIDEO") {
-          if (el.src !== activeUrl) { el.src = activeUrl; }
-        } else if (activeUrl && el.tagName === "IFRAME") {
-          const yt = activeUrl.match(/(?:v=|youtu.be/|embed/)([A-Za-z0-9_-]{6,})/);
-          const embed = yt ? "https://www.youtube.com/embed/" + yt[1] : activeUrl;
-          if (el.src !== embed) { el.src = embed; }
+        if (url && el.tagName === "VIDEO" && el.src !== url) el.src = url;
+        else if (url && el.tagName === "IFRAME") {
+          const yt = url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
+          const emb = yt ? "https://www.youtube.com/embed/" + yt[1] : url;
+          if (el.src !== emb) el.src = emb;
         }
       }
     });
   }
 
-  function card(title, badge, bodyHtml, footHtml) {
-    return '<div class="square-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:170px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">' +
-      '<div><div class="square-header" style="margin-bottom:8px;"><span class="square-title">' + title + '</span><span class="badge-actif">' + badge + '</span></div>' +
-      bodyHtml + '</div>' + (footHtml || '') + '</div>';
+  function box(t, b, body, foot) {
+    return '<div class="square-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:165px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;">' +
+      '<div><div class="square-header" style="margin-bottom:8px;"><span class="square-title">' + t + '</span><span class="badge-actif">' + b + '</span></div>' +
+      body + '</div>' + (foot || '') + '</div>';
   }
 
   window.openModuleIn4Squares = function(modName) {
-    const adminSec = document.getElementById("admin-platform-view");
-    if (adminSec) adminSec.style.display = "block";
+    const sec = document.getElementById("admin-platform-view");
+    if (sec) sec.style.display = "block";
     const zone = document.getElementById("active-module-4squares-zone");
     const grid = document.getElementById("module-4squares-grid");
     const titleEl = document.getElementById("active-module-title");
     if (!grid || !titleEl) return;
     if (zone) zone.style.display = "block";
+    grid.style.display = "grid";
 
-    const st = getSettings();
-    const vids = getVideos();
+    const st = getS();
+    const vids = getVids();
     const cmds = getCmds();
     const key = modName || "statistiques";
 
     if (key === "commandes") {
       titleEl.textContent = "Module actif : Commandes (4 Carrés)";
       grid.innerHTML =
-        card("1. Apps Débloquées", "Lien Direct",
-          '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">Catalogue d\'applications débloquées (LiteAPKs).</p><p style="font-size:0.78rem;color:#38bdf8;margin-top:6px;word-break:break-all;">https://liteapks.com/</p>',
+        box("1. Apps Débloquées", "Lien Direct",
+          '<p style="font-size:0.84rem;color:#e2e8f0;">Catalogue d\'applications débloquées (LiteAPKs).</p><p style="font-size:0.78rem;color:#38bdf8;margin-top:6px;word-break:break-all;">https://liteapks.com/</p>',
           '<a href="https://liteapks.com/" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="width:100%;display:block;text-align:center;text-decoration:none;">Ouvrir LiteAPKs</a>') +
-        card("2. Ajouter Commande", "Ajouter",
+        box("2. Ajouter Commande", "Ajouter",
           '<div class="admin-control-group"><label>Nouvelle commande</label><input type="text" id="m-cmd-in" placeholder="Ex: /apps - LiteAPKs" /></div>',
           '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mAddCmd()">Ajouter</button>') +
-        card("3. Mes Commandes", cmds.length + " cmd",
-          '<div style="font-size:0.84rem;color:#cbd5e1;line-height:1.5;">' +
-          (cmds.length ? cmds.map((c, i) => '• ' + esc(c) + ' <button type="button" class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="mDelCmd(' + i + ')">X</button>').join("<br/>") : "Aucune commande ajoutée.") + '</div>',
+        box("3. Mes Commandes", cmds.length + " cmd",
+          '<div style="font-size:0.84rem;color:#cbd5e1;">' + (cmds.length ? cmds.map((c, i) => '• ' + esc(c) + ' <button type="button" class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="mDelCmd(' + i + ')">X</button>').join("<br/>") : "Aucune commande.") + '</div>',
           '<p class="status-text">Sauvegardé</p>') +
-        card("4. Raccourci LiteAPKs", "Actif",
-          '<p style="font-size:0.84rem;color:#e2e8f0;">Ouvrir directement dans l\'onglet courant ou un nouvel onglet.</p>',
-          '<button type="button" class="btn btn-purple" style="width:100%;" onclick="window.open('https://liteapks.com/','_blank','noopener')">Lancer le lien</button>');
+        box("4. Lien Rapide", "Actif",
+          '<p style="font-size:0.84rem;color:#e2e8f0;">Accès direct à LiteAPKs.</p>',
+          '<button type="button" class="btn btn-purple" style="width:100%;" onclick="window.open('https://liteapks.com/','_blank','noopener')">Ouvrir le lien</button>');
     } else if (key === "statistiques") {
-      const curVisits = parseInt(localStorage.getItem("roi_visits_count") || "1", 10);
-      const curSec = parseInt(localStorage.getItem("roi_time_spent_sec") || "0", 10);
+      const vCount = parseInt(localStorage.getItem("roi_visits_count") || "1", 10);
+      const tSec = parseInt(localStorage.getItem("roi_time_spent_sec") || "0", 10);
       titleEl.textContent = "Module actif : Statistiques (4 Carrés)";
       grid.innerHTML =
-        card("1. Visiteurs du Site", "Total",
-          '<p style="font-size:1.35rem;font-weight:800;color:#38bdf8;">' + curVisits + ' personne(s)</p><p style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">Visites enregistrées sur la plateforme</p>',
+        box("1. Visiteurs du Site", "Total",
+          '<p style="font-size:1.35rem;font-weight:800;color:#38bdf8;">' + vCount + ' visiteur(s)</p><p style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">Personnes ayant visité le site</p>',
           '<p class="status-text">Compteur actif</p>') +
-        card("2. Temps Passé", "Live",
-          '<p id="roi-live-time-spent" style="font-size:1.25rem;font-weight:800;color:#22c55e;">' + formatDuration(curSec) + '</p><p style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">Temps passé sur la plateforme</p>',
-          '<p class="status-text">Mise à jour chaque seconde</p>') +
-        card("3. Appareil & Écran", "Session",
-          '<p style="font-size:0.84rem;color:#e2e8f0;">' + (/Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Ordinateur") + '</p><p style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">Écran : ' + window.innerWidth + ' × ' + window.innerHeight + ' px</p>',
-          '<p class="status-text">En ligne</p>') +
-        card("4. État TV & Panel", st.tvPowerOff ? "TV Éteinte" : "TV Allumée",
-          '<p style="font-size:0.84rem;color:#e2e8f0;">Vidéos enregistrées : <strong>' + vids.length + '</strong></p><p style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">Commandes : <strong>' + cmds.length + '</strong></p>',
+        box("2. Temps sur Plateforme", "Live",
+          '<p id="roi-live-time-spent" style="font-size:1.25rem;font-weight:800;color:#22c55e;">' + fmtTime(tSec) + '</p><p style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">Temps passé sur la plateforme</p>',
+          '<p class="status-text">En direct</p>') +
+        box("3. Appareil & Écran", "Session",
+          '<p style="font-size:0.84rem;color:#e2e8f0;">' + (/Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Ordinateur") + '</p><p style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">' + window.innerWidth + ' × ' + window.innerHeight + ' px</p>',
+          '<p class="status-text">Connecté</p>') +
+        box("4. État TV", st.tvPowerOff ? "Éteinte" : "Allumée",
+          '<p style="font-size:0.84rem;color:#e2e8f0;">Vidéos : <strong>' + vids.length + '</strong> · Cmds : <strong>' + cmds.length + '</strong></p>',
           '<button type="button" class="btn btn-blue" style="width:100%;" onclick="openModuleIn4Squares('statistiques')">Actualiser</button>');
     } else if (key === "theme") {
       titleEl.textContent = "Module actif : Mise à jour & Photo fond (4 Carrés)";
       grid.innerHTML =
-        card("1. Image Arrière-Plan", "Fond",
-          '<div class="admin-control-group"><label>URL image de fond</label><input type="text" id="m-bg-photo" value="' + esc(st.bgPhoto) + '" placeholder="https://.../fond.jpg" /><label>Ou photo téléphone</label><input type="file" accept="image/*" onchange="mUploadBg(this)" style="font-size:0.78rem;color:#cbd5e1;" /></div>',
+        box("1. Image Arrière-Plan", "Fond",
+          '<div class="admin-control-group"><label>URL image de fond</label><input type="text" id="m-bg-photo" value="' + esc(st.bgPhoto) + '" placeholder="https://.../image.jpg" /><label>Photo téléphone</label><input type="file" accept="image/*" onchange="mUploadBg(this)" /></div>',
           '<button type="button" class="btn btn-purple" style="width:100%;" onclick="mSaveTheme()">Appliquer Image</button>') +
-        card("2. Texte & Couleur", "Style",
-          '<div class="admin-control-group"><label>Modifier texte</label><input type="text" id="m-custom-text" value="' + esc(st.customText || "") + '" placeholder="Texte de la plateforme..." /><label>Couleur plateforme</label><input type="text" id="m-plat-color" value="' + esc(st.platformColor || "#38bdf8") + '" placeholder="#38bdf8" /><label>Couleur fond</label><input type="text" id="m-bg-color" value="' + esc(st.bgColor || "#070d19") + '" placeholder="#070d19" /></div>',
+        box("2. Texte & Couleurs", "Style",
+          '<div class="admin-control-group"><label>Modifier texte</label><input type="text" id="m-custom-text" value="' + esc(st.customText || "") + '" placeholder="Texte de la plateforme..." /><label>Couleur plateforme</label><input type="text" id="m-plat-color" value="' + esc(st.platformColor || "#38bdf8") + '" /><label>Couleur fond</label><input type="text" id="m-bg-color" value="' + esc(st.bgColor || "#070d19") + '" /></div>',
           '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mSaveTheme()">Enregistrer Texte & Couleurs</button>') +
-        card("3. Plateformes Publiques", "Visibilité",
+        box("3. Plateformes Publiques", "Affichage",
           '<div class="admin-control-group">' +
           '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-vis-tv" ' + (st.showTv !== false ? "checked" : "") + ' /> TV & Vidéos</label>' +
           '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-vis-st" ' + (st.showStudio !== false ? "checked" : "") + ' /> Audio & Studio</label>' +
           '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-vis-ia" ' + (st.showIa !== false ? "checked" : "") + ' /> Assistant IA</label>' +
           '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-vis-in" ' + (st.showInfos !== false ? "checked" : "") + ' /> Infos & Liens</label></div>',
           '<button type="button" class="btn btn-green" style="width:100%;" onclick="mSaveTheme()">Appliquer Plateformes</button>') +
-        card("4. Réinitialiser", "Défaut",
-          '<p style="font-size:0.84rem;color:#cbd5e1;">Revenir au fond et aux couleurs par défaut.</p>',
+        box("4. Réinitialiser", "Défaut",
+          '<p style="font-size:0.84rem;color:#cbd5e1;">Revenir aux réglages par défaut.</p>',
           '<button type="button" class="btn btn-red" style="width:100%;" onclick="mResetTheme()">Réinitialiser</button>');
     } else if (key === "publications") {
-      const isOff = st.tvPowerOff === true;
-      titleEl.textContent = "Module actif : Publications — Contrôle TV (4 Carrés)";
+      const off = st.tvPowerOff === true;
+      titleEl.textContent = "Module actif : Publications — TV (4 Carrés)";
       grid.innerHTML =
-        card("1. Ajouter Lien Vidéo", "Direct",
-          '<div class="admin-control-group"><label>Titre vidéo</label><input type="text" id="m-vid-title" placeholder="Ex: Film / Manga FR" /><label>Lien vidéo (URL ou .mp4)</label><input type="text" id="m-vid-url" value="' + esc(st.activeTvUrl || "") + '" placeholder="https://..." /></div>',
+        box("1. Ajouter Lien Vidéo", "Hors ligne OK",
+          '<div class="admin-control-group"><label>Titre vidéo</label><input type="text" id="m-vid-title" placeholder="Titre vidéo..." /><label>Lien vidéo (URL ou .mp4)</label><input type="text" id="m-vid-url" value="' + esc(st.activeTvUrl || "") + '" placeholder="https://..." /></div>',
           '<button type="button" class="btn btn-green" style="width:100%;" onclick="mAddTvLink()">Appliquer Vidéo</button>') +
-        card("2. Allumer / Éteindre TV", isOff ? "Éteinte" : "Allumée",
-          '<p style="font-size:0.84rem;color:#e2e8f0;">État actuel de la TV publique : <strong>' + (isOff ? "ÉTEINTE" : "ALLUMÉE") + '</strong></p><p style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">Fonctionne immédiatement même hors ligne.</p>',
-          '<button type="button" class="btn ' + (isOff ? "btn-green" : "btn-red") + '" style="width:100%;" onclick="mToggleTvPower()">' + (isOff ? "Allumer la TV" : "Éteindre la TV") + '</button>') +
-        card("3. Retirer un Lien Vidéo", vids.length + " lien(s)",
-          '<div style="font-size:0.84rem;color:#cbd5e1;line-height:1.5;">' +
-          (vids.length ? vids.map((v, i) => '• ' + esc(v.title || v.url) + ' <button type="button" class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="mRemoveTvLink(' + i + ')">Retirer</button>').join("<br/>") : "Aucun lien vidéo enregistré.") + '</div>',
+        box("2. Allumer / Éteindre TV", off ? "Éteinte" : "Allumée",
+          '<p style="font-size:0.84rem;color:#e2e8f0;">État TV : <strong>' + (off ? "ÉTEINTE" : "ALLUMÉE") + '</strong></p><p style="font-size:0.8rem;color:#94a3b8;margin-top:4px;">Effet immédiat même hors ligne.</p>',
+          '<button type="button" class="btn ' + (off ? "btn-green" : "btn-red") + '" style="width:100%;" onclick="mToggleTvPower()">' + (off ? "Allumer la TV" : "Éteindre la TV") + '</button>') +
+        box("3. Retirer Lien Vidéo", vids.length + " lien(s)",
+          '<div style="font-size:0.84rem;color:#cbd5e1;">' + (vids.length ? vids.map((v, i) => '• ' + esc(v.title || v.url) + ' <button type="button" class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="mRemoveTvLink(' + i + ')">Retirer</button>').join("<br/>") : "Aucun lien dans la liste.") + '</div>',
           (st.activeTvUrl ? '<button type="button" class="btn btn-red" style="width:100%;margin-top:6px;" onclick="mClearActiveTv()">Retirer lien actif</button>' : '')) +
-        card("4. Aperçu Lien Actif", "TV Publique",
-          '<p style="font-size:0.82rem;color:#38bdf8;word-break:break-all;">' + esc(st.activeTvUrl || "Aucun lien actif") + '</p><p style="font-size:0.78rem;color:#94a3b8;margin-top:6px;">Sauvegarde locale immédiate.</p>',
+        box("4. Lien Actif TV", "Direct",
+          '<p style="font-size:0.82rem;color:#38bdf8;word-break:break-all;">' + esc(st.activeTvUrl || "Aucun lien actif") + '</p>',
           '<button type="button" class="btn btn-blue" style="width:100%;" onclick="applyPublicState();openModuleIn4Squares('publications')">Synchroniser TV</button>');
     } else {
-      titleEl.textContent = "Module actif : " + key + " (4 Carrés)";
-      grid.innerHTML =
-        card("1. Statut Panel", "Actif", '<p style="font-size:0.84rem;color:#e2e8f0;">ROI_SANOH PANEL prêt.</p>', '') +
-        card("2. Visiteurs", "Live", '<p style="font-size:0.84rem;color:#e2e8f0;">' + (parseInt(localStorage.getItem("roi_visits_count") || "1", 10)) + ' visite(s)</p>', '') +
-        card("3. TV Publique", st.tvPowerOff ? "Éteinte" : "Allumée", '<p style="font-size:0.84rem;color:#e2e8f0;">Contrôle local actif</p>', '') +
-        card("4. Catalogue Apps", "LiteAPKs", '<a href="https://liteapks.com/" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="width:100%;display:block;text-align:center;text-decoration:none;">Ouvrir LiteAPKs</a>', '');
+      openModuleIn4Squares("statistiques");
     }
   };
 
   window.mAddCmd = function() {
     const inp = document.getElementById("m-cmd-in");
-    const val = inp ? inp.value.trim() : "";
-    if (!val) return;
-    const cmds = getCmds();
-    cmds.push(val);
+    if (!inp || !inp.value.trim()) return;
+    const cmds = getCmds(); cmds.push(inp.value.trim());
     localStorage.setItem("roi_admin_cmds", JSON.stringify(cmds));
     openModuleIn4Squares("commandes");
   };
-
-  window.mDelCmd = function(idx) {
-    const cmds = getCmds();
-    cmds.splice(idx, 1);
+  window.mDelCmd = function(i) {
+    const cmds = getCmds(); cmds.splice(i, 1);
     localStorage.setItem("roi_admin_cmds", JSON.stringify(cmds));
     openModuleIn4Squares("commandes");
   };
-
   window.mUploadBg = function(inp) {
     if (!inp || !inp.files || !inp.files[0]) return;
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      const next = Object.assign({}, getSettings(), { bgPhoto: ev.target.result });
-      saveSettingsObj(next);
-      const urlEl = document.getElementById("m-bg-photo");
-      if (urlEl) urlEl.value = ev.target.result;
+    const rd = new FileReader();
+    rd.onload = function(ev) {
+      const next = Object.assign({}, getS(), { bgPhoto: ev.target.result });
+      setS(next);
+      const u = document.getElementById("m-bg-photo"); if (u) u.value = ev.target.result;
       applyPublicState();
       alert("Image d'arrière-plan appliquée !");
     };
-    reader.readAsDataURL(inp.files[0]);
+    rd.readAsDataURL(inp.files[0]);
   };
-
   window.mSaveTheme = window.saveAdminSettings = function() {
-    const g = id => document.getElementById(id);
-    const prev = getSettings();
+    const g = id => document.getElementById(id), prev = getS();
     const next = Object.assign({}, prev, {
       bgPhoto: g("m-bg-photo") ? g("m-bg-photo").value.trim() : prev.bgPhoto,
       customText: g("m-custom-text") ? g("m-custom-text").value : prev.customText,
@@ -1463,68 +1422,44 @@ window.openModuleIn4Squares = function(modName) {
       showIa: g("m-vis-ia") ? g("m-vis-ia").checked : prev.showIa,
       showInfos: g("m-vis-in") ? g("m-vis-in").checked : prev.showInfos
     });
-    saveSettingsObj(next);
-    applyPublicState();
-    alert("Enregistré !");
+    setS(next); applyPublicState(); alert("Enregistré !");
   };
-
   window.mResetTheme = function() {
-    const prev = getSettings();
-    const keepTv = { activeTvUrl: prev.activeTvUrl, tvPowerOff: prev.tvPowerOff };
-    saveSettingsObj(keepTv);
-    document.body.style.background = "";
-    document.body.style.backgroundImage = "";
-    applyPublicState();
-    openModuleIn4Squares("theme");
+    const prev = getS();
+    setS({ activeTvUrl: prev.activeTvUrl, tvPowerOff: prev.tvPowerOff });
+    document.body.style.background = ""; document.body.style.backgroundImage = "";
+    applyPublicState(); openModuleIn4Squares("theme");
   };
-
   window.mAddTvLink = function() {
-    const tEl = document.getElementById("m-vid-title");
-    const uEl = document.getElementById("m-vid-url");
+    const tEl = document.getElementById("m-vid-title"), uEl = document.getElementById("m-vid-url");
     const url = uEl ? uEl.value.trim() : "";
     const title = tEl && tEl.value.trim() ? tEl.value.trim() : "Vidéo TV";
     if (!url) { alert("Entrez un lien vidéo."); return; }
-    const list = getVideos();
-    list.push({ title: title, url: url });
-    saveVideos(list);
-    const next = Object.assign({}, getSettings(), { activeTvUrl: url, tvPowerOff: false });
-    saveSettingsObj(next);
-    applyPublicState();
-    openModuleIn4Squares("publications");
-    alert("Lien vidéo ajouté sur la TV !");
+    const vids = getVids(); vids.push({ title, url }); setVids(vids);
+    setS(Object.assign({}, getS(), { activeTvUrl: url, tvPowerOff: false }));
+    applyPublicState(); openModuleIn4Squares("publications");
+    alert("Lien vidéo ajouté !");
   };
-
-  window.mRemoveTvLink = function(idx) {
-    const list = getVideos();
-    const removed = list.splice(idx, 1)[0];
-    saveVideos(list);
-    const prev = getSettings();
-    const nextUrl = removed && prev.activeTvUrl === removed.url ? (list.length ? list[list.length - 1].url : "") : prev.activeTvUrl;
-    saveSettingsObj(Object.assign({}, prev, { activeTvUrl: nextUrl }));
-    applyPublicState();
-    openModuleIn4Squares("publications");
+  window.mRemoveTvLink = function(i) {
+    const vids = getVids(); const rem = vids.splice(i, 1)[0]; setVids(vids);
+    const prev = getS();
+    const nextUrl = rem && prev.activeTvUrl === rem.url ? (vids.length ? vids[vids.length - 1].url : "") : prev.activeTvUrl;
+    setS(Object.assign({}, prev, { activeTvUrl: nextUrl }));
+    applyPublicState(); openModuleIn4Squares("publications");
   };
-
   window.mClearActiveTv = function() {
-    const prev = getSettings();
-    saveSettingsObj(Object.assign({}, prev, { activeTvUrl: "" }));
-    applyPublicState();
-    openModuleIn4Squares("publications");
+    setS(Object.assign({}, getS(), { activeTvUrl: "" }));
+    applyPublicState(); openModuleIn4Squares("publications");
   };
-
   window.mToggleTvPower = function() {
-    const prev = getSettings();
-    const nextOff = !(prev.tvPowerOff === true);
-    saveSettingsObj(Object.assign({}, prev, { tvPowerOff: nextOff }));
-    applyPublicState();
-    openModuleIn4Squares("publications");
+    const prev = getS();
+    setS(Object.assign({}, prev, { tvPowerOff: !(prev.tvPowerOff === true) }));
+    applyPublicState(); openModuleIn4Squares("publications");
   };
 
   document.addEventListener("DOMContentLoaded", function() {
     applyPublicState();
-    if (document.getElementById("module-4squares-grid")) {
-      window.openModuleIn4Squares("statistiques");
-    }
+    if (document.getElementById("module-4squares-grid")) window.openModuleIn4Squares("statistiques");
   });
 })();
 </script>
