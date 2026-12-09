@@ -804,4 +804,239 @@ if(location.hash==="#admin"&&auth())showAdmin();
   setInterval(injecterControleMusique, 400);
 })();
 
+
+(function(){
+  if(window.__roiVideoSortieAdmin) return;
+  window.__roiVideoSortieAdmin = true;
+
+  window.etat = window.etat || {};
+  if(typeof window.etat.studioLimite !== "number") window.etat.studioLimite = Number(window.etat.studioLimite ?? 3);
+  if(!Array.isArray(window.etat.studioNoms)) window.etat.studioNoms = [];
+  if(typeof window.etat.studioApiUrl !== "string") window.etat.studioApiUrl = "";
+  if(typeof window.etat.voixNiveau !== "number") window.etat.voixNiveau = Number(window.etat.voixNiveau ?? 5);
+  if(!Array.isArray(window.etat.voixActives) || !window.etat.voixActives.length){
+    window.etat.voixActives = [
+      { id: "v1", nom: "Voix Humaine Masculine Naturelle", active: true },
+      { id: "v2", nom: "Voix Humaine Féminine Douce", active: true },
+      { id: "v3", nom: "Voix Urbaine / Rap Fluide", active: true },
+      { id: "v4", nom: "Voix Studio / Chant Expressif", active: true }
+    ];
+  }
+  if(!window.etat.videoStudioAdmin){
+    window.etat.videoStudioAdmin = {
+      titre: "Offre & Spot Spécial Conakry — Hors Direct",
+      url: "",
+      dureeSec: 15,
+      sortieActive: true
+    };
+  }
+
+  function sauverTout(){
+    try { if(typeof save === "function") save(); } catch(e){}
+    try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
+  }
+
+  function adminConnecte(){
+    const txt = (document.body && document.body.innerText) || "";
+    const repere = txt.includes("ROI_SANOH PANEL") || txt.includes("WhatsApp Bot") || txt.includes("Paramètres du bot") || txt.includes("Déconnexion");
+    const nonConnecte = txt.includes("Se connecter en tant que admin") && !txt.includes("Déconnexion");
+    return repere && !nonConnecte;
+  }
+
+  function trouverBlocRobots(){
+    const noeuds = Array.from(document.querySelectorAll("div, section, article, aside"));
+    for(const el of noeuds){
+      const t = (el.innerText || "").trim();
+      if((t.startsWith("WhatsApp Bot") || t.includes("Paramètres du bot & Studio")) && el.offsetHeight > 120 && el.offsetHeight < 2500){
+        return el;
+      }
+    }
+    return document.querySelector(".panel-card") || document.querySelector("main") || document.body;
+  }
+
+  function rendreSortieVideo(vidCfg){
+    let zone = document.getElementById("roi-sortie-video-lecteur");
+    if(!vidCfg.sortieActive){
+      if(zone) zone.remove();
+      return;
+    }
+    if(!zone){
+      zone = document.createElement("div");
+      zone.id = "roi-sortie-video-lecteur";
+      zone.style.cssText = "margin-top:12px;padding:12px;border-radius:10px;background:#020617;border:1px solid #38bdf8;color:#f8fafc;";
+    }
+    const sourceValide = (vidCfg.url || "").trim();
+    zone.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <strong style="color:#38bdf8">🎬 Sortie Vidéo (Hors Direct) : ${(vidCfg.titre || "Vidéo préparée").replace(/</g,"&lt;")}</strong>
+        <span style="font-size:11px;color:#4ade80">Prête · ${Number(vidCfg.dureeSec || 15)}s</span>
+      </div>
+      ${sourceValide
+        ? `<video controls playsinline preload="metadata" src="${sourceValide.replace(/"/g,"&quot;")}" style="width:100%;max-height:240px;border-radius:8px;background:#000"></video>`
+        : `<div style="padding:12px;border-radius:8px;background:#0f172a;border:1px dashed #475569;font-size:12px;color:#cbd5e1">Sortie vidéo débloquée sans blocage. Ajoute une URL vidéo (.mp4 / lien) ci-dessus puis clique sur <strong>Sortir la vidéo</strong> pour lancer la lecture directe.</div>`
+      }
+    `;
+    const carte = document.getElementById("roi-plateforme-controle-robots");
+    if(carte && zone.parentNode !== carte){
+      carte.appendChild(zone);
+    }
+  }
+
+  function rendrePlateformePresRobots(){
+    const existant = document.getElementById("roi-plateforme-controle-robots");
+    if(!adminConnecte()){
+      if(existant) existant.remove();
+      return;
+    }
+    if(existant) return;
+
+    const lim = Number(window.etat.studioLimite ?? 3);
+    const noms = Array.isArray(window.etat.studioNoms) ? window.etat.studioNoms : [];
+    const apiUrl = window.etat.studioApiUrl || "";
+    const niv = Math.max(0, Math.min(10, Number(window.etat.voixNiveau ?? 5)));
+    const voixList = Array.isArray(window.etat.voixActives) ? window.etat.voixActives : [];
+    const vidCfg = window.etat.videoStudioAdmin || { titre: "", url: "", dureeSec: 15, sortieActive: true };
+
+    const carte = document.createElement("div");
+    carte.id = "roi-plateforme-controle-robots";
+    carte.style.cssText = "margin:14px 0 18px 0;padding:14px;border-radius:14px;border:1px solid rgba(56,189,248,0.55);background:linear-gradient(180deg,#0f172a 0%,#090d16 100%);color:#f8fafc;position:relative;z-index:25;box-shadow:0 8px 24px rgba(0,0,0,0.35);";
+
+    const voixHtml = voixList.map((v, i) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#020617;border:1px solid #1e293b">
+        <span style="font-size:12px">${v.nom} — <strong style="color:${v.active ? "#4ade80" : "#f87171"}">${v.active ? "Active" : "Inactive"}</strong></span>
+        <button type="button" data-vi="${i}" class="roi-pcr-voix-btn" style="padding:5px 10px;border-radius:7px;border:0;background:${v.active ? "#dc2626" : "#16a34a"};color:#fff;font-size:11px;font-weight:700">
+          ${v.active ? "Désactiver" : "Activer"}
+        </button>
+      </div>
+    `).join("");
+
+    carte.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:8px">
+        <strong>🎛️ Plateforme de Contrôle Studio, Voix & Vidéo (Admin)</strong>
+        <span style="font-size:12px;color:#38bdf8">Limite : <strong id="roi-pcr-lim-badge">${lim}</strong>/pers · Voix : <strong id="roi-pcr-niv-badge">${niv}</strong>/10</span>
+      </div>
+
+      <div style="display:grid;gap:10px;margin-top:10px">
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px">
+          <span>Nombre maximum de musiques par utilisateur</span>
+          <input type="number" id="roi-pcr-lim-input" min="0" max="999" value="${lim}" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px">
+          <span>URL API externe / serveur (POST)</span>
+          <input type="text" id="roi-pcr-api-input" value="${apiUrl.replace(/"/g,"&quot;")}" placeholder="https://..." style="padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff">
+        </label>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" id="roi-pcr-save-all" style="padding:7px 12px;border-radius:8px;border:0;background:#16a34a;color:#fff;font-weight:700;font-size:12px">Enregistrer</button>
+        <button type="button" id="roi-pcr-lim-moins" style="padding:7px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:12px">-1 limite</button>
+        <button type="button" id="roi-pcr-lim-plus" style="padding:7px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:12px">+1 limite</button>
+        <button type="button" id="roi-pcr-voix-moins" style="padding:7px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:12px">- Voix</button>
+        <button type="button" id="roi-pcr-voix-plus" style="padding:7px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:12px">+ Voix</button>
+      </div>
+
+      <div style="display:grid;gap:6px;margin-top:10px">
+        ${voixHtml}
+      </div>
+
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.2);display:grid;gap:8px">
+        <strong style="font-size:12px;color:#facc15">🎥 Ajustement & Sortie Vidéo (Hors Direct)</strong>
+        <input type="text" id="roi-vid-titre-input" value="${(vidCfg.titre || "").replace(/"/g,"&quot;")}" placeholder="Titre / message de la vidéo" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff;font-size:12px">
+        <input type="text" id="roi-vid-url-input" value="${(vidCfg.url || "").replace(/"/g,"&quot;")}" placeholder="Lien ou fichier vidéo (.mp4)" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff;font-size:12px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="roi-vid-sortir-btn" style="padding:8px 14px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:700;font-size:12px">Sortir la vidéo maintenant</button>
+          <button type="button" id="roi-vid-masquer-btn" style="padding:8px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:12px">Masquer la sortie</button>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;font-size:12px;color:#cbd5e1">
+        <strong>Utilisateurs enregistrés (${noms.length}) :</strong> ${noms.length ? noms.join(", ") : "Aucun pour l'instant"}
+      </div>
+      <div id="roi-pcr-msg" style="margin-top:6px;font-size:12px;color:#4ade80"></div>
+    `;
+
+    const cibleRobots = trouverBlocRobots();
+    if(cibleRobots && cibleRobots.parentNode){
+      cibleRobots.parentNode.insertBefore(carte, cibleRobots);
+    } else {
+      document.body.appendChild(carte);
+    }
+
+    rendreSortieVideo(window.etat.videoStudioAdmin);
+
+    const syncAffichage = (msg)=>{
+      const l = Math.max(0, Number(window.etat.studioLimite ?? 3) || 0);
+      const n = Math.max(0, Math.min(10, Number(window.etat.voixNiveau ?? 5) || 0));
+      window.etat.studioLimite = l;
+      window.etat.voixNiveau = n;
+      window.etat.studioApiUrl = (document.getElementById("roi-pcr-api-input")?.value ?? window.etat.studioApiUrl ?? "").trim();
+      sauverTout();
+      const inp = document.getElementById("roi-pcr-lim-input");
+      const b1 = document.getElementById("roi-pcr-lim-badge");
+      const b2 = document.getElementById("roi-pcr-niv-badge");
+      const m = document.getElementById("roi-pcr-msg");
+      if(inp) inp.value = String(l);
+      if(b1) b1.textContent = String(l);
+      if(b2) b2.textContent = String(n);
+      if(m && msg) m.textContent = msg;
+    };
+
+    document.getElementById("roi-pcr-save-all").onclick = ()=>{
+      window.etat.studioLimite = Number(document.getElementById("roi-pcr-lim-input")?.value || 0);
+      syncAffichage("Réglages enregistrés (limite et API).");
+    };
+    document.getElementById("roi-pcr-lim-moins").onclick = ()=>{
+      window.etat.studioLimite = (Number(document.getElementById("roi-pcr-lim-input")?.value || window.etat.studioLimite || 0)) - 1;
+      syncAffichage("Limite diminuée de 1.");
+    };
+    document.getElementById("roi-pcr-lim-plus").onclick = ()=>{
+      window.etat.studioLimite = (Number(document.getElementById("roi-pcr-lim-input")?.value || window.etat.studioLimite || 0)) + 1;
+      syncAffichage("Limite augmentée de 1.");
+    };
+    document.getElementById("roi-pcr-voix-moins").onclick = ()=>{
+      window.etat.voixNiveau = (Number(window.etat.voixNiveau ?? 5)) - 1;
+      syncAffichage("Réglage voix diminué.");
+    };
+    document.getElementById("roi-pcr-voix-plus").onclick = ()=>{
+      window.etat.voixNiveau = (Number(window.etat.voixNiveau ?? 5)) + 1;
+      syncAffichage("Réglage voix augmenté.");
+    };
+
+    carte.querySelectorAll(".roi-pcr-voix-btn").forEach(btn => {
+      btn.onclick = ()=>{
+        const idx = Number(btn.getAttribute("data-vi"));
+        if(window.etat.voixActives[idx]){
+          window.etat.voixActives[idx].active = !window.etat.voixActives[idx].active;
+          sauverTout();
+          carte.remove();
+          rendrePlateformePresRobots();
+        }
+      };
+    });
+
+    document.getElementById("roi-vid-sortir-btn").onclick = ()=>{
+      window.etat.videoStudioAdmin = {
+        titre: (document.getElementById("roi-vid-titre-input")?.value || "Offre & Spot Spécial Conakry — Hors Direct").trim(),
+        url: (document.getElementById("roi-vid-url-input")?.value || "").trim(),
+        dureeSec: 15,
+        sortieActive: true
+      };
+      sauverTout();
+      rendreSortieVideo(window.etat.videoStudioAdmin);
+      const m = document.getElementById("roi-pcr-msg");
+      if(m) m.textContent = "La vidéo est sortie sans blocage.";
+    };
+
+    document.getElementById("roi-vid-masquer-btn").onclick = ()=>{
+      window.etat.videoStudioAdmin = Object.assign({}, window.etat.videoStudioAdmin, { sortieActive: false });
+      sauverTout();
+      rendreSortieVideo(window.etat.videoStudioAdmin);
+      const m = document.getElementById("roi-pcr-msg");
+      if(m) m.textContent = "Sortie vidéo masquée.";
+    };
+  }
+
+  setInterval(rendrePlateformePresRobots, 400);
+})();
+
 </script></body></html>
