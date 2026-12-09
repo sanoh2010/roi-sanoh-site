@@ -1171,104 +1171,113 @@ if(location.hash==="#admin"&&auth())showAdmin();
 
 
 
-(function(){
-  if(window.__roiLecteur60sInfini) return;
-  window.__roiLecteur60sInfini = true;
 
-  const DUREE_VIDEO_SEC = 60;
+(function(){
+  if(window.__roiFluxFrancaisAvant) return;
+  window.__roiFluxFrancaisAvant = true;
+
+  const DUREE_CYCLE_SEC = 60;
+  const LANGUE_IMPOSEE = "fr-FR";
 
   window.etat = window.etat || {};
   if(!window.etat.ecranTv){
     window.etat.ecranTv = {
       actif: true,
-      indexSpot: 0,
-      dernierIndex: -1,
-      titre: "",
-      sousTitre: "",
-      urlVideo: "",
-      secondesRestantes: DUREE_VIDEO_SEC,
-      compteurCycle: 1
+      rangAvant: 1,
+      secondesRestantes: DUREE_CYCLE_SEC,
+      historiqueVus: [],
+      historiqueIndex: 0,
+      lectureVocaleFr: true
     };
   }
-  if(typeof window.etat.ecranTv.secondesRestantes !== "number"){
-    window.etat.ecranTv.secondesRestantes = DUREE_VIDEO_SEC;
+  if(!Array.isArray(window.etat.ecranTv.historiqueVus)){
+    window.etat.ecranTv.historiqueVus = [];
   }
-  if(typeof window.etat.ecranTv.compteurCycle !== "number"){
-    window.etat.ecranTv.compteurCycle = 1;
+  if(typeof window.etat.ecranTv.rangAvant !== "number"){
+    window.etat.ecranTv.rangAvant = 1;
+  }
+  if(typeof window.etat.ecranTv.secondesRestantes !== "number"){
+    window.etat.ecranTv.secondesRestantes = DUREE_CYCLE_SEC;
   }
 
-  const CATALOGUE_VIDEOS = [
+  const CHAINES_FR = [
     {
-      source: "YouTube · Hors Direct",
-      titre: "Canal+ Guinée & Afrique — Clips, Sport & Divertissement",
-      sousTitre: "Vidéo 60s · Passage automatique à une autre vidéo après 1 minute",
-      url: "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&mute=1&start=0&end=60&rel=0",
+      chaine: "Manga FR Officiel · Studio France",
+      categorie: "Manga en français",
+      sortieYt: "Sortie YouTube FR : Épisode & analyse VF (60s)",
+      titre: "Manga VF — Chapitre & Arc Révélé en Français",
+      paroleFr: "Bienvenue en français. Focus manga en français sur la chaîne Manga FR Officiel. On avance uniquement vers l'avant, chaque vidéo ne revient plus.",
       accent: "#38bdf8"
     },
     {
-      source: "YouTube · Hors Direct",
-      titre: "Ambiance Musicale & Créations — Session 60s",
-      sousTitre: "Vidéo différente de la précédente · 60 secondes puis suivant",
-      url: "https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1&mute=1&start=0&end=60&rel=0",
+      chaine: "Musique FR Express · Hits Francophones",
+      categorie: "Musique en français",
+      sortieYt: "Sortie YouTube FR : Clip & session audio 100 % français",
+      titre: "Musique FR — Nouveauté & Vibe Francophone",
+      paroleFr: "Musique en français uniquement. Découvrez la sortie YouTube de la chaîne Musique FR Express pendant 60 secondes avant de passer à la suite.",
       accent: "#4ade80"
     },
     {
-      source: "YouTube · Hors Direct",
-      titre: "Découverte, Culture & Visuels — Programme 60s",
-      sousTitre: "Nouvelle vidéo à l'écran · Enchaînement infini sans répétition immédiate",
-      url: "https://www.youtube.com/embed/5qap5aO4i9A?autoplay=1&mute=1&start=0&end=60&rel=0",
+      chaine: "Shonen & Seinen VF · Chroniques FR",
+      categorie: "Manga en français",
+      sortieYt: "Sortie YouTube FR : Théories & sorties manga VF de la semaine",
+      titre: "Manga VF — Combats, Pouvoirs & Prochaines Sorties FR",
+      paroleFr: "Chronique manga en français sur Shonen et Seinen VF. Tout est présenté en français, et une fois passée, cette vidéo ne revient plus.",
       accent: "#facc15"
     },
     {
-      source: "YouTube · Hors Direct",
-      titre: "Écran Vitrine Conakry — Sélection Vidéo 60s",
-      sousTitre: "Lecture hors direct · Autre vidéo automatique après 60 secondes",
-      url: "https://www.youtube.com/embed/aqz-KE-bpKQ?autoplay=1&mute=1&start=0&end=60&rel=0",
+      chaine: "Rap & Mélodie FR · Label Francophone",
+      categorie: "Musique en français",
+      sortieYt: "Sortie YouTube FR : Freestyles, refrains & sorties musicales FR",
+      titre: "Musique FR — Flow, Refrains & Sorties YouTube en Français",
+      paroleFr: "Sélection musique en français sur Rap et Mélodie FR. À la fin des 60 secondes, une nouvelle vidéo en français arrive devant.",
       accent: "#f472b6"
     },
     {
-      source: "YouTube · Hors Direct",
-      titre: "Studio & Média+224 — Vitrine Vidéo Continue",
-      sousTitre: "Cycle 60s · Chaque passage amène une autre vidéo",
-      url: "https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=1&mute=1&start=0&end=60&rel=0",
+      chaine: "Otaku France & Média+224 · Actu FR",
+      categorie: "Manga & Musique FR",
+      sortieYt: "Sortie YouTube FR : Planning manga VF & playlists musicales FR",
+      titre: "Édition FR — Sorties YouTube Manga & Musique en Français",
+      paroleFr: "Édition spéciale en français avec les sorties YouTube manga et musique. Avance continue vers l'avant, sans retour en arrière.",
       accent: "#a78bfa"
     }
   ];
 
-  function sauverInfini(){
+  function sauverFr(){
     try { if(typeof save === "function") save(); } catch(e){}
     try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
   }
 
-  function convertirLienVideo(urlBrute){
-    const u = (urlBrute || "").trim();
-    if(!u) return { type: "none", src: "" };
-    const watchMatch = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
-    if(watchMatch && watchMatch[1]){
-      return {
-        type: "iframe",
-        src: "https://www.youtube.com/embed/" + watchMatch[1] + "?autoplay=1&mute=1&start=0&end=60&rel=0"
-      };
-    }
-    if(u.includes("youtube.com/embed/")){
-      const sep = u.includes("?") ? "&" : "?";
-      return {
-        type: "iframe",
-        src: u + sep + "autoplay=1&mute=1&start=0&end=60&rel=0"
-      };
-    }
-    return { type: "video", src: u };
+  function genererEntreeAvant(numero){
+    const base = CHAINES_FR[(numero - 1) % CHAINES_FR.length];
+    const tour = Math.floor((numero - 1) / CHAINES_FR.length) + 1;
+    const idUnique = "FR-AVANT-" + numero + "-T" + tour;
+    return {
+      id: idUnique,
+      numero: numero,
+      langue: LANGUE_IMPOSEE,
+      chaine: base.chaine + (tour > 1 ? " · Vol. " + tour : ""),
+      categorie: base.categorie,
+      sortieYt: base.sortieYt + " [Édition #" + numero + "]",
+      titre: base.titre + " (#" + numero + ")",
+      paroleFr: base.paroleFr + " Programme numéro " + numero + " en français.",
+      accent: base.accent
+    };
   }
 
-  function choisirProchainIndexDifferent(indexActuel, pas){
-    const total = CATALOGUE_VIDEOS.length;
-    if(total <= 1) return 0;
-    const base = Math.abs(Number(indexActuel || 0)) % total;
-    let suivant = (base + (pas >= 0 ? 1 : total - 1)) % total;
-    if(suivant === base){
-      suivant = (base + 1) % total;
-    }
-    return suivant;
+  function parlerUniquementFrancais(texteFr){
+    try {
+      if(!window.etat.ecranTv || window.etat.ecranTv.lectureVocaleFr === false) return;
+      if(typeof window.speechSynthesis === "undefined") return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(texteFr);
+      utter.lang = "fr-FR";
+      const voix = window.speechSynthesis.getVoices().find(v => (v.lang || "").toLowerCase().startsWith("fr"));
+      if(voix) utter.voice = voix;
+      utter.rate = 1.0;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    } catch(e){}
   }
 
   function trouverCiblePlateformes(){
@@ -1284,7 +1293,23 @@ if(location.hash==="#admin"&&auth())showAdmin();
     return null;
   }
 
-  function rendreLecteurInfini(forcerRechargeMedia){
+  function avancerUniquementDevant(parler){
+    const tv = window.etat.ecranTv;
+    const courant = genererEntreeAvant(tv.rangAvant);
+    if(!tv.historiqueVus.includes(courant.id)){
+      tv.historiqueVus.push(courant.id);
+    }
+    tv.rangAvant = Number(tv.rangAvant || 1) + 1;
+    tv.secondesRestantes = DUREE_CYCLE_SEC;
+    sauverFr();
+    rendreFluxFrancais(true);
+    if(parler){
+      const suivante = genererEntreeAvant(tv.rangAvant);
+      parlerUniquementFrancais(suivante.paroleFr);
+    }
+  }
+
+  function rendreFluxFrancais(forcerMaj){
     const tv = window.etat.ecranTv || {};
     let ecran = document.getElementById("roi-ecran-tv-visiteur");
     if(tv.actif === false){
@@ -1295,15 +1320,11 @@ if(location.hash==="#admin"&&auth())showAdmin();
     const cible = trouverCiblePlateformes();
     if(!cible || !cible.parentNode) return;
 
-    const total = CATALOGUE_VIDEOS.length;
-    const idx = Math.abs(Number(tv.indexSpot || 0)) % total;
-    const item = CATALOGUE_VIDEOS[idx];
-    const reste = Math.max(1, Math.min(DUREE_VIDEO_SEC, Number(tv.secondesRestantes ?? DUREE_VIDEO_SEC)));
-    const cycleNum = Number(tv.compteurCycle || 1);
-    const titreAff = (tv.titre && tv.titre.trim()) ? tv.titre.trim() : item.titre;
-    const sousAff = (tv.sousTitre && tv.sousTitre.trim()) ? tv.sousTitre.trim() : item.sousTitre;
-    const lienActif = (tv.urlVideo && tv.urlVideo.trim()) ? tv.urlVideo.trim() : item.url;
-    const media = convertirLienVideo(lienActif);
+    const rang = Math.max(1, Number(tv.rangAvant || 1));
+    const courant = genererEntreeAvant(rang);
+    const prochaine = genererEntreeAvant(rang + 1);
+    const reste = Math.max(1, Math.min(DUREE_CYCLE_SEC, Number(tv.secondesRestantes ?? DUREE_CYCLE_SEC)));
+    const pct = Math.round(((DUREE_CYCLE_SEC - reste) / DUREE_CYCLE_SEC) * 100);
 
     if(!ecran){
       ecran = document.createElement("div");
@@ -1314,89 +1335,60 @@ if(location.hash==="#admin"&&auth())showAdmin();
       cible.parentNode.insertBefore(ecran, cible);
     }
 
-    const barrePct = Math.round(((DUREE_VIDEO_SEC - reste) / DUREE_VIDEO_SEC) * 100);
-    const enteteDejaLa = ecran.querySelector("#roi-60s-timer") && ecran.querySelector("#roi-60s-barre");
-    const mediaDejaLa = ecran.getAttribute("data-media-src") === media.src;
-
-    if(enteteDejaLa && mediaDejaLa && !forcerRechargeMedia){
+    const dejaRendu = ecran.getAttribute("data-rang-fr") === String(rang) && ecran.querySelector("#roi-60s-timer") && ecran.querySelector("#roi-60s-barre");
+    if(dejaRendu && !forcerMaj){
       ecran.querySelector("#roi-60s-timer").textContent = reste + "s";
-      ecran.querySelector("#roi-60s-barre").style.width = barrePct + "%";
+      ecran.querySelector("#roi-60s-barre").style.width = pct + "%";
       return;
     }
 
-    ecran.setAttribute("data-media-src", media.src);
-
-    const mediaHtml = media.type === "iframe"
-      ? `<iframe src="${media.src.replace(/"/g,"&quot;")}" title="${titreAff.replace(/"/g,"&quot;")}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:215px;border:0;display:block;background:#000"></iframe>`
-      : (media.type === "video"
-        ? `<video autoplay muted loop playsinline controls preload="metadata" src="${media.src.replace(/"/g,"&quot;")}" style="width:100%;max-height:220px;display:block;background:#000"></video>`
-        : `<div style="padding:18px;color:#fff">Vidéo indisponible — passage automatique à la suivante...</div>`
-      );
+    ecran.setAttribute("data-rang-fr", String(rang));
+    const dejaPasseesCount = tv.historiqueVus.length;
 
     ecran.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.16);color:${item.accent}">
-          🎬 VIDÉO #${cycleNum} · 60s · ${item.source} · <span id="roi-60s-timer">${reste}s</span>
+        <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.16);color:${courant.accent}">
+          🇫🇷 FRANÇAIS UNIQUEMENT · ${courant.categorie.toUpperCase()} · <span id="roi-60s-timer">${reste}s</span>
         </span>
-        <div style="display:flex;gap:6px">
-          <button type="button" id="roi-tv-prev" style="padding:4px 9px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:11px">◀ Autre</button>
-          <button type="button" id="roi-tv-next" style="padding:4px 9px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:11px">Suivante ▶</button>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:11px;color:#94a3b8">Passées (ne reviennent plus) : ${dejaPasseesCount}</span>
+          <button type="button" id="roi-fr-avancer" style="padding:5px 10px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:700;font-size:11px">Avancer devant ▶</button>
         </div>
       </div>
 
-      <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,0.25);background:#020617">
-        ${mediaHtml}
-        <div style="padding:10px 12px;background:#0b1324">
-          <div style="font-size:14px;font-weight:800;color:#ffffff">${titreAff.replace(/</g,"&lt;")}</div>
-          <div style="font-size:12px;color:#cbd5e1;margin-top:2px">${sousAff.replace(/</g,"&lt;")}</div>
+      <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,0.28);background:#020617">
+        <div style="padding:14px;background:linear-gradient(135deg,#0f1f3d 0%,#172554 55%,#090e1a 100%)">
+          <div style="font-size:11px;font-weight:700;color:#38bdf8;margin-bottom:4px">📺 Chaîne : ${courant.chaine.replace(/</g,"&lt;")}</div>
+          <div style="font-size:15px;font-weight:800;color:#ffffff">${courant.titre.replace(/</g,"&lt;")}</div>
+          <div style="font-size:12px;color:#e2e8f0;margin-top:4px">▶️ ${courant.sortieYt.replace(/</g,"&lt;")}</div>
+          <div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(2,6,23,0.72);font-size:12px;color:#cbd5e1;border-left:3px solid ${courant.accent}">
+            🗣️ Parole &amp; narration (100 % FR) : « ${courant.paroleFr.replace(/</g,"&lt;")} »
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:#93c5fd">
+            ⏭️ Ensuite devant (ne revient plus après passage) : <strong>${prochaine.chaine.replace(/</g,"&lt;")}</strong> — ${prochaine.titre.replace(/</g,"&lt;")}
+          </div>
         </div>
-        <div style="height:4px;width:100%;background:rgba(15,23,42,0.8)">
-          <div id="roi-60s-barre" style="height:100%;width:${barrePct}%;background:${item.accent};transition:width 0.5s linear"></div>
+        <div style="height:4px;width:100%;background:rgba(15,23,42,0.85)">
+          <div id="roi-60s-barre" style="height:100%;width:${pct}%;background:${courant.accent};transition:width 0.5s linear"></div>
         </div>
       </div>
     `;
 
-    const changerVideo = (pas)=>{
-      const actuel = Math.abs(Number(window.etat.ecranTv.indexSpot || 0)) % total;
-      const suivant = choisirProchainIndexDifferent(actuel, pas);
-      window.etat.ecranTv.dernierIndex = actuel;
-      window.etat.ecranTv.indexSpot = suivant;
-      window.etat.ecranTv.titre = "";
-      window.etat.ecranTv.sousTitre = "";
-      window.etat.ecranTv.urlVideo = "";
-      window.etat.ecranTv.secondesRestantes = DUREE_VIDEO_SEC;
-      window.etat.ecranTv.compteurCycle = Number(window.etat.ecranTv.compteurCycle || 1) + 1;
-      sauverInfini();
-      rendreLecteurInfini(true);
-    };
-
-    document.getElementById("roi-tv-prev").onclick = ()=>changerVideo(-1);
-    document.getElementById("roi-tv-next").onclick = ()=>changerVideo(1);
+    document.getElementById("roi-fr-avancer").onclick = ()=>avancerUniquementDevant(true);
   }
 
   setInterval(()=>{
     if(!window.etat || !window.etat.ecranTv || window.etat.ecranTv.actif === false) return;
-    let reste = Number(window.etat.ecranTv.secondesRestantes ?? DUREE_VIDEO_SEC) - 1;
+    let reste = Number(window.etat.ecranTv.secondesRestantes ?? DUREE_CYCLE_SEC) - 1;
     if(reste <= 0){
-      const total = CATALOGUE_VIDEOS.length;
-      const actuel = Math.abs(Number(window.etat.ecranTv.indexSpot || 0)) % total;
-      const suivant = choisirProchainIndexDifferent(actuel, 1);
-      window.etat.ecranTv.dernierIndex = actuel;
-      window.etat.ecranTv.indexSpot = suivant;
-      window.etat.ecranTv.titre = "";
-      window.etat.ecranTv.sousTitre = "";
-      window.etat.ecranTv.urlVideo = "";
-      window.etat.ecranTv.secondesRestantes = DUREE_VIDEO_SEC;
-      window.etat.ecranTv.compteurCycle = Number(window.etat.ecranTv.compteurCycle || 1) + 1;
-      sauverInfini();
-      rendreLecteurInfini(true);
+      avancerUniquementDevant(false);
       return;
     }
     window.etat.ecranTv.secondesRestantes = reste;
-    rendreLecteurInfini(false);
+    rendreFluxFrancais(false);
   }, 1000);
 
-  setInterval(()=>rendreLecteurInfini(false), 1500);
+  setInterval(()=>rendreFluxFrancais(false), 1500);
 })();
 
 </script></body></html>
