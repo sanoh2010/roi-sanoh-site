@@ -1,426 +1,149 @@
 (() => {
-  const STORAGE_KEY = 'roi_carre3_live_stream_v3';
-
+  const STORAGE_KEY = 'roi_carre3_live_stream_v4';
   const defaultState = {
     published: true,
     lastPublishedAt: Date.now(),
     streamAnchorTimestamp: Date.now(),
-    videos: [
-      {
-        id: 'c3-vid-1',
-        title: 'Prisonnier (En diffusion)',
-        url: 'https://youtu.be/3A6OspZ12hA?si=A3BkFoUzsnoMyjCe',
-        durationSec: 180
-      }
-    ],
-    ads: {
-      active: true,
-      headline: 'Publicité',
-      text: 'Ajoute ici tes publicités, textes, images ou liens.',
-      imageUrl: '',
-      linkUrl: ''
-    }
+    audio: { enabled: false, volume: 0.8 },
+    videos: [{ id: 'c3-vid-1', title: 'Prisonnier (En diffusion)', url: 'https://youtu.be/3A6OspZ12hA?si=A3BkFoUzsnoMyjCe', durationSec: 180 }],
+    ads: { active: true, headline: 'Publicité', text: 'Ajoute ici tes publicités, textes, images ou liens.', imageUrl: '', linkUrl: '' }
   };
-
-  function cloneDef() {
-    return JSON.parse(JSON.stringify(defaultState));
-  }
-
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        const init = cloneDef();
-        init.streamAnchorTimestamp = Date.now();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
-        return init;
-      }
-      const parsed = JSON.parse(raw);
-      const base = cloneDef();
-      return {
-        ...base,
-        ...parsed,
-        streamAnchorTimestamp: Number(parsed.streamAnchorTimestamp || Date.now()),
-        videos: Array.isArray(parsed.videos) ? parsed.videos : base.videos,
-        ads: { ...base.ads, ...(parsed.ads || {}) }
-      };
-    } catch (_) {
-      return cloneDef();
+      const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!p) { localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultState)); return JSON.parse(JSON.stringify(defaultState)); }
+      return { ...defaultState, ...p, audio: { enabled: Boolean(p?.audio?.enabled), volume: Number.isFinite(Number(p?.audio?.volume)) ? Math.min(1, Math.max(0, Number(p.audio.volume))) : 0.8 }, videos: Array.isArray(p.videos) ? p.videos : defaultState.videos, ads: { ...defaultState.ads, ...(p.ads || {}) } };
+    } catch (_) { return JSON.parse(JSON.stringify(defaultState)); }
+  }
+  function saveState(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (_) {} }
+  function computeLivePosition(s, now = Date.now()) {
+    if (!s.videos?.length) return { video: null, index: 0, offsetSec: 0, totalElapsedSec: 0 };
+    const elapsed = Math.max(0, Math.floor((now - Number(s.streamAnchorTimestamp || now)) / 1000));
+    const total = s.videos.reduce((sum, v) => sum + Math.max(10, Number(v.durationSec || 180)), 0);
+    let rem = total > 0 ? elapsed % total : 0;
+    for (let i = 0; i < s.videos.length; i++) {
+      const d = Math.max(10, Number(s.videos[i].durationSec || 180));
+      if (rem < d) return { video: s.videos[i], index: i, offsetSec: rem, totalElapsedSec: elapsed };
+      rem -= d;
     }
+    return { video: s.videos[0], index: 0, offsetSec: 0, totalElapsedSec: elapsed };
   }
-
-  function saveState(state) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  function publishNow(s) { const n = { ...s, published: true, lastPublishedAt: Date.now() }; saveState(n); return n; }
+  function getYtId(u) { const m = (u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/); return m ? m[1] : ''; }
+  function applyAudio(s) {
+    const en = Boolean(s?.audio?.enabled), vol = Math.min(1, Math.max(0, Number(s?.audio?.volume ?? 0.8)));
+    document.querySelectorAll('video, audio').forEach(el => { try { el.volume = vol; el.muted = !en; if (en && el.paused) el.play().catch(() => {}); } catch (_) {} });
+    document.querySelectorAll('iframe[src*="youtube.com/embed/"]').forEach(f => {
+      try {
+        f.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: en ? 'unMute' : 'mute', args: [] }), '*');
+        f.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [Math.round(vol * 100)] }), '*');
+      } catch (_) {}
+    });
   }
-
-  // Avance continue vers l'avant sans pause ni retour en arrière
-  function computeLivePosition(state, nowMs = Date.now()) {
-    if (!state.videos || !state.videos.length) {
-      return { video: null, index: 0, offsetSec: 0, totalElapsedSec: 0 };
-    }
-    const anchor = Number(state.streamAnchorTimestamp || nowMs);
-    const totalElapsedSec = Math.max(0, Math.floor((nowMs - anchor) / 1000));
-    const totalCycleSec = state.videos.reduce(
-      (sum, v) => sum + Math.max(10, Number(v.durationSec || 180)),
-      0
-    );
-    let rem = totalCycleSec > 0 ? (totalElapsedSec % totalCycleSec) : 0;
-    for (let i = 0; i < state.videos.length; i++) {
-      const dur = Math.max(10, Number(state.videos[i].durationSec || 180));
-      if (rem < dur) {
-        return { video: state.videos[i], index: i, offsetSec: rem, totalElapsedSec };
-      }
-      rem -= dur;
-    }
-    return { video: state.videos[0], index: 0, offsetSec: 0, totalElapsedSec };
+  function mediaHtml(v, off, h, en) {
+    if (!v?.url) return '<div style="padding:12px;color:#94a3b8;">Aucune vidéo</div>';
+    const id = getYtId(v.url);
+    if (id) return `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&mute=${en ? 0 : 1}&enablejsapi=1&start=${off}&rel=0" style="width:100%;height:${h}px;border:0;border-radius:8px;background:#000;" allow="autoplay; encrypted-media" allowfullscreen></iframe><div style="margin-top:4px;display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;"><span>Direct +${off}s</span><a href="https://youtu.be/${id}?t=${off}s" target="_blank" style="color:#93c5fd;">YouTube</a></div>`;
+    return `<video data-c3v="1" src="${v.url}" controls autoplay ${en ? '' : 'muted'} playsinline style="width:100%;max-height:${h + 20}px;border-radius:8px;background:#000;"></video><div style="margin-top:4px;font-size:11px;color:#94a3b8;">Direct +${off}s</div>`;
   }
-
-  function publishNow(state) {
-    const next = {
-      ...state,
-      published: true,
-      lastPublishedAt: Date.now()
-    };
-    saveState(next);
-    window.dispatchEvent(new CustomEvent('carre3:published', { detail: next }));
-    return next;
-  }
-
-  function getYouTubeId(url) {
-    if (!url) return '';
-    const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/);
-    return m && m[1] ? m[1] : '';
-  }
-
-  function getYouTubeEmbedUrl(url, startSec = 0) {
-    const id = getYouTubeId(url);
-    if (!id) return '';
-    const s = Math.max(0, Math.floor(Number(startSec || 0)));
-    return `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&start=${s}&rel=0`;
-  }
-
-  function buildMediaMarkup(video, offsetSec, heightPx = 190) {
-    if (!video || !video.url) {
-      return `<div style="padding:14px;text-align:center;color:#94a3b8;">Aucune vidéo en direct</div>`;
-    }
-    const ytUrl = getYouTubeEmbedUrl(video.url, offsetSec);
-    const ytId = getYouTubeId(video.url);
-    if (ytUrl) {
-      return `
-        <iframe src="${ytUrl}" style="width:100%;height:${heightPx}px;border:0;border-radius:8px;background:#000;" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-        <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#94a3b8;">
-          <span>Direct continu : +${offsetSec}s</span>
-          <a href="https://youtu.be/${ytId}?t=${offsetSec}s" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:underline;">Ouvrir sur YouTube</a>
-        </div>
-      `;
-    }
-    return `
-      <video data-c3-video="1" data-start-sec="${offsetSec}" src="${video.url}" controls autoplay muted playsinline style="width:100%;max-height:${heightPx + 20}px;border-radius:8px;background:#000;"></video>
-      <div style="margin-top:6px;font-size:11px;color:#94a3b8;">Direct continu : +${offsetSec}s</div>
-    `;
-  }
-
-  function findBoxByLabel(labelSubstring) {
-    const targetLower = labelSubstring.toLowerCase();
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      const txt = node.nodeValue ? node.nodeValue.trim().toLowerCase() : '';
-      if (txt && txt.includes(targetLower)) {
-        let el = node.parentElement;
-        for (let i = 0; i < 4 && el && el.parentElement; i++) {
-          const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-          if (rect && rect.height > 80 && rect.width > 100) {
-            return el;
-          }
-          el = el.parentElement;
-        }
-        return node.parentElement;
+  function findBox(sub) {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      if (n.nodeValue?.toLowerCase().includes(sub)) {
+        let el = n.parentElement;
+        for (let i = 0; i < 4 && el?.parentElement; i++) { const r = el.getBoundingClientRect(); if (r.height > 80 && r.width > 100) return el; el = el.parentElement; }
+        return n.parentElement;
       }
     }
     return null;
   }
-
-  let lastPetitScreenKey = '';
-
-  // Sortie du film en direct continu dans "Petit Écran Vidéo" (à gauche)
-  function renderPetitEcranVideo(state, forceReload = false) {
-    const petitBox = findBoxByLabel('petit écran');
-    if (!petitBox) return;
-
-    let screen = petitBox.querySelector('#c3-petit-ecran-live');
-    if (!screen) {
-      screen = document.createElement('div');
-      screen.id = 'c3-petit-ecran-live';
-      screen.style.cssText = 'margin-top:10px;padding:10px;border-radius:10px;background:#050712;border:1px solid #2d3768;text-align:left;font-size:12px;';
-      screen.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-          <strong style="color:#93c5fd;">EN DIRECT (Sans retour en arrière)</strong>
-          <span id="c3-pe-elapsed" style="font-size:11px;color:#86efac;"></span>
+  let lastPe = '', lastGr = '', c3On = false;
+  function renderPe(s, force) {
+    const box = findBox('petit écran'); if (!box) return;
+    let sc = box.querySelector('#c3-petit-ecran-live');
+    if (!sc) {
+      sc = document.createElement('div'); sc.id = 'c3-petit-ecran-live';
+      sc.style.cssText = 'margin-top:10px;padding:10px;border-radius:10px;background:#050712;border:1px solid #2d3768;text-align:left;font-size:12px;';
+      sc.innerHTML = '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="color:#93c5fd;">EN DIRECT</strong><span id="c3-pe-el" style="font-size:11px;color:#86efac;"></span></div><div id="c3-pe-t" style="font-weight:700;color:#fff;margin-bottom:6px;"></div><div id="c3-pe-s"></div>';
+      box.appendChild(sc);
+    }
+    const pos = computeLivePosition(s);
+    sc.querySelector('#c3-pe-el').textContent = `Direct +${pos.totalElapsedSec}s • ${s.audio.enabled ? 'Son ' + Math.round(s.audio.volume * 100) + '%' : 'Son OFF'}`;
+    if (!pos.video) { sc.querySelector('#c3-pe-t').textContent = 'Aucune vidéo'; sc.querySelector('#c3-pe-s').innerHTML = ''; lastPe = ''; return; }
+    sc.querySelector('#c3-pe-t').textContent = `${pos.video.title} (${pos.offsetSec}s/${pos.video.durationSec}s)`;
+    const k = `${pos.video.id}-${pos.index}-${s.lastPublishedAt}-${s.audio.enabled ? 1 : 0}`;
+    if (k !== lastPe || force) { lastPe = k; sc.querySelector('#c3-pe-s').innerHTML = mediaHtml(pos.video, pos.offsetSec, 175, s.audio.enabled); applyAudio(s); }
+  }
+  function renderGr(force) {
+    if (!c3On) return;
+    const c = findBox('grand carré') || findBox('admin — carré 3'); if (!c) return;
+    if (!c.querySelector('#c3-grand-root')) {
+      c.innerHTML = `<div id="c3-grand-root" style="text-align:left;padding:12px;border-radius:12px;background:#11152b;border:1px solid #2d3768;color:#f8fafc;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:10px;border-radius:8px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.4);">
+          <div><strong id="c3-pub-st">Admin Carré 3</strong><div id="c3-clk" style="font-size:12px;color:#94a3b8;"></div></div>
+          <button id="c3-pub-b" type="button" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:8px 14px;font-weight:700;">Publier</button>
         </div>
-        <div id="c3-pe-title" style="font-weight:700;color:#fff;margin-bottom:6px;"></div>
-        <div id="c3-pe-slot"></div>
-      `;
-      petitBox.appendChild(screen);
-    }
-
-    const pos = computeLivePosition(state);
-    const elapsedEl = screen.querySelector('#c3-pe-elapsed');
-    const titleEl = screen.querySelector('#c3-pe-title');
-    const slotEl = screen.querySelector('#c3-pe-slot');
-
-    if (elapsedEl) {
-      elapsedEl.textContent = `Direct +${pos.totalElapsedSec}s`;
-    }
-
-    if (!pos.video) {
-      if (titleEl) titleEl.textContent = 'Aucune vidéo en diffusion';
-      if (slotEl) slotEl.innerHTML = '';
-      lastPetitScreenKey = '';
-      return;
-    }
-
-    if (titleEl) {
-      titleEl.textContent = `${pos.video.title} (${pos.offsetSec}s / ${pos.video.durationSec}s)`;
-    }
-
-    const key = `${pos.video.id}-${pos.index}-${state.lastPublishedAt}`;
-    if ((key !== lastPetitScreenKey || forceReload) && slotEl) {
-      lastPetitScreenKey = key;
-      slotEl.innerHTML = buildMediaMarkup(pos.video, pos.offsetSec, 175);
-      const vid = slotEl.querySelector('video[data-c3-video="1"]');
-      if (vid) {
-        vid.addEventListener('loadedmetadata', () => {
-          try {
-            if (Math.abs(vid.currentTime - pos.offsetSec) > 2) {
-              vid.currentTime = Math.min(pos.offsetSec, Math.max(0, (vid.duration || pos.offsetSec) - 1));
-            }
-          } catch (_) {}
-        });
-      }
-    }
-  }
-
-  function cleanReadyText() {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      if (node.nodeValue && node.nodeValue.includes('Espace administrateur du Carré 3 prêt.')) {
-        node.nodeValue = node.nodeValue.replace('Espace administrateur du Carré 3 prêt.', '').trim();
-      }
-    }
-  }
-
-  function findGrandCarreTarget() {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      const txt = node.nodeValue ? node.nodeValue.trim().toLowerCase() : '';
-      if (!txt) continue;
-      if (
-        txt.includes('grand carré') ||
-        txt.includes('espace administrateur du carré 3') ||
-        txt === 'admin — carré 3'
-      ) {
-        let el = node.parentElement;
-        for (let i = 0; i < 3 && el && el.parentElement; i++) {
-          const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-          if (rect && rect.height >= 160) {
-            return el;
-          }
-          el = el.parentElement;
-        }
-        return node.parentElement;
-      }
-    }
-    return null;
-  }
-
-  let carre3Active = false;
-  let lastGrandVideoKey = '';
-
-  function renderCarre3GrandPanel(forceReload = false) {
-    if (!carre3Active) return;
-    const containerEl = findGrandCarreTarget();
-    if (!containerEl) return;
-
-    if (!containerEl.querySelector('#c3-grand-root')) {
-      containerEl.innerHTML = `
-        <div id="c3-grand-root" style="text-align:left;padding:12px;border-radius:12px;background:#11152b;border:1px solid #2d3768;color:#f8fafc;">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding:10px;border-radius:8px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.4);">
-            <div>
-              <strong id="c3-pub-status">Admin Carré 3 — Direct Continu</strong>
-              <div id="c3-clock" style="font-size:12px;color:#94a3b8;">Lecture continue vers l'avant...</div>
-            </div>
-            <button id="c3-publish-btn" type="button" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;">Publier</button>
-          </div>
-
-          <div id="c3-player-wrap" style="margin-bottom:12px;background:#050712;border:1px solid #232b52;border-radius:10px;padding:10px;">
-            <div id="c3-now-title" style="font-weight:700;margin-bottom:4px;">Aucune vidéo</div>
-            <div id="c3-now-meta" style="font-size:12px;color:#94a3b8;margin-bottom:8px;"></div>
-            <div id="c3-media-slot"></div>
-          </div>
-
-          <form id="c3-video-form" style="display:grid;gap:8px;margin-bottom:14px;padding:10px;border-radius:10px;background:#171d3b;border:1px solid #2d3768;">
-            <strong style="font-size:14px;">Ajouter une vidéo en direct continu</strong>
-            <input id="c3-vid-title" type="text" placeholder="Titre de la vidéo" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-            <input id="c3-vid-url" type="url" placeholder="Lien vidéo (YouTube ou .mp4)" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-            <input id="c3-vid-dur" type="number" min="10" value="180" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-            <button type="submit" style="background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;">+ Ajouter à la diffusion continue</button>
-          </form>
-
-          <div style="margin-bottom:14px;">
-            <strong style="font-size:13px;">Liste des vidéos en continu</strong>
-            <div id="c3-playlist" style="display:grid;gap:6px;margin-top:8px;"></div>
-          </div>
-
-          <form id="c3-ad-form" style="display:grid;gap:8px;padding:10px;border-radius:10px;background:#171d3b;border:1px solid #2d3768;">
-            <strong style="font-size:14px;">Publicité (Texte, Image, Lien)</strong>
-            <input id="c3-ad-head-in" type="text" placeholder="Titre publicité" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-            <textarea id="c3-ad-txt-in" rows="2" placeholder="Texte publicitaire..." style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;"></textarea>
-            <input id="c3-ad-img-in" type="url" placeholder="URL image publicitaire (optionnel)" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-            <input id="c3-ad-link-in" type="url" placeholder="Lien publicitaire (optionnel)" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-            <button type="submit" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;">Enregistrer &amp; Publier</button>
-          </form>
+        <div style="margin-bottom:10px;padding:10px;border-radius:10px;background:#171d3b;border:1px solid #2d3768;display:grid;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:13px;">Audio &amp; Volume</strong><button id="c3gr-audio-toggle" type="button" style="padding:7px 12px;border:none;border-radius:7px;font-weight:700;"></button></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;">Volume</span><input id="c3gr-audio-vol" type="range" min="0" max="100" style="flex:1;" /><span id="c3gr-audio-val" style="min-width:38px;font-size:12px;font-weight:700;color:#93c5fd;">80%</span></div>
         </div>
-      `;
-
-      containerEl.querySelector('#c3-publish-btn').addEventListener('click', () => {
-        const cur = loadState();
-        publishNow(cur);
-        syncAllUI(true);
-      });
-
-      containerEl.querySelector('#c3-video-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const title = containerEl.querySelector('#c3-vid-title').value.trim();
-        const url = containerEl.querySelector('#c3-vid-url').value.trim();
-        const durationSec = Math.max(10, Number(containerEl.querySelector('#c3-vid-dur').value || 180));
-        if (!title || !url) return;
-        const cur = loadState();
-        cur.videos.push({ id: 'c3-' + Date.now(), title, url, durationSec });
-        if (!cur.streamAnchorTimestamp) {
-          cur.streamAnchorTimestamp = Date.now();
-        }
-        lastGrandVideoKey = '';
-        lastPetitScreenKey = '';
-        publishNow(cur);
-        e.target.reset();
-        containerEl.querySelector('#c3-vid-dur').value = '180';
-        syncAllUI(true);
-      });
-
-      containerEl.querySelector('#c3-ad-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const cur = loadState();
-        cur.ads = {
-          active: true,
-          headline: containerEl.querySelector('#c3-ad-head-in').value.trim(),
-          text: containerEl.querySelector('#c3-ad-txt-in').value.trim(),
-          imageUrl: containerEl.querySelector('#c3-ad-img-in').value.trim(),
-          linkUrl: containerEl.querySelector('#c3-ad-link-in').value.trim()
-        };
-        publishNow(cur);
-        syncAllUI(true);
-      });
+        <div style="margin-bottom:10px;background:#050712;border:1px solid #232b52;border-radius:10px;padding:10px;"><div id="c3-nt" style="font-weight:700;margin-bottom:4px;"></div><div id="c3-ms"></div></div>
+        <form id="c3-vf" style="display:grid;gap:8px;margin-bottom:12px;padding:10px;border-radius:10px;background:#171d3b;border:1px solid #2d3768;">
+          <strong style="font-size:13px;">Ajouter une vidéo en direct</strong>
+          <input id="c3-vt" placeholder="Titre" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+          <input id="c3-vu" type="url" placeholder="Lien YouTube ou .mp4" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+          <input id="c3-vd" type="number" min="10" value="180" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+          <button type="submit" style="background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:8px;font-weight:700;">+ Ajouter</button>
+        </form>
+        <div id="c3-pl" style="display:grid;gap:6px;margin-bottom:12px;"></div>
+        <form id="c3-af" style="display:grid;gap:8px;padding:10px;border-radius:10px;background:#171d3b;border:1px solid #2d3768;">
+          <strong style="font-size:13px;">Publicité</strong>
+          <input id="c3-ah" placeholder="Titre pub" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+          <input id="c3-at" placeholder="Texte pub" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+          <input id="c3-ai" type="url" placeholder="Image URL" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+          <input id="c3-al" type="url" placeholder="Lien URL" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+          <button type="submit" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:8px;font-weight:700;">Publier Pub</button>
+        </form>
+      </div>`;
+      c.querySelector('#c3gr-audio-toggle').onclick = () => { const s = loadState(); s.audio.enabled = !s.audio.enabled; saveState(s); lastGr = ''; lastPe = ''; sync(true); };
+      c.querySelector('#c3gr-audio-vol').oninput = e => { const s = loadState(); const v = Number(e.target.value || 0); s.audio.volume = v / 100; if (v > 0) s.audio.enabled = true; saveState(s); sync(false); };
+      c.querySelector('#c3-pub-b').onclick = () => { publishNow(loadState()); sync(true); };
+      c.querySelector('#c3-vf').onsubmit = e => { e.preventDefault(); const s = loadState(); s.videos.push({ id: 'c3-' + Date.now(), title: c.querySelector('#c3-vt').value.trim(), url: c.querySelector('#c3-vu').value.trim(), durationSec: Math.max(10, Number(c.querySelector('#c3-vd').value || 180)) }); lastGr = ''; lastPe = ''; publishNow(s); e.target.reset(); c.querySelector('#c3-vd').value = '180'; sync(true); };
+      c.querySelector('#c3-af').onsubmit = e => { e.preventDefault(); const s = loadState(); s.ads = { active: true, headline: c.querySelector('#c3-ah').value.trim(), text: c.querySelector('#c3-at').value.trim(), imageUrl: c.querySelector('#c3-ai').value.trim(), linkUrl: c.querySelector('#c3-al').value.trim() }; publishNow(s); sync(true); };
     }
-
-    const state = loadState();
-    const pos = computeLivePosition(state);
-    const t = new Date(state.lastPublishedAt).toLocaleTimeString('fr-FR');
-    const pubEl = containerEl.querySelector('#c3-pub-status');
-    if (pubEl) pubEl.textContent = `Admin Carré 3 — Publié (${t})`;
-
-    const headIn = containerEl.querySelector('#c3-ad-head-in');
-    const txtIn = containerEl.querySelector('#c3-ad-txt-in');
-    const imgIn = containerEl.querySelector('#c3-ad-img-in');
-    const linkIn = containerEl.querySelector('#c3-ad-link-in');
-    if (headIn && document.activeElement !== headIn) headIn.value = state.ads.headline || '';
-    if (txtIn && document.activeElement !== txtIn) txtIn.value = state.ads.text || '';
-    if (imgIn && document.activeElement !== imgIn) imgIn.value = state.ads.imageUrl || '';
-    if (linkIn && document.activeElement !== linkIn) linkIn.value = state.ads.linkUrl || '';
-
-    const listEl = containerEl.querySelector('#c3-playlist');
-    if (listEl) {
-      listEl.innerHTML = '';
-      state.videos.forEach((v, idx) => {
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-radius:8px;background:#0b1024;border:1px solid #2a3361;';
-        const left = document.createElement('div');
-        left.innerHTML = `<div style="font-weight:700;font-size:13px;">${idx + 1}. ${v.title}</div><div style="font-size:11px;color:#94a3b8;word-break:break-all;">${v.url} (${v.durationSec}s)</div>`;
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.textContent = 'Suppr.';
-        del.style.cssText = 'background:#ef4444;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;';
-        del.addEventListener('click', () => {
-          const cur = loadState();
-          cur.videos = cur.videos.filter(item => item.id !== v.id);
-          lastGrandVideoKey = '';
-          lastPetitScreenKey = '';
-          publishNow(cur);
-          syncAllUI(true);
-        });
-        row.appendChild(left);
-        row.appendChild(del);
-        listEl.appendChild(row);
-      });
-    }
-
-    const titleEl = containerEl.querySelector('#c3-now-title');
-    const metaEl = containerEl.querySelector('#c3-now-meta');
-    const slotEl = containerEl.querySelector('#c3-media-slot');
-    const clockEl = containerEl.querySelector('#c3-clock');
-    if (clockEl) clockEl.textContent = `Lecture continue sans retour en arrière (+${pos.totalElapsedSec}s)`;
-
-    if (!pos.video) {
-      if (titleEl) titleEl.textContent = 'Aucune vidéo en direct';
-      if (metaEl) metaEl.textContent = '';
-      if (slotEl) slotEl.innerHTML = '';
-      lastGrandVideoKey = '';
-      return;
-    }
-
-    if (titleEl) titleEl.textContent = pos.video.title;
-    if (metaEl) metaEl.textContent = `Piste ${pos.index + 1}/${state.videos.length} • Direct continu : ${pos.offsetSec}s`;
-
-    const key = `${pos.video.id}-${pos.index}`;
-    if ((key !== lastGrandVideoKey || forceReload) && slotEl) {
-      lastGrandVideoKey = key;
-      slotEl.innerHTML = buildMediaMarkup(pos.video, pos.offsetSec, 200);
-    }
+    const s = loadState(), pos = computeLivePosition(s), pct = Math.round(s.audio.volume * 100);
+    c.querySelector('#c3-pub-st').textContent = `Admin Carré 3 — Publié (${new Date(s.lastPublishedAt).toLocaleTimeString('fr-FR')})`;
+    c.querySelector('#c3-clk').textContent = `Direct continu (+${pos.totalElapsedSec}s)`;
+    const btn = c.querySelector('#c3gr-audio-toggle');
+    btn.textContent = s.audio.enabled ? 'Audio Activé (Couper)' : 'Audio Désactivé (Activer)';
+    btn.style.background = s.audio.enabled ? '#22c55e' : '#334155'; btn.style.color = s.audio.enabled ? '#052e16' : '#fff';
+    if (document.activeElement !== c.querySelector('#c3gr-audio-vol')) c.querySelector('#c3gr-audio-vol').value = String(pct);
+    c.querySelector('#c3gr-audio-val').textContent = `${pct}%`;
+    const pl = c.querySelector('#c3-pl'); pl.innerHTML = '';
+    s.videos.forEach((v, i) => {
+      const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;background:#0b1024;font-size:12px;';
+      r.innerHTML = `<span>${i + 1}. ${v.title} (${v.durationSec}s)</span>`;
+      const d = document.createElement('button'); d.type = 'button'; d.textContent = 'Suppr.'; d.style.cssText = 'background:#ef4444;color:#fff;border:none;border-radius:5px;padding:4px 8px;';
+      d.onclick = () => { const cur = loadState(); cur.videos = cur.videos.filter(x => x.id !== v.id); lastGr = ''; lastPe = ''; publishNow(cur); sync(true); };
+      r.appendChild(d); pl.appendChild(r);
+    });
+    if (!pos.video) { c.querySelector('#c3-nt').textContent = 'Aucune vidéo'; c.querySelector('#c3-ms').innerHTML = ''; lastGr = ''; return; }
+    c.querySelector('#c3-nt').textContent = `${pos.video.title} (+${pos.offsetSec}s)`;
+    const k = `${pos.video.id}-${pos.index}-${s.audio.enabled ? 1 : 0}`;
+    if (k !== lastGr || force) { lastGr = k; c.querySelector('#c3-ms').innerHTML = mediaHtml(pos.video, pos.offsetSec, 190, s.audio.enabled); applyAudio(s); }
   }
-
-  function syncAllUI(forceReload = false) {
-    const state = loadState();
-    cleanReadyText();
-    renderPetitEcranVideo(state, forceReload);
-    renderCarre3GrandPanel(forceReload);
+  function sync(force = false) {
+    const s = loadState();
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { if (n.nodeValue?.includes('Espace administrateur du Carré 3 prêt.')) n.nodeValue = n.nodeValue.replace('Espace administrateur du Carré 3 prêt.', '').trim(); }
+    renderPe(s, force); renderGr(force); applyAudio(s);
   }
-
-  document.addEventListener('click', (ev) => {
-    const btn = ev.target && ev.target.closest ? ev.target.closest('[data-square], button, .roi-square') : null;
-    if (!btn) return;
-    const label = (btn.getAttribute('data-square') || btn.textContent || '').trim().toLowerCase();
-    if (label === '3' || label === 'carré 3' || label.includes('carré 3')) {
-      carre3Active = true;
-      lastGrandVideoKey = '';
-      setTimeout(() => syncAllUI(true), 60);
-    } else if (btn.matches('[data-square], .roi-square')) {
-      carre3Active = false;
-    }
+  document.addEventListener('click', e => {
+    const b = e.target?.closest?.('[data-square], button, .roi-square'); if (!b) return;
+    const l = (b.getAttribute('data-square') || b.textContent || '').trim().toLowerCase();
+    if (l === '3' || l.includes('carré 3')) { c3On = true; lastGr = ''; setTimeout(() => sync(true), 60); }
+    else if (b.matches('[data-square], .roi-square')) c3On = false;
   });
-
-  window.addEventListener('DOMContentLoaded', () => {
-    syncAllUI(false);
-    setInterval(() => syncAllUI(false), 1000);
-  });
-
-  window.RoiCarre3 = {
-    STORAGE_KEY,
-    loadState,
-    saveState,
-    computeLivePosition,
-    publishNow,
-    syncAllUI
-  };
+  window.addEventListener('DOMContentLoaded', () => { sync(false); setInterval(() => sync(false), 1000); });
+  window.RoiCarre3 = { STORAGE_KEY, loadState, saveState, computeLivePosition, publishNow, sync };
 })();
