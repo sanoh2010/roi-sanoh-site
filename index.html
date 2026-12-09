@@ -1813,5 +1813,278 @@
       setTimeout(placeTvRowAtTop, 200);
     })();
   </script>
+
+  <script id="roi-fix-sq2-panel-v57">
+    (function() {
+      const TV_KEY = "roi_sanoh_tv_channels_v1";
+
+      function getTvState() {
+        try {
+          const raw = localStorage.getItem(TV_KEY);
+          if (!raw) return { miniVideoUrl: "", activeTvId: "ch-1", channels: [{ id: "ch-1", name: "Chaîne TV 1", url: "" }] };
+          const p = JSON.parse(raw);
+          const chs = Array.isArray(p.channels) && p.channels.length ? p.channels : [{ id: "ch-1", name: "Chaîne TV 1", url: "" }];
+          return { miniVideoUrl: p.miniVideoUrl || "", activeTvId: p.activeTvId || chs[0].id, channels: chs };
+        } catch (e) {
+          return { miniVideoUrl: "", activeTvId: "ch-1", channels: [{ id: "ch-1", name: "Chaîne TV 1", url: "" }] };
+        }
+      }
+
+      function setTvState(st) {
+        try { localStorage.setItem(TV_KEY, JSON.stringify(st)); } catch (e) {}
+      }
+
+      function esc(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function toEmbed(rawUrl) {
+        const u = String(rawUrl || "").trim();
+        if (!u) return { type: "empty", src: "" };
+        const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+        if (yt && yt[1]) {
+          return { type: "iframe", src: "https://www.youtube.com/embed/" + yt[1] + "?autoplay=1&rel=0" };
+        }
+        if (/\.(mp4|webm|ogg|m3u8)(\?.*)?$/i.test(u)) {
+          return { type: "video", src: u };
+        }
+        return { type: "iframe", src: u };
+      }
+
+      function ensureTopScreens() {
+        let row = document.getElementById("roi-top-media-row");
+        if (!row) {
+          row = document.createElement("div");
+          row.id = "roi-top-media-row";
+          row.className = "roi-top-media-row";
+          row.innerHTML = `
+            <div class="roi-media-box video-box" id="roi-mini-video-box">
+              <div class="roi-media-header">
+                <span>Petit Écran Vidéo</span>
+                <span class="roi-media-badge">VIDÉO</span>
+              </div>
+              <div class="roi-screen-frame" id="roi-mini-video-frame"></div>
+            </div>
+            <div class="roi-media-box tv-box" id="roi-tv-screen-box">
+              <div class="roi-media-header">
+                <span id="roi-tv-channel-label">Écran TV</span>
+                <span class="roi-media-badge">TV</span>
+              </div>
+              <div class="roi-screen-frame" id="roi-tv-screen-frame"></div>
+            </div>
+          `;
+        }
+        const grid = document.getElementById("squares-grid") || document.querySelector(".squares-grid");
+        const main = document.getElementById("site-main-content") || document.querySelector("main") || document.body;
+        if (grid && grid.parentElement) {
+          if (row.parentElement !== grid.parentElement || row.nextElementSibling !== grid) {
+            grid.parentElement.insertBefore(row, grid);
+          }
+        } else if (main && row.parentElement !== main) {
+          main.insertBefore(row, main.firstElementChild);
+        }
+      }
+
+      function paintFrame(el, url, placeholder) {
+        if (!el) return;
+        const info = toEmbed(url);
+        if (info.type === "empty") {
+          el.innerHTML = '<div class="roi-screen-placeholder">' + esc(placeholder) + '</div>';
+        } else if (info.type === "video") {
+          el.innerHTML = '<video src="' + esc(info.src) + '" controls autoplay muted playsinline></video>';
+        } else {
+          el.innerHTML = '<iframe src="' + esc(info.src) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+        }
+      }
+
+      function updatePublicScreens() {
+        ensureTopScreens();
+        const st = getTvState();
+        paintFrame(document.getElementById("roi-mini-video-frame"), st.miniVideoUrl, "Petit écran vidéo prêt — ajoute un lien vidéo dans Carré 2.");
+        const ch = st.channels.find(function(x) { return x.id === st.activeTvId; }) || st.channels[0];
+        const lbl = document.getElementById("roi-tv-channel-label");
+        if (lbl) lbl.textContent = (ch && ch.name) ? ("TV — " + ch.name) : "Écran TV";
+        paintFrame(document.getElementById("roi-tv-screen-frame"), ch ? ch.url : "", "Écran TV prêt — ajoute un lien TV dans Carré 2.");
+      }
+
+      function findAdminTargetContainer() {
+        const byId = document.getElementById("admin-big-square-body");
+        if (byId) return byId;
+        const bigBox = document.getElementById("admin-big-square") || document.querySelector(".admin-big-square-box");
+        if (bigBox) {
+          const children = Array.from(bigBox.children);
+          const candidate = children.find(function(c) { return !/H1|H2|H3/.test(c.tagName); });
+          return candidate || bigBox;
+        }
+        return null;
+      }
+
+      function renderSq2() {
+        const container = findAdminTargetContainer();
+        if (!container) return;
+        const titleEl = document.getElementById("admin-big-square-title");
+        if (titleEl) titleEl.textContent = "Admin — Carré 2 (Espace TV & Liens Vidéo)";
+
+        const st = getTvState();
+        const listHtml = st.channels.map(function(c) {
+          const active = c.id === st.activeTvId;
+          return `
+            <div class="sq2-channel-item ${active ? "active-ch" : ""}">
+              <div class="sq2-channel-meta">
+                <div class="sq2-channel-name">${esc(c.name || "Chaîne TV")} ${active ? "(En diffusion)" : ""}</div>
+                <div class="sq2-channel-url">${esc(c.url || "Aucun lien")}</div>
+              </div>
+              <div class="sq2-channel-actions">
+                <button type="button" class="sq2-btn-cyan sq2-play-btn" data-id="${esc(c.id)}">Diffuser TV</button>
+                <button type="button" class="sq2-btn-danger sq2-del-btn" data-id="${esc(c.id)}">Suppr.</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="sq2-tv-panel">
+            <div class="sq2-form-grid">
+              <div class="sq2-card">
+                <label class="sq2-label" for="sq2-mini-video-url">Lien de la vidéo (petit écran en haut)</label>
+                <input type="url" id="sq2-mini-video-url" class="sq2-input" value="${esc(st.miniVideoUrl)}" placeholder="https://... (lien vidéo .mp4, YouTube, etc.)" />
+                <div class="sq2-btn-row">
+                  <button type="button" id="sq2-save-mini-btn" class="sq2-btn-cyan">Enregistrer la vidéo</button>
+                </div>
+              </div>
+              <div class="sq2-card">
+                <label class="sq2-label" for="sq2-ch-name">Ajouter un lien TV / Chaîne</label>
+                <input type="text" id="sq2-ch-name" class="sq2-input" placeholder="Nom de la chaîne TV" style="margin-bottom:8px;" />
+                <input type="url" id="sq2-ch-url" class="sq2-input" placeholder="Lien TV / vidéo (https://...)" />
+                <div class="sq2-btn-row">
+                  <button type="button" id="sq2-add-ch-btn" class="sq2-btn-primary">+ Ajouter ce lien TV</button>
+                </div>
+              </div>
+            </div>
+            <div class="sq2-card">
+              <label class="sq2-label">Tous les liens TV ajoutés</label>
+              <div class="sq2-channels-list" id="sq2-channels-list">${listHtml}</div>
+            </div>
+            <div id="sq2-status-msg" class="sq2-status"></div>
+          </div>
+        `;
+
+        const statusEl = document.getElementById("sq2-status-msg");
+        const miniInput = document.getElementById("sq2-mini-video-url");
+        const saveMiniBtn = document.getElementById("sq2-save-mini-btn");
+        const chNameInput = document.getElementById("sq2-ch-name");
+        const chUrlInput = document.getElementById("sq2-ch-url");
+        const addChBtn = document.getElementById("sq2-add-ch-btn");
+        const listEl = document.getElementById("sq2-channels-list");
+
+        if (saveMiniBtn && miniInput) {
+          saveMiniBtn.addEventListener("click", function() {
+            const cur = getTvState();
+            cur.miniVideoUrl = miniInput.value.trim();
+            setTvState(cur);
+            updatePublicScreens();
+            if (statusEl) statusEl.textContent = "Lien vidéo enregistré et mis à jour.";
+          });
+        }
+
+        if (addChBtn && chUrlInput) {
+          addChBtn.addEventListener("click", function() {
+            const url = chUrlInput.value.trim();
+            if (!url) {
+              if (statusEl) statusEl.textContent = "Saisis un lien TV ou vidéo d'abord.";
+              return;
+            }
+            const cur = getTvState();
+            const name = (chNameInput && chNameInput.value.trim()) || ("Chaîne TV " + (cur.channels.length + 1));
+            const id = "ch-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+            cur.channels.push({ id: id, name: name, url: url });
+            cur.activeTvId = id;
+            setTvState(cur);
+            updatePublicScreens();
+            renderSq2();
+            const s = document.getElementById("sq2-status-msg");
+            if (s) s.textContent = 'Chaîne "' + name + '" ajoutée et diffusée.';
+          });
+        }
+
+        if (listEl) {
+          listEl.addEventListener("click", function(e) {
+            const playBtn = e.target.closest(".sq2-play-btn");
+            const delBtn = e.target.closest(".sq2-del-btn");
+            const cur = getTvState();
+            if (playBtn) {
+              cur.activeTvId = playBtn.getAttribute("data-id");
+              setTvState(cur);
+              updatePublicScreens();
+              renderSq2();
+              const s = document.getElementById("sq2-status-msg");
+              if (s) s.textContent = "Chaîne diffusée sur l'écran TV.";
+              return;
+            }
+            if (delBtn) {
+              const id = delBtn.getAttribute("data-id");
+              const next = cur.channels.filter(function(c) { return c.id !== id; });
+              cur.channels = next.length ? next : [{ id: "ch-1", name: "Chaîne TV 1", url: "" }];
+              if (!cur.channels.some(function(c) { return c.id === cur.activeTvId; })) {
+                cur.activeTvId = cur.channels[0].id;
+              }
+              setTvState(cur);
+              updatePublicScreens();
+              renderSq2();
+              const s = document.getElementById("sq2-status-msg");
+              if (s) s.textContent = "Lien TV supprimé.";
+            }
+          });
+        }
+      }
+
+      function isSq2Active() {
+        const activeBtn = document.querySelector("#admin-squares-grid .admin-square-btn.active");
+        if (activeBtn && /2/.test(activeBtn.textContent || "")) return true;
+        const titleEl = document.getElementById("admin-big-square-title");
+        return !!(titleEl && /Carrés*0?2/.test(titleEl.textContent || ""));
+      }
+
+      document.addEventListener("click", function(e) {
+        const btn = e.target.closest(".admin-square-btn");
+        if (!btn) return;
+        const txt = (btn.textContent || "").trim();
+        if (txt === "Carré 2" || txt === "Carré 02") {
+          setTimeout(renderSq2, 30);
+          setTimeout(renderSq2, 180);
+        }
+      }, true);
+
+      const bigBox = document.getElementById("admin-big-square") || document.querySelector(".admin-big-square-box");
+      if (bigBox && typeof MutationObserver !== "undefined") {
+        let busy = false;
+        const obs = new MutationObserver(function() {
+          if (busy) return;
+          if (isSq2Active() && !document.getElementById("sq2-add-ch-btn")) {
+            busy = true;
+            setTimeout(function() {
+              renderSq2();
+              busy = false;
+            }, 20);
+          }
+        });
+        obs.observe(bigBox, { childList: true, subtree: true });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function() {
+          updatePublicScreens();
+          if (isSq2Active()) renderSq2();
+        });
+      } else {
+        updatePublicScreens();
+        if (isSq2Active()) renderSq2();
+      }
+    })();
+  </script>
 </body>
 </html>
