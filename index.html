@@ -749,6 +749,34 @@
       min-height: 18px;
     }
   </style>
+
+  <style id="roi-force-tv-visible-v55">
+    #roi-top-media-row,
+    .roi-top-media-row {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      order: -1 !important;
+      width: 100% !important;
+      max-width: 1080px !important;
+      margin: 10px auto 10px !important;
+      padding: 0 12px !important;
+      box-sizing: border-box !important;
+      z-index: 5 !important;
+    }
+    @media (max-width: 680px) {
+      #roi-top-media-row,
+      .roi-top-media-row {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    .roi-media-box {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+  </style>
 </head>
 <body>
   <header class="site-top-header" id="roi-sanoh-top-header">
@@ -1732,6 +1760,57 @@
         syncPublicScreens();
         hookSquare2Click();
       }
+    })();
+  </script>
+
+  <script id="roi-force-tv-visible-js-v55">
+    (function() {
+      function placeTvRowAtTop() {
+        let row = document.getElementById("roi-top-media-row");
+        if (!row) {
+          row = document.createElement("div");
+          row.id = "roi-top-media-row";
+          row.className = "roi-top-media-row";
+          row.innerHTML = `
+            <div class="roi-media-box video-box" id="roi-mini-video-box">
+              <div class="roi-media-header">
+                <span>Petit Écran Vidéo</span>
+                <span class="roi-media-badge">VIDÉO</span>
+              </div>
+              <div class="roi-screen-frame" id="roi-mini-video-frame">
+                <div class="roi-screen-placeholder">Petit écran vidéo prêt — ajoute un lien vidéo dans Carré 2.</div>
+              </div>
+            </div>
+            <div class="roi-media-box tv-box" id="roi-tv-screen-box">
+              <div class="roi-media-header">
+                <span id="roi-tv-channel-label">Écran TV</span>
+                <span class="roi-media-badge">TV</span>
+              </div>
+              <div class="roi-screen-frame" id="roi-tv-screen-frame">
+                <div class="roi-screen-placeholder">Écran TV prêt — ajoute un lien TV dans Carré 2.</div>
+              </div>
+            </div>
+          `;
+        }
+
+        const grid = document.getElementById("squares-grid") || document.querySelector(".squares-grid");
+        const main = document.getElementById("site-main-content") || document.querySelector("main") || document.body;
+
+        if (grid && grid.parentElement) {
+          if (row.parentElement !== grid.parentElement || row.nextElementSibling !== grid) {
+            grid.parentElement.insertBefore(row, grid);
+          }
+        } else if (main && row.parentElement !== main) {
+          main.insertBefore(row, main.firstElementChild);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", placeTvRowAtTop);
+      } else {
+        placeTvRowAtTop();
+      }
+      setTimeout(placeTvRowAtTop, 200);
     })();
   </script>
 </body>
