@@ -909,4 +909,245 @@ if(location.hash==="#admin"&&auth())showAdmin();
 })();
 </script>
 
+
+<script>
+(function(){
+  if(window.__roiPlateforme5IaV1) return;
+  window.__roiPlateforme5IaV1 = true;
+
+  window.etat = window.etat || {};
+  if(!window.etat.plateforme5Ia){
+    window.etat.plateforme5Ia = {
+      actif: true,
+      nomIa: "Assistant Roi IA",
+      accueil: "Salut mon pote ! Pose-moi n'importe quelle question : manga, musique, films, séries, code ou blagues, on gère ensemble !",
+      historique: [
+        { auteur: "ia", texte: "Salut mon pote ! Pose-moi n'importe quelle question : manga, musique, films, séries, code ou blagues, on gère ensemble !" }
+      ]
+    };
+  }
+
+  let fenetreOuverte = false;
+
+  function sauverIa(){
+    try { if(typeof save === "function") save(); } catch(e){}
+    try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
+  }
+
+  function genererReponseIa(question){
+    const q = String(question || "").trim();
+    const low = q.toLowerCase();
+    const ia = window.etat.plateforme5Ia;
+    const nom = ia.nomIa || "Assistant Roi IA";
+
+    if(!q){
+      return nom + " : Tu ne m'as rien écrit, mon pote ! Tape une question ou une blague et on démarre.";
+    }
+    if(low.includes("blague") || low.includes("rire") || low.includes("drole") || low.includes("drôle")){
+      const blagues = [
+        "Pourquoi le développeur n'aime pas la nature ? Parce qu'il y a trop de bugs et pas de Wi-Fi ! Haha !",
+        "Quel est le manga préféré d'un serveur ? Celui qui a zéro latence et plein d'épisodes en français !",
+        "Un bug entre dans un bar... et le bar s'éteint. Classique !"
+      ];
+      return blagues[Math.floor(Math.random() * blagues.length)];
+    }
+    if(low.includes("manga") || low.includes("otaku") || low.includes("naruto") || low.includes("one piece")){
+      return "Côté manga & otaku, on est à fond ! Tu veux un résumé en français, une idée d'affiche ou un thème à diffuser sur l'écran ?";
+    }
+    if(low.includes("musique") || low.includes("rap") || low.includes("beat") || low.includes("instru")){
+      return "Pour la musique et les beats, on peut bosser sur le style, l'ambiance ou séparer les pistes. Dis-moi ce que tu prépares !";
+    }
+    if(low.includes("film") || low.includes("serie") || low.includes("série")){
+      return "Films et séries en français : dis-moi le genre ou le titre que tu aimes et on en discute direct !";
+    }
+    if(low.includes("salut") || low.includes("bonjour") || low.includes("bonsoir") || low.includes("coucou")){
+      return "Salut à toi ! Ça fait plaisir de discuter. Quoi de neuf aujourd'hui sur le studio ?";
+    }
+    return "Bien reçu sur « " + q + " » ! On peut creuser ça ensemble en français, poser d'autres questions ou même passer une petite blague si tu veux souffler.";
+  }
+
+  function trouverZonePlateformes(){
+    const reps = ["Bot WhatsApp Roi_Sanoh", "Studio Musique & Rap", "Espace plateforme 2", "Suivi appareils & visites"];
+    for(const el of document.querySelectorAll("div, section, ul, nav")){
+      if(el.id && el.id.startsWith("roi-")) continue;
+      const t = el.innerText || "";
+      if(reps.filter(r => t.includes(r)).length >= 2 && el.offsetHeight > 40 && el.offsetHeight < 1500) return el;
+    }
+    return null;
+  }
+
+  function rendreCarteEtChatIa(){
+    const ia = window.etat.plateforme5Ia;
+    let carte = document.getElementById("roi-plateforme-5-ia-carte");
+    if(!ia || ia.actif === false){
+      if(carte) carte.remove();
+      const mod = document.getElementById("roi-plateforme-5-ia-chatbox");
+      if(mod) mod.remove();
+      return;
+    }
+
+    const plats = trouverZonePlateformes();
+    if(!plats) return;
+
+    if(!carte){
+      carte = document.createElement("div");
+      carte.id = "roi-plateforme-5-ia-carte";
+      carte.style.cssText = "padding:14px;border-radius:12px;border:1px solid rgba(168,85,247,0.7);background:#0b1324;color:#f8fafc;display:grid;gap:6px;cursor:pointer;";
+      plats.appendChild(carte);
+    }
+
+    carte.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <strong style="font-size:14px;color:#fff">Plateforme 5 · ${(ia.nomIa || "Assistant IA").replace(/</g,"&lt;")}</strong>
+        <span style="font-size:11px;font-weight:700;color:#4ade80">Actif</span>
+      </div>
+      <div style="font-size:12px;color:#cbd5e1">Discuter, poser des questions, blaguer &amp; tout faire ensemble</div>
+      <button type="button" id="roi-p5-ouvrir-btn" style="margin-top:4px;padding:6px 10px;border-radius:8px;border:0;background:#7e22ce;color:#fff;font-weight:700;font-size:12px;cursor:pointer;width:fit-content">
+        Ouvrir le chat IA
+      </button>
+    `;
+
+    const ouvrir = () => {
+      fenetreOuverte = true;
+      rendreFenetreChatIa();
+      setTimeout(() => {
+        const inp = document.getElementById("roi-p5-input");
+        if(inp) inp.focus();
+      }, 60);
+    };
+    carte.onclick = ouvrir;
+    const bOpen = document.getElementById("roi-p5-ouvrir-btn");
+    if(bOpen) bOpen.onclick = (e) => { e.stopPropagation(); ouvrir(); };
+
+    if(fenetreOuverte) rendreFenetreChatIa();
+  }
+
+  function rendreFenetreChatIa(){
+    const ia = window.etat.plateforme5Ia;
+    if(!ia || ia.actif === false || !fenetreOuverte) return;
+
+    let box = document.getElementById("roi-plateforme-5-ia-chatbox");
+    if(!box){
+      box = document.createElement("div");
+      box.id = "roi-plateforme-5-ia-chatbox";
+      box.style.cssText = "position:fixed;left:12px;right:12px;bottom:14px;max-width:640px;margin:0 auto;padding:14px;border-radius:16px;border:1px solid #a855f7;background:#090f1d;color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,0.75);z-index:9999;display:grid;gap:10px;";
+      document.body.appendChild(box);
+    }
+
+    const hist = Array.isArray(ia.historique) ? ia.historique.slice(-12) : [];
+    const msgsHtml = hist.map(m => {
+      const estUser = m.auteur === "user";
+      return `<div style="padding:8px 10px;border-radius:10px;max-width:88%;${estUser ? "justify-self:end;background:#1d4ed8;color:#fff;" : "justify-self:start;background:#1e293b;color:#f8fafc;"};font-size:12px;line-height:1.4">${String(m.texte||"").replace(/</g,"&lt;")}</div>`;
+    }).join("");
+
+    const prevInp = (document.getElementById("roi-p5-input") || {}).value || "";
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <strong style="font-size:13px;color:#d8b4fe">🤖 ${(ia.nomIa || "Assistant Roi IA").replace(/</g,"&lt;")} · Discussion &amp; Blagues</strong>
+        <div style="display:flex;gap:6px">
+          <button type="button" id="roi-p5-blague" style="padding:4px 8px;border-radius:7px;border:1px solid #a855f7;background:#0f172a;color:#fff;font-size:11px;font-weight:700;cursor:pointer">Blague</button>
+          <button type="button" id="roi-p5-fermer" style="padding:4px 8px;border-radius:7px;border:0;background:#dc2626;color:#fff;font-size:11px;font-weight:700;cursor:pointer">Fermer</button>
+        </div>
+      </div>
+
+      <div id="roi-p5-liste" style="max-height:220px;overflow-y:auto;display:grid;gap:6px;padding:6px;border-radius:10px;background:#020617;border:1px solid #1e293b">${msgsHtml}</div>
+
+      <div style="display:flex;gap:6px">
+        <input type="text" id="roi-p5-input" placeholder="Pose une question ou dis une blague..." autocomplete="off" style="flex:1;padding:9px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px">
+        <button type="button" id="roi-p5-envoyer" style="padding:9px 14px;border-radius:9px;border:0;background:#9333ea;color:#fff;font-weight:700;font-size:12px;cursor:pointer">Envoyer</button>
+      </div>
+    `;
+
+    const inp = document.getElementById("roi-p5-input");
+    if(inp && prevInp) inp.value = prevInp;
+
+    const listeEl = document.getElementById("roi-p5-liste");
+    if(listeEl) listeEl.scrollTop = listeEl.scrollHeight;
+
+    const envoyerTexte = (txt) => {
+      const propre = String(txt || "").trim();
+      if(!propre) return;
+      if(!Array.isArray(ia.historique)) ia.historique = [];
+      ia.historique.push({ auteur: "user", texte: propre });
+      ia.historique.push({ auteur: "ia", texte: genererReponseIa(propre) });
+      sauverIa();
+      rendreFenetreChatIa();
+      setTimeout(() => {
+        const i2 = document.getElementById("roi-p5-input");
+        if(i2) i2.focus();
+      }, 40);
+    };
+
+    document.getElementById("roi-p5-fermer").onclick = () => {
+      fenetreOuverte = false;
+      const el = document.getElementById("roi-plateforme-5-ia-chatbox");
+      if(el) el.remove();
+    };
+
+    document.getElementById("roi-p5-blague").onclick = () => envoyerTexte("Raconte-moi une blague !");
+    document.getElementById("roi-p5-envoyer").onclick = () => envoyerTexte(inp ? inp.value : "");
+    if(inp){
+      inp.onkeydown = (e) => {
+        if(e.key === "Enter"){
+          e.preventDefault();
+          envoyerTexte(inp.value);
+        }
+      };
+    }
+  }
+
+  function rendreControleAdminIa(){
+    const secPub = Array.from(document.querySelectorAll("div, section")).find(el => (el.innerText||"").includes("Publications (synchronisées avec Système)") && el.offsetHeight > 50 && el.offsetHeight < 950);
+    let box = document.getElementById("roi-admin-plateforme-5-ia");
+    if(!secPub){ if(box) box.remove(); return; }
+    if(!box){
+      box = document.createElement("div");
+      box.id = "roi-admin-plateforme-5-ia";
+      box.style.cssText = "margin-top:10px;padding:10px;border-radius:10px;border:1px solid #a855f7;background:#091122;display:grid;gap:6px;";
+      secPub.appendChild(box);
+    }
+
+    const ia = window.etat.plateforme5Ia;
+    const vNom = (document.getElementById("roi-a5-nom")||{}).value ?? (ia.nomIa || "Assistant Roi IA");
+    const vAcc = (document.getElementById("roi-a5-acc")||{}).value ?? (ia.accueil || "");
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+        <strong style="font-size:12px;color:#d8b4fe">🤖 Contrôle Plateforme 5 · Assistant IA</strong>
+        <button type="button" id="roi-a5-toggle" style="padding:4px 9px;border-radius:7px;border:0;background:${ia.actif !== false ? "#16a34a" : "#dc2626"};color:#fff;font-size:11px;font-weight:700;cursor:pointer">${ia.actif !== false ? "Activée" : "Désactivée"}</button>
+      </div>
+      <input id="roi-a5-nom" placeholder="Nom de l'assistant IA" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
+      <input id="roi-a5-acc" placeholder="Message d'accueil de l'IA" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
+      <button type="button" id="roi-a5-save" style="padding:7px;border-radius:7px;border:0;background:#9333ea;color:#fff;font-weight:700;cursor:pointer">Enregistrer réglages IA</button>
+    `;
+
+    if(document.getElementById("roi-a5-nom")) document.getElementById("roi-a5-nom").value = vNom;
+    if(document.getElementById("roi-a5-acc")) document.getElementById("roi-a5-acc").value = vAcc;
+
+    document.getElementById("roi-a5-toggle").onclick = () => {
+      ia.actif = ia.actif === false ? true : false;
+      sauverIa();
+      rendreCarteEtChatIa();
+      rendreControleAdminIa();
+    };
+
+    document.getElementById("roi-a5-save").onclick = () => {
+      ia.nomIa = (document.getElementById("roi-a5-nom").value || "").trim() || "Assistant Roi IA";
+      ia.accueil = (document.getElementById("roi-a5-acc").value || "").trim() || ia.accueil;
+      sauverIa();
+      rendreCarteEtChatIa();
+    };
+  }
+
+  setInterval(() => {
+    rendreCarteEtChatIa();
+    const act = document.activeElement;
+    if(!act || !["roi-p5-input", "roi-a5-nom", "roi-a5-acc"].includes(act.id)){
+      rendreControleAdminIa();
+    }
+  }, 1500);
+})();
+</script>
+
 </body></html>
