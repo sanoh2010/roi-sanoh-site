@@ -1236,4 +1236,134 @@ if(location.hash==="#admin"&&auth())showAdmin();
   }, 500);
 })();
 
+
+(function(){
+  if(window.__roiStyleVisuelAdmin) return;
+  window.__roiStyleVisuelAdmin = true;
+
+  window.etat = window.etat || {};
+  if(typeof window.etat.studioLimite !== "number") window.etat.studioLimite = Number(window.etat.studioLimite ?? 3);
+  if(!Array.isArray(window.etat.studioNoms)) window.etat.studioNoms = [];
+  if(typeof window.etat.studioApiUrl !== "string") window.etat.studioApiUrl = "";
+  if(typeof window.etat.voixNiveau !== "number") window.etat.voixNiveau = Number(window.etat.voixNiveau ?? 5);
+  if(!Array.isArray(window.etat.voixActives) || !window.etat.voixActives.length){
+    window.etat.voixActives = [
+      { id: "v1", nom: "Voix Humaine Masculine Naturelle", active: true },
+      { id: "v2", nom: "Voix Humaine Féminine Douce", active: true },
+      { id: "v3", nom: "Voix Urbaine / Rap Fluide", active: true },
+      { id: "v4", nom: "Voix Studio / Chant Expressif", active: true }
+    ];
+  }
+
+  function sauverAdminCool(){
+    try { if(typeof save === "function") save(); } catch(e){}
+    try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
+  }
+
+  function estAdminConnecte(){
+    const txt = (document.body && document.body.innerText) || "";
+    const repere = txt.includes("ROI_SANOH PANEL") || txt.includes("Déconnexion") || txt.includes("Paramètres du bot") || txt.includes("Statistiques");
+    const nonConnecte = txt.includes("Se connecter en tant que admin") && !txt.includes("Déconnexion");
+    return repere && !nonConnecte;
+  }
+
+  function trouverHoteCool(){
+    const cibles = [
+      "#roi-plateforme-controle-robots",
+      "#zones-reservees",
+      "#commandes",
+      ".panel-card",
+      "main",
+      "body"
+    ];
+    for(const sel of cibles){
+      const el = document.querySelector(sel);
+      if(el) return el;
+    }
+    return document.body;
+  }
+
+  function cartesPourFonctionnalite(nomFonction){
+    const noms = Array.isArray(window.etat.studioNoms) ? window.etat.studioNoms : [];
+    const lim = Number(window.etat.studioLimite ?? 3);
+    const voix = Array.isArray(window.etat.voixActives) ? window.etat.voixActives : [];
+    const actives = voix.filter(v => v && v.active).length;
+    const niv = Number(window.etat.voixNiveau ?? 5);
+    const vid = window.etat.videoStudioAdmin || {};
+
+    return [
+      { icone: "📊", titre: "VUE GLOBALE", valeur: nomFonction || "ADMIN", desc: "Fonctionnalité sélectionnée" },
+      { icone: "📈", titre: "VISITES & ACTIVITÉ", valeur: String(noms.length || 0), desc: "Utilisateurs enregistrés" },
+      { icone: "🎵", titre: "LIMITE STUDIO", valeur: lim + "/pers", desc: "Contrôle exclusif admin" },
+      { icone: "🎙️", titre: "VOIX HUMAINES", valeur: actives + "/" + (voix.length || 4), desc: "Réglage actif : " + niv + "/10" },
+      { icone: "🎬", titre: "VIDÉO HORS DIRECT", valeur: vid.url ? "Prête" : "Libre", desc: "Sortie sans blocage" },
+      { icone: "📺", titre: "ÉCRAN PROMO", valeur: "Conakry", desc: "Au-dessus des plateformes" },
+      { icone: "⚙️", titre: "SYSTÈME & API", valeur: window.etat.studioApiUrl ? "Liée" : "Local", desc: "Pilotage navigateur admin" },
+      { icone: "🔍", titre: "ÉTAT DU PANEL", valeur: "Clair", desc: "Affichage optimisé" }
+    ];
+  }
+
+  function afficherResultatCool(titreAction){
+    if(!estAdminConnecte()) return;
+    const propreTitre = (titreAction || "Fonctionnalité Admin").replace(/s+/g, " ").trim().slice(0, 60);
+    let zone = document.getElementById("roi-resultat-cool-admin");
+    if(!zone){
+      zone = document.createElement("div");
+      zone.id = "roi-resultat-cool-admin";
+      zone.style.cssText = "margin:14px 0;padding:16px;border-radius:14px;border:1px solid rgba(56,189,248,0.55);background:linear-gradient(180deg,#0b1936 0%,#071024 100%);color:#f8fafc;box-shadow:0 10px 26px rgba(0,0,0,0.4);position:relative;z-index:35;";
+      const hote = trouverHoteCool();
+      if(hote && hote.after){
+        hote.after(zone);
+      } else if(hote){
+        hote.appendChild(zone);
+      }
+    }
+
+    const cartes = cartesPourFonctionnalite(propreTitre);
+    zone.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid rgba(148,163,184,0.25);padding-bottom:10px">
+        <div>
+          <div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#38bdf8">ROI_SANOH ADMIN · VUE CLAIRE</div>
+          <strong style="font-size:15px;color:#ffffff">${propreTitre.replace(/</g,"&lt;")}</strong>
+        </div>
+        <button type="button" id="roi-cool-fermer" style="padding:5px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:11px">Fermer</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px">
+        ${cartes.map(c => `
+          <div style="padding:12px;border-radius:12px;background:#0f172a;border:1px solid rgba(56,189,248,0.35);display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px">
+            <div style="font-size:22px;line-height:1">${c.icone}</div>
+            <div style="font-size:14px;font-weight:800;color:#38bdf8">${c.valeur.replace(/</g,"&lt;")}</div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:0.5px;color:#e2e8f0">${c.titre.replace(/</g,"&lt;")}</div>
+            <div style="font-size:11px;color:#94a3b8">${c.desc.replace(/</g,"&lt;")}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    const btnFermer = document.getElementById("roi-cool-fermer");
+    if(btnFermer){
+      btnFermer.onclick = ()=>{ zone.remove(); };
+    }
+    sauverAdminCool();
+  }
+
+  document.addEventListener("click", (ev)=>{
+    if(!estAdminConnecte()) return;
+    const el = ev.target && ev.target.closest ? ev.target.closest("button, a, .card, .panel-item, [role='button']") : null;
+    if(!el || el.id === "roi-cool-fermer") return;
+    const texte = (el.innerText || "").trim();
+    if(!texte || texte.length > 120) return;
+    const lignes = texte.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    const titre = lignes[0] || texte;
+    setTimeout(()=>afficherResultatCool(titre), 120);
+  }, true);
+
+  setInterval(()=>{
+    if(!estAdminConnecte()){
+      const z = document.getElementById("roi-resultat-cool-admin");
+      if(z) z.remove();
+    }
+  }, 600);
+})();
+
 </script></body></html>
