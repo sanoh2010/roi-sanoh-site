@@ -46,9 +46,17 @@
     if (id) return `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&mute=${en ? 0 : 1}&enablejsapi=1&start=${off}&rel=0" style="width:100%;height:${h}px;border:0;border-radius:8px;background:#000;" allow="autoplay; encrypted-media" allowfullscreen></iframe><div style="margin-top:4px;display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;"><span>Direct +${off}s</span><a href="https://youtu.be/${id}?t=${off}s" target="_blank" style="color:#93c5fd;">YouTube</a></div>`;
     return `<video data-c3v="1" src="${v.url}" controls autoplay ${en ? '' : 'muted'} playsinline style="width:100%;max-height:${h + 20}px;border-radius:8px;background:#000;"></video><div style="margin-top:4px;font-size:11px;color:#94a3b8;">Direct +${off}s</div>`;
   }
-  function findBox(sub) {
+  function isAdminContextActive() {
+    const openModal = document.querySelector('.admin-modal-backdrop.open, .admin-modal.open, #admin-dashboard.open, #admin-dashboard:not([style*="display: none"])');
+    if (openModal) return true;
+    const adminGrid = document.querySelector('#admin-squares-grid, .admin-squares-grid');
+    if (adminGrid && adminGrid.offsetParent !== null) return true;
+    return false;
+  }
+  function findPublicBox(sub) {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) {
+      if (n.parentElement?.closest('.admin-modal-backdrop, .admin-modal, #admin-dashboard')) continue;
       if (n.nodeValue?.toLowerCase().includes(sub)) {
         let el = n.parentElement;
         for (let i = 0; i < 4 && el?.parentElement; i++) { const r = el.getBoundingClientRect(); if (r.height > 80 && r.width > 100) return el; el = el.parentElement; }
@@ -57,9 +65,16 @@
     }
     return null;
   }
+  function findAdminGrandBox() {
+    const candidates = document.querySelectorAll('.admin-modal-card .big-square-box, .admin-modal-card #big-square-display, #admin-dashboard .big-square-box, #admin-dashboard #big-square-display, .admin-big-square-body');
+    for (const el of candidates) {
+      if (el.offsetParent !== null) return el;
+    }
+    return null;
+  }
   let lastPe = '', lastGr = '', c3On = false;
   function renderPe(s, force) {
-    const box = findBox('petit écran'); if (!box) return;
+    const box = findPublicBox('petit écran'); if (!box) return;
     let sc = box.querySelector('#c3-petit-ecran-live');
     if (!sc) {
       sc = document.createElement('div'); sc.id = 'c3-petit-ecran-live';
@@ -75,8 +90,13 @@
     if (k !== lastPe || force) { lastPe = k; sc.querySelector('#c3-pe-s').innerHTML = mediaHtml(pos.video, pos.offsetSec, 175, s.audio.enabled); applyAudio(s); }
   }
   function renderGr(force) {
-    if (!c3On) return;
-    const c = findBox('grand carré') || findBox('admin — carré 3'); if (!c) return;
+    const existingRoot = document.getElementById('c3-grand-root');
+    if (!c3On || !isAdminContextActive()) {
+      if (existingRoot) existingRoot.remove();
+      return;
+    }
+    const c = findAdminGrandBox();
+    if (!c) return;
     if (!c.querySelector('#c3-grand-root')) {
       c.innerHTML = `<div id="c3-grand-root" style="text-align:left;padding:12px;border-radius:12px;background:#11152b;border:1px solid #2d3768;color:#f8fafc;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:10px;border-radius:8px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.4);">
@@ -105,11 +125,11 @@
           <button type="submit" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:8px;font-weight:700;">Publier Pub</button>
         </form>
       </div>`;
-      c.querySelector('#c3gr-audio-toggle').onclick = () => { const s = loadState(); s.audio.enabled = !s.audio.enabled; saveState(s); lastGr = ''; lastPe = ''; sync(true); };
-      c.querySelector('#c3gr-audio-vol').oninput = e => { const s = loadState(); const v = Number(e.target.value || 0); s.audio.volume = v / 100; if (v > 0) s.audio.enabled = true; saveState(s); sync(false); };
-      c.querySelector('#c3-pub-b').onclick = () => { publishNow(loadState()); sync(true); };
-      c.querySelector('#c3-vf').onsubmit = e => { e.preventDefault(); const s = loadState(); s.videos.push({ id: 'c3-' + Date.now(), title: c.querySelector('#c3-vt').value.trim(), url: c.querySelector('#c3-vu').value.trim(), durationSec: Math.max(10, Number(c.querySelector('#c3-vd').value || 180)) }); lastGr = ''; lastPe = ''; publishNow(s); e.target.reset(); c.querySelector('#c3-vd').value = '180'; sync(true); };
-      c.querySelector('#c3-af').onsubmit = e => { e.preventDefault(); const s = loadState(); s.ads = { active: true, headline: c.querySelector('#c3-ah').value.trim(), text: c.querySelector('#c3-at').value.trim(), imageUrl: c.querySelector('#c3-ai').value.trim(), linkUrl: c.querySelector('#c3-al').value.trim() }; publishNow(s); sync(true); };
+      c.querySelector('#c3gr-audio-toggle').onclick = () => { const s = loadState(); s.audio.enabled = !s.audio.enabled; saveState(s); lastGr = ''; lastPe = ''; renderPe(loadState(), true); renderGr(true); applyAudio(loadState()); };
+      c.querySelector('#c3gr-audio-vol').oninput = e => { const s = loadState(); const v = Number(e.target.value || 0); s.audio.volume = v / 100; if (v > 0) s.audio.enabled = true; saveState(s); applyAudio(loadState()); renderGr(false); };
+      c.querySelector('#c3-pub-b').onclick = () => { const n = publishNow(loadState()); lastPe = ''; renderPe(n, true); renderGr(true); applyAudio(n); };
+      c.querySelector('#c3-vf').onsubmit = e => { e.preventDefault(); const s = loadState(); s.videos.push({ id: 'c3-' + Date.now(), title: c.querySelector('#c3-vt').value.trim(), url: c.querySelector('#c3-vu').value.trim(), durationSec: Math.max(10, Number(c.querySelector('#c3-vd').value || 180)) }); lastGr = ''; lastPe = ''; const n = publishNow(s); e.target.reset(); c.querySelector('#c3-vd').value = '180'; renderPe(n, true); renderGr(true); applyAudio(n); };
+      c.querySelector('#c3-af').onsubmit = e => { e.preventDefault(); const s = loadState(); s.ads = { active: true, headline: c.querySelector('#c3-ah').value.trim(), text: c.querySelector('#c3-at').value.trim(), imageUrl: c.querySelector('#c3-ai').value.trim(), linkUrl: c.querySelector('#c3-al').value.trim() }; const n = publishNow(s); renderPe(n, true); renderGr(true); };
     }
     const s = loadState(), pos = computeLivePosition(s), pct = Math.round(s.audio.volume * 100);
     c.querySelector('#c3-pub-st').textContent = `Admin Carré 3 — Publié (${new Date(s.lastPublishedAt).toLocaleTimeString('fr-FR')})`;
@@ -124,7 +144,7 @@
       const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;background:#0b1024;font-size:12px;';
       r.innerHTML = `<span>${i + 1}. ${v.title} (${v.durationSec}s)</span>`;
       const d = document.createElement('button'); d.type = 'button'; d.textContent = 'Suppr.'; d.style.cssText = 'background:#ef4444;color:#fff;border:none;border-radius:5px;padding:4px 8px;';
-      d.onclick = () => { const cur = loadState(); cur.videos = cur.videos.filter(x => x.id !== v.id); lastGr = ''; lastPe = ''; publishNow(cur); sync(true); };
+      d.onclick = () => { const cur = loadState(); cur.videos = cur.videos.filter(x => x.id !== v.id); lastGr = ''; lastPe = ''; const n = publishNow(cur); renderPe(n, true); renderGr(true); };
       r.appendChild(d); pl.appendChild(r);
     });
     if (!pos.video) { c.querySelector('#c3-nt').textContent = 'Aucune vidéo'; c.querySelector('#c3-ms').innerHTML = ''; lastGr = ''; return; }
@@ -139,10 +159,16 @@
     renderPe(s, force); renderGr(force); applyAudio(s);
   }
   document.addEventListener('click', e => {
-    const b = e.target?.closest?.('[data-square], button, .roi-square'); if (!b) return;
+    const b = e.target?.closest?.('[data-square], button, .roi-square, .admin-square-btn'); if (!b) return;
     const l = (b.getAttribute('data-square') || b.textContent || '').trim().toLowerCase();
-    if (l === '3' || l.includes('carré 3')) { c3On = true; lastGr = ''; setTimeout(() => sync(true), 60); }
-    else if (b.matches('[data-square], .roi-square')) c3On = false;
+    if (l === '3' || l === '03' || l.includes('carré 3') || l.includes('carré 03')) {
+      c3On = true;
+      lastGr = '';
+      setTimeout(() => renderGr(true), 60);
+    } else if (b.matches('[data-square], .roi-square, .admin-square-btn')) {
+      c3On = false;
+      renderGr(false);
+    }
   });
   window.addEventListener('DOMContentLoaded', () => { sync(false); setInterval(() => sync(false), 1000); });
   window.RoiCarre3 = { STORAGE_KEY, loadState, saveState, computeLivePosition, publishNow, sync };
