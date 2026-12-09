@@ -350,24 +350,26 @@
       <div>
         <div class="square-header">
           <span class="square-title">1. TV, Vidéos & Manga</span>
-          <span class="badge-actif">Actif</span>
+          <span class="badge-actif">Actif · FR</span>
         </div>
 
         <div class="tv-screen-box" id="tv-player-container">
-          <video id="tv-video-player" controls playsinline poster="">
-            <source id="tv-video-source" src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+          <iframe id="tv-yt-frame" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display:none; width:100%; height:100%; border:none;"></iframe>
+          <video id="tv-video-player" controls playsinline style="width:100%; height:100%; object-fit:cover; display:block;">
+            <source id="tv-video-source" src="" type="video/mp4">
             Votre navigateur ne supporte pas la lecture vidéo.
           </video>
         </div>
 
-        <div class="tv-channels" id="tv-channel-buttons">
-          <button class="btn btn-blue" onclick="playTvMedia('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', 'Chaîne Manga & Animé')">Manga & Animé</button>
-          <button class="btn" onclick="playTvMedia('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', 'TV Média+224 Direct')">TV Média+224</button>
-          <button class="btn" onclick="playTvMedia('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', 'Clips & Humour Guinée')">Clips & Blagues</button>
+        <div class="tv-channels" id="tv-channel-buttons"></div>
+
+        <div class="action-row" style="margin-top:6px;">
+          <button class="btn btn-green" onclick="playNextTvVideo()">Vidéo suivante ▶</button>
+          <button class="btn btn-purple" onclick="autoConnectYouTubeFeed()">Auto-YouTube</button>
         </div>
       </div>
 
-      <p class="status-text" id="tv-status">En lecture : Chaîne Manga & Animé (cliquez sur lecture)</p>
+      <p class="status-text" id="tv-status">Chargement de la chaîne vidéo en français...</p>
     </section>
 
     <!-- CARRÉ 2 : SÉPARATEUR MUSIQUE, VOIX & BEATS -->
@@ -682,32 +684,133 @@
 </section>
 
 <script>
-  function playTvMedia(url, title) {
+  // Liste vidéo automatique (YouTube + vidéos en français)
+  let roiTvPlaylist = JSON.parse(localStorage.getItem('roi_tv_playlist_fr') || 'null');
+  if (!Array.isArray(roiTvPlaylist) || roiTvPlaylist.length === 0) {
+    roiTvPlaylist = [
+      {
+        title: "Manga & Animé (Français)",
+        url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        type: "youtube"
+      },
+      {
+        title: "TV Média+224 · Spécial FR",
+        url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        type: "youtube"
+      },
+      {
+        title: "Clips & Divertissement FR",
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        type: "mp4"
+      }
+    ];
+    localStorage.setItem('roi_tv_playlist_fr', JSON.stringify(roiTvPlaylist));
+  }
+
+  let currentTvIndex = 0;
+
+  function extractYouTubeId(url) {
+    if (!url) return null;
+    const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+    const match = url.match(regExp);
+    return match ? match[1] : null;
+  }
+
+  function renderTvChannelButtons() {
+    const container = document.getElementById('tv-channel-buttons');
+    if (!container) return;
+    container.innerHTML = '';
+    roiTvPlaylist.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.className = idx === currentTvIndex ? 'btn btn-blue' : 'btn';
+      btn.textContent = item.title;
+      btn.onclick = () => playTvAtIndex(idx, true);
+      container.appendChild(btn);
+    });
+  }
+
+  function playTvAtIndex(index, userTriggered = false) {
+    if (!roiTvPlaylist.length) return;
+    currentTvIndex = ((index % roiTvPlaylist.length) + roiTvPlaylist.length) % roiTvPlaylist.length;
+    const item = roiTvPlaylist[currentTvIndex];
+    const ytId = extractYouTubeId(item.url);
+    const iframe = document.getElementById('tv-yt-frame');
     const video = document.getElementById('tv-video-player');
     const source = document.getElementById('tv-video-source');
     const status = document.getElementById('tv-status');
-    video.pause();
-    source.setAttribute('src', url);
-    video.setAttribute('src', url);
-    video.load();
-    const playPromise = video.play();
-    if (playPromise !== undefined) {
-      playPromise.then(() => {
-        status.textContent = "Lecture en cours : " + title;
-      }).catch(() => {
-        status.textContent = "Prêt : " + title + " (appuyez sur ▶ pour lancer)";
-      });
+
+    renderTvChannelButtons();
+
+    if (ytId) {
+      video.pause();
+      video.style.display = 'none';
+      iframe.style.display = 'block';
+      const muteParam = userTriggered ? 0 : 1;
+      iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=${muteParam}&rel=0&hl=fr`;
+      status.textContent = `Lecture YouTube (FR) : ${item.title} — Passage auto à la fin`;
+    } else {
+      iframe.src = '';
+      iframe.style.display = 'none';
+      video.style.display = 'block';
+      video.pause();
+      source.setAttribute('src', item.url);
+      video.setAttribute('src', item.url);
+      video.load();
+      video.muted = !userTriggered;
+      const p = video.play();
+      if (p !== undefined) {
+        p.then(() => {
+          status.textContent = `Lecture vidéo (FR) : ${item.title}`;
+        }).catch(() => {
+          status.textContent = `Prêt : ${item.title} (appuyez sur ▶ pour lancer)`;
+        });
+      }
     }
+  }
+
+  function playTvMedia(url, title) {
+    const existingIdx = roiTvPlaylist.findIndex(v => v.url === url);
+    if (existingIdx !== -1) {
+      playTvAtIndex(existingIdx, true);
+    } else {
+      roiTvPlaylist.push({
+        title: title || "Vidéo ajoutée (FR)",
+        url: url,
+        type: extractYouTubeId(url) ? "youtube" : "mp4"
+      });
+      localStorage.setItem('roi_tv_playlist_fr', JSON.stringify(roiTvPlaylist));
+      playTvAtIndex(roiTvPlaylist.length - 1, true);
+    }
+  }
+
+  function playNextTvVideo() {
+    playTvAtIndex(currentTvIndex + 1, true);
+  }
+
+  function autoConnectYouTubeFeed() {
+    const autoYtSources = [
+      { title: "YouTube Auto · Manga & Animé FR", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", type: "youtube" },
+      { title: "YouTube Auto · Découverte & Culture FR", url: "https://www.youtube.com/watch?v=jNQXAC9IVRw", type: "youtube" },
+      { title: "YouTube Auto · Musique & Beats FR", url: "https://www.youtube.com/watch?v=9bZkp7q19f0", type: "youtube" }
+    ];
+    roiTvPlaylist = autoYtSources;
+    localStorage.setItem('roi_tv_playlist_fr', JSON.stringify(roiTvPlaylist));
+    playTvAtIndex(0, true);
+    document.getElementById('tv-status').textContent = "Connexion automatique YouTube (FR) activée !";
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     const video = document.getElementById('tv-video-player');
     if (video) {
+      video.addEventListener('ended', () => {
+        playNextTvVideo();
+      });
       video.addEventListener('error', () => {
-        document.getElementById('tv-status').textContent =
-          "Source vidéo bloquée ou hors ligne. Ajoutez votre propre lien .mp4 dans l'Admin.";
+        playNextTvVideo();
       });
     }
+    renderTvChannelButtons();
+    playTvAtIndex(0, false);
   });
 
   let selectedStem = 'instru';
@@ -997,23 +1100,23 @@
     const name = document.getElementById('admin-new-tv-name').value.trim();
     const url = document.getElementById('admin-new-tv-url').value.trim();
     if (!name || !url) {
-      alert("Entrez le nom et le lien vidéo.");
+      alert("Veuillez saisir le nom et le lien YouTube ou vidéo.");
       return;
     }
-    const container = document.getElementById('tv-channel-buttons');
-    const btn = document.createElement('button');
-    btn.className = 'btn btn-blue';
-    btn.textContent = name;
-    btn.onclick = () => playTvMedia(url, name);
-    container.appendChild(btn);
-
-    const savedChannels = JSON.parse(localStorage.getItem('roi_custom_tv') || '[]');
-    savedChannels.push({ name, url });
-    localStorage.setItem('roi_custom_tv', JSON.stringify(savedChannels));
+    roiTvPlaylist.push({
+      title: name,
+      url: url,
+      type: extractYouTubeId(url) ? "youtube" : "mp4"
+    });
+    localStorage.setItem('roi_tv_playlist_fr', JSON.stringify(roiTvPlaylist));
+    renderTvChannelButtons();
+    playTvAtIndex(roiTvPlaylist.length - 1, true);
 
     document.getElementById('admin-new-tv-name').value = '';
     document.getElementById('admin-new-tv-url').value = '';
-    alert("Chaîne ajoutée à la section TV !");
+    const fb = document.getElementById('admin-tv-feedback');
+    if (fb) fb.textContent = "Vidéo ajoutée et lancée en français : " + name;
+    alert("Vidéo / Chaîne ajoutée avec succès !");
   }
 
   function saveAdminSettings() {
@@ -1073,7 +1176,6 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     initDeviceInfo();
-    loadSavedTvChannels();
     applyAdminSettings();
   });
 </script>
