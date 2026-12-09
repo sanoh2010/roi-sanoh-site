@@ -87,11 +87,51 @@
           el.classList.contains('selected') ||
           el.getAttribute('aria-selected') === 'true' ||
           el.getAttribute('aria-pressed') === 'true' ||
-          /139,s*92,s*246|124,s*58,s*237|236,s*72,s*153|244,s*63,s*94|239,s*68,s*68/i.test(st.backgroundColor || '');
+          /139,s*92,s*246|124,s*58,s*237|236,s*72,s*153|244,s*63,s*94|239,s*68,s*68|34,s*197,s*94|22,s*163,s*74|74,s*222,s*128/i.test(st.backgroundColor || '');
         if (active) return true;
       }
     }
     return false;
+  }
+
+  function hideLeakedCarre2BlocksWhenNotOnCarre2() {
+    const bodyText = (document.body && document.body.innerText) || '';
+    const isAdmin = bodyText.includes('Espace Administrateur') || bodyText.includes('Page Administrateur');
+    if (!isAdmin) return;
+
+    const c20Active = isCarre20Selected();
+    if (!c20Active) return;
+
+    const phrases = [
+      'lien de la vidéo (petit écran en haut)',
+      'ajouter un lien tv / chaîne',
+      'tous les liens tv ajoutés',
+      'chaine tv 1 (en diffusion)'
+    ];
+
+    const els = Array.from(document.querySelectorAll('div, section, article, p, h1, h2, h3'));
+    for (const el of els) {
+      if (el.id === PANEL_ID || el.closest('#' + PANEL_ID)) continue;
+      const t = (el.textContent || '').trim().toLowerCase();
+      if (t === 'admin — carré 2 (espace tv & liens vidéo)' || t === 'admin - carré 2 (espace tv & liens vidéo)') {
+        el.style.setProperty('display', 'none', 'important');
+      }
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.height < 460 && phrases.some((p) => t.includes(p))) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    }
+  }
+
+  function fixMobileOverflow() {
+    if (document.documentElement) {
+      document.documentElement.style.setProperty('overflow-x', 'hidden', 'important');
+      document.documentElement.style.setProperty('max-width', '100vw', 'important');
+    }
+    if (document.body) {
+      document.body.style.setProperty('overflow-x', 'hidden', 'important');
+      document.body.style.setProperty('max-width', '100vw', 'important');
+    }
   }
 
   function findLargeSquareContainer() {
@@ -99,7 +139,7 @@
       if (el.id === PANEL_ID || el.closest('#roi-c6-stats-panel')) return false;
       const r = el.getBoundingClientRect();
       const t = el.innerText || '';
-      return r.height > 220 && r.width > 240 && (t.includes('Carré 20') || t.includes('Espace Administrateur') || t.includes('Page Administrateur'));
+      return r.height > 200 && r.width > 220 && (t.includes('Carré 20') || t.includes('Espace Administrateur') || t.includes('Page Administrateur'));
     });
     candidates.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height);
     return candidates[0] || document.body;
@@ -114,6 +154,7 @@
   }
 
   function renderCarre20Panel() {
+    fixMobileOverflow();
     const ctrl = loadControls();
     applyControlsToPublic(ctrl);
 
@@ -123,15 +164,35 @@
       return;
     }
 
+    hideLeakedCarre2BlocksWhenNotOnCarre2();
+
     const container = findLargeSquareContainer();
     let panel = existing;
     if (!panel) {
       panel = document.createElement('div');
       panel.id = PANEL_ID;
-      panel.style.cssText = 'width:100%;max-width:none;box-sizing:border-box;margin:12px 0;padding:14px;border-radius:12px;background:#090e22;border:1px solid #38bdf8;color:#f8fafc;display:grid;gap:12px;font-family:system-ui,sans-serif;';
+      document.body.appendChild(panel);
     }
-    panel.style.display = 'grid';
-    if (panel.parentElement !== container) {
+
+    panel.style.cssText = [
+      'width:100%',
+      'max-width:100%',
+      'box-sizing:border-box',
+      'margin:12px 0',
+      'padding:14px',
+      'border-radius:12px',
+      'background:#090e22',
+      'border:1px solid #38bdf8',
+      'color:#f8fafc',
+      'display:grid',
+      'gap:12px',
+      'font-family:system-ui,sans-serif',
+      'position:relative',
+      'left:0',
+      'right:0'
+    ].join(';');
+
+    if (container && panel.parentElement !== container) {
       container.appendChild(panel);
     }
 
@@ -240,6 +301,6 @@
     };
   }
 
-  setInterval(renderCarre20Panel, 1500);
+  setInterval(renderCarre20Panel, 1200);
   window.addEventListener('load', renderCarre20Panel);
 })();
