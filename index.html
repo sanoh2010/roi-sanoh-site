@@ -374,6 +374,50 @@
       }
     }
   </style>
+
+  <style id="roi-squares-top-v49">
+    #site-main-content,
+    main,
+    .main-container,
+    .page-wrapper,
+    .bottom-dock-zone {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      min-height: 0 !important;
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+    }
+    #squares-grid,
+    .squares-grid {
+      order: 1 !important;
+      margin-top: 8px !important;
+      margin-bottom: 10px !important;
+      padding-top: 4px !important;
+      padding-bottom: 6px !important;
+    }
+    .big-stage-wrapper,
+    #big-stage,
+    .big-square-wrapper {
+      order: 2 !important;
+      margin-top: 4px !important;
+      margin-bottom: 14px !important;
+      padding-top: 4px !important;
+      padding-bottom: 8px !important;
+    }
+    #roi-admin-bar,
+    .admin-footer-bar {
+      order: 3 !important;
+      display: flex !important;
+      justify-content: flex-end !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      margin: 12px auto 28px !important;
+      padding: 0 14px !important;
+      width: 100%;
+      max-width: 1080px;
+    }
+  </style>
 </head>
 <body>
   <header class="site-top-header" id="roi-sanoh-top-header">
@@ -748,6 +792,37 @@
         form.addEventListener("submit", function() {
           setTimeout(syncFullscreenMode, 20);
         });
+      }
+    })();
+  </script>
+
+  <script id="roi-squares-top-js-v49">
+    (function() {
+      const main = document.getElementById("site-main-content") || document.querySelector("main") || document.body;
+      const grid = document.getElementById("squares-grid") || document.querySelector(".squares-grid");
+      const stage = document.querySelector(".big-stage-wrapper") || document.getElementById("big-stage");
+      const adminBar = document.getElementById("roi-admin-bar") || document.querySelector(".admin-footer-bar");
+
+      if (!main || !grid) return;
+
+      const anchor = main.firstElementChild;
+      if (grid.parentElement !== main) {
+        main.insertBefore(grid, anchor);
+      } else if (anchor && grid !== anchor) {
+        main.insertBefore(grid, anchor);
+      }
+
+      if (stage) {
+        if (stage.parentElement !== main || stage.previousElementSibling !== grid) {
+          main.insertBefore(stage, grid.nextSibling);
+        }
+      }
+
+      if (adminBar) {
+        const afterStage = (stage && stage.parentElement === main) ? stage.nextSibling : grid.nextSibling;
+        if (adminBar.parentElement !== main || adminBar.previousElementSibling !== (stage || grid)) {
+          main.insertBefore(adminBar, afterStage);
+        }
       }
     })();
   </script>
