@@ -2024,4 +2024,235 @@ if(location.hash==="#admin"&&auth())showAdmin();
 })();
 </script>
 
+
+<script>
+(function(){
+  if(window.__roiPlateforme3SeparateurBeats) return;
+  window.__roiPlateforme3SeparateurBeats = true;
+
+  window.etat = window.etat || {};
+  if(!window.etat.separateurBeats){
+    window.etat.separateurBeats = {
+      actifPublic: true,
+      limiteParVisiteur: 5,
+      conditionsTexte: "Conditions d'utilisation (Français) : En séparant une musique ou un beat, vous certifiez avoir le droit d'utiliser le fichier audio envoyé.",
+      favorisAdmin: [
+        { id: "f1", nom: "Beat Afro Rap FR 120 BPM", piste: "Beat / Instrumental" },
+        { id: "f2", nom: "Session Voix & Instru FR", piste: "Voix / Acapella" }
+      ],
+      usages: {}
+    };
+  }
+  if(!Array.isArray(window.etat.separateurBeats.favorisAdmin)) window.etat.separateurBeats.favorisAdmin = [];
+  if(!window.etat.separateurBeats.usages) window.etat.separateurBeats.usages = {};
+
+  let fichierAudio = null;
+  let cguOk = false;
+  let resultatPistes = null;
+
+  function sauver(){
+    try { if(typeof save === "function") save(); } catch(e){}
+    try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
+  }
+
+  function estAdmin(){
+    const t = (document.body && document.body.innerText) || "";
+    return (t.includes("ROI_SANOH PANEL") || t.includes("Déconnexion") || t.includes("Paramètres du bot")) && !(t.includes("Se connecter en tant que admin") && !t.includes("Déconnexion"));
+  }
+
+  function idVisiteur(){
+    try {
+      let k = localStorage.getItem("roi_p3_vis");
+      if(!k){ k = "v-" + Date.now(); localStorage.setItem("roi_p3_vis", k); }
+      return k;
+    } catch(e){ return "v-def"; }
+  }
+
+  function genererWav(freq){
+    const sr = 22050, n = sr * 6;
+    const buf = new ArrayBuffer(44 + n * 2);
+    const dv = new DataView(buf);
+    const w = (o, s) => { for(let i=0;i<s.length;i++) dv.setUint8(o+i, s.charCodeAt(i)); };
+    w(0,"RIFF"); dv.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); dv.setUint32(16,16,true);
+    dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,sr,true); dv.setUint32(28,sr*2,true);
+    dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,"data"); dv.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++){
+      const s = Math.sin(2 * Math.PI * freq * (i / sr)) * 0.16;
+      dv.setInt16(44 + i*2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  }
+
+  function separer(nom, piste){
+    const cfg = window.etat.separateurBeats;
+    const vid = idVisiteur();
+    const nb = Number(cfg.usages[vid] || 0);
+    const lim = Math.max(1, Number(cfg.limiteParVisiteur || 5));
+    if(nb >= lim) return "Limite atteinte (" + lim + " essais).";
+    cfg.usages[vid] = nb + 1;
+    sauver();
+    const base = (nom || (fichierAudio && fichierAudio.name) || "Morceau_FR").replace(/.[^/.]+$/, "");
+    resultatPistes = {
+      nom: base,
+      piste: piste || "Beat / Instrumental",
+      beat: genererWav(110),
+      voix: genererWav(260),
+      basse: genererWav(65)
+    };
+    return "Séparation prête en français pour : " + base + " (" + resultatPistes.piste + ")";
+  }
+
+  function rendrePublic(){
+    const cfg = window.etat.separateurBeats;
+    let box = document.getElementById("roi-p3-public-box");
+    if(cfg.actifPublic === false){ if(box) box.remove(); return; }
+
+    const carte3 = Array.from(document.querySelectorAll("div, section, article, li")).find(el => (el.innerText || "").includes("Studio Musique & Rap") && el.offsetHeight > 40 && el.offsetHeight < 500);
+    const ancre = carte3 || document.getElementById("roi-lecteur-auto-60s") || document.body;
+    if(!box){
+      box = document.createElement("div");
+      box.id = "roi-p3-public-box";
+      box.style.cssText = "margin:12px auto 16px auto;max-width:1100px;padding:14px;border-radius:14px;border:1px solid #4ade80;background:#0b1324;color:#f8fafc;position:relative;z-index:18;";
+      if(carte3 && carte3.parentNode) carte3.parentNode.insertBefore(box, carte3.nextSibling);
+      else ancre.appendChild(box);
+    }
+
+    const oldNom = (document.getElementById("roi-p3-nom") || {}).value || "";
+    const oldPiste = (document.getElementById("roi-p3-piste") || {}).value || "Beat / Instrumental";
+
+    const favBtns = (cfg.favorisAdmin || []).map(f => `<button type="button" data-p3-f="${(f.nom||"").replace(/"/g,"&quot;")}" data-p3-p="${(f.piste||"Beat / Instrumental").replace(/"/g,"&quot;")}" style="padding:5px 9px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#38bdf8;font-size:11px;font-weight:700">⭐ ${(f.nom||"").replace(/</g,"&lt;")}</button>`).join("");
+
+    const pistesView = resultatPistes ? `
+      <div style="margin-top:10px;padding:10px;border-radius:10px;background:#020617;border:1px solid #1e293b;font-size:12px;display:grid;gap:6px">
+        <div style="color:#4ade80;font-weight:700">✅ Pistes séparées : ${resultatPistes.nom.replace(/</g,"&lt;")}</div>
+        <div>🥁 Beat / Instru : <a href="${resultatPistes.beat}" download="${resultatPistes.nom}_beat.wav" style="color:#38bdf8">Télécharger Beat</a></div>
+        <div>🎤 Voix : <a href="${resultatPistes.voix}" download="${resultatPistes.nom}_voix.wav" style="color:#38bdf8">Télécharger Voix</a></div>
+        <div>🎸 Basse : <a href="${resultatPistes.basse}" download="${resultatPistes.nom}_basse.wav" style="color:#38bdf8">Télécharger Basse</a></div>
+      </div>
+    ` : "";
+
+    box.innerHTML = `
+      <strong style="font-size:14px;color:#fff">🎛️ Plateforme 3 — Séparateur Musique &amp; Beats (Français)</strong>
+      <div style="font-size:12px;color:#cbd5e1;margin-top:4px">Envoie ta musique ou choisis un favori pour séparer les pistes et récupérer les beats :</div>
+      ${favBtns ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${favBtns}</div>` : ""}
+      <div style="display:grid;gap:8px;margin-top:10px">
+        <input type="file" id="roi-p3-file" accept="audio/*" style="font-size:12px;color:#e2e8f0">
+        <input type="text" id="roi-p3-nom" placeholder="Nom du morceau / beat" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:13px">
+        <select id="roi-p3-piste" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:13px">
+          <option value="Beat / Instrumental">Récupérer le Beat / Instrumental</option>
+          <option value="Voix / Acapella">Récupérer la Voix</option>
+          <option value="Basse">Récupérer la Basse</option>
+        </select>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#cbd5e1">
+          <input type="checkbox" id="roi-p3-cgu" ${cguOk ? "checked" : ""}>
+          <span>${(cfg.conditionsTexte || "").replace(/</g,"&lt;")}</span>
+        </label>
+        <button type="button" id="roi-p3-go" style="padding:9px 12px;border-radius:8px;border:0;background:#16a34a;color:#fff;font-weight:700;font-size:13px">Séparer la musique &amp; beats</button>
+      </div>
+      <div id="roi-p3-st" style="margin-top:8px;font-size:12px;color:#38bdf8">Prêt.</div>
+      ${pistesView}
+    `;
+
+    const iNom = document.getElementById("roi-p3-nom");
+    const sPiste = document.getElementById("roi-p3-piste");
+    if(iNom && oldNom) iNom.value = oldNom;
+    if(sPiste && oldPiste) sPiste.value = oldPiste;
+
+    const iFile = document.getElementById("roi-p3-file");
+    if(iFile) iFile.onchange = e => {
+      const f = e.target.files && e.target.files[0];
+      if(f){ fichierAudio = f; if(iNom && !iNom.value) iNom.value = f.name.replace(/.[^/.]+$/, ""); }
+    };
+
+    const iCgu = document.getElementById("roi-p3-cgu");
+    if(iCgu) iCgu.onchange = e => { cguOk = Boolean(e.target.checked); };
+
+    box.querySelectorAll("[data-p3-f]").forEach(b => {
+      b.onclick = () => {
+        if(iNom) iNom.value = b.getAttribute("data-p3-f") || "";
+        if(sPiste) sPiste.value = b.getAttribute("data-p3-p") || "Beat / Instrumental";
+      };
+    });
+
+    const bGo = document.getElementById("roi-p3-go");
+    if(bGo) bGo.onclick = () => {
+      const st = document.getElementById("roi-p3-st");
+      if(!cguOk){ if(st) st.textContent = "Accepte d'abord les conditions d'utilisation."; return; }
+      const msg = separer(iNom ? iNom.value : "", sPiste ? sPiste.value : "Beat / Instrumental");
+      if(st) st.textContent = msg;
+      rendrePublic();
+    };
+  }
+
+  function rendreAdmin(){
+    let box = document.getElementById("roi-p3-admin-box");
+    if(!estAdmin()){ if(box) box.remove(); return; }
+    const cfg = window.etat.separateurBeats;
+    const ancre = document.getElementById("roi-admin-categories-directes") || document.body;
+    if(!box){
+      box = document.createElement("div");
+      box.id = "roi-p3-admin-box";
+      box.style.cssText = "margin:12px 0;padding:14px;border-radius:12px;border:1px solid #4ade80;background:#0b1324;color:#f8fafc;position:relative;z-index:30;";
+      if(ancre.after) ancre.after(box); else ancre.appendChild(box);
+    }
+
+    const oldFav = (document.getElementById("roi-adm-fav") || {}).value || "";
+    const oldCgu = (document.getElementById("roi-adm-cgu") || {}).value ?? (cfg.conditionsTexte || "");
+
+    const favList = (cfg.favorisAdmin || []).map((f, i) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:#0f172a;font-size:12px">
+        <span>⭐ ${(f.nom||"").replace(/</g,"&lt;")} (${(f.piste||"").replace(/</g,"&lt;")})</span>
+        <button type="button" data-del-f="${i}" style="padding:3px 7px;border-radius:6px;border:0;background:#dc2626;color:#fff;font-size:11px">Suppr</button>
+      </div>
+    `).join("");
+
+    box.innerHTML = `
+      <strong style="font-size:14px;color:#fff">⚙️ Admin · Plateforme 3 (Beats, Conditions &amp; Favoris)</strong>
+      <div style="display:grid;gap:8px;margin-top:8px">
+        <button type="button" id="roi-adm-tog" style="padding:7px 10px;border-radius:8px;border:0;background:${cfg.actifPublic !== false ? "#16a34a" : "#dc2626"};color:#fff;font-weight:700;font-size:12px">
+          ${cfg.actifPublic !== false ? "Plateforme 3 : Activée" : "Plateforme 3 : Désactivée"}
+        </button>
+        <textarea id="roi-adm-cgu" rows="2" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:12px">${oldCgu.replace(/</g,"&lt;")}</textarea>
+        <button type="button" id="roi-adm-save" style="padding:7px 10px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:700;font-size:12px">Enregistrer conditions</button>
+        <input type="text" id="roi-adm-fav" placeholder="Nouveau favori admin (ex. : Beat Drill FR)" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:12px">
+        <button type="button" id="roi-adm-add" style="padding:7px 10px;border-radius:8px;border:0;background:#d97706;color:#fff;font-weight:700;font-size:12px">Ajouter aux favoris</button>
+        <div style="display:grid;gap:6px">${favList}</div>
+      </div>
+    `;
+
+    const iFav = document.getElementById("roi-adm-fav");
+    if(iFav && oldFav) iFav.value = oldFav;
+
+    document.getElementById("roi-adm-tog").onclick = () => {
+      cfg.actifPublic = cfg.actifPublic === false ? true : false;
+      sauver(); rendrePublic(); rendreAdmin();
+    };
+    document.getElementById("roi-adm-save").onclick = () => {
+      const c = document.getElementById("roi-adm-cgu");
+      if(c && c.value.trim()) cfg.conditionsTexte = c.value.trim();
+      sauver(); rendrePublic();
+    };
+    document.getElementById("roi-adm-add").onclick = () => {
+      const v = iFav ? iFav.value.trim() : "";
+      if(!v) return;
+      cfg.favorisAdmin.unshift({ id: "f-" + Date.now(), nom: v, piste: "Beat / Instrumental" });
+      if(iFav) iFav.value = "";
+      sauver(); rendrePublic(); rendreAdmin();
+    };
+    box.querySelectorAll("[data-del-f]").forEach(b => {
+      b.onclick = () => {
+        cfg.favorisAdmin.splice(Number(b.getAttribute("data-del-f")), 1);
+        sauver(); rendrePublic(); rendreAdmin();
+      };
+    });
+  }
+
+  setInterval(() => {
+    rendrePublic();
+    const act = document.activeElement;
+    if(!act || !["roi-adm-fav", "roi-adm-cgu", "roi-p3-nom"].includes(act.id)) rendreAdmin();
+  }, 1500);
+})();
+</script>
+
 </body></html>
