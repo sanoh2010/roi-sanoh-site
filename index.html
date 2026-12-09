@@ -1,1410 +1,629 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Site officiel de Roi Sanoh</title><style>
-:root{--bg:#050814;--carte:rgba(15,23,42,.82);--bord:rgba(56,189,248,.25);--txt:#f8fafc;--doux:#94a3b8;--acc:#38bdf8;--acc2:#818cf8;--or:#f59e0b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background-color:var(--bg);background-image:radial-gradient(circle at 50% 0%,rgba(56,189,248,.16),transparent 55%),radial-gradient(circle at 80% 25%,rgba(129,140,248,.12),transparent 45%);background-size:cover;background-position:center;background-attachment:fixed;color:var(--txt);font-family:system-ui,sans-serif;padding:32px 14px 56px;display:flex;flex-direction:column;align-items:center}
-body.avec-photo-fond::before{content:"";position:fixed;inset:0;background:rgba(5,8,20,.72);pointer-events:none;z-index:0}body>*{position:relative;z-index:1}
-.plateforme,.page-admin{width:100%;max-width:920px;display:flex;flex-direction:column;gap:20px}.cache{display:none!important}
-.en-tete-lumineux{background:var(--carte);border:1px solid var(--bord);border-radius:20px;padding:24px 18px;text-align:center}
-h1{margin:0;font-size:clamp(1.8rem,6vw,3.2rem);font-weight:800;line-height:1.25;min-height:2.4em}
-.mot{display:inline-block;white-space:nowrap}.lettre{display:inline-block;opacity:0;transform:translateY(6px) scale(.92);color:#fff;text-shadow:0 0 10px var(--acc),0 0 22px var(--acc),0 0 36px var(--acc2);animation:allumer .35s ease forwards}
-.espace{display:inline-block;width:.34em}@keyframes allumer{0%{opacity:0;transform:translateY(6px) scale(.9)}60%{opacity:1;transform:translateY(0) scale(1.04)}100%{opacity:1;transform:translateY(0) scale(1)}}
-.curseur{display:inline-block;margin-left:4px;color:var(--acc);animation:clignoter .85s infinite}@keyframes clignoter{0%,49%{opacity:1}50%,100%{opacity:.15}}
-.bandeau-annonce-public,.emplacement-reserve,.carte-pub-publique,.espace-travail-module,.panel-entete,.sous-carte-bot,.modale-carte,.item-carte,.stat-boite,.ecran-coupure{background:var(--carte);border:1px solid var(--bord);border-radius:16px;padding:16px}
-.ecran-coupure{border-color:rgba(239,68,68,.55);text-align:center;padding:26px 18px}.ecran-coupure h2{margin:0 0 8px;color:#fca5a5}
-.zones-reservees,.publications-publiques,.grille-modules,.ligne-champs,.stats-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.sous-carte-bot{background:rgba(2,6,23,.58);border-color:rgba(148,163,184,.2);display:flex;flex-direction:column;gap:12px}
-.emplacement-reserve{border-style:dashed;display:flex;flex-direction:column;gap:6px;color:var(--doux)}.emplacement-titre{font-weight:700;color:var(--txt)}.emplacement-statut{font-size:.78rem;color:var(--acc)}
-.badge-etat{display:inline-block;font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px}.badge-on{background:rgba(16,185,129,.2);color:#34d399}.badge-off{background:rgba(239,68,68,.2);color:#fca5a5}
-.carte-pub-publique img,.apercu-bot-img{width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-top:6px}
-.pied-admin{display:flex;justify-content:center;margin-top:8px}.btn-acces-admin{background:var(--carte);color:#cbd5e1;border:1px solid var(--bord);border-radius:999px;padding:11px 20px;font-weight:600;cursor:pointer}
-.modale-fond{position:fixed;inset:0;background:rgba(2,6,23,.85);display:flex;align-items:center;justify-content:center;padding:18px;z-index:100}.modale-carte{max-width:380px;width:100%;background:#0f172a}
-.champ,.zone-texte,.select-champ{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:#020617;color:var(--txt);font-family:inherit}
-.zone-texte{min-height:76px;resize:vertical}.erreur-mdp{color:#f87171;font-size:.84rem;min-height:1.2em;margin:8px 0}
-.actions-modale,.ligne-actions,.groupe-boutons-admin,.chips-pays{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{border:none;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:.88rem}
-.btn-annuler{background:rgba(148,163,184,.18);color:#cbd5e1}.btn-valider{background:linear-gradient(135deg,#0284c7,#4f46e5);color:#fff}.btn-pair{background:linear-gradient(135deg,#0ea5e9,#10b981);color:#fff}
-.chip-pays{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);color:#e0f2fe;border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:600;cursor:pointer}
-.code-pair-box{background:#020617;border:1px dashed rgba(16,185,129,.55);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-.code-pair-chiffres{font-size:1.35rem;font-weight:800;letter-spacing:3px;color:#34d399;font-family:monospace}
-.panel-entete{border-color:rgba(245,158,11,.35);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.pill-nouveau{display:inline-block;background:rgba(129,140,248,.22);color:#c7d2fe;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:6px}
-.panel-titre{margin:0;font-size:1.5rem}.panel-sous-titre{margin:4px 0 0;color:var(--doux);font-size:.9rem}
-.btn-retour{background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.4);color:#e0f2fe}.btn-deconnexion{background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.45);color:#fecaca}
-.carte-module{text-align:left;background:var(--carte);border:1px solid rgba(148,163,184,.22);border-radius:16px;padding:15px;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;gap:5px}
-.carte-module.actif{border-color:var(--or)}.module-desc,.stat-libelle{font-size:.82rem;color:var(--doux)}.champ-groupe{display:flex;flex-direction:column;gap:5px}
-.champ-groupe label{font-size:.82rem;color:#cbd5e1;font-weight:600}.message-feedback{font-size:.85rem;color:#34d399}.liste-items{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.item-carte,.stat-boite{background:rgba(2,6,23,.65);border-color:rgba(148,163,184,.2)}.item-carte{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-.btn-suppr{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.35);border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:600}.stat-valeur{font-size:1.45rem;font-weight:800;color:var(--acc)}
-
-.fiche-infos-box{background:rgba(2,6,23,.72);border:1px solid var(--bord);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.btn-wa-icone{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;gap:8px}
-
-.studio-box{background:rgba(2,6,23,.78);border:1px solid var(--bord);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-top:10px}
-.studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:600px){.studio-grid{grid-template-columns:1fr}}
-</style></head><body>
-<main class="plateforme" id="vue-publique">
-  <header class="en-tete-lumineux"><h1><span id="titre-anime"></span><span class="curseur">|</span></h1></header>
-  <div class="ecran-coupure cache" id="ecran-coupure"><h2>⚠️ Plateforme momentanément coupée</h2><p id="texte-coupure-public">Maintenance en cours par l'administrateur.</p></div>
-  <div id="conteneur-plateformes-public">
-    <div class="bandeau-annonce-public cache" id="bandeau-annonce-public"></div>
-    <section class="zones-reservees" id="zones-reservees"></section>
-    <section class="publications-publiques cache" id="publications-publiques" style="margin-top:16px"></section>
-  </div>
-  <footer class="pied-admin"><button type="button" class="btn-acces-admin" id="ouvrir-connexion-admin">Se connecter en tant que admin</button></footer>
-</main>
-<section class="page-admin cache" id="vue-admin">
-  <div class="panel-entete">
-    <div><span class="pill-nouveau">✦ NOUVELLE INTERFACE · ROI_SANOH</span><h2 class="panel-titre">⚡ ROI_SANOH PANEL</h2><p class="panel-sous-titre">Espace de pilotage · Roi Sanoh &amp; Média+224</p></div>
-    <div class="groupe-boutons-admin"><button type="button" class="btn btn-retour" id="retour-site">Voir le site</button><button type="button" class="btn btn-deconnexion" id="deconnexion-admin">Déconnexion</button></div>
-  </div>
-  <div class="grille-modules" id="grille-modules">
-    <button type="button" class="carte-module actif" data-module="whatsapp"><strong>🤖 WhatsApp Bot</strong><span class="module-desc">Roi_Sanoh · Jumelage, paramètres, studio &amp; liens</span></button>
-    <button type="button" class="carte-module" data-module="systeme"><strong>⚙️ Système</strong><span class="module-desc">Couper, activer et modifier toutes les plateformes</span></button>
-    <button type="button" class="carte-module" data-module="commandes"><strong>⌨️ Commandes</strong><span class="module-desc">Explorer et consulter le catalogue de commandes</span></button>
-    <button type="button" class="carte-module" data-module="utilisateurs"><strong>🛡️ Utilisateurs</strong><span class="module-desc">Accès, rôles et gestion des comptes</span></button>
-    <button type="button" class="carte-module" data-module="statistiques"><strong>📈 Statistiques</strong><span class="module-desc">Audience, visites et activité du site</span></button>
-    <button type="button" class="carte-module" data-module="sliders"><strong>🎛️ Sliders &amp; Réglages</strong><span class="module-desc">Paramètres généraux et préférences du panel</span></button>
-    <button type="button" class="carte-module" data-module="publications"><strong>📁 Publications</strong><span class="module-desc">Créer, publier et gérer les actus et photos</span></button>
-    <button type="button" class="carte-module" data-module="apparence"><strong>🎨 Mise à jour &amp; Photo fond</strong><span class="module-desc">Changer les couleurs, photo d'arrière-plan et publier</span></button>
-  </div>
-  <div class="espace-travail-module" id="espace-travail-module"></div>
-</section>
-<div class="modale-fond cache" id="modale-admin"><div class="modale-carte"><h2>Connexion Administrateur</h2><p>Saisis ton mot de passe pour ouvrir la page administrateur.</p><form id="form-admin"><input type="password" id="input-mdp-admin" class="champ" placeholder="Mot de passe admin" required/><div class="erreur-mdp" id="msg-erreur-mdp"></div><div class="actions-modale"><button type="button" class="btn btn-annuler" id="fermer-modale-admin">Annuler</button><button type="submit" class="btn btn-valider">Se connecter</button></div></form></div></div>
-<script>
-const MDP="Sanoh2010",CLE_S="roi_sanoh_admin_connecte",CLE_E="roi_sanoh_panel_etat_v3";
-const defaut={
-  systeme:{plateformeActive:true,messageCoupure:"Les plateformes sont temporairement coupées par l'administrateur.",elements:[
-    {id:"sys-bot",titre:"Bot WhatsApp Roi_Sanoh",type:"Bot",description:"Jumelage & studio @roi_sanoh5",lien:"https://botmd.site/adminroi_sanoh",actif:true},
-    {id:"sys-slot-1",titre:"Roi Sanoh · Infos & Contact",type:"Profil",description:"Infos officielles, contact WhatsApp & chaîne Média+224",lien:"https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S",actif:true,ficheInfos:true},
-    {id:"sys-slot-2",titre:"Espace plateforme 2",type:"Plateforme",description:"En attente de configuration",lien:"",actif:true},
-    {id:"sys-slot-3",titre:"Studio Musique & Rap",type:"Studio",description:"Texte, style Rap/Top, voix fille/homme & téléchargement",lien:"",actif:true,studioMusique:true}
-  ]},
-  bot:{actif:true,nomBot:"Roi_Sanoh",proprietaire:"roi_sanoh5",numeroProprietaire:"224627301956",chaineUrl:"https://whatsapp.com/channel/0029",sitePairUrl:"https://botmd.site/adminroi_sanoh",parrainageUrl:"",siteWebUrl:"https://sanoh2010.github.io/roi-sanoh-site/",photoBot:"",prefixe:".",numeroPair:"224627301956",dernierCodePair:"",note:"Bot Roi_Sanoh prêt pour Média+224."},
-  commandes:[{nom:".ping",description:"Vérifie l'état du bot"},{nom:".info",description:"Infos Roi Sanoh & Média+224"}],
-  utilisateurs:[{nom:"Roi Sanoh",role:"Super Admin"}],
-  stats:{visites:0,actionsAdmin:0,derniereVisite:""},
-  reglages:{vitesseAnimation:75,annonceActive:false,texteAnnonce:""},
-  publications:[],
-  apparence:{couleurAccent:"#38bdf8",couleurSecondaire:"#818cf8",photoFond:""}
-};
-let etat=JSON.parse(JSON.stringify(defaut));
-try{const s=JSON.parse(localStorage.getItem(CLE_E)||"{}");etat={...etat,...s,systeme:{...etat.systeme,...(s.systeme||{}),elements:Array.isArray(s.systeme?.elements)?s.systeme.elements:etat.systeme.elements},bot:{...etat.bot,...(s.bot||{})},stats:{...etat.stats,...(s.stats||{})},reglages:{...etat.reglages,...(s.reglages||{})},apparence:{...etat.apparence,...(s.apparence||{})},commandes:Array.isArray(s.commandes)?s.commandes:etat.commandes,utilisateurs:Array.isArray(s.utilisateurs)?s.utilisateurs:etat.utilisateurs,publications:Array.isArray(s.publications)?s.publications:[]}}catch{}
-etat.stats.visites=(Number(etat.stats.visites)||0)+1;etat.stats.derniereVisite=new Date().toLocaleString("fr-FR");
-const getDev = () => {
-  const ua = navigator.userAgent || "";
-  let nom = "Appareil Web";
-  if (/android/i.test(ua)) nom = "Android";
-  else if (/iphone/i.test(ua)) nom = "iPhone";
-  else if (/ipad/i.test(ua)) nom = "iPad";
-  else if (/windows/i.test(ua)) nom = "PC Windows";
-  else if (/mac/i.test(ua)) nom = "Mac";
-  else if (/linux/i.test(ua)) nom = "Linux";
-  const m = ua.match(/\(([^)]+)\)/);
-  return { nom, detail: m ? m[1].split(";").slice(0,2).join(" · ").trim() : "Web" };
-};
-const getNav = () => {
-  const ua = navigator.userAgent || "";
-  if (/edg\//i.test(ua)) return "Edge";
-  if (/opr\/|opera/i.test(ua)) return "Opera";
-  if (/firefox|fxios/i.test(ua)) return "Firefox";
-  if (/crios|chrome/i.test(ua)) return "Chrome";
-  if (/safari/i.test(ua)) return "Safari";
-  return "Autre";
-};
-async function logVisite() {
-  const d = getDev(), nav = getNav();
-  const scr = (screen.width||"?")+"x"+(screen.height||"?");
-  const cpu = navigator.hardwareConcurrency ? navigator.hardwareConcurrency+" cœurs" : "N/D";
-  const ram = navigator.deviceMemory ? navigator.deviceMemory+" Go RAM" : "N/D";
-  let bat = "N/D";
-  try { if (navigator.getBattery) { const b = await navigator.getBattery(); bat = Math.round((b.level||0)*100)+"%"; } } catch {}
-  let pays = "Détection...", ip = "N/D";
-  try { const r = await fetch("https://ipapi.co/json/"); if (r.ok) { const j = await r.json(); pays = j.country_name || "Inconnu"; ip = j.ip || "N/D"; } } catch { pays = "Indisponible"; }
-  etat.visitesDetails = Array.isArray(etat.visitesDetails) ? etat.visitesDetails : [];
-  etat.navigateursUtilises = Array.isArray(etat.navigateursUtilises) ? etat.navigateursUtilises : [];
-  if (!etat.navigateursUtilises.includes(nav)) etat.navigateursUtilises.push(nav);
-  etat.visitesDetails.unshift({ date: new Date().toLocaleString("fr-FR"), app: d.nom, detail: d.detail, nav, pays, ip, scr, cpu, ram, bat });
-  etat.visitesDetails = etat.visitesDetails.slice(0, 20);
-  if (!etat.systeme.elements.some((x)=>x.id==="sys-suivi")) etat.systeme.elements.push({id:"sys-suivi",titre:"Suivi appareils & visites",type:"Système",description:"Appareils, navigateurs et pays",lien:"",actif:true});
-  save();
-}
-
-const save=()=>{try{localStorage.setItem(CLE_E,JSON.stringify(etat))}catch{}};
-const logAdmin=()=>{etat.stats.actionsAdmin=(Number(etat.stats.actionsAdmin)||0)+1;save()};
-const esc=(v)=>String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const safeUrl=(u)=>/^https?:\/\//i.test(String(u||"").trim())?String(u).trim():"";
-
-
-function ouvrirFichePlateforme(el){
-  const zr=document.getElementById("zones-reservees");
-  let box=document.getElementById("fiche-infos-roi");
-  if(!box){box=document.createElement("div");box.id="fiche-infos-roi";box.className="fiche-infos-box";zr.after(box)}
-  const chan="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S";
-  const waNum=(etat.bot.numeroProprietaire||"224627301956").replace(/\D/g,"");
-  box.innerHTML=`
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <strong>👤 ${esc(el.titre)}</strong>
-      <button type="button" class="btn btn-annuler" id="fermer-fiche-roi">Fermer</button>
-    </div>
-    <div><strong>Créateur :</strong> Roi Sanoh (@${esc(etat.bot.proprietaire||"roi_sanoh5")})</div>
-    <div><strong>Marque :</strong> Média+224 · <strong>Bot :</strong> ${esc(etat.bot.nomBot||"Roi_Sanoh")}</div>
-    <div><strong>Numéro :</strong> +${esc(waNum)}</div>
-    <div class="module-desc">${esc(el.description)}</div>
-    <div class="ligne-actions">
-      <a class="btn btn-wa-icone" href="https://wa.me/${esc(waNum)}" target="_blank" rel="noopener">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.76 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.4zm-8.47 18.32h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.9 9.9 0 0 1-1.52-5.27c0-5.47 4.45-9.92 9.93-9.92 2.65 0 5.14 1.03 7.01 2.9a9.86 9.86 0 0 1 2.91 7.02c0 5.47-4.45 9.92-9.92 9.92zm5.44-7.43c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.71.63.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>
-        Contacter sur WhatsApp
-      </a>
-      <a class="btn btn-retour" href="${esc(chan)}" target="_blank" rel="noopener">Chaîne WhatsApp</a>
-    </div>`;
-  document.getElementById("fermer-fiche-roi").onclick=()=>box.remove();
-}
-
-
-function creerWavTone(freq, dureeSec, style){
-  const sr=22050, n=Math.floor(sr*dureeSec), buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
-  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
-  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
-  for(let i=0;i<n;i++){
-    const t=i/sr, beat=(t*2.2)%1, env=Math.max(0,1-beat*1.4), f=style==="Rap"?freq*(beat<0.5?1:1.25):freq*(1+0.15*Math.sin(2*Math.PI*1.5*t));
-    const s=Math.sin(2*Math.PI*f*t)*0.35*env;
-    v.setInt16(44+i*2,Math.max(-32767,Math.min(32767,s*32767)),true);
-  }
-  return new Blob([buf],{type:"audio/wav"});
-}
-
-let roiBeatCtx = null, roiBeatTimer = null;
-function stopBeatLive(){
-  if(roiBeatTimer){clearInterval(roiBeatTimer);roiBeatTimer=null;}
-  if("speechSynthesis" in window){try{window.speechSynthesis.cancel();}catch(e){}}
-  if(roiBeatCtx){try{roiBeatCtx.close();}catch(e){}roiBeatCtx=null;}
-}
-function lancerBeatEtVoix(style, voix, texte){
-  stopBeatLive();
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if(Ctx){
-    roiBeatCtx = new Ctx();
-    const bpm = style==="Rap"?92:style==="Afro / Urbain"?104:116;
-    const stepMs = (60/bpm/2)*1000;
-    let step = 0;
-    const notesBasse = style==="Rap"?[65.41,65.41,77.78,87.31]:style==="Afro / Urbain"?[73.42,87.31,98.0,87.31]:[82.41,98.0,110.0,98.0];
-    roiBeatTimer = setInterval(()=>{
-      if(!roiBeatCtx||roiBeatCtx.state==="closed")return;
-      const now = roiBeatCtx.currentTime;
-      const isKick = (style==="Rap")?(step%4===0||step===6):(step%2===0);
-      const isSnare = (step%4===2);
-      if(isKick){
-        const o=roiBeatCtx.createOscillator(), g=roiBeatCtx.createGain();
-        o.type="sine"; o.frequency.setValueAtTime(135,now); o.frequency.exponentialRampToValueAtTime(42,now+0.14);
-        g.gain.setValueAtTime(0.45,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.16);
-        o.connect(g); g.connect(roiBeatCtx.destination); o.start(now); o.stop(now+0.17);
-      }
-      if(isSnare){
-        const o=roiBeatCtx.createOscillator(), g=roiBeatCtx.createGain();
-        o.type="triangle"; o.frequency.setValueAtTime(220,now); o.frequency.exponentialRampToValueAtTime(90,now+0.09);
-        g.gain.setValueAtTime(0.22,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.1);
-        o.connect(g); g.connect(roiBeatCtx.destination); o.start(now); o.stop(now+0.11);
-      }
-      const ho=roiBeatCtx.createOscillator(), hg=roiBeatCtx.createGain();
-      ho.type="square"; ho.frequency.setValueAtTime(6200,now);
-      hg.gain.setValueAtTime(0.04,now); hg.gain.exponentialRampToValueAtTime(0.001,now+0.04);
-      ho.connect(hg); hg.connect(roiBeatCtx.destination); ho.start(now); ho.stop(now+0.05);
-      if(step%2===0){
-        const bo=roiBeatCtx.createOscillator(), bg=roiBeatCtx.createGain(), flt=roiBeatCtx.createBiquadFilter();
-        bo.type="sawtooth"; bo.frequency.setValueAtTime(notesBasse[Math.floor(step/2)%notesBasse.length],now);
-        flt.type="lowpass"; flt.frequency.setValueAtTime(style==="Rap"?380:520,now);
-        bg.gain.setValueAtTime(0.18,now); bg.gain.exponentialRampToValueAtTime(0.001,now+0.28);
-        bo.connect(flt); flt.connect(bg); bg.connect(roiBeatCtx.destination); bo.start(now); bo.stop(now+0.29);
-      }
-      step++;
-    }, stepMs);
-  }
-  if("speechSynthesis" in window){
-    const u = new SpeechSynthesisUtterance(texte);
-    u.lang = "fr-FR";
-    const isFille = /fille|douce/i.test(voix);
-    u.pitch = isFille ? 1.18 : 0.78;
-    u.rate = style==="Rap" ? 1.06 : 0.92;
-    u.volume = 1;
-    window.speechSynthesis.speak(u);
-  }
-}
-function creerWavBeat(dureeSec, style){
-  const sr=22050, n=Math.floor(sr*dureeSec), buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
-  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
-  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
-  const bpm = style==="Rap"?92:style==="Afro / Urbain"?104:116;
-  const spb = 60/bpm;
-  const notes = style==="Rap"?[65.41,77.78,87.31,77.78]:style==="Afro / Urbain"?[73.42,87.31,98.0,87.31]:[82.41,98.0,110.0,98.0];
-  for(let i=0;i<n;i++){
-    const t=i/sr, beatIdx=Math.floor(t/spb), bPos=(t%spb)/spb;
-    const kickEnv=bPos<0.22?(1-bPos/0.22):0;
-    const kick=Math.sin(2*Math.PI*(55+kickEnv*75)*t)*kickEnv*0.42;
-    const snareHit=(beatIdx%2===1)&&bPos<0.14;
-    const snare=snareHit?((Math.sin(i*12.9898)*43758.5453)%1)*(1-bPos/0.14)*0.22:0;
-    const chordFreq=notes[beatIdx%notes.length];
-    const bass=Math.sin(2*Math.PI*chordFreq*t)*0.22+Math.sin(2*Math.PI*(chordFreq*1.5)*t)*0.08;
-    const mix=Math.max(-1,Math.min(1,kick+snare+bass));
-    v.setInt16(44+i*2,mix*32767,true);
-  }
-  return new Blob([buf],{type:"audio/wav"});
-}
-
-function choisirBeatAuto(style, texte){
-  const t = (texte||"").toLowerCase();
-  if(/rap|flow|street|grind|trap|boom/i.test(t) || style==="Rap") return {nom:"Beat Urbain & Boom-Bap Auto", bpm:92, mode:"Rap"};
-  if(/afro|danse|fete|soleil|conakry|guinee|ambiance/i.test(t) || style==="Afro / Urbain") return {nom:"Beat Afro-Groove Auto", bpm:104, mode:"Afro / Urbain"};
-  return {nom:"Beat Mélodique Top Auto", bpm:116, mode:"Top"};
-}
-
-async function appelerApiExterne(payload){
-  const url = (etat.studioApiUrl || "").trim();
-  if(!url) return null;
-  const headers = {"Content-Type":"application/json"};
-  if((etat.studioApiKey || "").trim()){
-    headers["Authorization"] = "Bearer " + etat.studioApiKey.trim();
-  }
-  const resp = await fetch(url, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(payload)
-  });
-  if(!resp.ok) throw new Error("Erreur API ("+resp.status+")");
-  const ct = resp.headers.get("content-type") || "";
-  if(ct.includes("audio/")){
-    const blob = await resp.blob();
-    return {audioUrl: URL.createObjectURL(blob), message: "Généré via API externe"};
-  }
-  const data = await resp.json();
-  return {
-    audioUrl: data.audioUrl || data.audio_url || data.url || "",
-    message: data.message || "Réponse reçue de l'API externe"
-  };
-}
-
-function ouvrirStudioPlateforme(){
-  const zr=document.getElementById("zones-reservees");
-  let box=document.getElementById("studio-musique-roi");
-  if(!box){box=document.createElement("div");box.id="studio-musique-roi";box.className="studio-box";zr.after(box)}
-  const lim=Number(etat.studioLimite ?? 3);
-  const cle="roi_gen_"+(navigator.userAgent||"").length;
-  const faits=Number(localStorage.getItem(cle)||0);
-  box.innerHTML=`
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <strong>🎵 Studio Création Musicale &amp; Rap</strong>
-      <button type="button" class="btn btn-annuler" id="fermer-studio-roi">Fermer</button>
-    </div>
-    <div class="module-desc">Limite fixée par l'admin : <strong>${lim}</strong> · Utilisé : <strong>${faits}</strong> / ${lim}</div>
-    <div id="st-etape-1">
-      <div class="module-desc"><strong>Étape 1 :</strong> Saisis ton nom et ton adresse e-mail avant de créer ta musique.</div>
-      <div class="studio-grid" style="margin-top:8px">
-        <label class="champ"><span class="champ-label">Ton nom (obligatoire)</span><input type="text" id="st-nom" placeholder="Écris ton nom..."></label>
-        <label class="champ"><span class="champ-label">Ton adresse e-mail (obligatoire)</span><input type="email" id="st-email" placeholder="exemple@mail.com"></label>
-      </div>
-      <div class="ligne-actions" style="margin-top:8px">
-        <button type="button" class="btn btn-valider" id="st-continuer">Continuer vers le studio</button>
-      </div>
-    </div>
-    <div id="st-etape-2" style="display:none">
-      <div class="module-desc" id="st-identite-resume"></div>
-      <div class="studio-grid" style="margin-top:8px">
-        <label class="champ"><span class="champ-label">Style musical</span><select id="st-style"><option value="Rap">Rap</option><option value="Top">Top</option><option value="Afro / Urbain">Afro / Urbain</option></select></label>
-        <label class="champ"><span class="champ-label">Voix</span><select id="st-voix"><option value="Voix douce (fille)">Voix douce (fille)</option><option value="Voix d'homme">Voix d'homme</option></select></label>
-      </div>
-      <label class="champ" style="margin-top:8px"><span class="champ-label">Texte / paroles de la chanson</span><textarea id="st-texte" rows="3" placeholder="Écris ton texte ici..."></textarea></label>
-      <div class="ligne-actions" id="st-actions" style="margin-top:8px">
-        <button type="button" class="btn btn-valider" id="st-generer">Générer la chanson</button>
-        <button type="button" class="btn btn-retour" id="st-retour-1">Modifier nom / e-mail</button>
-      </div>
-    </div>
-    <div id="st-resultat"></div>
-  `;
-
-  document.getElementById("fermer-studio-roi").onclick=()=>{stopBeatLive();box.remove();};
-  document.getElementById("st-continuer").onclick=()=>{
-    const nom=document.getElementById("st-nom").value.trim();
-    const email=document.getElementById("st-email").value.trim();
-    const res=document.getElementById("st-resultat");
-    if(!nom){res.innerHTML='<div class="module-desc">Écris d\'abord ton nom.</div>';return}
-    if(!email || !email.includes("@")){res.innerHTML='<div class="module-desc">Écris une adresse e-mail valide.</div>';return}
-    res.innerHTML="";
-    document.getElementById("st-etape-1").style.display="none";
-    document.getElementById("st-etape-2").style.display="block";
-    document.getElementById("st-identite-resume").innerHTML='Créateur : <strong>'+esc(nom)+'</strong> ('+esc(email)+') · Beat choisi automatiquement selon le texte et le style.';
-  };
-  document.getElementById("st-retour-1").onclick=()=>{
-    stopBeatLive();
-    document.getElementById("st-etape-2").style.display="none";
-    document.getElementById("st-etape-1").style.display="block";
-  };
-
-  document.getElementById("st-generer").onclick=async ()=>{
-    const nom=document.getElementById("st-nom").value.trim();
-    const email=document.getElementById("st-email").value.trim();
-    const style=document.getElementById("st-style").value;
-    const voix=document.getElementById("st-voix").value;
-    const texte=document.getElementById("st-texte").value.trim();
-    const res=document.getElementById("st-resultat");
-    const cur=Number(localStorage.getItem(cle)||0);
-    const maxL=Number(etat.studioLimite ?? 3);
-    if(!nom){res.innerHTML='<div class="module-desc">Écris d\'abord ton nom.</div>';return}
-    if(!email || !email.includes("@")){res.innerHTML='<div class="module-desc">Écris une adresse e-mail valide.</div>';return}
-    if(!texte){res.innerHTML='<div class="module-desc">Écris le texte de la chanson.</div>';return}
-    if(maxL<=0||cur>=maxL){res.innerHTML='<div class="module-desc">Limite de génération atteinte selon le réglage admin.</div>';return}
-
-    const beatAuto = choisirBeatAuto(style, texte);
-    res.innerHTML='<div class="module-desc">Génération en cours avec <strong>'+esc(beatAuto.nom)+'</strong>...</div>';
-
-    let url = "";
-    let sourceLabel = beatAuto.nom + " (local)";
-    try{
-      const apiRes = await appelerApiExterne({nom, email, style, voix, texte, beat: beatAuto});
-      if(apiRes && apiRes.audioUrl){
-        url = apiRes.audioUrl;
-        sourceLabel = apiRes.message;
-      }
-    }catch(err){
-      console.warn(err);
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site Officiel de Roi Sanoh · Média+224</title>
+  <style>
+    :root {
+      --bg-main: #070d19;
+      --bg-card: #0e172a;
+      --bg-sub: #131f38;
+      --border: #233354;
+      --accent: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-purple: #8b5cf6;
+      --accent-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
     }
 
-    localStorage.setItem(cle,String(cur+1));
-    etat.studioNoms=Array.isArray(etat.studioNoms)?etat.studioNoms:[];
-    etat.studioNoms.unshift(nom);
-    etat.studioNoms=etat.studioNoms.slice(0,50);
-    save();
-
-    if(!url){
-      const blob=creerWavBeat(12, beatAuto.mode);
-      url=URL.createObjectURL(blob);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     }
-    const nomFichier=(nom+"_"+beatAuto.mode).replace(/[^a-zA-Z0-9_-]/g,"_")+".wav";
-    res.innerHTML=`
-      <div class="sous-carte-bot">
-        <div><strong>✅ Généré pour ${esc(nom)}</strong> · ${esc(beatAuto.nom)} · ${esc(voix)}</div>
-        <div class="module-desc">Source : ${esc(sourceLabel)}</div>
-        <div class="module-desc" style="margin-top:4px">${esc(texte)}</div>
-        <div class="ligne-actions" style="margin-top:8px">
-          <button type="button" class="btn btn-valider" id="st-rejouer">▶ Beat + Voix</button>
-          <button type="button" class="btn btn-annuler" id="st-stop">⏹ Stop</button>
-          <a class="btn btn-retour" href="${url}" download="${esc(nomFichier)}">Télécharger (.wav)</a>
+
+    body {
+      background: radial-gradient(circle at top, #10203f 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .roi-top-banner {
+      background: linear-gradient(90deg, #0284c7, #6d28d9);
+      color: #fff;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      font-size: clamp(1.45rem, 3.8vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    /* GRILLE DES 4 GRANDS CARRÉS */
+    .four-squares-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .four-squares-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .square-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      min-height: 360px;
+    }
+
+    .square-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .square-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .badge-actif {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      filter: brightness(1.15);
+    }
+
+    .btn-blue { background: #0284c7; border-color: #38bdf8; }
+    .btn-green { background: #16a34a; border-color: #4ade80; }
+    .btn-purple { background: #7c3aed; border-color: #a78bfa; }
+    .btn-red { background: #dc2626; border-color: #f87171; }
+    .btn-active { outline: 2px solid #38bdf8; background: #1d4ed8; }
+
+    /* CARRÉ 1 : TV, VIDÉOS & MANGA */
+    .tv-screen-box {
+      background: #040811;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .tv-screen-box video,
+    .tv-screen-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tv-channels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* CARRÉ 2 : SÉPARATEUR MUSIQUE & BEATS */
+    .upload-zone {
+      background: var(--bg-sub);
+      border: 1px dashed #38bdf8;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .upload-zone input[type="file"] {
+      display: none;
+    }
+
+    .track-list-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .status-text {
+      font-size: 0.82rem;
+      color: #7dd3fc;
+      margin-top: 8px;
+    }
+
+    /* CARRÉ 3 : ASSISTANT ROI IA */
+    .chat-box {
+      background: #080f1e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 210px;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    .msg-bot {
+      background: #172544;
+      color: #e2e8f0;
+      padding: 8px 11px;
+      border-radius: 10px 10px 10px 2px;
+      align-self: flex-start;
+      max-width: 88%;
+      line-height: 1.4;
+    }
+
+    .msg-user {
+      background: #0284c7;
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 10px 10px 2px 10px;
+      align-self: flex-end;
+      max-width: 88%;
+      line-height: 1.4;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+    }
+
+    /* CARRÉ 4 : BOT WHATSAPP, INFOS & SUIVI */
+    .info-block {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .info-block h4 {
+      font-size: 0.94rem;
+      margin-bottom: 4px;
+      color: #f1f5f9;
+    }
+
+    .info-block p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .admin-footer {
+      text-align: center;
+      margin-top: 26px;
+      padding-bottom: 20px;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.85);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .admin-control-group {
+      background: #16223b;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #29395b;
+    }
+
+    .admin-control-group label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    .admin-control-group input[type="text"],
+    .admin-control-group input[type="password"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #091020;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div id="roi-top-banner" class="roi-top-banner"></div>
+
+  <header>
+    <h1>Bienvenue sur le site officiel de Roi Sanoh</h1>
+    <p>Média+224 · Espace tout-en-un bien classé (TV, Studio Beats, IA & Contact)</p>
+  </header>
+
+  <main class="four-squares-grid">
+
+    <!-- CARRÉ 1 : TV, VIDÉOS & MANGA -->
+    <section class="square-card" id="card-tv">
+      <div>
+        <div class="square-header">
+          <span class="square-title">1. TV, Vidéos & Manga</span>
+          <span class="badge-actif">Actif</span>
         </div>
-      </div>`;
-    document.getElementById("st-rejouer").onclick=()=>lancerBeatEtVoix(beatAuto.mode,voix,texte);
-    document.getElementById("st-stop").onclick=()=>stopBeatLive();
-    lancerBeatEtVoix(beatAuto.mode,voix,texte);
-  };
-}
 
+        <div class="tv-screen-box" id="tv-player-container">
+          <video id="tv-video-player" controls playsinline poster="">
+            <source id="tv-video-source" src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+            Votre navigateur ne supporte pas la lecture vidéo.
+          </video>
+        </div>
 
-function injecterControleMusiquePanel(){
-  if(document.getElementById("roi-panel-musique-box")) return;
-  const ancres = [
-    document.getElementById("zones-reservees"),
-    document.querySelector(".panel-body"),
-    document.querySelector("main"),
-    document.body
-  ];
-  const cible = ancres.find(Boolean);
-  if(!cible) return;
+        <div class="tv-channels" id="tv-channel-buttons">
+          <button class="btn btn-blue" onclick="playTvMedia('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', 'Chaîne Manga & Animé')">Manga & Animé</button>
+          <button class="btn" onclick="playTvMedia('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', 'TV Média+224 Direct')">TV Média+224</button>
+          <button class="btn" onclick="playTvMedia('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', 'Clips & Humour Guinée')">Clips & Blagues</button>
+        </div>
+      </div>
 
-  const limActuelle = Number(etat.studioLimite ?? 3);
-  const nomsListe = Array.isArray(etat.studioNoms) ? etat.studioNoms : [];
-  const box = document.createElement("div");
-  box.id = "roi-panel-musique-box";
-  box.className = "sous-carte-bot";
-  box.style.marginTop = "12px";
-  box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <strong>🎵 Personnalisation Studio Musique &amp; Rap (Admin)</strong>
-      <span class="module-desc">Limite actuelle : <strong id="roi-lim-badge">${limActuelle}</strong> / utilisateur</span>
-    </div>
-    <div class="studio-grid" style="margin-top:8px">
-      <label class="champ">
-        <span class="champ-label">Nombre max de musiques par utilisateur</span>
-        <input type="number" id="roi-input-lim-musique" min="0" max="999" value="${limActuelle}">
-      </label>
-      <label class="champ">
-        <span class="champ-label">URL API externe (optionnel)</span>
-        <input type="text" id="roi-input-api-url" value="${esc(etat.studioApiUrl || "")}" placeholder="https://...">
-      </label>
-    </div>
-    <div class="ligne-actions" style="margin-top:8px">
-      <button type="button" class="btn btn-valider" id="roi-btn-save-musique">Enregistrer réglage musique</button>
-      <button type="button" class="btn btn-retour" id="roi-btn-moins-1">-1 limite</button>
-      <button type="button" class="btn btn-retour" id="roi-btn-plus-1">+1 limite</button>
-    </div>
-    <div class="module-desc" style="margin-top:8px">
-      <strong>Utilisateurs enregistrés (${nomsListe.length}) :</strong> ${nomsListe.length ? esc(nomsListe.join(", ")) : "Aucun pour le moment"}
-    </div>
-    <div id="roi-msg-musique" class="module-desc" style="margin-top:4px"></div>
-  `;
+      <p class="status-text" id="tv-status">En lecture : Chaîne Manga & Animé (cliquez sur lecture)</p>
+    </section>
 
-  const zoneCmd = document.getElementById("commandes") || document.querySelector("[data-section='commandes']") || cible;
-  if(zoneCmd && zoneCmd.parentNode){
-    zoneCmd.after(box);
-  } else {
-    cible.appendChild(box);
-  }
+    <!-- CARRÉ 2 : SÉPARATEUR MUSIQUE, VOIX & BEATS -->
+    <section class="square-card" id="card-studio">
+      <div>
+        <div class="square-header">
+          <span class="square-title">2. Séparateur Musique & Beats</span>
+          <span class="badge-actif">Actif</span>
+        </div>
 
-  const majLimite = (nouvelleVal)=>{
-    const propre = Math.max(0, Number(nouvelleVal) || 0);
-    etat.studioLimite = propre;
-    etat.studioApiUrl = (document.getElementById("roi-input-api-url")?.value || "").trim();
-    if(typeof save === "function") save();
-    const inp = document.getElementById("roi-input-lim-musique");
-    const badge = document.getElementById("roi-lim-badge");
-    const msg = document.getElementById("roi-msg-musique");
-    if(inp) inp.value = String(propre);
-    if(badge) badge.textContent = String(propre);
-    if(msg) msg.textContent = "Enregistré : limite fixée à " + propre + " musique(s) par utilisateur.";
-  };
-
-  document.getElementById("roi-btn-save-musique").onclick = ()=>{
-    majLimite(document.getElementById("roi-input-lim-musique").value);
-  };
-  document.getElementById("roi-btn-moins-1").onclick = ()=>{
-    majLimite((Number(document.getElementById("roi-input-lim-musique").value) || 0) - 1);
-  };
-  document.getElementById("roi-btn-plus-1").onclick = ()=>{
-    majLimite((Number(document.getElementById("roi-input-lim-musique").value) || 0) + 1);
-  };
-}
-
-setInterval(()=>{
-  const estPanel = document.body.innerText.includes("ROI_SANOH PANEL");
-  if(estPanel && !document.getElementById("roi-panel-musique-box")){
-    injecterControleMusiquePanel();
-  }
-}, 400);
-
-function renderPublic(){
-  document.documentElement.style.setProperty("--acc",etat.apparence.couleurAccent||"#38bdf8");
-  document.documentElement.style.setProperty("--acc2",etat.apparence.couleurSecondaire||"#818cf8");
-  if(etat.apparence.photoFond){document.body.style.backgroundImage=`url("${etat.apparence.photoFond}")`;document.body.classList.add("avec-photo-fond")}
-  else{document.body.style.backgroundImage="radial-gradient(circle at 50% 0%,rgba(56,189,248,.16),transparent 55%),radial-gradient(circle at 80% 25%,rgba(129,140,248,.12),transparent 45%)";document.body.classList.remove("avec-photo-fond")}
-  const coup=document.getElementById("ecran-coupure"),cont=document.getElementById("conteneur-plateformes-public");
-  if(!etat.systeme.plateformeActive){coup.classList.remove("cache");cont.classList.add("cache");document.getElementById("texte-coupure-public").textContent=etat.systeme.messageCoupure||"Maintenance en cours.";return}
-  coup.classList.add("cache");cont.classList.remove("cache");
-  const b=document.getElementById("bandeau-annonce-public");
-  if(etat.reglages.annonceActive&&etat.reglages.texteAnnonce.trim()){b.textContent=etat.reglages.texteAnnonce.trim();b.classList.remove("cache")}else b.classList.add("cache");
-  const zr=document.getElementById("zones-reservees");zr.innerHTML="";
-  etat.systeme.elements.forEach((el)=>{const d=document.createElement("div");d.className="emplacement-reserve";const u=safeUrl(el.lien);d.innerHTML=`<span class="emplacement-titre">${esc(el.titre)}</span><span>${el.actif?esc(el.description):"Fonctionnalité coupée par le système"}</span><span class="emplacement-statut">${el.actif?"Actif":"Coupé"}</span>${el.actif?`<div class="ligne-actions">${(el.ficheInfos||el.id==="sys-slot-1")?`<button type="button" class="btn btn-valider btn-voir-infos">Voir infos</button>`:""}${u?`<a class="btn btn-retour" href="${esc(u)}" target="_blank" rel="noopener">Chaîne</a>`:""}</div>`:""}`;if(el.actif&&(el.ficheInfos||el.id==="sys-slot-1")){d.style.cursor="pointer";d.onclick=(ev)=>{if(!ev.target.closest("a"))ouvrirFichePlateforme(el)}}else if(el.actif&&(el.studioMusique||el.id==="sys-slot-3")){d.style.cursor="pointer";d.onclick=()=>ouvrirStudioPlateforme()}zr.appendChild(d)});
-  const zp=document.getElementById("publications-publiques");zp.innerHTML="";
-  const pubsActives=etat.publications.filter((p)=>p.actif!==false);
-  if(pubsActives.length){zp.classList.remove("cache");pubsActives.forEach((p)=>{const art=document.createElement("article");art.className="carte-pub-publique";const u=safeUrl(p.image);art.innerHTML=`<h3>${esc(p.titre)}</h3><p>${esc(p.contenu)}</p>${u?`<img src="${esc(u)}" alt="${esc(p.titre)}">`:""}`;zp.appendChild(art)})}else zp.classList.add("cache");
-}
-
-const phrase="Bienvenue sur le site officiel de Roi Sanoh",box=document.getElementById("titre-anime"),lettres=[];
-phrase.split(" ").forEach((mot,im)=>{const sm=document.createElement("span");sm.className="mot";for(const c of mot){const sl=document.createElement("span");sl.className="lettre";sl.style.visibility="hidden";sl.textContent=c;sm.appendChild(sl);lettres.push(sl)}box.appendChild(sm);if(im<phrase.split(" ").length-1){const se=document.createElement("span");se.className="espace";se.innerHTML="&nbsp;";box.appendChild(se)}});
-let timerAnim=null;
-function animTitre(){clearTimeout(timerAnim);lettres.forEach((el)=>{el.style.visibility="hidden";el.style.animation="none"});let idx=0;const d=Math.max(25,Math.min(250,Number(etat.reglages.vitesseAnimation)||75));(function step(){if(idx<lettres.length){const el=lettres[idx++];el.style.visibility="visible";void el.offsetWidth;el.style.animation="allumer .35s ease forwards";timerAnim=setTimeout(step,d)}})()}
-let mod="whatsapp",editSysId=null;const work=document.getElementById("espace-travail-module");
-function renderMod(m){
-  mod=m;document.querySelectorAll(".carte-module").forEach((b)=>b.classList.toggle("actif",b.dataset.module===m));
-  if(m==="whatsapp"){
-    const pairLink=safeUrl(etat.bot.sitePairUrl)||"https://botmd.site/adminroi_sanoh",chanLink=safeUrl(etat.bot.chaineUrl),refLink=safeUrl(etat.bot.parrainageUrl),webLink=safeUrl(etat.bot.siteWebUrl),imgBot=safeUrl(etat.bot.photoBot);
-    work.innerHTML=`<h3>🤖 WhatsApp Bot · ${esc(etat.bot.nomBot||"Roi_Sanoh")}</h3>
-    <div class="sous-carte-bot"><strong>🔑 Associer WhatsApp (code à 8 chiffres)</strong>
-    <div class="chips-pays"><button type="button" class="chip-pays" data-code="224">GN +224</button><button type="button" class="chip-pays" data-code="92">PK +92</button><button type="button" class="chip-pays" data-code="91">IN +91</button><button type="button" class="chip-pays" data-code="971">AE +971</button><button type="button" class="chip-pays" data-code="44">UK +44</button></div>
-    <div class="ligne-champs"><div class="champ-groupe"><label>Numéro WhatsApp</label><input id="b-pair-num" class="champ" value="${esc(etat.bot.numeroPair)}"/></div><div class="champ-groupe"><label>État</label><select id="b-act" class="select-champ"><option value="true" ${etat.bot.actif?"selected":""}>En direct / Actif</option><option value="false" ${!etat.bot.actif?"selected":""}>Hors ligne</option></select></div></div>
-    <div class="code-pair-box"><div><div class="module-desc">Code d'appairage (8 chiffres)</div><div class="code-pair-chiffres" id="b-code-display">${esc(etat.bot.dernierCodePair||"--------")}</div></div><div class="ligne-actions"><button type="button" class="btn btn-pair" id="b-gen-code">Obtenez le code d'appairage à 8 chiffres</button><a class="btn btn-valider" href="${esc(pairLink)}" target="_blank" rel="noopener">Site de paires</a></div></div></div>
-    <div class="sous-carte-bot"><strong>⚙️ Paramètres du bot &amp; Studio (@${esc(etat.bot.proprietaire||"roi_sanoh5")})</strong>
-    <div class="ligne-champs"><div class="champ-groupe"><label>Nom du bot</label><input id="b-nom" class="champ" value="${esc(etat.bot.nomBot)}"/></div><div class="champ-groupe"><label>Propriétaire</label><input id="b-prop" class="champ" value="${esc(etat.bot.proprietaire)}"/></div><div class="champ-groupe"><label>Numéro propriétaire</label><input id="b-num-prop" class="champ" value="${esc(etat.bot.numeroProprietaire)}"/></div></div>
-    <div class="ligne-champs"><div class="champ-groupe"><label>Chaîne WhatsApp</label><input id="b-chan" class="champ" value="${esc(etat.bot.chaineUrl)}"/></div><div class="champ-groupe"><label>Site de paires</label><input id="b-pair-url" class="champ" value="${esc(etat.bot.sitePairUrl)}"/></div><div class="champ-groupe"><label>Lien parrainage</label><input id="b-ref" class="champ" value="${esc(etat.bot.parrainageUrl)}"/></div></div>
-    <div class="ligne-champs"><div class="champ-groupe"><label>Lien Site Web</label><input id="b-web" class="champ" value="${esc(etat.bot.siteWebUrl)}"/></div><div class="champ-groupe"><label>Préfixe</label><input id="b-pre" class="champ" value="${esc(etat.bot.prefixe)}" maxlength="5"/></div><div class="champ-groupe"><label>URL photo bot</label><input id="b-img" class="champ" value="${esc(etat.bot.photoBot)}"/></div></div>
-    <div class="champ-groupe"><label>Note</label><textarea id="b-not" class="zone-texte">${esc(etat.bot.note)}</textarea></div>
-    ${imgBot?`<img class="apercu-bot-img" src="${esc(imgBot)}" alt="Bot">`:""}
-    <div class="ligne-actions"><button type="button" class="btn btn-valider" id="b-save">Enregistrer</button>${chanLink?`<a class="btn btn-annuler" href="${esc(chanLink)}" target="_blank" rel="noopener">Chaîne</a>`:""}${refLink?`<a class="btn btn-annuler" href="${esc(refLink)}" target="_blank" rel="noopener">Parrainage</a>`:""}${webLink?`<a class="btn btn-annuler" href="${esc(webLink)}" target="_blank" rel="noopener">Site Web</a>`:""}<span class="message-feedback" id="fb"></span></div></div>`;
-    document.querySelectorAll(".chip-pays").forEach((ch)=>{ch.onclick=()=>{const n=document.getElementById("b-pair-num");n.value=ch.dataset.code+n.value.replace(/\D/g,"").replace(/^(224|92|91|971|44)/,"")}});
-    document.getElementById("b-gen-code").onclick=()=>{const num=document.getElementById("b-pair-num").value.replace(/\D/g,"");if(num.length<7){document.getElementById("fb").textContent="Numéro invalide.";return}const code=String(Math.floor(10000000+Math.random()*90000000));etat.bot.numeroPair=num;etat.bot.dernierCodePair=code;document.getElementById("b-code-display").textContent=code;logAdmin();document.getElementById("fb").textContent=`Code généré pour +${num}.`};
-    document.getElementById("b-save").onclick=()=>{etat.bot={...etat.bot,actif:document.getElementById("b-act").value==="true",nomBot:document.getElementById("b-nom").value.trim()||"Roi_Sanoh",proprietaire:document.getElementById("b-prop").value.trim()||"roi_sanoh5",numeroProprietaire:document.getElementById("b-num-prop").value.trim(),chaineUrl:document.getElementById("b-chan").value.trim(),sitePairUrl:document.getElementById("b-pair-url").value.trim(),parrainageUrl:document.getElementById("b-ref").value.trim(),siteWebUrl:document.getElementById("b-web").value.trim(),prefixe:document.getElementById("b-pre").value.trim()||".",photoBot:document.getElementById("b-img").value.trim(),numeroPair:document.getElementById("b-pair-num").value.trim(),note:document.getElementById("b-not").value};const sb=etat.systeme.elements.find((x)=>x.id==="sys-bot");if(sb){sb.titre="Bot WhatsApp "+etat.bot.nomBot;sb.actif=etat.bot.actif;sb.lien=etat.bot.sitePairUrl}logAdmin();renderPublic();renderMod("whatsapp");document.getElementById("fb").textContent="Bot synchronisé avec Système."};
-  }else if(m==="systeme"){
-    const ed=editSysId?etat.systeme.elements.find((x)=>x.id===editSysId):null;
-    work.innerHTML=`<h3>⚙️ Système · Contrôle central des plateformes</h3>
-    <div class="sous-carte-bot"><strong>🔌 Interrupteur général des plateformes</strong>
-    <div class="ligne-champs"><div class="champ-groupe"><label>État général du site</label><select id="sys-glob" class="select-champ"><option value="true" ${etat.systeme.plateformeActive?"selected":""}>Toutes les plateformes ACTIVES</option><option value="false" ${!etat.systeme.plateformeActive?"selected":""}>COUPER toutes les plateformes</option></select></div><div class="champ-groupe"><label>Message si coupé</label><input id="sys-msg" class="champ" value="${esc(etat.systeme.messageCoupure)}"/></div></div>
-    <div class="ligne-actions"><button type="button" class="btn btn-valider" id="sys-glob-save">Appliquer état général</button><button type="button" class="btn btn-pair" id="sys-all-on">Tout activer</button><button type="button" class="btn btn-suppr" id="sys-all-off">Tout couper</button><span class="message-feedback" id="fb"></span></div></div>
-    <div class="sous-carte-bot"><strong>${ed?"✏️ Modifier la fonctionnalité":"➕ Ajouter une plateforme / fonctionnalité"}</strong>
-    <div class="ligne-champs"><div class="champ-groupe"><label>Nom</label><input id="sys-tit" class="champ" value="${esc(ed?ed.titre:"")}" placeholder="Ex: Chaîne WhatsApp Média+224"/></div><div class="champ-groupe"><label>Type</label><input id="sys-typ" class="champ" value="${esc(ed?ed.type:"Plateforme")}" placeholder="Plateforme / Bot / Lien"/></div><div class="champ-groupe"><label>Lien (optionnel)</label><input id="sys-lnk" class="champ" value="${esc(ed?ed.lien:"")}" placeholder="https://..."/></div></div>
-    <div class="champ-groupe"><label>Description</label><input id="sys-dsc" class="champ" value="${esc(ed?ed.description:"")}" placeholder="Description affichée sur le site"/></div>
-    <div class="ligne-actions"><button type="button" class="btn btn-valider" id="sys-add">${ed?"Enregistrer modification":"Ajouter au système & publier"}</button>${ed?`<button type="button" class="btn btn-annuler" id="sys-cancel">Annuler</button>`:""}</div></div>
-    <div class="sous-carte-bot"><strong>📋 Toutes les fonctionnalités &amp; plateformes (${etat.systeme.elements.length+etat.publications.length})</strong><div class="liste-items" id="sys-list"></div></div>`;
-    const list=document.getElementById("sys-list");
-    etat.systeme.elements.forEach((el,idx)=>{const d=document.createElement("div");d.className="item-carte";d.innerHTML=`<div><strong>${esc(el.titre)}</strong> <span class="badge-etat ${el.actif?"badge-on":"badge-off"}">${el.actif?"ACTIF":"COUPÉ"}</span><div class="module-desc">${esc(el.type)} · ${esc(el.description)}</div></div>`;const ac=document.createElement("div");ac.className="ligne-actions";const bTog=document.createElement("button");bTog.className="btn "+(el.actif?"btn-annuler":"btn-pair");bTog.textContent=el.actif?"Couper":"Activer";bTog.onclick=()=>{el.actif=!el.actif;if(el.id==="sys-bot")etat.bot.actif=el.actif;logAdmin();renderPublic();renderMod("systeme")};const bEd=document.createElement("button");bEd.className="btn btn-retour";bEd.textContent="Modifier";bEd.onclick=()=>{editSysId=el.id;renderMod("systeme")};const bDel=document.createElement("button");bDel.className="btn-suppr";bDel.textContent="Suppr";bDel.onclick=()=>{if(editSysId===el.id)editSysId=null;etat.systeme.elements.splice(idx,1);logAdmin();renderPublic();renderMod("systeme")};ac.append(bTog,bEd,bDel);d.appendChild(ac);list.appendChild(d)});
-    etat.publications.forEach((p,idx)=>{const d=document.createElement("div");d.className="item-carte";const on=p.actif!==false;d.innerHTML=`<div><strong>Publication : ${esc(p.titre)}</strong> <span class="badge-etat ${on?"badge-on":"badge-off"}">${on?"ACTIF":"COUPÉ"}</span><div class="module-desc">${esc(p.contenu)}</div></div>`;const ac=document.createElement("div");ac.className="ligne-actions";const bTog=document.createElement("button");bTog.className="btn "+(on?"btn-annuler":"btn-pair");bTog.textContent=on?"Couper":"Activer";bTog.onclick=()=>{p.actif=!on;logAdmin();renderPublic();renderMod("systeme")};const bDel=document.createElement("button");bDel.className="btn-suppr";bDel.textContent="Suppr";bDel.onclick=()=>{etat.publications.splice(idx,1);logAdmin();renderPublic();renderMod("systeme")};ac.append(bTog,bDel);d.appendChild(ac);list.appendChild(d)});
-    document.getElementById("sys-glob-save").onclick=()=>{etat.systeme.plateformeActive=document.getElementById("sys-glob").value==="true";etat.systeme.messageCoupure=document.getElementById("sys-msg").value.trim()||"Maintenance en cours.";logAdmin();renderPublic();document.getElementById("fb").textContent="État général appliqué."};
-    document.getElementById("sys-all-on").onclick=()=>{etat.systeme.plateformeActive=true;etat.systeme.elements.forEach((e)=>e.actif=true);etat.publications.forEach((p)=>p.actif=true);etat.bot.actif=true;logAdmin();renderPublic();renderMod("systeme")};
-    document.getElementById("sys-all-off").onclick=()=>{etat.systeme.elements.forEach((e)=>e.actif=false);etat.publications.forEach((p)=>p.actif=false);etat.bot.actif=false;logAdmin();renderPublic();renderMod("systeme")};
-    if(document.getElementById("sys-cancel"))document.getElementById("sys-cancel").onclick=()=>{editSysId=null;renderMod("systeme")};
-    document.getElementById("sys-add").onclick=()=>{const t=document.getElementById("sys-tit").value.trim();if(!t)return;const obj={titre:t,type:document.getElementById("sys-typ").value.trim()||"Plateforme",lien:document.getElementById("sys-lnk").value.trim(),description:document.getElementById("sys-dsc").value.trim()||"Plateforme active"};if(ed){Object.assign(ed,obj);editSysId=null}else{etat.systeme.elements.push({id:"sys-"+Date.now(),...obj,actif:true})}logAdmin();renderPublic();renderMod("systeme")};
-  }
-  else if(m==="commandes"){
-    work.innerHTML=`<h3>⌨️ Commandes</h3><div class="ligne-champs"><input id="c-nom" class="champ" placeholder=".menu"><input id="c-dsc" class="champ" placeholder="Description"></div><div class="ligne-actions"><button class="btn btn-valider" id="c-add">Ajouter</button><span class="message-feedback" id="fb"></span></div><div class="liste-items" id="c-list"></div>`;
-    const draw=()=>{const el=document.getElementById("c-list");el.innerHTML="";etat.commandes.forEach((c,i)=>{const d=document.createElement("div");d.className="item-carte";d.innerHTML=`<div><strong>${esc(c.nom)}</strong><div class="module-desc">${esc(c.description)}</div></div>`;const b=document.createElement("button");b.className="btn-suppr";b.textContent="Suppr";b.onclick=()=>{etat.commandes.splice(i,1);logAdmin();draw()};d.appendChild(b);el.appendChild(d)})};draw();
-    document.getElementById("c-add").onclick=()=>{const n=document.getElementById("c-nom").value.trim();if(!n)return;etat.commandes.unshift({nom:n,description:document.getElementById("c-dsc").value.trim()||"Commande"});logAdmin();document.getElementById("c-nom").value="";document.getElementById("c-dsc").value="";document.getElementById("fb").textContent="Ajoutée.";draw()};
-  }else if(m==="utilisateurs"){
-    work.innerHTML=`<h3>🛡️ Utilisateurs</h3><div class="ligne-champs"><input id="u-nom" class="champ" placeholder="Nom"><select id="u-rol" class="select-champ"><option>Admin</option><option>Modérateur</option><option>VIP</option></select></div><div class="ligne-actions"><button class="btn btn-valider" id="u-add">Ajouter</button><span class="message-feedback" id="fb"></span></div><div class="liste-items" id="u-list"></div>`;
-    const draw=()=>{const el=document.getElementById("u-list");el.innerHTML="";etat.utilisateurs.forEach((u,i)=>{const d=document.createElement("div");d.className="item-carte";d.innerHTML=`<div><strong>${esc(u.nom)}</strong><div class="module-desc">${esc(u.role)}</div></div>`;const b=document.createElement("button");b.className="btn-suppr";b.textContent="Retirer";b.onclick=()=>{etat.utilisateurs.splice(i,1);logAdmin();draw()};d.appendChild(b);el.appendChild(d)})};draw();
-    document.getElementById("u-add").onclick=()=>{const n=document.getElementById("u-nom").value.trim();if(!n)return;etat.utilisateurs.push({nom:n,role:document.getElementById("u-rol").value});logAdmin();document.getElementById("u-nom").value="";document.getElementById("fb").textContent="Ajouté.";draw()};
-  }else if(m==="statistiques"){
-  const listV=Array.isArray(etat.visitesDetails)?etat.visitesDetails:[];
-  const last=listV[0]||{app:"Appareil",detail:"-",nav:"-",pays:"-",ip:"-",scr:"-",cpu:"-",ram:"-",bat:"-"};
-  const navs=(Array.isArray(etat.navigateursUtilises)&&etat.navigateursUtilises.length)?etat.navigateursUtilises.join(", "):last.nav;
-  work.innerHTML=`<h3>📈 Statistiques &amp; Appareils visiteurs</h3>
-  <div class="stats-grille"><div class="stat-boite"><div class="stat-valeur">${etat.stats.visites}</div><div class="stat-libelle">Visites</div></div><div class="stat-boite"><div class="stat-valeur">${etat.systeme.elements.length}</div><div class="stat-libelle">Systèmes</div></div><div class="stat-boite"><div class="stat-valeur">${etat.publications.length}</div><div class="stat-libelle">Publications</div></div><div class="stat-boite"><div class="stat-valeur">${etat.stats.actionsAdmin}</div><div class="stat-libelle">Actions admin</div></div></div>
-  <div class="sous-carte-bot"><strong>📱 Dernier appareil &amp; navigateurs</strong><div class="stats-grille"><div class="stat-boite"><div class="stat-libelle">Appareil</div><div><strong>${esc(last.app)}</strong> <span class="module-desc">(${esc(last.detail)})</span></div></div><div class="stat-boite"><div class="stat-libelle">Navigateurs utilisés</div><div><strong>${esc(navs)}</strong></div></div><div class="stat-boite"><div class="stat-libelle">Pays &amp; IP</div><div><strong>${esc(last.pays)}</strong> · <span class="module-desc">${esc(last.ip)}</span></div></div><div class="stat-boite"><div class="stat-libelle">Écran / Batterie</div><div><strong>${esc(last.scr)}</strong> · <span class="module-desc">${esc(last.bat)}</span></div></div><div class="stat-boite"><div class="stat-libelle">Processeur &amp; RAM</div><div><strong>${esc(last.cpu)}</strong> · <span class="module-desc">${esc(last.ram)}</span></div></div><div class="stat-boite"><div class="stat-libelle">Dernière visite</div><div><strong>${esc(etat.stats.derniereVisite)}</strong></div></div></div></div>
-  <div class="sous-carte-bot"><strong>🗂️ Historique des visites (${listV.length})</strong><div class="liste-items">${listV.map((v)=>`<div class="item-carte"><div><strong>${esc(v.app)}</strong> · ${esc(v.nav)} · <strong>${esc(v.pays)}</strong><div class="module-desc">${esc(v.date)} · ${esc(v.detail)} · Écran ${esc(v.scr)} · ${esc(v.cpu)} · ${esc(v.ram)} · Bat ${esc(v.bat)} · IP ${esc(v.ip)}</div></div></div>`).join("")||'<div class="module-desc">Aucune visite détaillée enregistrée.</div>'}</div></div>`;
-  }else if(m==="sliders"){
-    work.innerHTML=`<h3>🎛️ Sliders &amp; Réglages</h3><div class="champ-groupe"><label>Vitesse lettres : <strong id="v-val">${etat.reglages.vitesseAnimation} ms</strong></label><input type="range" id="v-rng" min="30" max="200" step="5" value="${etat.reglages.vitesseAnimation}"></div><div class="ligne-champs"><select id="a-act" class="select-champ"><option value="false" ${!etat.reglages.annonceActive?"selected":""}>Bandeau masqué</option><option value="true" ${etat.reglages.annonceActive?"selected":""}>Bandeau affiché</option></select><input id="a-txt" class="champ" value="${esc(etat.reglages.texteAnnonce)}" placeholder="Texte annonce"></div><div class="ligne-actions"><button class="btn btn-valider" id="r-save">Appliquer</button><span class="message-feedback" id="fb"></span></div>`;
-    document.getElementById("v-rng").oninput=(e)=>document.getElementById("v-val").textContent=`${e.target.value} ms`;
-    document.getElementById("r-save").onclick=()=>{etat.reglages.vitesseAnimation=Number(document.getElementById("v-rng").value);etat.reglages.annonceActive=document.getElementById("a-act").value==="true";etat.reglages.texteAnnonce=document.getElementById("a-txt").value;logAdmin();renderPublic();animTitre();document.getElementById("fb").textContent="Appliqué."};
-  }
-  else if(m==="publications"){
-    work.innerHTML=`<h3>📁 Publications (synchronisées avec Système)</h3><div class="champ-groupe"><input id="p-tit" class="champ" placeholder="Titre"><textarea id="p-txt" class="zone-texte" placeholder="Contenu"></textarea><input id="p-img" class="champ" placeholder="URL image"></div><div class="ligne-actions"><button class="btn btn-valider" id="p-add">Publier</button><span class="message-feedback" id="fb"></span></div><div class="liste-items" id="p-list"></div>`;
-    const draw=()=>{const el=document.getElementById("p-list");el.innerHTML="";etat.publications.forEach((p,i)=>{const d=document.createElement("div");d.className="item-carte";d.innerHTML=`<div><strong>${esc(p.titre)}</strong><div class="module-desc">${esc(p.contenu)}</div></div>`;const b=document.createElement("button");b.className="btn-suppr";b.textContent="Suppr";b.onclick=()=>{etat.publications.splice(i,1);logAdmin();renderPublic();draw()};d.appendChild(b);el.appendChild(d)})};draw();
-    document.getElementById("p-add").onclick=()=>{const t=document.getElementById("p-tit").value.trim(),c=document.getElementById("p-txt").value.trim();if(!t&&!c)return;etat.publications.unshift({titre:t||"Publication",contenu:c,image:document.getElementById("p-img").value.trim(),actif:true});logAdmin();renderPublic();document.getElementById("p-tit").value="";document.getElementById("p-txt").value="";document.getElementById("p-img").value="";document.getElementById("fb").textContent="Publié et ajouté dans Système.";draw()};
-  }else if(m==="apparence"){
-    work.innerHTML=`<h3>🎨 Mise à jour &amp; Photo fond</h3><div class="ligne-champs"><div class="champ-groupe"><label>Couleur 1</label><input type="color" id="c1" class="champ" value="${esc(etat.apparence.couleurAccent)}" style="height:44px;padding:3px"></div><div class="champ-groupe"><label>Couleur 2</label><input type="color" id="c2" class="champ" value="${esc(etat.apparence.couleurSecondaire)}" style="height:44px;padding:3px"></div></div><div class="champ-groupe"><label>Photo fond (URL ou fichier)</label><input id="f-url" class="champ" value="${esc(etat.apparence.photoFond)}" placeholder="https://..."><input type="file" id="f-file" accept="image/*"></div><div class="ligne-actions"><button class="btn btn-valider" id="f-save">Publier fond</button><button class="btn btn-annuler" id="f-rst">Réinitialiser</button><span class="message-feedback" id="fb"></span></div>`;
-    let tempImg="";
-    document.getElementById("f-file").onchange=(e)=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{tempImg=String(r.result||"");document.getElementById("fb").textContent="Image prête."};r.readAsDataURL(f)};
-    document.getElementById("f-save").onclick=()=>{etat.apparence.couleurAccent=document.getElementById("c1").value;etat.apparence.couleurSecondaire=document.getElementById("c2").value;etat.apparence.photoFond=tempImg||document.getElementById("f-url").value.trim();logAdmin();renderPublic();document.getElementById("fb").textContent="Fond publié."};
-    document.getElementById("f-rst").onclick=()=>{etat.apparence=JSON.parse(JSON.stringify(defaut.apparence));tempImg="";logAdmin();renderPublic();renderMod("apparence")};
-  }
-}
-document.querySelectorAll(".carte-module").forEach((b)=>b.onclick=()=>renderMod(b.dataset.module));
-const vp=document.getElementById("vue-publique"),va=document.getElementById("vue-admin"),modale=document.getElementById("modale-admin"),inp=document.getElementById("input-mdp-admin"),err=document.getElementById("msg-erreur-mdp");
-const auth=()=>sessionStorage.getItem(CLE_S)==="true";
-function showAdmin(){vp.classList.add("cache");va.classList.remove("cache");renderMod(mod);if(location.hash!=="#admin")history.pushState({p:"admin"},"","#admin")}
-function showPub(){va.classList.add("cache");vp.classList.remove("cache");if(location.hash==="#admin")history.pushState({p:"pub"},"",location.pathname)}
-document.getElementById("ouvrir-connexion-admin").onclick=()=>{if(auth()){showAdmin();return}err.textContent="";inp.value="";modale.classList.remove("cache");setTimeout(()=>inp.focus(),50)};
-document.getElementById("fermer-modale-admin").onclick=()=>modale.classList.add("cache");
-modale.onclick=(e)=>{if(e.target===modale)modale.classList.add("cache")};
-document.getElementById("form-admin").onsubmit=(e)=>{e.preventDefault();if(inp.value===MDP){sessionStorage.setItem(CLE_S,"true");modale.classList.add("cache");logAdmin();showAdmin()}else{err.textContent="Mot de passe incorrect.";inp.select()}};
-document.getElementById("retour-site").onclick=showPub;
-document.getElementById("deconnexion-admin").onclick=()=>{sessionStorage.removeItem(CLE_S);showPub()};
-window.onpopstate=()=>{if(location.hash==="#admin"&&auth())showAdmin();else showPub()};
-renderPublic();save();animTitre();if(typeof logVisite==="function")logVisite();
-if(location.hash==="#admin"&&auth())showAdmin();
-
-</script>
-
-
-
-
-<script>
-(function(){
-  if(window.__roiYtSimpleV1) return;
-  window.__roiYtSimpleV1 = true;
-
-  const DUREE = 60;
-  const CATS = ["Manga", "Otaku", "Musique", "Série", "Film"];
-  const YT_DEFAUT = {
-    "Manga": ["dQw4w9WgXcQ", "M7lc1UVf-VE"],
-    "Otaku": ["M7lc1UVf-VE", "dQw4w9WgXcQ"],
-    "Musique": ["dQw4w9WgXcQ", "M7lc1UVf-VE"],
-    "Série": ["M7lc1UVf-VE", "dQw4w9WgXcQ"],
-    "Film": ["dQw4w9WgXcQ", "M7lc1UVf-VE"]
-  };
-
-  window.etat = window.etat || {};
-  if(!window.etat.tvUnique){
-    window.etat.tvUnique = {
-      actif: true,
-      categorie: "Manga",
-      entree: "",
-      ytId: "dQw4w9WgXcQ",
-      titre: "Manga en Français · Sélection YouTube (60s)",
-      etape: 0,
-      secondes: DUREE
-    };
-  }
-  if(!window.etat.pubSimple){
-    window.etat.pubSimple = {
-      actif: true,
-      titre: "Annonce Roi Sanoh",
-      description: "Nouveautés et diffusions en français.",
-      imageUrl: "",
-      videoUrl: ""
-    };
-  }
-
-  let catSel = window.etat.tvUnique.categorie || "Manga";
-  let clavOuvert = false;
-  let vol = 80;
-  let muet = true;
-
-  function sauver(){
-    try { if(typeof save === "function") save(); } catch(e){}
-    try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
-  }
-
-  function lireIdYt(txt){
-    if(!txt) return "";
-    const s = String(txt).trim();
-    const m = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
-    if(m && m[1]) return m[1];
-    if(/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
-    return "";
-  }
-
-  function resoudreYt(cat, entree, idx){
-    const liste = YT_DEFAUT[cat] || YT_DEFAUT["Manga"];
-    const defId = liste[Math.abs(idx || 0) % liste.length];
-    const propre = (entree || "").trim();
-    const idDirect = lireIdYt(propre);
-
-    if(idDirect){
-      return {
-        ytId: idDirect,
-        titre: (propre.startsWith("http") ? (cat + " FR · Vidéo YouTube") : (propre + " · " + cat + " FR"))
-      };
-    }
-    if(propre){
-      return {
-        ytId: defId,
-        titre: propre + " · YouTube " + cat + " FR"
-      };
-    }
-    return {
-      ytId: defId,
-      titre: cat + " en Français · YouTube (60s)"
-    };
-  }
-
-  function lancerVideo(cat, entree){
-    const tv = window.etat.tvUnique;
-    const c = cat || "Manga";
-    const q = (entree || "").trim();
-    const r = resoudreYt(c, q, 0);
-    tv.actif = true;
-    tv.categorie = c;
-    tv.entree = q;
-    tv.ytId = r.ytId;
-    tv.titre = r.titre;
-    tv.etape = 0;
-    tv.secondes = DUREE;
-    sauver();
-    rendreSite(true);
-  }
-
-  function suivante(){
-    const tv = window.etat.tvUnique;
-    const nextE = Number(tv.etape || 0) + 1;
-    const r = resoudreYt(tv.categorie || "Manga", tv.entree || "", nextE);
-    tv.etape = nextE;
-    tv.ytId = r.ytId;
-    tv.titre = r.titre;
-    tv.secondes = DUREE;
-    sauver();
-    rendreSite(true);
-  }
-
-  function trouverPlateformes(){
-    const reps = ["Bot WhatsApp Roi_Sanoh", "Studio Musique & Rap", "Espace plateforme 2", "Suivi appareils & visites"];
-    for(const el of document.querySelectorAll("div, section, ul, nav")){
-      if(el.id && el.id.startsWith("roi-")) continue;
-      const t = el.innerText || "";
-      if(reps.filter(r => t.includes(r)).length >= 2 && el.offsetHeight > 40 && el.offsetHeight < 1500) return el;
-    }
-    return null;
-  }
-
-  function trouverBienvenue(){
-    for(const el of document.querySelectorAll("h1, h2, h3, div, p")){
-      if(el.id && el.id.startsWith("roi-")) continue;
-      if((el.innerText || "").trim() === "Bienvenue sur le site officiel de Roi Sanoh" && el.offsetHeight > 12 && el.offsetHeight < 240) return el;
-    }
-    return null;
-  }
-
-  function rendreSite(forcer){
-    const plats = trouverPlateformes();
-    if(!plats || !plats.parentNode) return;
-    const parent = plats.parentNode;
-    const tv = window.etat.tvUnique;
-    const pub = window.etat.pubSimple;
-    const sec = Math.max(1, Math.min(DUREE, Number(tv.secondes ?? DUREE)));
-    const pct = Math.round(((DUREE - sec) / DUREE) * 100);
-    const muteFlag = muet || vol <= 0 ? 1 : 0;
-    const srcYt = "https://www.youtube.com/embed/" + encodeURIComponent(tv.ytId || "dQw4w9WgXcQ") + "?autoplay=1&mute=" + muteFlag + "&playsinline=1&rel=0";
-
-    let grand = document.getElementById("roi-grand-ecran-principal");
-    if(!grand){
-      grand = document.createElement("div");
-      grand.id = "roi-grand-ecran-principal";
-      grand.style.cssText = "margin:10px auto 8px auto;max-width:1120px;padding:12px;border-radius:14px;border:1px solid #38bdf8;background:#0b1324;color:#fff;";
-    }
-
-    const cle = (tv.ytId || "") + "|" + (tv.titre || "") + "|" + muteFlag;
-    if(grand.getAttribute("data-cle") !== cle || forcer || !grand.querySelector("iframe")){
-      grand.setAttribute("data-cle", cle);
-      grand.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-          <span style="font-size:11px;font-weight:800;color:#38bdf8">🎬 ${(tv.categorie||"Manga").toUpperCase()} · YOUTUBE · <span id="roi-s-txt">${sec}s</span></span>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <button type="button" id="roi-btn-m" style="padding:4px 9px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:11px;font-weight:700">${muet ? "🔇 Son coupé" : "🔊 " + vol + "%"}</button>
-            <input type="range" id="roi-rng-v" min="0" max="100" value="${muet ? 0 : vol}" style="width:70px">
-            <button type="button" id="roi-btn-n" style="padding:4px 9px;border-radius:7px;border:0;background:#2563eb;color:#fff;font-size:11px;font-weight:700">Suivante ▶</button>
+        <div class="upload-zone">
+          <label for="audio-gallery-input" class="btn btn-blue" style="width:100%;">
+            Importer une musique depuis la galerie
+          </label>
+          <input type="file" id="audio-gallery-input" accept="audio/*,video/*" onchange="handleAudioUpload(event)" />
+          <div id="loaded-song-name" style="font-size:0.8rem; color:#94a3b8; margin-top:6px;">
+            Morceau actuel : Beat Studio Roi Sanoh (ou importez le vôtre)
           </div>
         </div>
-        <iframe src="${srcYt}" title="Vidéo YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:260px;border:0;border-radius:10px;background:#020617"></iframe>
-        <div style="font-size:13px;font-weight:800;margin-top:8px">${(tv.titre||"").replace(/</g,"&lt;")}</div>
-        <div style="height:4px;background:#1e293b;margin-top:6px;border-radius:4px"><div id="roi-bar-p" style="height:100%;width:${pct}%;background:#38bdf8"></div></div>
-      `;
 
-      document.getElementById("roi-btn-m").onclick = () => {
-        muet = !muet;
-        if(!muet && vol <= 0) vol = 80;
-        rendreSite(true);
-      };
-      document.getElementById("roi-rng-v").oninput = (e) => {
-        vol = Number(e.target.value || 0);
-        muet = vol <= 0;
-        rendreSite(true);
-      };
-      document.getElementById("roi-btn-n").onclick = () => suivante();
-    } else {
-      const sEl = grand.querySelector("#roi-s-txt");
-      const bEl = grand.querySelector("#roi-bar-p");
-      if(sEl) sEl.textContent = sec + "s";
-      if(bEl) bEl.style.width = pct + "%";
-    }
+        <label style="font-size:0.8rem; color:#cbd5e1; display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+          <input type="checkbox" id="cgu-check" checked />
+          J'accepte les règles d'utilisation de Roi Sanoh / Média+224
+        </label>
 
-    parent.insertBefore(grand, plats);
-
-    let apres = grand;
-    const bv = trouverBienvenue();
-    if(bv && bv.parentNode){
-      bv.style.fontSize = "14px";
-      bv.style.margin = "6px auto";
-      bv.style.textAlign = "center";
-      bv.parentNode.insertBefore(bv, apres.nextSibling);
-      apres = bv;
-    }
-
-    let petit = document.getElementById("roi-petit-ecran-publication");
-    if(pub && pub.actif !== false){
-      if(!petit){
-        petit = document.createElement("div");
-        petit.id = "roi-petit-ecran-publication";
-        petit.style.cssText = "margin:6px auto 12px auto;max-width:1120px;padding:10px 12px;border-radius:10px;border:1px solid #facc15;background:#0f172a;color:#fff;";
-      }
-      const imgTag = pub.imageUrl ? `<img src="${pub.imageUrl.replace(/"/g,"&quot;")}" alt="Image pub" style="max-width:100%;max-height:140px;border-radius:8px;margin-top:6px;display:block">` : "";
-      const vidTag = pub.videoUrl ? `<video src="${pub.videoUrl.replace(/"/g,"&quot;")}" controls playsinline style="max-width:100%;max-height:160px;border-radius:8px;margin-top:6px;display:block"></video>` : "";
-      petit.innerHTML = `
-        <div style="font-size:10px;font-weight:800;color:#facc15">📢 PUBLICATION</div>
-        <div style="font-size:13px;font-weight:800;margin-top:3px">${(pub.titre||"").replace(/</g,"&lt;")}</div>
-        ${pub.description ? `<div style="font-size:12px;color:#cbd5e1;margin-top:2px">${pub.description.replace(/</g,"&lt;")}</div>` : ""}
-        ${imgTag}
-        ${vidTag}
-      `;
-      apres.parentNode.insertBefore(petit, apres.nextSibling);
-    } else if(petit){
-      petit.remove();
-    }
-  }
-
-  function lireFichier(file, cb){
-    if(!file) return;
-    const r = new FileReader();
-    r.onload = () => cb(String(r.result || ""));
-    r.readAsDataURL(file);
-  }
-
-  function rendreAdmin(){
-    const secPub = Array.from(document.querySelectorAll("div, section")).find(el => (el.innerText||"").includes("Publications (synchronisées avec Système)") && el.offsetHeight > 50 && el.offsetHeight < 950);
-    let box = document.getElementById("roi-systeme-separe-admin");
-    if(!secPub){ if(box) box.remove(); return; }
-    if(!box){
-      box = document.createElement("div");
-      box.id = "roi-systeme-separe-admin";
-      box.style.cssText = "margin-top:10px;display:grid;gap:10px;";
-      secPub.appendChild(box);
-    }
-
-    const pub = window.etat.pubSimple;
-    const tv = window.etat.tvUnique;
-    const vT = (document.getElementById("roi-ps-t")||{}).value ?? (pub.titre || "");
-    const vD = (document.getElementById("roi-ps-d")||{}).value ?? (pub.description || "");
-    const vI = (document.getElementById("roi-ps-i")||{}).value ?? (pub.imageUrl || "");
-    const vV = (document.getElementById("roi-ps-v")||{}).value ?? (pub.videoUrl || "");
-    const vQ = (document.getElementById("roi-ps-q")||{}).value ?? (tv.entree || "");
-
-    box.innerHTML = `
-      <div style="padding:10px;border-radius:10px;border:1px solid #facc15;background:#091122;display:grid;gap:6px">
-        <strong style="font-size:12px;color:#facc15">✍️ Publicité (Titre, Description, Image, Vidéo)</strong>
-        <input id="roi-ps-t" placeholder="Titre" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
-        <textarea id="roi-ps-d" rows="2" placeholder="Description" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155"></textarea>
-        <input id="roi-ps-i" placeholder="Lien image ou fichier image" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
-        <input type="file" id="roi-ps-if" accept="image/*" style="font-size:11px;color:#fff">
-        <input id="roi-ps-v" placeholder="Lien vidéo ou fichier vidéo" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
-        <input type="file" id="roi-ps-vf" accept="video/*" style="font-size:11px;color:#fff">
-        <button type="button" id="roi-ps-save" style="padding:8px;border-radius:7px;border:0;background:#d97706;color:#fff;font-weight:700">Publier</button>
-      </div>
-
-      <div style="padding:10px;border-radius:10px;border:1px solid #38bdf8;background:#091122;display:grid;gap:6px">
-        <strong style="font-size:12px;color:#38bdf8">📺 YouTube &amp; Recherche · ${catSel}</strong>
-        <div style="display:flex;gap:5px;flex-wrap:wrap">${CATS.map(c => `<button type="button" data-c="${c}" style="padding:6px 9px;border-radius:7px;border:1px solid #38bdf8;background:${c===catSel?"#1d4ed8":"#0f172a"};color:#fff;font-size:11px;font-weight:700">${c}</button>`).join("")}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" id="roi-ps-dir" style="padding:6px 10px;border-radius:7px;border:0;background:#16a34a;color:#fff;font-size:11px;font-weight:700">Lancer ${catSel}</button>
-          <button type="button" id="roi-ps-klv" style="padding:6px 10px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:11px;font-weight:700">Lien YouTube / Nom</button>
+        <div class="track-list-btns">
+          <button class="btn btn-active" id="stem-instru" onclick="selectStem('instru')">Instru / Beat</button>
+          <button class="btn" id="stem-voix" onclick="selectStem('voix')">Voix / Acapella</button>
+          <button class="btn" id="stem-basse" onclick="selectStem('basse')">Basse</button>
+          <button class="btn" id="stem-batterie" onclick="selectStem('batterie')">Batterie / Drums</button>
         </div>
-        ${clavOuvert ? `<div style="display:grid;gap:6px"><input id="roi-ps-q" placeholder="Colle un lien YouTube ou écris un nom (film, série...)" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #475569"><button type="button" id="roi-ps-go" style="padding:7px;border-radius:7px;border:0;background:#2563eb;color:#fff;font-weight:700">Diffuser sur YouTube</button></div>` : ""}
-      </div>
-    `;
 
-    if(document.getElementById("roi-ps-t")) document.getElementById("roi-ps-t").value = vT;
-    if(document.getElementById("roi-ps-d")) document.getElementById("roi-ps-d").value = vD;
-    if(document.getElementById("roi-ps-i")) document.getElementById("roi-ps-i").value = vI;
-    if(document.getElementById("roi-ps-v")) document.getElementById("roi-ps-v").value = vV;
-    if(document.getElementById("roi-ps-q")) document.getElementById("roi-ps-q").value = vQ;
-
-    document.getElementById("roi-ps-if").onchange = (e) => lireFichier(e.target.files && e.target.files[0], u => {
-      pub.imageUrl = u;
-      if(document.getElementById("roi-ps-i")) document.getElementById("roi-ps-i").value = u;
-      sauver(); rendreSite(true);
-    });
-
-    document.getElementById("roi-ps-vf").onchange = (e) => lireFichier(e.target.files && e.target.files[0], u => {
-      pub.videoUrl = u;
-      if(document.getElementById("roi-ps-v")) document.getElementById("roi-ps-v").value = u;
-      sauver(); rendreSite(true);
-    });
-
-    document.getElementById("roi-ps-save").onclick = () => {
-      pub.actif = true;
-      pub.titre = (document.getElementById("roi-ps-t").value || "").trim() || "Annonce Roi Sanoh";
-      pub.description = (document.getElementById("roi-ps-d").value || "").trim();
-      pub.imageUrl = (document.getElementById("roi-ps-i").value || "").trim();
-      pub.videoUrl = (document.getElementById("roi-ps-v").value || "").trim();
-      sauver(); rendreSite(true);
-    };
-
-    box.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
-      catSel = b.getAttribute("data-c") || "Manga";
-      clavOuvert = true;
-      rendreAdmin();
-    });
-
-    document.getElementById("roi-ps-dir").onclick = () => lancerVideo(catSel, (document.getElementById("roi-ps-q")||{}).value || "");
-    document.getElementById("roi-ps-klv").onclick = () => { clavOuvert = !clavOuvert; rendreAdmin(); };
-    const bGo = document.getElementById("roi-ps-go");
-    if(bGo) bGo.onclick = () => lancerVideo(catSel, (document.getElementById("roi-ps-q")||{}).value || "");
-  }
-
-  setInterval(() => {
-    const tv = window.etat.tvUnique;
-    if(!tv || tv.actif === false) return;
-    let s = Number(tv.secondes ?? DUREE) - 1;
-    if(s <= 0){ suivante(); return; }
-    tv.secondes = s;
-    rendreSite(false);
-  }, 1000);
-
-  setInterval(() => {
-    rendreSite(false);
-    const act = document.activeElement;
-    if(!act || !["roi-ps-t","roi-ps-d","roi-ps-i","roi-ps-v","roi-ps-q"].includes(act.id)) rendreAdmin();
-  }, 1500);
-})();
-</script>
-
-
-<script>
-(function(){
-  if(window.__roiPlateforme5IaV1) return;
-  window.__roiPlateforme5IaV1 = true;
-
-  window.etat = window.etat || {};
-  if(!window.etat.plateforme5Ia){
-    window.etat.plateforme5Ia = {
-      actif: true,
-      nomIa: "Assistant Roi IA",
-      accueil: "Salut mon pote ! Pose-moi n'importe quelle question : manga, musique, films, séries, code ou blagues, on gère ensemble !",
-      historique: [
-        { auteur: "ia", texte: "Salut mon pote ! Pose-moi n'importe quelle question : manga, musique, films, séries, code ou blagues, on gère ensemble !" }
-      ]
-    };
-  }
-
-  let fenetreOuverte = false;
-
-  function sauverIa(){
-    try { if(typeof save === "function") save(); } catch(e){}
-    try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
-  }
-
-  function genererReponseIa(question){
-    const q = String(question || "").trim();
-    const low = q.toLowerCase();
-    const ia = window.etat.plateforme5Ia;
-    const nom = ia.nomIa || "Assistant Roi IA";
-
-    if(!q){
-      return nom + " : Tu ne m'as rien écrit, mon pote ! Tape une question ou une blague et on démarre.";
-    }
-    if(low.includes("blague") || low.includes("rire") || low.includes("drole") || low.includes("drôle")){
-      const blagues = [
-        "Pourquoi le développeur n'aime pas la nature ? Parce qu'il y a trop de bugs et pas de Wi-Fi ! Haha !",
-        "Quel est le manga préféré d'un serveur ? Celui qui a zéro latence et plein d'épisodes en français !",
-        "Un bug entre dans un bar... et le bar s'éteint. Classique !"
-      ];
-      return blagues[Math.floor(Math.random() * blagues.length)];
-    }
-    if(low.includes("manga") || low.includes("otaku") || low.includes("naruto") || low.includes("one piece")){
-      return "Côté manga & otaku, on est à fond ! Tu veux un résumé en français, une idée d'affiche ou un thème à diffuser sur l'écran ?";
-    }
-    if(low.includes("musique") || low.includes("rap") || low.includes("beat") || low.includes("instru")){
-      return "Pour la musique et les beats, on peut bosser sur le style, l'ambiance ou séparer les pistes. Dis-moi ce que tu prépares !";
-    }
-    if(low.includes("film") || low.includes("serie") || low.includes("série")){
-      return "Films et séries en français : dis-moi le genre ou le titre que tu aimes et on en discute direct !";
-    }
-    if(low.includes("salut") || low.includes("bonjour") || low.includes("bonsoir") || low.includes("coucou")){
-      return "Salut à toi ! Ça fait plaisir de discuter. Quoi de neuf aujourd'hui sur le studio ?";
-    }
-    return "Bien reçu sur « " + q + " » ! On peut creuser ça ensemble en français, poser d'autres questions ou même passer une petite blague si tu veux souffler.";
-  }
-
-  function trouverZonePlateformes(){
-    const reps = ["Bot WhatsApp Roi_Sanoh", "Studio Musique & Rap", "Espace plateforme 2", "Suivi appareils & visites"];
-    for(const el of document.querySelectorAll("div, section, ul, nav")){
-      if(el.id && el.id.startsWith("roi-")) continue;
-      const t = el.innerText || "";
-      if(reps.filter(r => t.includes(r)).length >= 2 && el.offsetHeight > 40 && el.offsetHeight < 1500) return el;
-    }
-    return null;
-  }
-
-  function rendreCarteEtChatIa(){
-    const ia = window.etat.plateforme5Ia;
-    let carte = document.getElementById("roi-plateforme-5-ia-carte");
-    if(!ia || ia.actif === false){
-      if(carte) carte.remove();
-      const mod = document.getElementById("roi-plateforme-5-ia-chatbox");
-      if(mod) mod.remove();
-      return;
-    }
-
-    const plats = trouverZonePlateformes();
-    if(!plats) return;
-
-    if(!carte){
-      carte = document.createElement("div");
-      carte.id = "roi-plateforme-5-ia-carte";
-      carte.style.cssText = "padding:14px;border-radius:12px;border:1px solid rgba(168,85,247,0.7);background:#0b1324;color:#f8fafc;display:grid;gap:6px;cursor:pointer;";
-      plats.appendChild(carte);
-    }
-
-    carte.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-        <strong style="font-size:14px;color:#fff">Plateforme 5 · ${(ia.nomIa || "Assistant IA").replace(/</g,"&lt;")}</strong>
-        <span style="font-size:11px;font-weight:700;color:#4ade80">Actif</span>
-      </div>
-      <div style="font-size:12px;color:#cbd5e1">Discuter, poser des questions, blaguer &amp; tout faire ensemble</div>
-      <button type="button" id="roi-p5-ouvrir-btn" style="margin-top:4px;padding:6px 10px;border-radius:8px;border:0;background:#7e22ce;color:#fff;font-weight:700;font-size:12px;cursor:pointer;width:fit-content">
-        Ouvrir le chat IA
-      </button>
-    `;
-
-    const ouvrir = () => {
-      fenetreOuverte = true;
-      rendreFenetreChatIa();
-      setTimeout(() => {
-        const inp = document.getElementById("roi-p5-input");
-        if(inp) inp.focus();
-      }, 60);
-    };
-    carte.onclick = ouvrir;
-    const bOpen = document.getElementById("roi-p5-ouvrir-btn");
-    if(bOpen) bOpen.onclick = (e) => { e.stopPropagation(); ouvrir(); };
-
-    if(fenetreOuverte) rendreFenetreChatIa();
-  }
-
-  function rendreFenetreChatIa(){
-    const ia = window.etat.plateforme5Ia;
-    if(!ia || ia.actif === false || !fenetreOuverte) return;
-
-    let box = document.getElementById("roi-plateforme-5-ia-chatbox");
-    if(!box){
-      box = document.createElement("div");
-      box.id = "roi-plateforme-5-ia-chatbox";
-      box.style.cssText = "position:fixed;left:12px;right:12px;bottom:14px;max-width:640px;margin:0 auto;padding:14px;border-radius:16px;border:1px solid #a855f7;background:#090f1d;color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,0.75);z-index:9999;display:grid;gap:10px;";
-      document.body.appendChild(box);
-    }
-
-    const hist = Array.isArray(ia.historique) ? ia.historique.slice(-12) : [];
-    const msgsHtml = hist.map(m => {
-      const estUser = m.auteur === "user";
-      return `<div style="padding:8px 10px;border-radius:10px;max-width:88%;${estUser ? "justify-self:end;background:#1d4ed8;color:#fff;" : "justify-self:start;background:#1e293b;color:#f8fafc;"};font-size:12px;line-height:1.4">${String(m.texte||"").replace(/</g,"&lt;")}</div>`;
-    }).join("");
-
-    const prevInp = (document.getElementById("roi-p5-input") || {}).value || "";
-
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <strong style="font-size:13px;color:#d8b4fe">🤖 ${(ia.nomIa || "Assistant Roi IA").replace(/</g,"&lt;")} · Discussion &amp; Blagues</strong>
-        <div style="display:flex;gap:6px">
-          <button type="button" id="roi-p5-blague" style="padding:4px 8px;border-radius:7px;border:1px solid #a855f7;background:#0f172a;color:#fff;font-size:11px;font-weight:700;cursor:pointer">Blague</button>
-          <button type="button" id="roi-p5-fermer" style="padding:4px 8px;border-radius:7px;border:0;background:#dc2626;color:#fff;font-size:11px;font-weight:700;cursor:pointer">Fermer</button>
+        <div class="action-row">
+          <button class="btn btn-green" onclick="processAndPlayStem()">Extraire & Lire</button>
+          <button class="btn btn-red" onclick="stopStemAudio()">Stop</button>
+          <button class="btn btn-purple" onclick="downloadExtractedStem()">Télécharger la piste</button>
         </div>
       </div>
 
-      <div id="roi-p5-liste" style="max-height:220px;overflow-y:auto;display:grid;gap:6px;padding:6px;border-radius:10px;background:#020617;border:1px solid #1e293b">${msgsHtml}</div>
+      <p class="status-text" id="studio-status">Piste prête : Instru / Beat</p>
+    </section>
 
-      <div style="display:flex;gap:6px">
-        <input type="text" id="roi-p5-input" placeholder="Pose une question ou dis une blague..." autocomplete="off" style="flex:1;padding:9px;border-radius:9px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px">
-        <button type="button" id="roi-p5-envoyer" style="padding:9px 14px;border-radius:9px;border:0;background:#9333ea;color:#fff;font-weight:700;font-size:12px;cursor:pointer">Envoyer</button>
+    <!-- CARRÉ 3 : ASSISTANT ROI IA -->
+    <section class="square-card" id="card-ia">
+      <div>
+        <div class="square-header">
+          <span class="square-title">3. Assistant Roi IA</span>
+          <span class="badge-actif">Actif</span>
+        </div>
+
+        <div class="chat-box" id="ia-chat-box">
+          <div class="msg-bot">
+            Bonjour ! Je suis l'Assistant Roi IA. Pose-moi une question sur Roi Sanoh, Média+224, les mangas, la musique ou demande-moi une blague !
+          </div>
+        </div>
       </div>
-    `;
 
-    const inp = document.getElementById("roi-p5-input");
-    if(inp && prevInp) inp.value = prevInp;
-
-    const listeEl = document.getElementById("roi-p5-liste");
-    if(listeEl) listeEl.scrollTop = listeEl.scrollHeight;
-
-    const envoyerTexte = (txt) => {
-      const propre = String(txt || "").trim();
-      if(!propre) return;
-      if(!Array.isArray(ia.historique)) ia.historique = [];
-      ia.historique.push({ auteur: "user", texte: propre });
-      ia.historique.push({ auteur: "ia", texte: genererReponseIa(propre) });
-      sauverIa();
-      rendreFenetreChatIa();
-      setTimeout(() => {
-        const i2 = document.getElementById("roi-p5-input");
-        if(i2) i2.focus();
-      }, 40);
-    };
-
-    document.getElementById("roi-p5-fermer").onclick = () => {
-      fenetreOuverte = false;
-      const el = document.getElementById("roi-plateforme-5-ia-chatbox");
-      if(el) el.remove();
-    };
-
-    document.getElementById("roi-p5-blague").onclick = () => envoyerTexte("Raconte-moi une blague !");
-    document.getElementById("roi-p5-envoyer").onclick = () => envoyerTexte(inp ? inp.value : "");
-    if(inp){
-      inp.onkeydown = (e) => {
-        if(e.key === "Enter"){
-          e.preventDefault();
-          envoyerTexte(inp.value);
-        }
-      };
-    }
-  }
-
-  function rendreControleAdminIa(){
-    const secPub = Array.from(document.querySelectorAll("div, section")).find(el => (el.innerText||"").includes("Publications (synchronisées avec Système)") && el.offsetHeight > 50 && el.offsetHeight < 950);
-    let box = document.getElementById("roi-admin-plateforme-5-ia");
-    if(!secPub){ if(box) box.remove(); return; }
-    if(!box){
-      box = document.createElement("div");
-      box.id = "roi-admin-plateforme-5-ia";
-      box.style.cssText = "margin-top:10px;padding:10px;border-radius:10px;border:1px solid #a855f7;background:#091122;display:grid;gap:6px;";
-      secPub.appendChild(box);
-    }
-
-    const ia = window.etat.plateforme5Ia;
-    const vNom = (document.getElementById("roi-a5-nom")||{}).value ?? (ia.nomIa || "Assistant Roi IA");
-    const vAcc = (document.getElementById("roi-a5-acc")||{}).value ?? (ia.accueil || "");
-
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-        <strong style="font-size:12px;color:#d8b4fe">🤖 Contrôle Plateforme 5 · Assistant IA</strong>
-        <button type="button" id="roi-a5-toggle" style="padding:4px 9px;border-radius:7px;border:0;background:${ia.actif !== false ? "#16a34a" : "#dc2626"};color:#fff;font-size:11px;font-weight:700;cursor:pointer">${ia.actif !== false ? "Activée" : "Désactivée"}</button>
+      <div class="chat-input-row">
+        <input type="text" id="ia-user-input" placeholder="Écris ta question ici..." onkeypress="if(event.key==='Enter') sendIaMessage()" />
+        <button class="btn btn-purple" onclick="sendIaMessage()">Envoyer</button>
       </div>
-      <input id="roi-a5-nom" placeholder="Nom de l'assistant IA" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
-      <input id="roi-a5-acc" placeholder="Message d'accueil de l'IA" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
-      <button type="button" id="roi-a5-save" style="padding:7px;border-radius:7px;border:0;background:#9333ea;color:#fff;font-weight:700;cursor:pointer">Enregistrer réglages IA</button>
-    `;
+    </section>
 
-    if(document.getElementById("roi-a5-nom")) document.getElementById("roi-a5-nom").value = vNom;
-    if(document.getElementById("roi-a5-acc")) document.getElementById("roi-a5-acc").value = vAcc;
+    <!-- CARRÉ 4 : BOT WHATSAPP, INFOS & SUIVI -->
+    <section class="square-card" id="card-infos">
+      <div>
+        <div class="square-header">
+          <span class="square-title">4. Bot WhatsApp & Infos Officiels</span>
+          <span class="badge-actif">Actif</span>
+        </div>
 
-    document.getElementById("roi-a5-toggle").onclick = () => {
-      ia.actif = ia.actif === false ? true : false;
-      sauverIa();
-      rendreCarteEtChatIa();
-      rendreControleAdminIa();
-    };
+        <div class="info-block">
+          <h4>Bot WhatsApp Roi_Sanoh (@roi_sanoh5)</h4>
+          <p>Jumelage, studio automatisé et accès direct à la chaîne officielle <strong>LA GUINÉE BLAGUE · Média+224</strong>.</p>
+          <div class="action-row" style="margin-top:8px;">
+            <a id="link-whatsapp-channel" href="https://whatsapp.com/channel" target="_blank" class="btn btn-green">Rejoindre la Chaîne</a>
+            <a id="link-tiktok" href="https://www.tiktok.com/@roisanoh6" target="_blank" class="btn btn-blue">TikTok @roisanoh6</a>
+          </div>
+        </div>
 
-    document.getElementById("roi-a5-save").onclick = () => {
-      ia.nomIa = (document.getElementById("roi-a5-nom").value || "").trim() || "Assistant Roi IA";
-      ia.accueil = (document.getElementById("roi-a5-acc").value || "").trim() || ia.accueil;
-      sauverIa();
-      rendreCarteEtChatIa();
-    };
-  }
+        <div class="info-block" style="margin-bottom:0;">
+          <h4>Infos, Contact & Suivi Appareils</h4>
+          <p id="device-tracker-text">Chargement de votre appareil...</p>
+          <p style="margin-top:4px;">Créateur : <strong>Roi Sanoh</strong> · Culture Otaku, Tech & Divertissement.</p>
+        </div>
+      </div>
 
-  setInterval(() => {
-    rendreCarteEtChatIa();
-    const act = document.activeElement;
-    if(!act || !["roi-p5-input", "roi-a5-nom", "roi-a5-acc"].includes(act.id)){
-      rendreControleAdminIa();
-    }
-  }, 1500);
-})();
-</script>
+      <p class="status-text">Toutes les plateformes sont vérifiées et actives.</p>
+    </section>
 
+  </main>
+
+  <div class="admin-footer">
+    <button class="btn" onclick="openAdminModal()">Se connecter en tant que admin</button>
+  </div>
+</div>
+
+<!-- FENÊTRE ADMINISTRATEUR -->
+<div class="modal-overlay" id="admin-modal">
+  <div class="modal-box">
+    <div class="square-header">
+      <span class="square-title">Panneau Administrateur · Roi Sanoh</span>
+      <button class="btn btn-red" onclick="closeAdminModal()">Fermer</button>
+    </div>
+
+    <div id="admin-login-section">
+      <div class="admin-control-group">
+        <label>Mot de passe administrateur :</label>
+        <input type="password" id="admin-pass-input" placeholder="Entrez votre code admin (défaut: 224)" />
+        <button class="btn btn-blue" onclick="loginAdmin()">Accéder au contrôle système</button>
+      </div>
+    </div>
+
+    <div id="admin-controls-section" style="display:none;">
+      <div class="admin-control-group">
+        <label>Bannière d'annonce en haut du site :</label>
+        <input type="text" id="admin-banner-text" placeholder="Ex: Nouvelle vidéo Manga disponible !" />
+        <label><input type="checkbox" id="admin-banner-active" /> Afficher la bannière sur le site public</label>
+      </div>
+
+      <div class="admin-control-group">
+        <label>Visibilité des 4 Carrés sur la page publique :</label>
+        <label><input type="checkbox" id="toggle-tv" checked /> Afficher Carré 1 (TV, Vidéos & Manga)</label>
+        <label><input type="checkbox" id="toggle-studio" checked /> Afficher Carré 2 (Séparateur Musique & Beats)</label>
+        <label><input type="checkbox" id="toggle-ia" checked /> Afficher Carré 3 (Assistant Roi IA)</label>
+        <label><input type="checkbox" id="toggle-infos" checked /> Afficher Carré 4 (Bot WhatsApp & Infos)</label>
+      </div>
+
+      <div class="admin-control-group">
+        <label>Ajouter un lien vidéo / chaîne TV / Manga (MP4 ou lien direct) :</label>
+        <input type="text" id="admin-new-tv-name" placeholder="Nom du bouton (ex: Naruto Episode)" />
+        <input type="text" id="admin-new-tv-url" placeholder="Lien URL de la vidéo (.mp4)" />
+        <button class="btn btn-green" onclick="adminAddTvChannel()">Ajouter à la TV</button>
+      </div>
+
+      <div class="admin-control-group">
+        <label>Lien officiel de la chaîne WhatsApp :</label>
+        <input type="text" id="admin-wa-link" placeholder="https://whatsapp.com/channel/..." />
+      </div>
+
+      <button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Enregistrer et appliquer sur le site</button>
+    </div>
+  </div>
+</div>
 
 <script>
-(function(){
-  if(window.__roiPlateforme3BeatsV1) return;
-  window.__roiPlateforme3BeatsV1 = true;
-
-  const PISTES = [
-    { cle: "instru", label: "Instru / Beat", freq: 220, desc: "Mélodie & accompagnement musical" },
-    { cle: "voix", label: "Voix / Acapella", freq: 440, desc: "Piste chant / rap / voix principale" },
-    { cle: "basse", label: "Basse", freq: 110, desc: "Ligne de basse profonde" },
-    { cle: "batterie", label: "Batterie / Drums", freq: 150, desc: "Kick, snare & percussions" }
-  ];
-
-  window.etat = window.etat || {};
-  if(!window.etat.plateforme3Beats){
-    window.etat.plateforme3Beats = {
-      actif: true,
-      titreMorceau: "Beat Studio Roi Sanoh",
-      audioUrl: "",
-      pisteActive: "instru",
-      conditionsTexte: "En utilisant le séparateur de musique et d'extraits de beats, vous acceptez de respecter les droits d'auteur et les règles d'utilisation de Roi Sanoh / Média+224.",
-      favoris: [
-        { nom: "Beat Trap FR #1", piste: "batterie" },
-        { nom: "Instru Manga Vibe", piste: "instru" }
-      ]
-    };
-  }
-  if(!Array.isArray(window.etat.plateforme3Beats.favoris)){
-    window.etat.plateforme3Beats.favoris = [];
+  function playTvMedia(url, title) {
+    const video = document.getElementById('tv-video-player');
+    const source = document.getElementById('tv-video-source');
+    const status = document.getElementById('tv-status');
+    source.src = url;
+    video.load();
+    video.play().catch(() => {});
+    status.textContent = "En lecture : " + title;
   }
 
-  let conditionsAcceptees = false;
+  let selectedStem = 'instru';
   let audioCtx = null;
-  let osc = null;
-  let gainNode = null;
-  let enLecture = false;
+  let uploadedAudioBuffer = null;
+  let currentSourceNode = null;
+  let renderedBlobUrl = null;
+  let currentFileName = "Beat_Studio_Roi_Sanoh";
 
-  function sauverP3(){
-    try { if(typeof save === "function") save(); } catch(e){}
-    try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
+  function selectStem(stem) {
+    selectedStem = stem;
+    ['instru', 'voix', 'basse', 'batterie'].forEach(id => {
+      document.getElementById('stem-' + id).classList.remove('btn-active');
+    });
+    document.getElementById('stem-' + stem).classList.add('btn-active');
+    document.getElementById('studio-status').textContent = "Piste sélectionnée : " + stem.toUpperCase();
   }
 
-  function arreterSonTest(){
-    try { if(osc){ osc.stop(); osc.disconnect(); } } catch(e){}
-    osc = null;
-    enLecture = false;
-  }
-
-  function demarrerPiste(pisteCle){
-    const p3 = window.etat.plateforme3Beats;
-    p3.pisteActive = pisteCle || "instru";
-    sauverP3();
-
-    const elAudio = document.getElementById("roi-p3-audio-el");
-    if(p3.audioUrl && elAudio){
-      arreterSonTest();
-      elAudio.src = p3.audioUrl;
-      elAudio.play().catch(() => {});
-      enLecture = true;
-      rendrePlateforme3Public();
-      return;
-    }
+  async function handleAudioUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    currentFileName = file.name.replace(/\.[^/.]+$/, "");
+    document.getElementById('loaded-song-name').textContent = "Fichier chargé : " + file.name;
+    document.getElementById('studio-status').textContent = "Analyse du fichier audio en cours...";
 
     try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if(!Ctx) return;
-      if(!audioCtx) audioCtx = new Ctx();
-      if(audioCtx.state === "suspended") audioCtx.resume();
-      arreterSonTest();
-
-      const info = PISTES.find(x => x.cle === p3.pisteActive) || PISTES[0];
-      osc = audioCtx.createOscillator();
-      gainNode = audioCtx.createGain();
-      osc.type = p3.pisteActive === "batterie" ? "square" : (p3.pisteActive === "basse" ? "sawtooth" : "sine");
-      osc.frequency.setValueAtTime(info.freq, audioCtx.currentTime);
-      gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
-      osc.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-      osc.start();
-      enLecture = true;
-    } catch(e){}
-    rendrePlateforme3Public();
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const arrayBuffer = await file.arrayBuffer();
+      uploadedAudioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+      document.getElementById('studio-status').textContent = "Fichier prêt ! Choisissez Voix, Instru, Basse ou Batterie puis cliquez sur Extraire & Lire.";
+    } catch (e) {
+      document.getElementById('studio-status').textContent = "Erreur lors de la lecture du fichier. Essayez un fichier MP3, WAV ou M4A.";
+    }
   }
 
-  function trouverZonePlateformes(){
-    const reps = ["Bot WhatsApp Roi_Sanoh", "Studio Musique & Rap", "Espace plateforme 2", "Suivi appareils & visites"];
-    for(const el of document.querySelectorAll("div, section, ul, nav")){
-      if(el.id && el.id.startsWith("roi-")) continue;
-      const t = el.innerText || "";
-      if(reps.filter(r => t.includes(r)).length >= 2 && el.offsetHeight > 40 && el.offsetHeight < 1500) return el;
-    }
-    return null;
-  }
-
-  function rendrePlateforme3Public(){
-    const p3 = window.etat.plateforme3Beats;
-    let carte = document.getElementById("roi-plateforme-3-beats");
-    if(!p3 || p3.actif === false){
-      if(carte) carte.remove();
-      arreterSonTest();
-      return;
-    }
-
-    const plats = trouverZonePlateformes();
-    if(!plats) return;
-
-    if(!carte){
-      carte = document.createElement("div");
-      carte.id = "roi-plateforme-3-beats";
-      carte.style.cssText = "padding:14px;border-radius:12px;border:1px solid rgba(74,222,128,0.65);background:#0b1324;color:#f8fafc;display:grid;gap:8px;";
-      plats.appendChild(carte);
-    }
-
-    const pistesBtns = PISTES.map(p => {
-      const act = p.cle === (p3.pisteActive || "instru");
-      return `<button type="button" data-p3-piste="${p.cle}" style="padding:6px 10px;border-radius:8px;border:1px solid #4ade80;background:${act ? "#15803d" : "#0f172a"};color:#fff;font-size:11px;font-weight:700;cursor:pointer">${p.label}</button>`;
-    }).join("");
-
-    const favsHtml = (p3.favoris || []).map((f, i) => `<span style="padding:3px 8px;border-radius:999px;background:#1e293b;color:#e2e8f0;font-size:11px">#${i+1} ${String(f.nom||"").replace(/</g,"&lt;")} (${String(f.piste||"instru").replace(/</g,"&lt;")})</span>`).join(" ");
-
-    carte.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-        <strong style="font-size:14px;color:#4ade80">Plateforme 3 · Séparateur Musique &amp; Beats</strong>
-        <span style="font-size:11px;font-weight:700;color:#4ade80">Actif</span>
-      </div>
-      <div style="font-size:12px;color:#cbd5e1">Morceau / Beat : <strong>${String(p3.titreMorceau || "Beat Studio Roi Sanoh").replace(/</g,"&lt;")}</strong></div>
-
-      <div style="padding:8px;border-radius:8px;background:#020617;border:1px solid #1e293b;font-size:11px;color:#cbd5e1;display:grid;gap:6px">
-        <div>${String(p3.conditionsTexte || "").replace(/</g,"&lt;")}</div>
-        <label style="display:flex;align-items:center;gap:6px;color:#fff;font-weight:700;cursor:pointer">
-          <input type="checkbox" id="roi-p3-cgu" ${conditionsAcceptees ? "checked" : ""}>
-          J'accepte les conditions d'utilisation
-        </label>
-      </div>
-
-      <div style="display:flex;gap:6px;flex-wrap:wrap">${pistesBtns}</div>
-
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <button type="button" id="roi-p3-play" style="padding:6px 11px;border-radius:8px;border:0;background:#16a34a;color:#fff;font-size:12px;font-weight:700;cursor:pointer">${enLecture ? "En lecture (" + (p3.pisteActive||"instru") + ")" : "Extraire / Lire piste"}</button>
-        <button type="button" id="roi-p3-stop" style="padding:6px 11px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;font-weight:700;cursor:pointer">Stop</button>
-      </div>
-
-      <audio id="roi-p3-audio-el" controls style="width:100%;max-height:36px;display:${p3.audioUrl ? "block" : "none"}"></audio>
-
-      ${favsHtml ? `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:#94a3b8">Favoris :</span> ${favsHtml}</div>` : ""}
-      <div id="roi-p3-msg" style="font-size:11px;color:#4ade80">Piste sélectionnée : ${p3.pisteActive || "instru"}</div>
-    `;
-
-    const chk = document.getElementById("roi-p3-cgu");
-    if(chk){
-      chk.onchange = () => {
-        conditionsAcceptees = !!chk.checked;
-        const m = document.getElementById("roi-p3-msg");
-        if(m) m.textContent = conditionsAcceptees ? "Conditions acceptées : vous pouvez extraire les pistes." : "Cochez les conditions pour extraire.";
-      };
-    }
-
-    carte.querySelectorAll("[data-p3-piste]").forEach(b => {
-      b.onclick = () => {
-        if(!conditionsAcceptees){
-          const m = document.getElementById("roi-p3-msg");
-          if(m) m.textContent = "Acceptez d'abord les conditions d'utilisation ci-dessus.";
-          return;
-        }
-        demarrerPiste(b.getAttribute("data-p3-piste") || "instru");
-      };
-    });
-
-    document.getElementById("roi-p3-play").onclick = () => {
-      if(!conditionsAcceptees){
-        const m = document.getElementById("roi-p3-msg");
-        if(m) m.textContent = "Acceptez d'abord les conditions d'utilisation ci-dessus.";
-        return;
+  function createDefaultBeatBuffer(ctx) {
+    const sampleRate = ctx.sampleRate;
+    const duration = 4;
+    const buffer = ctx.createBuffer(2, sampleRate * duration, sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / sampleRate;
+        const beat = Math.sin(2 * Math.PI * 60 * t) * Math.exp(-4 * (t % 0.5));
+        const melody = Math.sin(2 * Math.PI * 330 * t) * 0.25 * Math.sin(2 * Math.PI * 2 * t);
+        data[i] = beat * 0.6 + melody;
       }
-      demarrerPiste(p3.pisteActive || "instru");
-    };
-
-    document.getElementById("roi-p3-stop").onclick = () => {
-      const elAudio = document.getElementById("roi-p3-audio-el");
-      if(elAudio) elAudio.pause();
-      arreterSonTest();
-      rendrePlateforme3Public();
-    };
+    }
+    return buffer;
   }
 
-  function rendreControleAdminP3(){
-    const secPub = Array.from(document.querySelectorAll("div, section")).find(el => (el.innerText||"").includes("Publications (synchronisées avec Système)") && el.offsetHeight > 50 && el.offsetHeight < 950);
-    let box = document.getElementById("roi-admin-plateforme-3-beats");
-    if(!secPub){ if(box) box.remove(); return; }
-    if(!box){
-      box = document.createElement("div");
-      box.id = "roi-admin-plateforme-3-beats";
-      box.style.cssText = "margin-top:10px;padding:10px;border-radius:10px;border:1px solid #4ade80;background:#091122;display:grid;gap:6px;";
-      secPub.appendChild(box);
+  async function renderStemOffline(buffer, stemType) {
+    const offlineCtx = new OfflineAudioContext(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+    const source = offlineCtx.createBufferSource();
+    source.buffer = buffer;
+
+    if (stemType === 'basse') {
+      const lowpass = offlineCtx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 180;
+      source.connect(lowpass);
+      lowpass.connect(offlineCtx.destination);
+    } else if (stemType === 'voix') {
+      const bandpass = offlineCtx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.value = 1400;
+      bandpass.Q.value = 0.9;
+      source.connect(bandpass);
+      bandpass.connect(offlineCtx.destination);
+    } else if (stemType === 'batterie') {
+      const highpass = offlineCtx.createBiquadFilter();
+      highpass.type = 'highpass';
+      highpass.frequency.value = 2500;
+      source.connect(highpass);
+      highpass.connect(offlineCtx.destination);
+    } else {
+      if (buffer.numberOfChannels >= 2) {
+        const splitter = offlineCtx.createChannelSplitter(2);
+        const merger = offlineCtx.createChannelMerger(2);
+        const invertGain = offlineCtx.createGain();
+        invertGain.gain.value = -1;
+
+        source.connect(splitter);
+        splitter.connect(merger, 0, 0);
+        splitter.connect(invertGain, 1);
+        invertGain.connect(merger, 0, 0);
+
+        splitter.connect(merger, 1, 1);
+        const invertLeft = offlineCtx.createGain();
+        invertLeft.gain.value = -1;
+        splitter.connect(invertLeft, 0);
+        invertLeft.connect(merger, 0, 1);
+
+        merger.connect(offlineCtx.destination);
+      } else {
+        source.connect(offlineCtx.destination);
+      }
     }
 
-    const p3 = window.etat.plateforme3Beats;
-    const vMorceau = (document.getElementById("roi-a3-morceau")||{}).value ?? (p3.titreMorceau || "");
-    const vUrl = (document.getElementById("roi-a3-url")||{}).value ?? (p3.audioUrl || "");
-    const vCgu = (document.getElementById("roi-a3-cgu")||{}).value ?? (p3.conditionsTexte || "");
-    const vFav = (document.getElementById("roi-a3-fav")||{}).value ?? "";
-
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-        <strong style="font-size:12px;color:#4ade80">🎛️ Contrôle Plateforme 3 · Beats, Conditions &amp; Favoris</strong>
-        <button type="button" id="roi-a3-toggle" style="padding:4px 9px;border-radius:7px;border:0;background:${p3.actif !== false ? "#16a34a" : "#dc2626"};color:#fff;font-size:11px;font-weight:700;cursor:pointer">${p3.actif !== false ? "Activée" : "Désactivée"}</button>
-      </div>
-      <input id="roi-a3-morceau" placeholder="Nom du morceau / beat" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
-      <input id="roi-a3-url" placeholder="Lien audio .mp3 / .wav (optionnel)" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
-      <textarea id="roi-a3-cgu" rows="2" placeholder="Conditions d'utilisation" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155"></textarea>
-      <div style="display:flex;gap:6px">
-        <input id="roi-a3-fav" placeholder="Ajouter un beat favori" style="flex:1;padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
-        <button type="button" id="roi-a3-add-fav" style="padding:7px 10px;border-radius:7px;border:0;background:#15803d;color:#fff;font-weight:700;font-size:11px;cursor:pointer">+ Favori</button>
-      </div>
-      <button type="button" id="roi-a3-save" style="padding:7px;border-radius:7px;border:0;background:#16a34a;color:#fff;font-weight:700;cursor:pointer">Enregistrer Plateforme 3</button>
-    `;
-
-    if(document.getElementById("roi-a3-morceau")) document.getElementById("roi-a3-morceau").value = vMorceau;
-    if(document.getElementById("roi-a3-url")) document.getElementById("roi-a3-url").value = vUrl;
-    if(document.getElementById("roi-a3-cgu")) document.getElementById("roi-a3-cgu").value = vCgu;
-    if(document.getElementById("roi-a3-fav")) document.getElementById("roi-a3-fav").value = vFav;
-
-    document.getElementById("roi-a3-toggle").onclick = () => {
-      p3.actif = p3.actif === false ? true : false;
-      sauverP3();
-      rendrePlateforme3Public();
-      rendreControleAdminP3();
-    };
-
-    document.getElementById("roi-a3-add-fav").onclick = () => {
-      const nomFav = (document.getElementById("roi-a3-fav").value || "").trim();
-      if(!nomFav) return;
-      p3.favoris.push({ nom: nomFav, piste: p3.pisteActive || "instru" });
-      document.getElementById("roi-a3-fav").value = "";
-      sauverP3();
-      rendrePlateforme3Public();
-    };
-
-    document.getElementById("roi-a3-save").onclick = () => {
-      p3.titreMorceau = (document.getElementById("roi-a3-morceau").value || "").trim() || "Beat Studio Roi Sanoh";
-      p3.audioUrl = (document.getElementById("roi-a3-url").value || "").trim();
-      p3.conditionsTexte = (document.getElementById("roi-a3-cgu").value || "").trim();
-      sauverP3();
-      rendrePlateforme3Public();
-    };
+    source.start(0);
+    return await offlineCtx.startRendering();
   }
 
-  setInterval(() => {
-    rendrePlateforme3Public();
-    const act = document.activeElement;
-    if(!act || !["roi-a3-morceau", "roi-a3-url", "roi-a3-cgu", "roi-a3-fav"].includes(act.id)){
-      rendreControleAdminP3();
-    }
-  }, 1500);
-})();
-</script>
-
-</body></html>
+  function audioBufferToWavBlob(buffer) {
+    const numOfChan = buffer.numberOfCEOF
