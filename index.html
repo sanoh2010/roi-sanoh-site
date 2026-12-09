@@ -463,6 +463,97 @@
       }
     }
   </style>
+
+  <style id="roi-admin-sq1-css">
+    .sq1-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .sq1-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .sq1-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+    .sq1-control,
+    .sq1-textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #060b16;
+      color: #f8fafc;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      box-sizing: border-box;
+    }
+    .sq1-color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sq1-color-picker {
+      width: 46px;
+      height: 36px;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: #060b16;
+      cursor: pointer;
+    }
+    .sq1-preview-img {
+      margin-top: 8px;
+      max-width: 100%;
+      max-height: 110px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      display: none;
+    }
+    .sq1-preview-img.visible {
+      display: block;
+    }
+    .sq1-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .sq1-btn-apply {
+      background: #38bdf8;
+      color: #060b16;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .sq1-btn-reset {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .sq1-status {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #4ade80;
+      min-height: 18px;
+    }
+  </style>
 </head>
 <body>
   <header class="site-top-header" id="roi-sanoh-top-header">
@@ -868,6 +959,283 @@
         if (adminBar.parentElement !== main || adminBar.previousElementSibling !== (stage || grid)) {
           main.insertBefore(adminBar, afterStage);
         }
+      }
+    })();
+  </script>
+
+  <script id="roi-admin-sq1-js">
+    (function() {
+      const STORAGE_KEY = "roi_sanoh_sq1_config_v1";
+
+      const defaultConfig = {
+        bgColor: "#050814",
+        accentColor: "#38bdf8",
+        textColor: "#f8fafc",
+        imageUrl: "",
+        customTitle: "",
+        customNote: "",
+        radiusPx: 14
+      };
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return Object.assign({}, defaultConfig);
+          return Object.assign({}, defaultConfig, JSON.parse(raw));
+        } catch (e) {
+          return Object.assign({}, defaultConfig);
+        }
+      }
+
+      function saveConfig(cfg) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+      }
+
+      let bannerImgEl = null;
+      let bannerTextEl = null;
+
+      function ensurePublicMediaSlot() {
+        const stage = document.querySelector(".big-stage-wrapper") || document.getElementById("big-stage") || document.querySelector(".big-square");
+        if (!stage) return;
+
+        if (!bannerImgEl) {
+          bannerImgEl = document.getElementById("roi-sq1-public-image");
+          if (!bannerImgEl) {
+            bannerImgEl = document.createElement("img");
+            bannerImgEl.id = "roi-sq1-public-image";
+            bannerImgEl.alt = "Image Carré 1";
+            bannerImgEl.style.cssText = "max-width:100%;max-height:220px;border-radius:12px;margin:10px auto;display:none;object-fit:cover;";
+            stage.insertBefore(bannerImgEl, stage.firstChild);
+          }
+        }
+
+        if (!bannerTextEl) {
+          bannerTextEl = document.getElementById("roi-sq1-public-custom");
+          if (!bannerTextEl) {
+            bannerTextEl = document.createElement("div");
+            bannerTextEl.id = "roi-sq1-public-custom";
+            bannerTextEl.style.cssText = "margin:8px 0;text-align:center;display:none;";
+            stage.insertBefore(bannerTextEl, bannerImgEl.nextSibling);
+          }
+        }
+      }
+
+      function applyConfigToSite(cfg) {
+        document.body.style.backgroundColor = cfg.bgColor || defaultConfig.bgColor;
+        document.body.style.color = cfg.textColor || defaultConfig.textColor;
+        document.documentElement.style.setProperty("--accent", cfg.accentColor || defaultConfig.accentColor);
+
+        const bigSquares = document.querySelectorAll(".big-square, #big-square, .big-stage, #big-stage, [class*='big-square'], [id*='big-square']");
+        bigSquares.forEach(function(el) {
+          el.style.borderColor = cfg.accentColor || defaultConfig.accentColor;
+          el.style.borderRadius = (cfg.radiusPx || 14) + "px";
+        });
+
+        ensurePublicMediaSlot();
+        if (bannerImgEl) {
+          if (cfg.imageUrl) {
+            bannerImgEl.src = cfg.imageUrl;
+            bannerImgEl.style.display = "block";
+          } else {
+            bannerImgEl.removeAttribute("src");
+            bannerImgEl.style.display = "none";
+          }
+        }
+
+        if (bannerTextEl) {
+          const titleHtml = cfg.customTitle ? "<div style='font-weight:800;font-size:1.05rem;color:" + (cfg.accentColor || "#38bdf8") + ";'>" + escapeHtml(cfg.customTitle) + "</div>" : "";
+          const noteHtml = cfg.customNote ? "<div style='font-size:0.9rem;margin-top:4px;opacity:0.92;'>" + escapeHtml(cfg.customNote) + "</div>" : "";
+          if (titleHtml || noteHtml) {
+            bannerTextEl.innerHTML = titleHtml + noteHtml;
+            bannerTextEl.style.display = "block";
+          } else {
+            bannerTextEl.innerHTML = "";
+            bannerTextEl.style.display = "none";
+          }
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderSquare1Panel(bigTitle, bigBody) {
+        const cfg = loadConfig();
+        bigTitle.textContent = "Admin — Carré 1 (Arrière-plan, Couleur, Image & Options)";
+        bigBody.innerHTML = `
+          <div class="sq1-panel">
+            <div class="sq1-card">
+              <label class="sq1-label" for="sq1-bg-picker">Arrière-plan (fond du site)</label>
+              <div class="sq1-color-row">
+                <input type="color" id="sq1-bg-picker" class="sq1-color-picker" value="${escapeHtml(cfg.bgColor)}" />
+                <input type="text" id="sq1-bg-text" class="sq1-control" value="${escapeHtml(cfg.bgColor)}" placeholder="#050814" />
+              </div>
+            </div>
+
+            <div class="sq1-card">
+              <label class="sq1-label" for="sq1-accent-picker">Couleur principale (bordures / accents)</label>
+              <div class="sq1-color-row">
+                <input type="color" id="sq1-accent-picker" class="sq1-color-picker" value="${escapeHtml(cfg.accentColor)}" />
+                <input type="text" id="sq1-accent-text" class="sq1-control" value="${escapeHtml(cfg.accentColor)}" placeholder="#38bdf8" />
+              </div>
+            </div>
+
+            <div class="sq1-card">
+              <label class="sq1-label" for="sq1-text-picker">Couleur du texte</label>
+              <div class="sq1-color-row">
+                <input type="color" id="sq1-text-picker" class="sq1-color-picker" value="${escapeHtml(cfg.textColor)}" />
+                <input type="text" id="sq1-text-text" class="sq1-control" value="${escapeHtml(cfg.textColor)}" placeholder="#f8fafc" />
+              </div>
+            </div>
+
+            <div class="sq1-card">
+              <label class="sq1-label" for="sq1-img-file">Ajouter une image (appareil ou lien URL)</label>
+              <input type="file" id="sq1-img-file" class="sq1-control" accept="image/*" style="margin-bottom:8px;" />
+              <input type="url" id="sq1-img-url" class="sq1-control" value="${escapeHtml(cfg.imageUrl)}" placeholder="https://... ou image choisie" />
+              <img id="sq1-img-preview" class="sq1-preview-img ${cfg.imageUrl ? "visible" : ""}" src="${escapeHtml(cfg.imageUrl)}" alt="Aperçu image" />
+            </div>
+
+            <div class="sq1-card">
+              <label class="sq1-label" for="sq1-custom-title">Autres modifications — Titre / Bloc</label>
+              <input type="text" id="sq1-custom-title" class="sq1-control" value="${escapeHtml(cfg.customTitle)}" placeholder="Titre ou message mis en avant" style="margin-bottom:8px;" />
+              <label class="sq1-label" for="sq1-radius">Arrondi des angles (px)</label>
+              <input type="number" id="sq1-radius" class="sq1-control" min="0" max="48" value="${Number(cfg.radiusPx || 14)}" />
+            </div>
+
+            <div class="sq1-card">
+              <label class="sq1-label" for="sq1-custom-note">Note / texte complémentaire</label>
+              <textarea id="sq1-custom-note" class="sq1-textarea" rows="3" placeholder="Texte ou annonce à afficher...">${escapeHtml(cfg.customNote)}</textarea>
+            </div>
+          </div>
+
+          <div class="sq1-actions">
+            <button type="button" id="sq1-apply-btn" class="sq1-btn-apply">Appliquer &amp; Sauvegarder</button>
+            <button type="button" id="sq1-reset-btn" class="sq1-btn-reset">Réinitialiser</button>
+          </div>
+          <div id="sq1-status-msg" class="sq1-status"></div>
+        `;
+
+        const bgPicker = document.getElementById("sq1-bg-picker");
+        const bgText = document.getElementById("sq1-bg-text");
+        const accentPicker = document.getElementById("sq1-accent-picker");
+        const accentText = document.getElementById("sq1-accent-text");
+        const textPicker = document.getElementById("sq1-text-picker");
+        const textText = document.getElementById("sq1-text-text");
+        const fileInput = document.getElementById("sq1-img-file");
+        const urlInput = document.getElementById("sq1-img-url");
+        const previewImg = document.getElementById("sq1-img-preview");
+        const titleInput = document.getElementById("sq1-custom-title");
+        const noteInput = document.getElementById("sq1-custom-note");
+        const radiusInput = document.getElementById("sq1-radius");
+        const applyBtn = document.getElementById("sq1-apply-btn");
+        const resetBtn = document.getElementById("sq1-reset-btn");
+        const statusEl = document.getElementById("sq1-status-msg");
+
+        function syncPair(picker, text) {
+          if (!picker || !text) return;
+          picker.addEventListener("input", function() { text.value = picker.value; });
+          text.addEventListener("input", function() {
+            if (/^#[0-9a-fA-F]{6}$/.test(text.value.trim())) {
+              picker.value = text.value.trim();
+            }
+          });
+        }
+        syncPair(bgPicker, bgText);
+        syncPair(accentPicker, accentText);
+        syncPair(textPicker, textText);
+
+        let pendingImageData = cfg.imageUrl || "";
+        if (fileInput) {
+          fileInput.addEventListener("change", function() {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+              pendingImageData = ev.target && ev.target.result ? String(ev.target.result) : "";
+              if (urlInput) urlInput.value = pendingImageData;
+              if (previewImg && pendingImageData) {
+                previewImg.src = pendingImageData;
+                previewImg.classList.add("visible");
+              }
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        if (urlInput) {
+          urlInput.addEventListener("input", function() {
+            pendingImageData = urlInput.value.trim();
+            if (previewImg) {
+              if (pendingImageData) {
+                previewImg.src = pendingImageData;
+                previewImg.classList.add("visible");
+              } else {
+                previewImg.removeAttribute("src");
+                previewImg.classList.remove("visible");
+              }
+            }
+          });
+        }
+
+        if (applyBtn) {
+          applyBtn.addEventListener("click", function() {
+            const nextCfg = {
+              bgColor: (bgText && bgText.value.trim()) || defaultConfig.bgColor,
+              accentColor: (accentText && accentText.value.trim()) || defaultConfig.accentColor,
+              textColor: (textText && textText.value.trim()) || defaultConfig.textColor,
+              imageUrl: (urlInput && urlInput.value.trim()) || pendingImageData || "",
+              customTitle: titleInput ? titleInput.value.trim() : "",
+              customNote: noteInput ? noteInput.value.trim() : "",
+              radiusPx: radiusInput ? Math.max(0, Math.min(48, Number(radiusInput.value || 14))) : 14
+            };
+            saveConfig(nextCfg);
+            applyConfigToSite(nextCfg);
+            if (statusEl) {
+              statusEl.textContent = "Modifications du Carré 1 appliquées et enregistrées dans ce navigateur.";
+            }
+          });
+        }
+
+        if (resetBtn) {
+          resetBtn.addEventListener("click", function() {
+            saveConfig(defaultConfig);
+            applyConfigToSite(defaultConfig);
+            renderSquare1Panel(bigTitle, bigBody);
+            const st = document.getElementById("sq1-status-msg");
+            if (st) st.textContent = "Réglages du Carré 1 réinitialisés.";
+          });
+        }
+      }
+
+      function hookSquare1Click() {
+        const grid = document.getElementById("admin-squares-grid");
+        const bigTitle = document.getElementById("admin-big-square-title");
+        const bigBody = document.getElementById("admin-big-square-body");
+        if (!grid || !bigTitle || !bigBody) return;
+
+        grid.addEventListener("click", function(e) {
+          const btn = e.target.closest(".admin-square-btn");
+          if (!btn) return;
+          const label = (btn.textContent || "").trim();
+          if (label === "Carré 1" || label === "Carré 01") {
+            setTimeout(function() {
+              renderSquare1Panel(bigTitle, bigBody);
+            }, 0);
+          }
+        }, true);
+      }
+
+      applyConfigToSite(loadConfig());
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", hookSquare1Click);
+      } else {
+        hookSquare1Click();
       }
     })();
   </script>
