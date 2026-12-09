@@ -590,109 +590,113 @@ if(location.hash==="#admin"&&auth())showAdmin();
 
 
 
+
 <script>
 (function(){
-  if(window.__roiOrdreHautV1) return;
-  window.__roiOrdreHautV1 = true;
+  if(window.__roiYtSimpleV1) return;
+  window.__roiYtSimpleV1 = true;
 
   const DUREE = 60;
   const CATS = ["Manga", "Otaku", "Musique", "Série", "Film"];
+  const YT_DEFAUT = {
+    "Manga": ["dQw4w9WgXcQ", "M7lc1UVf-VE"],
+    "Otaku": ["M7lc1UVf-VE", "dQw4w9WgXcQ"],
+    "Musique": ["dQw4w9WgXcQ", "M7lc1UVf-VE"],
+    "Série": ["M7lc1UVf-VE", "dQw4w9WgXcQ"],
+    "Film": ["dQw4w9WgXcQ", "M7lc1UVf-VE"]
+  };
+
   window.etat = window.etat || {};
   if(!window.etat.tvUnique){
-    window.etat.tvUnique = { actif: true, categorie: "Manga", titreSaisi: "", urlVideo: "", etape: 0, rang: 1, secondes: DUREE };
+    window.etat.tvUnique = {
+      actif: true,
+      categorie: "Manga",
+      entree: "",
+      ytId: "dQw4w9WgXcQ",
+      titre: "Manga en Français · Sélection YouTube (60s)",
+      etape: 0,
+      secondes: DUREE
+    };
   }
-  if(!window.etat.publicationAdminSeparee){
-    window.etat.publicationAdminSeparee = { actif: true, titre: "Nouvelle annonce · Roi Sanoh", message: "Contenus et fonctionnalités en français." };
+  if(!window.etat.pubSimple){
+    window.etat.pubSimple = {
+      actif: true,
+      titre: "Annonce Roi Sanoh",
+      description: "Nouveautés et diffusions en français.",
+      imageUrl: "",
+      videoUrl: ""
+    };
   }
 
   let catSel = window.etat.tvUnique.categorie || "Manga";
-  let clavOk = false;
-  let vol = 0.8;
+  let clavOuvert = false;
+  let vol = 80;
   let muet = true;
-  let raf = null;
 
   function sauver(){
     try { if(typeof save === "function") save(); } catch(e){}
     try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
   }
 
-  function parler(txt){
-    try {
-      if(muet || vol <= 0 || typeof window.speechSynthesis === "undefined") return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt);
-      u.lang = "fr-FR";
-      u.volume = Math.max(0, Math.min(1, vol));
-      window.speechSynthesis.speak(u);
-    } catch(e){}
+  function lireIdYt(txt){
+    if(!txt) return "";
+    const s = String(txt).trim();
+    const m = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+    if(m && m[1]) return m[1];
+    if(/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    return "";
   }
 
-  function progActuel(){
-    const tv = window.etat.tvUnique;
-    const c = tv.categorie || "Manga";
-    const nom = (tv.titreSaisi || "").trim();
-    const et = Number(tv.etape || 0);
-    const rg = Number(tv.rang || 1);
-    const formes = ["Film en Français", "Série VF", "Vidéo FR", "Épisode Spécial FR"];
-    const f = formes[et % formes.length];
-    const titre = nom ? (et === 0 ? nom + " · " + c + " FR (60s)" : f + " après " + nom + " #" + rg) : (f + " · " + c + " FR #" + rg);
-    return { cat: c, titre, parole: "Diffusion en français : " + titre + " pendant 60 secondes." };
-  }
+  function resoudreYt(cat, entree, idx){
+    const liste = YT_DEFAUT[cat] || YT_DEFAUT["Manga"];
+    const defId = liste[Math.abs(idx || 0) % liste.length];
+    const propre = (entree || "").trim();
+    const idDirect = lireIdYt(propre);
 
-  function lancer(cat, nom, url){
-    const tv = window.etat.tvUnique;
-    tv.actif = true;
-    tv.categorie = cat || "Manga";
-    tv.titreSaisi = (nom || "").trim();
-    if(typeof url === "string") tv.urlVideo = url.trim();
-    tv.etape = 0;
-    tv.rang = Number(tv.rang || 1) + 1;
-    tv.secondes = DUREE;
-    sauver();
-    organiser();
-    parler(progActuel().parole);
-  }
-
-  function suivant(avecVoix){
-    const tv = window.etat.tvUnique;
-    tv.etape = Number(tv.etape || 0) + 1;
-    tv.rang = Number(tv.rang || 1) + 1;
-    tv.secondes = DUREE;
-    sauver();
-    organiser();
-    if(avecVoix) parler(progActuel().parole);
-  }
-
-  function dessin(sec){
-    const vid = document.getElementById("roi-g-vid");
-    const cv = document.getElementById("roi-g-cv");
-    if(vid) vid.style.display = "none";
-    if(!cv) return;
-    cv.style.display = "block";
-    const ctx = cv.getContext("2d");
-    if(!ctx) return;
-    if(raf) cancelAnimationFrame(raf);
-    const p = progActuel();
-    function loop(ts){
-      const t = ts / 1000;
-      ctx.fillStyle = "#081226";
-      ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.beginPath();
-      ctx.arc(cv.width/2 + Math.cos(t*1.5)*45, cv.height*0.35, 34 + Math.sin(t*3)*7, 0, Math.PI*2);
-      ctx.fillStyle = "#38bdf8";
-      ctx.globalAlpha = 0.3;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = "#fff";
-      ctx.font = "bold 18px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(p.titre.slice(0, 50), cv.width/2, cv.height*0.64);
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "13px sans-serif";
-      ctx.fillText("Français · " + sec + "s / 60s", cv.width/2, cv.height*0.80);
-      raf = requestAnimationFrame(loop);
+    if(idDirect){
+      return {
+        ytId: idDirect,
+        titre: (propre.startsWith("http") ? (cat + " FR · Vidéo YouTube") : (propre + " · " + cat + " FR"))
+      };
     }
-    raf = requestAnimationFrame(loop);
+    if(propre){
+      return {
+        ytId: defId,
+        titre: propre + " · YouTube " + cat + " FR"
+      };
+    }
+    return {
+      ytId: defId,
+      titre: cat + " en Français · YouTube (60s)"
+    };
+  }
+
+  function lancerVideo(cat, entree){
+    const tv = window.etat.tvUnique;
+    const c = cat || "Manga";
+    const q = (entree || "").trim();
+    const r = resoudreYt(c, q, 0);
+    tv.actif = true;
+    tv.categorie = c;
+    tv.entree = q;
+    tv.ytId = r.ytId;
+    tv.titre = r.titre;
+    tv.etape = 0;
+    tv.secondes = DUREE;
+    sauver();
+    rendreSite(true);
+  }
+
+  function suivante(){
+    const tv = window.etat.tvUnique;
+    const nextE = Number(tv.etape || 0) + 1;
+    const r = resoudreYt(tv.categorie || "Manga", tv.entree || "", nextE);
+    tv.etape = nextE;
+    tv.ytId = r.ytId;
+    tv.titre = r.titre;
+    tv.secondes = DUREE;
+    sauver();
+    rendreSite(true);
   }
 
   function trouverPlateformes(){
@@ -713,16 +717,16 @@ if(location.hash==="#admin"&&auth())showAdmin();
     return null;
   }
 
-  function organiser(){
+  function rendreSite(forcer){
     const plats = trouverPlateformes();
     if(!plats || !plats.parentNode) return;
     const parent = plats.parentNode;
     const tv = window.etat.tvUnique;
-    const pub = window.etat.publicationAdminSeparee;
-    const p = progActuel();
+    const pub = window.etat.pubSimple;
     const sec = Math.max(1, Math.min(DUREE, Number(tv.secondes ?? DUREE)));
     const pct = Math.round(((DUREE - sec) / DUREE) * 100);
-    const url = (tv.urlVideo || "").trim();
+    const muteFlag = muet || vol <= 0 ? 1 : 0;
+    const srcYt = "https://www.youtube.com/embed/" + encodeURIComponent(tv.ytId || "dQw4w9WgXcQ") + "?autoplay=1&mute=" + muteFlag + "&playsinline=1&rel=0";
 
     let grand = document.getElementById("roi-grand-ecran-principal");
     if(!grand){
@@ -730,32 +734,43 @@ if(location.hash==="#admin"&&auth())showAdmin();
       grand.id = "roi-grand-ecran-principal";
       grand.style.cssText = "margin:10px auto 8px auto;max-width:1120px;padding:12px;border-radius:14px;border:1px solid #38bdf8;background:#0b1324;color:#fff;";
     }
-    grand.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-        <span style="font-size:11px;font-weight:800;color:#38bdf8">🎬 ${p.cat.toUpperCase()} FR · ${sec}s</span>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-          <button type="button" id="roi-v-btn" style="padding:4px 9px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:11px;font-weight:700">${muet ? "🔇 Son coupé" : "🔊 " + Math.round(vol*100) + "%"}</button>
-          <input type="range" id="roi-v-rng" min="0" max="100" value="${muet ? 0 : Math.round(vol*100)}" style="width:70px">
-          <button type="button" id="roi-n-btn" style="padding:4px 9px;border-radius:7px;border:0;background:#2563eb;color:#fff;font-size:11px;font-weight:700">Suivante ▶</button>
-        </div>
-      </div>
-      <video id="roi-g-vid" src="${url.replace(/"/g,"&quot;")}" autoplay playsinline controls style="width:100%;height:280px;object-fit:cover;display:${url?"block":"none"};background:#020617;border-radius:10px"></video>
-      <canvas id="roi-g-cv" width="700" height="280" style="width:100%;height:280px;display:${url?"none":"block"};border-radius:10px"></canvas>
-      <div style="font-size:13px;font-weight:700;margin-top:8px">${p.titre.replace(/</g,"&lt;")}</div>
-      <div style="height:4px;background:#1e293b;margin-top:6px;border-radius:4px"><div style="height:100%;width:${pct}%;background:#38bdf8"></div></div>
-    `;
-    parent.insertBefore(grand, plats);
 
-    if(url){
-      const v = document.getElementById("roi-g-vid");
-      if(v){ v.volume = vol; v.muted = muet || vol <= 0; v.onerror = () => dessin(sec); v.play().catch(()=>{ v.muted = true; v.play().catch(()=>dessin(sec)); }); }
+    const cle = (tv.ytId || "") + "|" + (tv.titre || "") + "|" + muteFlag;
+    if(grand.getAttribute("data-cle") !== cle || forcer || !grand.querySelector("iframe")){
+      grand.setAttribute("data-cle", cle);
+      grand.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <span style="font-size:11px;font-weight:800;color:#38bdf8">🎬 ${(tv.categorie||"Manga").toUpperCase()} · YOUTUBE · <span id="roi-s-txt">${sec}s</span></span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <button type="button" id="roi-btn-m" style="padding:4px 9px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:11px;font-weight:700">${muet ? "🔇 Son coupé" : "🔊 " + vol + "%"}</button>
+            <input type="range" id="roi-rng-v" min="0" max="100" value="${muet ? 0 : vol}" style="width:70px">
+            <button type="button" id="roi-btn-n" style="padding:4px 9px;border-radius:7px;border:0;background:#2563eb;color:#fff;font-size:11px;font-weight:700">Suivante ▶</button>
+          </div>
+        </div>
+        <iframe src="${srcYt}" title="Vidéo YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:260px;border:0;border-radius:10px;background:#020617"></iframe>
+        <div style="font-size:13px;font-weight:800;margin-top:8px">${(tv.titre||"").replace(/</g,"&lt;")}</div>
+        <div style="height:4px;background:#1e293b;margin-top:6px;border-radius:4px"><div id="roi-bar-p" style="height:100%;width:${pct}%;background:#38bdf8"></div></div>
+      `;
+
+      document.getElementById("roi-btn-m").onclick = () => {
+        muet = !muet;
+        if(!muet && vol <= 0) vol = 80;
+        rendreSite(true);
+      };
+      document.getElementById("roi-rng-v").oninput = (e) => {
+        vol = Number(e.target.value || 0);
+        muet = vol <= 0;
+        rendreSite(true);
+      };
+      document.getElementById("roi-btn-n").onclick = () => suivante();
     } else {
-      dessin(sec);
+      const sEl = grand.querySelector("#roi-s-txt");
+      const bEl = grand.querySelector("#roi-bar-p");
+      if(sEl) sEl.textContent = sec + "s";
+      if(bEl) bEl.style.width = pct + "%";
     }
 
-    document.getElementById("roi-v-btn").onclick = () => { muet = !muet; if(!muet && vol <= 0) vol = 0.8; organiser(); if(!muet) parler(p.parole); };
-    document.getElementById("roi-v-rng").oninput = e => { vol = Number(e.target.value||0)/100; muet = vol <= 0; organiser(); };
-    document.getElementById("roi-n-btn").onclick = () => suivant(true);
+    parent.insertBefore(grand, plats);
 
     let apres = grand;
     const bv = trouverBienvenue();
@@ -772,16 +787,31 @@ if(location.hash==="#admin"&&auth())showAdmin();
       if(!petit){
         petit = document.createElement("div");
         petit.id = "roi-petit-ecran-publication";
-        petit.style.cssText = "margin:6px auto 12px auto;max-width:1120px;padding:9px 12px;border-radius:10px;border:1px solid #facc15;background:#0f172a;color:#fff;";
+        petit.style.cssText = "margin:6px auto 12px auto;max-width:1120px;padding:10px 12px;border-radius:10px;border:1px solid #facc15;background:#0f172a;color:#fff;";
       }
-      petit.innerHTML = `<div style="font-size:10px;font-weight:800;color:#facc15">📢 PUBLICATION ADMIN</div><div style="font-size:13px;font-weight:700">${(pub.titre||"").replace(/</g,"&lt;")}</div><div style="font-size:12px;color:#cbd5e1">${(pub.message||"").replace(/</g,"&lt;")}</div>`;
+      const imgTag = pub.imageUrl ? `<img src="${pub.imageUrl.replace(/"/g,"&quot;")}" alt="Image pub" style="max-width:100%;max-height:140px;border-radius:8px;margin-top:6px;display:block">` : "";
+      const vidTag = pub.videoUrl ? `<video src="${pub.videoUrl.replace(/"/g,"&quot;")}" controls playsinline style="max-width:100%;max-height:160px;border-radius:8px;margin-top:6px;display:block"></video>` : "";
+      petit.innerHTML = `
+        <div style="font-size:10px;font-weight:800;color:#facc15">📢 PUBLICATION</div>
+        <div style="font-size:13px;font-weight:800;margin-top:3px">${(pub.titre||"").replace(/</g,"&lt;")}</div>
+        ${pub.description ? `<div style="font-size:12px;color:#cbd5e1;margin-top:2px">${pub.description.replace(/</g,"&lt;")}</div>` : ""}
+        ${imgTag}
+        ${vidTag}
+      `;
       apres.parentNode.insertBefore(petit, apres.nextSibling);
     } else if(petit){
       petit.remove();
     }
   }
 
-  function adminPub(){
+  function lireFichier(file, cb){
+    if(!file) return;
+    const r = new FileReader();
+    r.onload = () => cb(String(r.result || ""));
+    r.readAsDataURL(file);
+  }
+
+  function rendreAdmin(){
     const secPub = Array.from(document.querySelectorAll("div, section")).find(el => (el.innerText||"").includes("Publications (synchronisées avec Système)") && el.offsetHeight > 50 && el.offsetHeight < 950);
     let box = document.getElementById("roi-systeme-separe-admin");
     if(!secPub){ if(box) box.remove(); return; }
@@ -791,59 +821,90 @@ if(location.hash==="#admin"&&auth())showAdmin();
       box.style.cssText = "margin-top:10px;display:grid;gap:10px;";
       secPub.appendChild(box);
     }
-    const pub = window.etat.publicationAdminSeparee;
-    const oT = (document.getElementById("roi-p-t")||{}).value ?? (pub.titre||"");
-    const oM = (document.getElementById("roi-p-m")||{}).value ?? (pub.message||"");
-    const oN = (document.getElementById("roi-p-n")||{}).value ?? "";
-    const oU = (document.getElementById("roi-p-u")||{}).value ?? "";
+
+    const pub = window.etat.pubSimple;
+    const tv = window.etat.tvUnique;
+    const vT = (document.getElementById("roi-ps-t")||{}).value ?? (pub.titre || "");
+    const vD = (document.getElementById("roi-ps-d")||{}).value ?? (pub.description || "");
+    const vI = (document.getElementById("roi-ps-i")||{}).value ?? (pub.imageUrl || "");
+    const vV = (document.getElementById("roi-ps-v")||{}).value ?? (pub.videoUrl || "");
+    const vQ = (document.getElementById("roi-ps-q")||{}).value ?? (tv.entree || "");
 
     box.innerHTML = `
       <div style="padding:10px;border-radius:10px;border:1px solid #facc15;background:#091122;display:grid;gap:6px">
-        <strong style="font-size:12px;color:#facc15">✍️ Publication / Publicité (À part)</strong>
-        <input id="roi-p-t" placeholder="Titre" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
-        <textarea id="roi-p-m" rows="2" placeholder="Message" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155"></textarea>
-        <button type="button" id="roi-p-send" style="padding:7px;border-radius:7px;border:0;background:#d97706;color:#fff;font-weight:700">Publier</button>
+        <strong style="font-size:12px;color:#facc15">✍️ Publicité (Titre, Description, Image, Vidéo)</strong>
+        <input id="roi-ps-t" placeholder="Titre" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
+        <textarea id="roi-ps-d" rows="2" placeholder="Description" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155"></textarea>
+        <input id="roi-ps-i" placeholder="Lien image ou fichier image" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
+        <input type="file" id="roi-ps-if" accept="image/*" style="font-size:11px;color:#fff">
+        <input id="roi-ps-v" placeholder="Lien vidéo ou fichier vidéo" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
+        <input type="file" id="roi-ps-vf" accept="video/*" style="font-size:11px;color:#fff">
+        <button type="button" id="roi-ps-save" style="padding:8px;border-radius:7px;border:0;background:#d97706;color:#fff;font-weight:700">Publier</button>
       </div>
+
       <div style="padding:10px;border-radius:10px;border:1px solid #38bdf8;background:#091122;display:grid;gap:6px">
-        <strong style="font-size:12px;color:#38bdf8">📺 Plateforme Film · ${catSel} (60s)</strong>
+        <strong style="font-size:12px;color:#38bdf8">📺 YouTube &amp; Recherche · ${catSel}</strong>
         <div style="display:flex;gap:5px;flex-wrap:wrap">${CATS.map(c => `<button type="button" data-c="${c}" style="padding:6px 9px;border-radius:7px;border:1px solid #38bdf8;background:${c===catSel?"#1d4ed8":"#0f172a"};color:#fff;font-size:11px;font-weight:700">${c}</button>`).join("")}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" id="roi-p-dir" style="padding:6px 10px;border-radius:7px;border:0;background:#16a34a;color:#fff;font-size:11px;font-weight:700">Lancer ${catSel}</button>
-          <button type="button" id="roi-p-klv" style="padding:6px 10px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:11px;font-weight:700">Écrire nom (clavier)</button>
+          <button type="button" id="roi-ps-dir" style="padding:6px 10px;border-radius:7px;border:0;background:#16a34a;color:#fff;font-size:11px;font-weight:700">Lancer ${catSel}</button>
+          <button type="button" id="roi-ps-klv" style="padding:6px 10px;border-radius:7px;border:1px solid #38bdf8;background:#0f172a;color:#fff;font-size:11px;font-weight:700">Lien YouTube / Nom</button>
         </div>
-        ${clavOk ? `<div style="display:grid;gap:6px"><input id="roi-p-n" placeholder="Nom (ex. Naruto)" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #475569"><input id="roi-p-u" placeholder="URL .mp4 (optionnel)" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155"><button type="button" id="roi-p-go" style="padding:7px;border-radius:7px;border:0;background:#2563eb;color:#fff;font-weight:700">Diffuser (60s)</button></div>` : ""}
+        ${clavOuvert ? `<div style="display:grid;gap:6px"><input id="roi-ps-q" placeholder="Colle un lien YouTube ou écris un nom (film, série...)" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #475569"><button type="button" id="roi-ps-go" style="padding:7px;border-radius:7px;border:0;background:#2563eb;color:#fff;font-weight:700">Diffuser sur YouTube</button></div>` : ""}
       </div>
     `;
-    if(document.getElementById("roi-p-t")) document.getElementById("roi-p-t").value = oT;
-    if(document.getElementById("roi-p-m")) document.getElementById("roi-p-m").value = oM;
-    if(document.getElementById("roi-p-n")) document.getElementById("roi-p-n").value = oN;
-    if(document.getElementById("roi-p-u")) document.getElementById("roi-p-u").value = oU;
 
-    document.getElementById("roi-p-send").onclick = () => {
-      pub.titre = (document.getElementById("roi-p-t").value || "").trim() || "Publication";
-      pub.message = (document.getElementById("roi-p-m").value || "").trim();
-      sauver(); organiser();
+    if(document.getElementById("roi-ps-t")) document.getElementById("roi-ps-t").value = vT;
+    if(document.getElementById("roi-ps-d")) document.getElementById("roi-ps-d").value = vD;
+    if(document.getElementById("roi-ps-i")) document.getElementById("roi-ps-i").value = vI;
+    if(document.getElementById("roi-ps-v")) document.getElementById("roi-ps-v").value = vV;
+    if(document.getElementById("roi-ps-q")) document.getElementById("roi-ps-q").value = vQ;
+
+    document.getElementById("roi-ps-if").onchange = (e) => lireFichier(e.target.files && e.target.files[0], u => {
+      pub.imageUrl = u;
+      if(document.getElementById("roi-ps-i")) document.getElementById("roi-ps-i").value = u;
+      sauver(); rendreSite(true);
+    });
+
+    document.getElementById("roi-ps-vf").onchange = (e) => lireFichier(e.target.files && e.target.files[0], u => {
+      pub.videoUrl = u;
+      if(document.getElementById("roi-ps-v")) document.getElementById("roi-ps-v").value = u;
+      sauver(); rendreSite(true);
+    });
+
+    document.getElementById("roi-ps-save").onclick = () => {
+      pub.actif = true;
+      pub.titre = (document.getElementById("roi-ps-t").value || "").trim() || "Annonce Roi Sanoh";
+      pub.description = (document.getElementById("roi-ps-d").value || "").trim();
+      pub.imageUrl = (document.getElementById("roi-ps-i").value || "").trim();
+      pub.videoUrl = (document.getElementById("roi-ps-v").value || "").trim();
+      sauver(); rendreSite(true);
     };
-    box.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { catSel = b.getAttribute("data-c"); clavOk = true; adminPub(); });
-    document.getElementById("roi-p-dir").onclick = () => lancer(catSel, (document.getElementById("roi-p-n")||{}).value||"", (document.getElementById("roi-p-u")||{}).value||"");
-    document.getElementById("roi-p-klv").onclick = () => { clavOk = !clavOk; adminPub(); };
-    const bGo = document.getElementById("roi-p-go");
-    if(bGo) bGo.onclick = () => lancer(catSel, (document.getElementById("roi-p-n")||{}).value||"", (document.getElementById("roi-p-u")||{}).value||"");
+
+    box.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+      catSel = b.getAttribute("data-c") || "Manga";
+      clavOuvert = true;
+      rendreAdmin();
+    });
+
+    document.getElementById("roi-ps-dir").onclick = () => lancerVideo(catSel, (document.getElementById("roi-ps-q")||{}).value || "");
+    document.getElementById("roi-ps-klv").onclick = () => { clavOuvert = !clavOuvert; rendreAdmin(); };
+    const bGo = document.getElementById("roi-ps-go");
+    if(bGo) bGo.onclick = () => lancerVideo(catSel, (document.getElementById("roi-ps-q")||{}).value || "");
   }
 
   setInterval(() => {
     const tv = window.etat.tvUnique;
     if(!tv || tv.actif === false) return;
     let s = Number(tv.secondes ?? DUREE) - 1;
-    if(s <= 0){ suivant(false); return; }
+    if(s <= 0){ suivante(); return; }
     tv.secondes = s;
-    organiser();
+    rendreSite(false);
   }, 1000);
 
   setInterval(() => {
-    organiser();
+    rendreSite(false);
     const act = document.activeElement;
-    if(!act || !["roi-p-t","roi-p-m","roi-p-n","roi-p-u"].includes(act.id)) adminPub();
+    if(!act || !["roi-ps-t","roi-ps-d","roi-ps-i","roi-ps-v","roi-ps-q"].includes(act.id)) rendreAdmin();
   }, 1500);
 })();
 </script>
