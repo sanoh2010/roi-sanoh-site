@@ -1808,4 +1808,220 @@ if(location.hash==="#admin"&&auth())showAdmin();
   }, 1500);
 })();
 
-</script></body></html>
+</script>
+<script>
+(function(){
+  if(window.__roiLecteurAutoVolume60s) return;
+  window.__roiLecteurAutoVolume60s = true;
+
+  const DUREE_60S = 60;
+  const VIDEOS_AUTO = [
+    {
+      categorie: "Manga FR",
+      titre: "Manga en Français — Diffusion Automatique (60s)",
+      chaine: "Manga FR Officiel · Studio VF",
+      sortieYt: "Sortie YouTube FR : Épisode & film manga en français (60s)",
+      paroleFr: "Manga en français diffusé automatiquement dès l'arrivée sur le site pendant 60 secondes.",
+      url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      accent: "#38bdf8"
+    },
+    {
+      categorie: "Otaku FR",
+      titre: "Otaku & Culture FR — Lecture Continue (60s)",
+      chaine: "Otaku France & Média+224",
+      sortieYt: "Sortie YouTube FR : Culture Otaku & génériques en français (60s)",
+      paroleFr: "Programme Otaku en français pendant 60 secondes, passage automatique vers la suite.",
+      url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+      accent: "#facc15"
+    },
+    {
+      categorie: "Musique FR",
+      titre: "Musique en Français — Clip & Vibe (60s)",
+      chaine: "Musique FR Express · Hits Francophones",
+      sortieYt: "Sortie YouTube FR : Clip musical 100 % en français (60s)",
+      paroleFr: "Musique en français pendant 60 secondes, puis une autre vidéo arrive devant.",
+      url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+      accent: "#4ade80"
+    },
+    {
+      categorie: "Film & Série FR",
+      titre: "Film & Série en Français — Programme (60s)",
+      chaine: "Cinéma & Séries VF · Sélection FR",
+      sortieYt: "Sortie YouTube FR : Film & série en français (60s)",
+      paroleFr: "Film et série en français pendant 60 secondes sur l'écran du public.",
+      url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4",
+      accent: "#f472b6"
+    }
+  ];
+
+  let idxVideo = 0;
+  let secondes = DUREE_60S;
+  let numeroPassage = 1;
+  let volumeActif = 0.8;
+  let coupeSon = true;
+
+  function parlerFr(texte){
+    try {
+      if(coupeSon || volumeActif <= 0) return;
+      if(typeof window.speechSynthesis === "undefined") return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(texte);
+      u.lang = "fr-FR";
+      u.volume = Math.max(0, Math.min(1, volumeActif));
+      const voix = window.speechSynthesis.getVoices().find(v => (v.lang || "").toLowerCase().startsWith("fr"));
+      if(voix) u.voice = voix;
+      window.speechSynthesis.speak(u);
+    } catch(e){}
+  }
+
+  function appliquerVolumeSurVideo(){
+    const vid = document.getElementById("roi-video-60s");
+    if(!vid) return;
+    vid.volume = Math.max(0, Math.min(1, volumeActif));
+    vid.muted = coupeSon || volumeActif <= 0;
+    if(!vid.muted){
+      vid.play().catch(()=>{});
+    }
+  }
+
+  function trouverZonePlateformes(){
+    const reperes = ["Bot WhatsApp Roi_Sanoh", "Studio Musique & Rap", "Espace plateforme 2", "Suivi appareils & visites"];
+    const els = Array.from(document.querySelectorAll("div, section, ul, nav"));
+    for(const el of els){
+      const txt = el.innerText || "";
+      const nb = reperes.filter(r => txt.includes(r)).length;
+      if(nb >= 2 && el.offsetHeight > 40 && el.offsetHeight < 1500){
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function passerSuivante(avecParole){
+    idxVideo = (idxVideo + 1) % VIDEOS_AUTO.length;
+    numeroPassage += 1;
+    secondes = DUREE_60S;
+    rendreLecteurAuto(true);
+    if(avecParole){
+      parlerFr(VIDEOS_AUTO[idxVideo].paroleFr);
+    }
+  }
+
+  function rendreLecteurAuto(forcerMedia){
+    const cible = trouverZonePlateformes();
+    if(!cible || !cible.parentNode) return;
+
+    const item = VIDEOS_AUTO[idxVideo];
+    const pct = Math.round(((DUREE_60S - secondes) / DUREE_60S) * 100);
+
+    let box = document.getElementById("roi-lecteur-auto-60s");
+    if(!box){
+      box = document.createElement("div");
+      box.id = "roi-lecteur-auto-60s";
+      box.style.cssText = "margin:10px auto 16px auto;max-width:1100px;padding:12px;border-radius:14px;border:1px solid rgba(56,189,248,0.6);background:#0b1324;color:#f8fafc;box-shadow:0 10px 26px rgba(0,0,0,0.5);position:relative;z-index:20;";
+      cible.parentNode.insertBefore(box, cible);
+    } else if(box.nextSibling !== cible){
+      cible.parentNode.insertBefore(box, cible);
+    }
+
+    const memeEtat = box.getAttribute("data-src") === item.url && box.getAttribute("data-pass") === String(numeroPassage);
+    if(memeEtat && !forcerMedia && box.querySelector("#roi-timer-60s") && box.querySelector("#roi-barre-60s")){
+      box.querySelector("#roi-timer-60s").textContent = secondes + "s";
+      box.querySelector("#roi-barre-60s").style.width = pct + "%";
+      return;
+    }
+
+    box.setAttribute("data-src", item.url);
+    box.setAttribute("data-pass", String(numeroPassage));
+
+    const labelVolume = coupeSon ? "🔇 Son coupé (Cliquer pour son)" : ("🔊 Volume " + Math.round(volumeActif * 100) + "%");
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.18);color:${item.accent}">
+          🎬 VIDÉO #${numeroPassage} · ${item.categorie} · <span id="roi-timer-60s">${secondes}s</span>
+        </span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button type="button" id="roi-btn-toggle-son" style="padding:5px 10px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#ffffff;font-weight:700;font-size:11px;cursor:pointer">
+            ${labelVolume}
+          </button>
+          <input type="range" id="roi-curseur-volume" min="0" max="100" value="${coupeSon ? 0 : Math.round(volumeActif * 100)}" aria-label="Volume vidéo" style="width:78px;accent-color:#38bdf8">
+          <button type="button" id="roi-btn-suivant-60s" style="padding:5px 10px;border-radius:8px;border:0;background:#2563eb;color:#ffffff;font-weight:700;font-size:11px;cursor:pointer">
+            Suivante ▶
+          </button>
+        </div>
+      </div>
+
+      <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,0.3);background:#000000">
+        <video id="roi-video-60s" src="${item.url}" autoplay playsinline controls preload="auto" style="width:100%;max-height:230px;display:block;background:#000000"></video>
+        <div style="padding:10px 12px;background:#0b1324">
+          <div style="font-size:14px;font-weight:800;color:#ffffff">${item.titre}</div>
+          <div style="font-size:12px;color:#38bdf8;margin-top:2px">📺 Chaîne : ${item.chaine}</div>
+          <div style="font-size:12px;color:#e2e8f0;margin-top:2px">▶️ ${item.sortieYt}</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:4px">🗣️ Français : ${item.paroleFr}</div>
+        </div>
+        <div style="height:4px;width:100%;background:#1e293b">
+          <div id="roi-barre-60s" style="height:100%;width:${pct}%;background:${item.accent};transition:width 0.5s linear"></div>
+        </div>
+      </div>
+    `;
+
+    const vid = document.getElementById("roi-video-60s");
+    if(vid){
+      vid.volume = Math.max(0, Math.min(1, volumeActif));
+      vid.muted = coupeSon || volumeActif <= 0;
+      vid.play().catch(()=>{
+        vid.muted = true;
+        vid.play().catch(()=>{});
+      });
+      vid.onended = ()=>passerSuivante(false);
+    }
+
+    const btnSon = document.getElementById("roi-btn-toggle-son");
+    if(btnSon){
+      btnSon.onclick = ()=>{
+        if(coupeSon){
+          coupeSon = false;
+          if(volumeActif <= 0) volumeActif = 0.8;
+        } else {
+          coupeSon = true;
+        }
+        appliquerVolumeSurVideo();
+        rendreLecteurAuto(true);
+        if(!coupeSon) parlerFr(item.paroleFr);
+      };
+    }
+
+    const curseur = document.getElementById("roi-curseur-volume");
+    if(curseur){
+      curseur.oninput = (e)=>{
+        const val = Number(e.target.value || 0) / 100;
+        volumeActif = val;
+        coupeSon = val <= 0;
+        appliquerVolumeSurVideo();
+        if(btnSon){
+          btnSon.textContent = coupeSon ? "🔇 Son coupé (Cliquer pour son)" : ("🔊 Volume " + Math.round(volumeActif * 100) + "%");
+        }
+      };
+    }
+
+    const btnSuiv = document.getElementById("roi-btn-suivant-60s");
+    if(btnSuiv){
+      btnSuiv.onclick = ()=>passerSuivante(true);
+    }
+  }
+
+  setInterval(()=>{
+    secondes -= 1;
+    if(secondes <= 0){
+      passerSuivante(false);
+      return;
+    }
+    rendreLecteurAuto(false);
+  }, 1000);
+
+  setInterval(()=>rendreLecteurAuto(false), 1500);
+})();
+</script>
+
+</body></html>
