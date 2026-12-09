@@ -484,205 +484,60 @@
 
 <!-- PLATEFORME ADMINISTRATEUR DÉDIÉE (4 CARRÉS CLASSÉS, RÉSERVÉE AUX ADMINS) -->
 <section id="admin-platform-view" style="display:none;">
-  <div class="square-header" style="background:#0e172a; padding:14px 18px; border-radius:14px; border:1px solid #38bdf8; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-    <div>
-      <span class="square-title">Plateforme Administrateur · Roi Sanoh</span>
-      <p style="font-size:0.82rem; color:#94a3b8; margin-top:3px;">Espace réservé aux administrateurs · Tout classé en 4 carrés</p>
+  <div style="background:#0e172a; padding:16px 18px; border-radius:16px; border:1px solid #38bdf8; margin-bottom:16px;">
+    <div style="display:inline-block; background:#1e1b4b; color:#c4b5fd; font-size:0.72rem; font-weight:700; padding:4px 10px; border-radius:999px; margin-bottom:8px;">
+      ✦ NOUVELLE INTERFACE · ROI_SANOH
     </div>
-    <div style="display:flex; flex-wrap:wrap; gap:8px;">
-      <button class="btn btn-blue" onclick="openAdminSubView('stats')">Statistiques</button>
-      <button class="btn btn-purple" onclick="openAdminSubView('modify')">Modifier</button>
-      <button class="btn btn-green" onclick="openAdminSubView('system')">Système</button>
-      <button class="btn btn-active" onclick="openAdminSubView('all')">Tout</button>
-      <button class="btn btn-red" onclick="logoutAdminPlatform()">Quitter l'Admin</button>
+    <div class="square-header" style="margin-bottom:4px;">
+      <div>
+        <h2 style="font-size:1.3rem; font-weight:800; color:#f8fafc;">⚡ ROI_SANOH PANEL</h2>
+        <p style="font-size:0.84rem; color:#94a3b8; font-style:italic;">Espace de pilotage · Roi Sanoh & Média+224</p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-blue" onclick="openModuleIn4Squares('statistiques')">Statistiques</button>
+        <button class="btn btn-purple" onclick="openModuleIn4Squares('publications')">Publications</button>
+        <button class="btn btn-green" onclick="openModuleIn4Squares('sliders')">Sliders & Réglages</button>
+        <button class="btn btn-red" onclick="logoutAdminPlatform()">Quitter l'Admin</button>
+      </div>
     </div>
   </div>
-
-  <!-- SOUS-VUE STATISTIQUES EN 4 CARRÉS (STYLE GRAPHIQUES & ANALYSE) -->
-  <div id="admin-subview-stats" style="display:none; margin-bottom:20px;">
-    <div class="square-header" style="margin-bottom:12px;">
-      <span class="square-title">Statistiques Détaillées (4 Carrés)</span>
-      <button class="btn" onclick="openAdminSubView('all')">Voir Tout</button>
-    </div>
+  <div style="margin-bottom:18px;">
+    <p style="font-size:0.78rem; font-weight:700; letter-spacing:0.08em; color:#94a3b8; margin-bottom:10px;">MODULES DU PANNEAU</p>
     <div class="four-squares-grid">
-      <div class="square-card">
-        <div>
-          <div class="square-header">
-            <span class="square-title">1. Audience & Visites</span>
-            <span class="badge-actif">Live</span>
-          </div>
-          <p id="stat-total-visits" style="font-size:1.5rem; font-weight:800; color:#38bdf8; margin-bottom:8px;">0 visites</p>
-          <p style="font-size:0.84rem; color:#cbd5e1;">Suivi des visites et consultations sur votre navigateur.</p>
-          <div style="display:flex; align-items:flex-end; gap:8px; height:70px; margin-top:14px; padding-top:8px; border-top:1px solid #233354;">
-            <div style="flex:1; height:35%; background:#0284c7; border-radius:4px 4px 0 0;"></div>
-            <div style="flex:1; height:55%; background:#38bdf8; border-radius:4px 4px 0 0;"></div>
-            <div style="flex:1; height:75%; background:#22c55e; border-radius:4px 4px 0 0;"></div>
-            <div style="flex:1; height:95%; background:#8b5cf6; border-radius:4px 4px 0 0;"></div>
-          </div>
-        </div>
-        <p class="status-text">Données statistiques actives</p>
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('commandes')">
+        <div><div class="square-header"><span class="square-title">🎛️ Commandes</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Explorer et consulter le catalogue de commandes</p></div>
       </div>
-
-      <div class="square-card">
-        <div>
-          <div class="square-header">
-            <span class="square-title">2. Appareils & Connexion</span>
-            <span class="badge-actif">Actif</span>
-          </div>
-          <p id="stat-device-detail" style="font-size:0.9rem; color:#f8fafc; margin-bottom:8px;">Analyse en cours...</p>
-          <p style="font-size:0.84rem; color:#94a3b8;">Détection du type d'appareil, navigateur et résolution d'écran.</p>
-        </div>
-        <p class="status-text" id="stat-screen-detail">Écran : --</p>
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('utilisateurs')">
+        <div><div class="square-header"><span class="square-title">🛡️ Utilisateurs</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Accès, rôles et gestion des comptes</p></div>
       </div>
-
-      <div class="square-card">
-        <div>
-          <div class="square-header">
-            <span class="square-title">3. Activité des Modules</span>
-            <span class="badge-actif">4 Carrés</span>
-          </div>
-          <p id="stat-modules-summary" style="font-size:0.86rem; color:#e2e8f0; line-height:1.6;">
-            • TV, Vidéos & Manga : Actif<br/>
-            • Séparateur Musique & Beats : Actif<br/>
-            • Assistant Roi IA : Actif<br/>
-            • Infos & Liens Officiels : Actif
-          </p>
-        </div>
-        <p class="status-text">Tous les modules sont opérationnels</p>
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('statistiques')">
+        <div><div class="square-header"><span class="square-title">📈 Statistiques</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Audience, visites et activité du site</p></div>
       </div>
-
-      <div class="square-card">
-        <div>
-          <div class="square-header">
-            <span class="square-title">4. Publications & Données</span>
-            <span class="badge-actif">Sauvegardé</span>
-          </div>
-          <p id="stat-counts-summary" style="font-size:0.86rem; color:#e2e8f0; line-height:1.6;">
-            Chargement des compteurs...
-          </p>
-        </div>
-        <p class="status-text">Stockage navigateur synchronisé</p>
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('sliders')">
+        <div><div class="square-header"><span class="square-title">🎚️ Sliders & Réglages</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Paramètres généraux et préférences du panel</p></div>
+      </div>
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('publications')">
+        <div><div class="square-header"><span class="square-title">📁 Publications</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Créer, publier et gérer les actus et photos</p></div>
+      </div>
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('theme')">
+        <div><div class="square-header"><span class="square-title">🎨 Mise à jour & Photo fond</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Changer les couleurs, photo d'arrière-plan et publier</p></div>
       </div>
     </div>
   </div>
-
-  <!-- GRILLE PRINCIPALE EN 4 CARRÉS ADMIN -->
-  <div class="four-squares-grid" id="admin-main-4squares">
-    <!-- CARRÉ ADMIN 1 : BANNIÈRE, 4 CARRÉS & RÉGLAGES -->
-    <div class="square-card" id="admin-box-modify">
-      <div>
-        <div class="square-header">
-          <span class="square-title">1. Bannière, Carrés & Réglages</span>
-          <span class="badge-actif">Modifier</span>
-        </div>
-        <div class="admin-control-group">
-          <label>Bannière d'annonce en haut du site :</label>
-          <input type="text" id="admin-banner-text" placeholder="Ex: Nouveaux épisodes Manga & Beats !" />
-          <label><input type="checkbox" id="admin-banner-active" /> Activer la bannière sur le site public</label>
-        </div>
-        <div class="admin-control-group">
-          <label>Affichage des 4 Carrés publics :</label>
-          <label><input type="checkbox" id="toggle-tv" checked /> Carré 1 : TV, Vidéos & Manga</label>
-          <label><input type="checkbox" id="toggle-studio" checked /> Carré 2 : Séparateur Musique & Beats</label>
-          <label><input type="checkbox" id="toggle-ia" checked /> Carré 3 : Assistant Roi IA</label>
-          <label><input type="checkbox" id="toggle-infos" checked /> Carré 4 : Bot WhatsApp & Infos</label>
-        </div>
-        <div class="admin-control-group">
-          <label>Slider arrondi des cartes (px) : <span id="slider-radius-val">16</span></label>
-          <input type="range" id="admin-card-radius" min="8" max="28" value="16" style="width:100%;" oninput="document.getElementById('slider-radius-val').textContent=this.value" />
-        </div>
-      </div>
-      <div class="action-row">
-        <button class="btn btn-blue" style="flex:1;" onclick="saveAdminSettings()">Enregistrer</button>
-        <button class="btn btn-purple" onclick="openAdminSubView('stats')">Voir Stats</button>
-      </div>
+  <div id="active-module-4squares-zone" style="background:#0b1324; border:1px solid #2563eb; border-radius:16px; padding:16px;">
+    <div class="square-header" style="margin-bottom:14px;">
+      <span class="square-title" id="active-module-title">Module actif : Statistiques (4 Carrés)</span>
+      <button class="btn btn-blue" onclick="saveAdminSettings()">Enregistrer tout</button>
     </div>
-
-    <!-- CARRÉ ADMIN 2 : TV, VIDÉOS, MANGA & PUBLICATIONS -->
-    <div class="square-card" id="admin-box-media">
-      <div>
-        <div class="square-header">
-          <span class="square-title">2. TV, Manga & Publications</span>
-          <span class="badge-actif">Médias</span>
-        </div>
-        <div class="admin-control-group">
-          <label>Ajouter une chaîne TV, vidéo ou épisode Manga :</label>
-          <input type="text" id="admin-new-tv-name" placeholder="Nom du bouton (ex: One Piece VOSTFR)" />
-          <input type="text" id="admin-new-tv-url" placeholder="Lien URL vidéo (.mp4)" />
-          <button class="btn btn-green" style="width:100%;" onclick="adminAddTvChannel()">Ajouter à la TV publique</button>
-        </div>
-        <div class="admin-control-group">
-          <label>Publications (Actus & Photos) :</label>
-          <input type="text" id="admin-pub-title" placeholder="Titre de l'actu ou photo" />
-          <input type="text" id="admin-pub-url" placeholder="Lien photo (optionnel)" />
-          <button class="btn btn-purple" style="width:100%;" onclick="adminAddPublication()">Publier l'actu</button>
-          <div id="admin-pub-list" style="margin-top:8px; font-size:0.8rem; color:#cbd5e1;"></div>
-        </div>
-      </div>
-      <p class="status-text" id="admin-tv-feedback">TV & Publications prêtes.</p>
-    </div>
-
-    <!-- CARRÉ ADMIN 3 : IA, STUDIO & COMMANDES -->
-    <div class="square-card" id="admin-box-system">
-      <div>
-        <div class="square-header">
-          <span class="square-title">3. IA, Studio & Commandes</span>
-          <span class="badge-actif">Système</span>
-        </div>
-        <div class="admin-control-group">
-          <label>Message d'accueil de l'Assistant Roi IA :</label>
-          <input type="text" id="admin-ia-welcome" placeholder="Bonjour ! Bienvenue sur l'espace Roi Sanoh..." />
-          <button class="btn btn-purple" style="width:100%;" onclick="saveAdminSettings()">Mettre à jour l'IA</button>
-        </div>
-        <div class="admin-control-group">
-          <label>Catalogue des Commandes système :</label>
-          <div id="admin-commands-catalog" style="font-size:0.8rem; color:#cbd5e1; line-height:1.5;">
-            • <strong>/tv</strong> — Lancer ou changer de chaîne TV / Manga<br/>
-            • <strong>/stem</strong> — Extraire Voix, Instru, Basse ou Batterie<br/>
-            • <strong>/ia</strong> — Discuter avec l'Assistant Roi IA<br/>
-            • <strong>/stats</strong> — Consulter les visites et l'audience
-          </div>
-          <input type="text" id="admin-new-cmd" placeholder="Ajouter une commande (ex: /blague - Rire)" style="margin-top:8px;" />
-          <button class="btn btn-blue" style="width:100%;" onclick="adminAddCommand()">Ajouter commande</button>
-        </div>
-      </div>
-      <p class="status-text">Commandes & Studio actifs.</p>
-    </div>
-
-    <!-- CARRÉ ADMIN 4 : UTILISATEURS, STATISTIQUES & THÈME -->
-    <div class="square-card" id="admin-box-theme">
-      <div>
-        <div class="square-header">
-          <span class="square-title">4. Comptes, Stats & Thème</span>
-          <span class="badge-actif">Tout</span>
-        </div>
-        <div class="admin-control-group">
-          <label>Utilisateurs & Rôles :</label>
-          <div id="admin-users-list" style="font-size:0.8rem; color:#cbd5e1; margin-bottom:6px;">
-            • Roi Sanoh — Rôle : Super Admin (Actif)
-          </div>
-          <input type="text" id="admin-new-user" placeholder="Nom ou pseudo utilisateur" />
-          <button class="btn btn-green" style="width:100%;" onclick="adminAddUser()">Ajouter utilisateur</button>
-        </div>
-        <div class="admin-control-group">
-          <label>Statistiques rapides :</label>
-          <p id="admin-stats-box" style="font-size:0.8rem; color:#7dd3fc;">Chargement des statistiques...</p>
-          <button class="btn btn-blue" style="width:100%; margin-top:6px;" onclick="openAdminSubView('stats')">Ouvrir Statistiques (4 Carrés)</button>
-        </div>
-        <div class="admin-control-group">
-          <label>Mise à jour & Photo fond :</label>
-          <input type="text" id="admin-bg-color" placeholder="Couleur fond (ex: #070d19)" />
-          <input type="text" id="admin-bg-photo" placeholder="URL photo d'arrière-plan (optionnel)" />
-          <input type="text" id="admin-wa-link" placeholder="Lien officiel chaîne WhatsApp" />
-          <input type="text" id="admin-tt-link" placeholder="Lien TikTok officiel" />
-          <button class="btn btn-purple" style="width:100%;" onclick="saveAdminSettings()">Appliquer & Publier</button>
-        </div>
-      </div>
-      <p class="status-text" id="admin-device-summary">Suivi actif sur ce navigateur.</p>
-    </div>
+    <div class="four-squares-grid" id="module-4squares-grid"></div>
   </div>
 </section>
-
 <script>
   // Liste vidéo automatique (YouTube + vidéos en français)
   let roiTvPlaylist = JSON.parse(localStorage.getItem('roi_tv_playlist_fr') || 'null');
