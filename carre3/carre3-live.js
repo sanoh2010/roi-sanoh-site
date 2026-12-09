@@ -56,7 +56,7 @@
   function findPublicBox(sub) {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) {
-      if (n.parentElement?.closest('.admin-modal-backdrop, .admin-modal, #admin-dashboard')) continue;
+      if (n.parentElement?.closest('.admin-modal-backdrop, .admin-modal, #admin-dashboard, .admin-big-square-box')) continue;
       if (n.nodeValue?.toLowerCase().includes(sub)) {
         let el = n.parentElement;
         for (let i = 0; i < 4 && el?.parentElement; i++) { const r = el.getBoundingClientRect(); if (r.height > 80 && r.width > 100) return el; el = el.parentElement; }
@@ -65,14 +65,23 @@
     }
     return null;
   }
+  function findPublicGrandStage() {
+    const candidates = document.querySelectorAll('.big-square-box, .big-stage-wrapper');
+    for (const el of candidates) {
+      if (!el.closest('.admin-modal-backdrop, .admin-modal, #admin-dashboard') && el.offsetParent !== null) {
+        return el;
+      }
+    }
+    return null;
+  }
   function findAdminGrandBox() {
-    const candidates = document.querySelectorAll('.admin-modal-card .big-square-box, .admin-modal-card #big-square-display, #admin-dashboard .big-square-box, #admin-dashboard #big-square-display, .admin-big-square-body');
+    const candidates = document.querySelectorAll('.admin-big-square-box, .admin-modal-card .big-square-box, .admin-modal-card #big-square-display, #admin-dashboard .big-square-box, #admin-dashboard #big-square-display, .admin-big-square-body');
     for (const el of candidates) {
       if (el.offsetParent !== null) return el;
     }
     return null;
   }
-  let lastPe = '', lastGr = '', c3On = false;
+  let lastPe = '', lastPubStage = '', c3On = false;
   function renderPe(s, force) {
     const box = findPublicBox('petit écran'); if (!box) return;
     let sc = box.querySelector('#c3-petit-ecran-live');
@@ -88,6 +97,32 @@
     sc.querySelector('#c3-pe-t').textContent = `${pos.video.title} (${pos.offsetSec}s/${pos.video.durationSec}s)`;
     const k = `${pos.video.id}-${pos.index}-${s.lastPublishedAt}-${s.audio.enabled ? 1 : 0}`;
     if (k !== lastPe || force) { lastPe = k; sc.querySelector('#c3-pe-s').innerHTML = mediaHtml(pos.video, pos.offsetSec, 175, s.audio.enabled); applyAudio(s); }
+  }
+  function renderPublicStage(s, force) {
+    const stageBox = findPublicGrandStage();
+    if (!stageBox) return;
+    let pubEl = stageBox.querySelector('#c3-public-stage');
+    if (!pubEl) {
+      pubEl = document.createElement('div');
+      pubEl.id = 'c3-public-stage';
+      pubEl.style.cssText = 'margin-top:10px;padding:10px;border-radius:10px;background:#090d1f;border:1px solid #2d3768;text-align:left;color:#f8fafc;';
+      pubEl.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong style="color:#38bdf8;font-size:12px;">CARRÉ 3 — DIFFUSION PUBLIQUE</strong><span id="c3-pub-title" style="font-size:12px;color:#e2e8f0;font-weight:700;"></span></div><div id="c3-pub-media"></div>';
+      stageBox.appendChild(pubEl);
+    }
+    const pos = computeLivePosition(s);
+    if (!pos.video) {
+      pubEl.querySelector('#c3-pub-title').textContent = 'Aucune vidéo';
+      pubEl.querySelector('#c3-pub-media').innerHTML = '';
+      lastPubStage = '';
+      return;
+    }
+    pubEl.querySelector('#c3-pub-title').textContent = `${pos.video.title} (+${pos.offsetSec}s)`;
+    const k = `${pos.video.id}-${pos.index}-${s.lastPublishedAt}-${s.audio.enabled ? 1 : 0}`;
+    if (k !== lastPubStage || force) {
+      lastPubStage = k;
+      pubEl.querySelector('#c3-pub-media').innerHTML = mediaHtml(pos.video, pos.offsetSec, 210, s.audio.enabled);
+      applyAudio(s);
+    }
   }
   function renderGr(force) {
     const existingRoot = document.getElementById('c3-grand-root');
@@ -107,7 +142,6 @@
           <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:13px;">Audio &amp; Volume</strong><button id="c3gr-audio-toggle" type="button" style="padding:7px 12px;border:none;border-radius:7px;font-weight:700;"></button></div>
           <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;">Volume</span><input id="c3gr-audio-vol" type="range" min="0" max="100" style="flex:1;" /><span id="c3gr-audio-val" style="min-width:38px;font-size:12px;font-weight:700;color:#93c5fd;">80%</span></div>
         </div>
-        <div style="margin-bottom:10px;background:#050712;border:1px solid #232b52;border-radius:10px;padding:10px;"><div id="c3-nt" style="font-weight:700;margin-bottom:4px;"></div><div id="c3-ms"></div></div>
         <form id="c3-vf" style="display:grid;gap:8px;margin-bottom:12px;padding:10px;border-radius:10px;background:#171d3b;border:1px solid #2d3768;">
           <strong style="font-size:13px;">Ajouter une vidéo en direct</strong>
           <input id="c3-vt" placeholder="Titre" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
@@ -125,11 +159,11 @@
           <button type="submit" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:8px;font-weight:700;">Publier Pub</button>
         </form>
       </div>`;
-      c.querySelector('#c3gr-audio-toggle').onclick = () => { const s = loadState(); s.audio.enabled = !s.audio.enabled; saveState(s); lastGr = ''; lastPe = ''; renderPe(loadState(), true); renderGr(true); applyAudio(loadState()); };
+      c.querySelector('#c3gr-audio-toggle').onclick = () => { const s = loadState(); s.audio.enabled = !s.audio.enabled; saveState(s); lastPe = ''; lastPubStage = ''; renderPe(loadState(), true); renderPublicStage(loadState(), true); renderGr(true); applyAudio(loadState()); };
       c.querySelector('#c3gr-audio-vol').oninput = e => { const s = loadState(); const v = Number(e.target.value || 0); s.audio.volume = v / 100; if (v > 0) s.audio.enabled = true; saveState(s); applyAudio(loadState()); renderGr(false); };
-      c.querySelector('#c3-pub-b').onclick = () => { const n = publishNow(loadState()); lastPe = ''; renderPe(n, true); renderGr(true); applyAudio(n); };
-      c.querySelector('#c3-vf').onsubmit = e => { e.preventDefault(); const s = loadState(); s.videos.push({ id: 'c3-' + Date.now(), title: c.querySelector('#c3-vt').value.trim(), url: c.querySelector('#c3-vu').value.trim(), durationSec: Math.max(10, Number(c.querySelector('#c3-vd').value || 180)) }); lastGr = ''; lastPe = ''; const n = publishNow(s); e.target.reset(); c.querySelector('#c3-vd').value = '180'; renderPe(n, true); renderGr(true); applyAudio(n); };
-      c.querySelector('#c3-af').onsubmit = e => { e.preventDefault(); const s = loadState(); s.ads = { active: true, headline: c.querySelector('#c3-ah').value.trim(), text: c.querySelector('#c3-at').value.trim(), imageUrl: c.querySelector('#c3-ai').value.trim(), linkUrl: c.querySelector('#c3-al').value.trim() }; const n = publishNow(s); renderPe(n, true); renderGr(true); };
+      c.querySelector('#c3-pub-b').onclick = () => { const n = publishNow(loadState()); lastPe = ''; lastPubStage = ''; renderPe(n, true); renderPublicStage(n, true); renderGr(true); applyAudio(n); };
+      c.querySelector('#c3-vf').onsubmit = e => { e.preventDefault(); const s = loadState(); s.videos.push({ id: 'c3-' + Date.now(), title: c.querySelector('#c3-vt').value.trim(), url: c.querySelector('#c3-vu').value.trim(), durationSec: Math.max(10, Number(c.querySelector('#c3-vd').value || 180)) }); lastPe = ''; lastPubStage = ''; const n = publishNow(s); e.target.reset(); c.querySelector('#c3-vd').value = '180'; renderPe(n, true); renderPublicStage(n, true); renderGr(true); applyAudio(n); };
+      c.querySelector('#c3-af').onsubmit = e => { e.preventDefault(); const s = loadState(); s.ads = { active: true, headline: c.querySelector('#c3-ah').value.trim(), text: c.querySelector('#c3-at').value.trim(), imageUrl: c.querySelector('#c3-ai').value.trim(), linkUrl: c.querySelector('#c3-al').value.trim() }; const n = publishNow(s); renderPe(n, true); renderPublicStage(n, true); renderGr(true); };
     }
     const s = loadState(), pos = computeLivePosition(s), pct = Math.round(s.audio.volume * 100);
     c.querySelector('#c3-pub-st').textContent = `Admin Carré 3 — Publié (${new Date(s.lastPublishedAt).toLocaleTimeString('fr-FR')})`;
@@ -144,26 +178,21 @@
       const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;background:#0b1024;font-size:12px;';
       r.innerHTML = `<span>${i + 1}. ${v.title} (${v.durationSec}s)</span>`;
       const d = document.createElement('button'); d.type = 'button'; d.textContent = 'Suppr.'; d.style.cssText = 'background:#ef4444;color:#fff;border:none;border-radius:5px;padding:4px 8px;';
-      d.onclick = () => { const cur = loadState(); cur.videos = cur.videos.filter(x => x.id !== v.id); lastGr = ''; lastPe = ''; const n = publishNow(cur); renderPe(n, true); renderGr(true); };
+      d.onclick = () => { const cur = loadState(); cur.videos = cur.videos.filter(x => x.id !== v.id); lastPe = ''; lastPubStage = ''; const n = publishNow(cur); renderPe(n, true); renderPublicStage(n, true); renderGr(true); };
       r.appendChild(d); pl.appendChild(r);
     });
-    if (!pos.video) { c.querySelector('#c3-nt').textContent = 'Aucune vidéo'; c.querySelector('#c3-ms').innerHTML = ''; lastGr = ''; return; }
-    c.querySelector('#c3-nt').textContent = `${pos.video.title} (+${pos.offsetSec}s)`;
-    const k = `${pos.video.id}-${pos.index}-${s.audio.enabled ? 1 : 0}`;
-    if (k !== lastGr || force) { lastGr = k; c.querySelector('#c3-ms').innerHTML = mediaHtml(pos.video, pos.offsetSec, 190, s.audio.enabled); applyAudio(s); }
   }
   function sync(force = false) {
     const s = loadState();
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) { if (n.nodeValue?.includes('Espace administrateur du Carré 3 prêt.')) n.nodeValue = n.nodeValue.replace('Espace administrateur du Carré 3 prêt.', '').trim(); }
-    renderPe(s, force); renderGr(force); applyAudio(s);
+    renderPe(s, force); renderPublicStage(s, force); renderGr(force); applyAudio(s);
   }
   document.addEventListener('click', e => {
     const b = e.target?.closest?.('[data-square], button, .roi-square, .admin-square-btn'); if (!b) return;
     const l = (b.getAttribute('data-square') || b.textContent || '').trim().toLowerCase();
     if (l === '3' || l === '03' || l.includes('carré 3') || l.includes('carré 03')) {
       c3On = true;
-      lastGr = '';
       setTimeout(() => renderGr(true), 60);
     } else if (b.matches('[data-square], .roi-square, .admin-square-btn')) {
       c3On = false;
