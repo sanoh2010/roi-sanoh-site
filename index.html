@@ -518,11 +518,29 @@
     const video = document.getElementById('tv-video-player');
     const source = document.getElementById('tv-video-source');
     const status = document.getElementById('tv-status');
-    source.src = url;
+    video.pause();
+    source.setAttribute('src', url);
+    video.setAttribute('src', url);
     video.load();
-    video.play().catch(() => {});
-    status.textContent = "En lecture : " + title;
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        status.textContent = "Lecture en cours : " + title;
+      }).catch(() => {
+        status.textContent = "Prêt : " + title + " (appuyez sur ▶ pour lancer)";
+      });
+    }
   }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const video = document.getElementById('tv-video-player');
+    if (video) {
+      video.addEventListener('error', () => {
+        document.getElementById('tv-status').textContent =
+          "Source vidéo bloquée ou hors ligne. Ajoutez votre propre lien .mp4 dans l'Admin.";
+      });
+    }
+  });
 
   let selectedStem = 'instru';
   let audioCtx = null;
