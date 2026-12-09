@@ -1170,5 +1170,44 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+
+<script>
+window.adminAddTvVideoFr = function() {
+  const nameEl = document.getElementById("admin-tv-fr-name");
+  const urlEl = document.getElementById("admin-tv-fr-url");
+  const catEl = document.getElementById("admin-tv-fr-cat");
+  const name = nameEl ? nameEl.value.trim() : "";
+  const url = urlEl ? urlEl.value.trim() : "";
+  const cat = catEl ? catEl.value : "film";
+  if (!url) { alert("Ajoutez un lien vidéo (YouTube ou .mp4)."); return; }
+  const labelCat = cat === "dessin" ? "Dessin animé FR" : (cat === "serie" ? "Série FR" : "Film FR");
+  const title = name ? (name + " (" + labelCat + ")") : (labelCat + " · Ajouté");
+  roiCustomVideos.push({ title: title, url: url, cat: cat });
+  localStorage.setItem("roi_custom_videos_fr", JSON.stringify(roiCustomVideos));
+  activeTvCategory = cat;
+  const list = getFilteredTvList();
+  playTvAtIndex(list.length - 1, true);
+  if (nameEl) nameEl.value = "";
+  if (urlEl) urlEl.value = "";
+  alert("Vidéo ajoutée et lancée en français !");
+};
+
+const origOpenMod = window.openModuleIn4Squares;
+window.openModuleIn4Squares = function(modName) {
+  if (typeof origOpenMod === "function") origOpenMod(modName);
+  const grid = document.getElementById("module-4squares-grid");
+  if (!grid) return;
+  const extraCard =
+    '<div class="square-card"><div><div class="square-header"><span class="square-title">TV FR · Dessin / Série / Film</span><span class="badge-actif">Admin</span></div>' +
+    '<div class="admin-control-group"><label>Catégorie</label><select id="admin-tv-fr-cat"><option value="dessin">Dessin animé FR</option><option value="serie">Série FR</option><option value="film">Film FR</option></select>' +
+    '<label>Titre (optionnel)</label><input type="text" id="admin-tv-fr-name" placeholder="Ex: Film FR Action" />' +
+    '<label>Lien vidéo (YouTube ou .mp4)</label><input type="text" id="admin-tv-fr-url" placeholder="https://..." /></div></div>' +
+    '<div class="action-row"><button class="btn btn-green" style="flex:1;" onclick="adminAddTvVideoFr()">Ajouter & Jouer</button>' +
+    '<button class="btn btn-blue" onclick="selectTvCategory('dessin', true)">Dessin animé</button>' +
+    '<button class="btn btn-purple" onclick="selectTvCategory('film', true)">Film</button></div></div>';
+  grid.innerHTML = extraCard + grid.innerHTML;
+};
+</script>
+
 </body>
 </html>
