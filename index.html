@@ -777,6 +777,46 @@
       opacity: 1 !important;
     }
   </style>
+
+  <style id="roi-pub-and-loop-css">
+    .roi-pub-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sq2-video-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .sq2-video-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(6, 11, 22, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+    }
+    .sq2-video-item.playing {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .sq2-video-url {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #e2e8f0;
+    }
+  </style>
 </head>
 <body>
   <header class="site-top-header" id="roi-sanoh-top-header">
@@ -2083,6 +2123,424 @@
       } else {
         updatePublicScreens();
         if (isSq2Active()) renderSq2();
+      }
+    })();
+  </script>
+
+  <script id="roi-pub-and-loop-js">
+    (function() {
+      const TV_KEY = "roi_sanoh_tv_channels_v1";
+      let currentVideoIdx = 0;
+
+      function esc(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function normalizeList(st) {
+        let list = [];
+        if (Array.isArray(st.videoPlaylist) && st.videoPlaylist.length) {
+          list = st.videoPlaylist.map(function(v) { return String(v || "").trim(); }).filter(Boolean);
+        } else if (st.miniVideoUrl) {
+          list = String(st.miniVideoUrl)
+            .split(/\n|,/)
+            .map(function(v) { return v.trim(); })
+            .filter(Boolean);
+        }
+        return list;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(TV_KEY);
+          const base = {
+            miniVideoUrl: "",
+            videoPlaylist: [],
+            pubImageUrl: "",
+            pubTitle: "",
+            pubLinkUrl: "",
+            activeTvId: "ch-1",
+            channels: [{ id: "ch-1", name: "Chaîne TV 1", url: "" }]
+          };
+          if (!raw) return base;
+          const p = JSON.parse(raw);
+          const chs = Array.isArray(p.channels) && p.channels.length ? p.channels : base.channels;
+          const merged = Object.assign({}, base, p, { channels: chs });
+          merged.videoPlaylist = normalizeList(merged);
+          if (!merged.miniVideoUrl && merged.videoPlaylist.length) {
+            merged.miniVideoUrl = merged.videoPlaylist[0];
+          }
+          return merged;
+        } catch (e) {
+          return {
+            miniVideoUrl: "",
+            videoPlaylist: [],
+            pubImageUrl: "",
+            pubTitle: "",
+            pubLinkUrl: "",
+            activeTvId: "ch-1",
+            channels: [{ id: "ch-1", name: "Chaîne TV 1", url: "" }]
+          };
+        }
+      }
+
+      function saveState(st) {
+        st.videoPlaylist = normalizeList(st);
+        st.miniVideoUrl = st.videoPlaylist[0] || "";
+        try { localStorage.setItem(TV_KEY, JSON.stringify(st)); } catch (e) {}
+      }
+
+      function toMedia(rawUrl) {
+        const u = String(rawUrl || "").trim();
+        if (!u) return { type: "empty", src: "" };
+        const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+        if (yt && yt[1]) {
+          return { type: "iframe", src: "https://www.youtube.com/embed/" + yt[1] + "?autoplay=1&mute=1&rel=0" };
+        }
+        if (/\.(mp4|webm|ogg|m3u8)(\?.*)?$/i.test(u)) {
+          return { type: "video", src: u };
+        }
+        return { type: "iframe", src: u };
+      }
+
+      function ensureTopRow() {
+        let row = document.getElementById("roi-top-media-row");
+        if (!row) {
+          row = document.createElement("div");
+          row.id = "roi-top-media-row";
+          row.className = "roi-top-media-row";
+        }
+        row.innerHTML = `
+          <div class="roi-media-box video-box" id="roi-mini-video-box">
+            <div class="roi-media-header">
+              <span>Pub</span>
+              <span class="roi-media-badge">PUB</span>
+            </div>
+            <div class="roi-screen-frame" id="roi-pub-frame"></div>
+          </div>
+          <div class="roi-media-box tv-box" id="roi-tv-screen-box">
+            <div class="roi-media-header">
+              <span id="roi-tv-channel-label">Écran TV</span>
+              <span class="roi-media-badge">TV</span>
+            </div>
+            <div class="roi-screen-frame" id="roi-tv-screen-frame"></div>
+          </div>
+        `;
+
+        const grid = document.getElementById("squares-grid") || document.querySelector(".squares-grid");
+        const main = document.getElementById("site-main-content") || document.querySelector("main") || document.body;
+        if (grid && grid.parentElement) {
+          if (row.parentElement !== grid.parentElement || row.nextElementSibling !== grid) {
+            grid.parentElement.insertBefore(row, grid);
+          }
+        } else if (main && row.parentElement !== main) {
+          main.insertBefore(row, main.firstElementChild);
+        }
+      }
+
+      function renderPubSlot(st) {
+        const frame = document.getElementById("roi-pub-frame");
+        if (!frame) return;
+        if (st.pubImageUrl) {
+          const imgHtml = '<img src="' + esc(st.pubImageUrl) + '" alt="' + esc(st.pubTitle || "Publicité") + '" class="roi-pub-image" />';
+          if (st.pubLinkUrl) {
+            frame.innerHTML = '<a href="' + esc(st.pubLinkUrl) + '" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;height:100%;">' + imgHtml + '</a>';
+          } else {
+            frame.innerHTML = imgHtml;
+          }
+          return;
+        }
+        frame.innerHTML = '<div class="roi-screen-placeholder">Espace Pub prêt — ajoute une image de pub dans Carré 2.</div>';
+      }
+
+      function playContinuousPlaylist(list) {
+        const tvFrame = document.getElementById("roi-tv-screen-frame");
+        if (!tvFrame) return;
+
+        if (!list.length) {
+          tvFrame.innerHTML = '<div class="roi-screen-placeholder">Aucun lien vidéo ou TV actif — ajoute un lien dans Carré 2.</div>';
+          return;
+        }
+
+        if (currentVideoIdx >= list.length) currentVideoIdx = 0;
+        const url = list[currentVideoIdx];
+        const info = toMedia(url);
+
+        if (info.type === "video") {
+          tvFrame.innerHTML = '<video id="roi-loop-video-el" src="' + esc(info.src) + '" controls autoplay muted playsinline></video>';
+          const vid = document.getElementById("roi-loop-video-el");
+          if (vid) {
+            vid.addEventListener("ended", function() {
+              currentVideoIdx = (currentVideoIdx + 1) % list.length;
+              playContinuousPlaylist(list);
+            });
+            const p = vid.play();
+            if (p && typeof p.catch === "function") {
+              p.catch(function() {});
+            }
+          }
+          return;
+        }
+
+        tvFrame.innerHTML = '<iframe src="' + esc(info.src) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+        if (list.length > 1) {
+          clearTimeout(window.__roiNextItemTimer);
+          window.__roiNextItemTimer = setTimeout(function() {
+            currentVideoIdx = (currentVideoIdx + 1) % list.length;
+            playContinuousPlaylist(list);
+          }, 45000);
+        }
+      }
+
+      function syncAll() {
+        ensureTopRow();
+        const st = loadState();
+        renderPubSlot(st);
+
+        const tvLabel = document.getElementById("roi-tv-channel-label");
+        const activeCh = st.channels.find(function(c) { return c.id === st.activeTvId; }) || st.channels[0];
+
+        if (st.videoPlaylist.length > 0) {
+          if (tvLabel) {
+            tvLabel.textContent = st.videoPlaylist.length > 1
+              ? ("TV / Vidéos (" + ((currentVideoIdx % st.videoPlaylist.length) + 1) + "/" + st.videoPlaylist.length + ")")
+              : "TV / Vidéo en continu";
+          }
+          playContinuousPlaylist(st.videoPlaylist);
+        } else {
+          if (tvLabel) {
+            tvLabel.textContent = (activeCh && activeCh.name) ? ("TV — " + activeCh.name) : "Écran TV";
+          }
+          const info = toMedia(activeCh ? activeCh.url : "");
+          const tvFrame = document.getElementById("roi-tv-screen-frame");
+          if (!tvFrame) return;
+          if (info.type === "empty") {
+            tvFrame.innerHTML = '<div class="roi-screen-placeholder">Écran TV prêt — ajoute un lien vidéo ou TV dans Carré 2.</div>';
+          } else if (info.type === "video") {
+            tvFrame.innerHTML = '<video src="' + esc(info.src) + '" controls autoplay loop muted playsinline></video>';
+          } else {
+            tvFrame.innerHTML = '<iframe src="' + esc(info.src) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+          }
+        }
+      }
+
+      function findContainer() {
+        const byId = document.getElementById("admin-big-square-body");
+        if (byId) return byId;
+        const bigBox = document.getElementById("admin-big-square") || document.querySelector(".admin-big-square-box");
+        if (bigBox) {
+          const c = Array.from(bigBox.children).find(function(el) { return !/H1|H2|H3/.test(el.tagName); });
+          return c || bigBox;
+        }
+        return null;
+      }
+
+      function renderSq2Full() {
+        const container = findContainer();
+        if (!container) return;
+        const titleEl = document.getElementById("admin-big-square-title");
+        if (titleEl) titleEl.textContent = "Admin — Carré 2 (Vidéos en continu, TV & Pub)";
+
+        const st = loadState();
+        const videosHtml = st.videoPlaylist.length
+          ? st.videoPlaylist.map(function(vUrl, idx) {
+              return `
+                <div class="sq2-video-item ${idx === currentVideoIdx ? "playing" : ""}">
+                  <span class="sq2-video-url">${idx + 1}. ${esc(vUrl)}</span>
+                  <button type="button" class="sq2-btn-danger sq2-del-vid" data-idx="${idx}">Retirer</button>
+                </div>
+              `;
+            }).join("")
+          : '<div class="sq2-channel-url">Aucune vidéo en file d'attente. Ajoute 1 ou plusieurs liens ci-dessus.</div>';
+
+        const channelsHtml = st.channels.map(function(c) {
+          const active = c.id === st.activeTvId;
+          return `
+            <div class="sq2-channel-item ${active ? "active-ch" : ""}">
+              <div class="sq2-channel-meta">
+                <div class="sq2-channel-name">${esc(c.name || "Chaîne TV")} ${active ? "(Active)" : ""}</div>
+                <div class="sq2-channel-url">${esc(c.url || "Aucun lien")}</div>
+              </div>
+              <div class="sq2-channel-actions">
+                <button type="button" class="sq2-btn-cyan sq2-play-ch" data-id="${esc(c.id)}">Diffuser TV</button>
+                <button type="button" class="sq2-btn-danger sq2-del-ch" data-id="${esc(c.id)}">Suppr.</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="sq2-tv-panel">
+            <div class="sq2-form-grid">
+              <div class="sq2-card">
+                <label class="sq2-label" for="sq2-new-video-url">Ajouter un lien vidéo (lecture continue &amp; enchaînement auto)</label>
+                <input type="url" id="sq2-new-video-url" class="sq2-input" placeholder="https://... (.mp4, .webm, lien vidéo)" />
+                <div class="sq2-btn-row">
+                  <button type="button" id="sq2-add-video-btn" class="sq2-btn-cyan">+ Ajouter à la lecture continue</button>
+                </div>
+                <div class="sq2-video-list" id="sq2-video-list">${videosHtml}</div>
+              </div>
+
+              <div class="sq2-card">
+                <label class="sq2-label" for="sq2-pub-file">Espace Pub (à gauche en haut) — Ajouter une image</label>
+                <input type="file" id="sq2-pub-file" class="sq2-input" accept="image/*" style="margin-bottom:6px;" />
+                <input type="url" id="sq2-pub-img-url" class="sq2-input" value="${esc(st.pubImageUrl)}" placeholder="URL de l'image de pub (ou fichier)" style="margin-bottom:6px;" />
+                <input type="url" id="sq2-pub-link-url" class="sq2-input" value="${esc(st.pubLinkUrl)}" placeholder="Lien optionnel au clic sur la pub (https://...)" />
+                <div class="sq2-btn-row">
+                  <button type="button" id="sq2-save-pub-btn" class="sq2-btn-primary">Enregistrer la Pub</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sq2-card">
+              <label class="sq2-label" for="sq2-ch-name">Chaînes / Liens TV</label>
+              <div class="sq2-form-grid" style="margin-bottom:8px;">
+                <input type="text" id="sq2-ch-name" class="sq2-input" placeholder="Nom de la chaîne TV" />
+                <input type="url" id="sq2-ch-url" class="sq2-input" placeholder="Lien TV / flux (https://...)" />
+              </div>
+              <button type="button" id="sq2-add-ch-btn" class="sq2-btn-primary" style="margin-bottom:10px;">+ Ajouter ce lien TV</button>
+              <div class="sq2-channels-list" id="sq2-channels-list">${channelsHtml}</div>
+            </div>
+
+            <div id="sq2-status-msg" class="sq2-status"></div>
+          </div>
+        `;
+
+        const statusEl = document.getElementById("sq2-status-msg");
+        const newVidInput = document.getElementById("sq2-new-video-url");
+        const addVidBtn = document.getElementById("sq2-add-video-btn");
+        const vidListEl = document.getElementById("sq2-video-list");
+        const pubFileInput = document.getElementById("sq2-pub-file");
+        const pubImgInput = document.getElementById("sq2-pub-img-url");
+        const pubLinkInput = document.getElementById("sq2-pub-link-url");
+        const savePubBtn = document.getElementById("sq2-save-pub-btn");
+        const chNameInput = document.getElementById("sq2-ch-name");
+        const chUrlInput = document.getElementById("sq2-ch-url");
+        const addChBtn = document.getElementById("sq2-add-ch-btn");
+        const chListEl = document.getElementById("sq2-channels-list");
+
+        if (addVidBtn && newVidInput) {
+          addVidBtn.addEventListener("click", function() {
+            const url = newVidInput.value.trim();
+            if (!url) {
+              if (statusEl) statusEl.textContent = "Entre un lien vidéo d'abord.";
+              return;
+            }
+            const cur = loadState();
+            cur.videoPlaylist.push(url);
+            saveState(cur);
+            syncAll();
+            renderSq2Full();
+            const s = document.getElementById("sq2-status-msg");
+            if (s) s.textContent = "Vidéo ajoutée. Elle jouera en continu et enchaînera automatiquement.";
+          });
+        }
+
+        if (vidListEl) {
+          vidListEl.addEventListener("click", function(e) {
+            const delBtn = e.target.closest(".sq2-del-vid");
+            if (!delBtn) return;
+            const idx = Number(delBtn.getAttribute("data-idx"));
+            const cur = loadState();
+            cur.videoPlaylist.splice(idx, 1);
+            if (currentVideoIdx >= cur.videoPlaylist.length) currentVideoIdx = 0;
+            saveState(cur);
+            syncAll();
+            renderSq2Full();
+          });
+        }
+
+        if (pubFileInput && pubImgInput) {
+          pubFileInput.addEventListener("change", function() {
+            const f = pubFileInput.files && pubFileInput.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = function(ev) {
+              pubImgInput.value = ev.target && ev.target.result ? String(ev.target.result) : "";
+            };
+            r.readAsDataURL(f);
+          });
+        }
+
+        if (savePubBtn && pubImgInput) {
+          savePubBtn.addEventListener("click", function() {
+            const cur = loadState();
+            cur.pubImageUrl = pubImgInput.value.trim();
+            cur.pubLinkUrl = pubLinkInput ? pubLinkInput.value.trim() : "";
+            saveState(cur);
+            syncAll();
+            if (statusEl) statusEl.textContent = "Image et paramètres de Pub enregistrés.";
+          });
+        }
+
+        if (addChBtn && chUrlInput) {
+          addChBtn.addEventListener("click", function() {
+            const url = chUrlInput.value.trim();
+            if (!url) {
+              if (statusEl) statusEl.textContent = "Entre un lien TV d'abord.";
+              return;
+            }
+            const cur = loadState();
+            const name = (chNameInput && chNameInput.value.trim()) || ("Chaîne TV " + (cur.channels.length + 1));
+            const id = "ch-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+            cur.channels.push({ id: id, name: name, url: url });
+            cur.activeTvId = id;
+            saveState(cur);
+            syncAll();
+            renderSq2Full();
+            const s = document.getElementById("sq2-status-msg");
+            if (s) s.textContent = 'Chaîne "' + name + '" ajoutée.';
+          });
+        }
+
+        if (chListEl) {
+          chListEl.addEventListener("click", function(e) {
+            const playBtn = e.target.closest(".sq2-play-ch");
+            const delBtn = e.target.closest(".sq2-del-ch");
+            const cur = loadState();
+            if (playBtn) {
+              cur.videoPlaylist = [];
+              cur.miniVideoUrl = "";
+              cur.activeTvId = playBtn.getAttribute("data-id");
+              saveState(cur);
+              syncAll();
+              renderSq2Full();
+              const s = document.getElementById("sq2-status-msg");
+              if (s) s.textContent = "Chaîne TV diffusée.";
+              return;
+            }
+            if (delBtn) {
+              const id = delBtn.getAttribute("data-id");
+              const next = cur.channels.filter(function(c) { return c.id !== id; });
+              cur.channels = next.length ? next : [{ id: "ch-1", name: "Chaîne TV 1", url: "" }];
+              if (!cur.channels.some(function(c) { return c.id === cur.activeTvId; })) {
+                cur.activeTvId = cur.channels[0].id;
+              }
+              saveState(cur);
+              syncAll();
+              renderSq2Full();
+            }
+          });
+        }
+      }
+
+      document.addEventListener("click", function(e) {
+        const btn = e.target.closest(".admin-square-btn");
+        if (!btn) return;
+        const txt = (btn.textContent || "").trim();
+        if (txt === "Carré 2" || txt === "Carré 02") {
+          setTimeout(renderSq2Full, 40);
+          setTimeout(renderSq2Full, 200);
+        }
+      }, true);
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", syncAll);
+      } else {
+        syncAll();
       }
     })();
   </script>
