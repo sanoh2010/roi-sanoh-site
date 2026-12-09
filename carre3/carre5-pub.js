@@ -276,12 +276,7 @@
     c.querySelector('#c5-pub-st').textContent = `Admin Carré 5 — Publicité (${new Date(s.lastPublishedAt).toLocaleTimeString('fr-FR')})`;
   }
 
-  function syncC5(forceOrState = false) {
-    const s = (forceOrState && typeof forceOrState === 'object') ? forceOrState : loadState();
-    const force = typeof forceOrState === 'boolean' ? forceOrState : false;
-    renderPublicAd(s);
-    renderCarre5AdminPanel(force);
-  }
+  function syncC5() { return; }
 
   document.addEventListener('click', (e) => {
     const b = e.target?.closest?.('[data-square], button, .roi-square, .admin-square-btn');
