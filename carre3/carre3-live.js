@@ -1,5 +1,5 @@
 (() => {
-  const STORAGE_KEY = 'roi_carre3_live_stream_v1';
+  const STORAGE_KEY = 'roi_carre3_live_stream_v3';
 
   const defaultState = {
     published: true,
@@ -89,100 +89,144 @@
     return '';
   }
 
-  function renderCarre3Into(containerEl) {
-    if (!containerEl) return;
-    let state = loadState();
+  function isAdminModeActive() {
+    if (document.body && (document.body.classList.contains('admin-mode') || document.body.dataset.admin === 'true')) {
+      return true;
+    }
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const t = node.nodeValue ? node.nodeValue.trim().toLowerCase() : '';
+      if (t.includes('espace administrateur') || t.includes('panneau administrateur')) {
+        const el = node.parentElement;
+        if (el && el.offsetParent !== null) return true;
+      }
+    }
+    return false;
+  }
 
-    containerEl.innerHTML = `
-      <div id="c3-root" style="text-align:left;padding:12px;border-radius:12px;background:#11152b;border:1px solid #2d3768;color:#f8fafc;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding:10px;border-radius:8px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.4);">
-          <div>
-            <strong id="c3-pub-status">Carré 3 — Direct Continu Actif</strong>
-            <div id="c3-clock" style="font-size:12px;color:#94a3b8;">Avance continue sans pause...</div>
+  function findCarre3AdminTarget() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const t = node.nodeValue ? node.nodeValue.trim() : '';
+      if (!t) continue;
+      if (t.includes('Espace administrateur du Carré 3 prêt.') || t === 'Admin — Carré 3') {
+        const el = node.parentElement;
+        if (el && el.offsetParent !== null) {
+          return el;
+        }
+      }
+    }
+    return null;
+  }
+
+  let carre3Selected = false;
+  let lastRenderedVideoKey = '';
+
+  function renderCarre3Admin(forcePlayerReload = false) {
+    if (!carre3Selected || !isAdminModeActive()) return;
+    const target = findCarre3AdminTarget();
+    if (!target) return;
+
+    if (!target.querySelector('#c3-admin-app')) {
+      target.innerHTML = `
+        <div id="c3-admin-app" style="text-align:left;padding:12px;border-radius:12px;background:#11152b;border:1px solid #2d3768;color:#f8fafc;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding:10px;border-radius:8px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.4);">
+            <div>
+              <strong id="c3-pub-status">Admin Carré 3 — Direct Continu</strong>
+              <div id="c3-clock" style="font-size:12px;color:#94a3b8;">Avance continue sans pause...</div>
+            </div>
+            <button id="c3-publish-btn" type="button" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;">Publier</button>
           </div>
-          <button id="c3-publish-btn" type="button" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;">Publier</button>
+
+          <div id="c3-player-wrap" style="margin-bottom:12px;background:#050712;border:1px solid #232b52;border-radius:10px;padding:10px;">
+            <div id="c3-now-title" style="font-weight:700;margin-bottom:4px;">Aucune vidéo</div>
+            <div id="c3-now-meta" style="font-size:12px;color:#94a3b8;margin-bottom:8px;"></div>
+            <div id="c3-media-slot"></div>
+          </div>
+
+          <form id="c3-video-form" style="display:grid;gap:8px;margin-bottom:14px;padding:10px;border-radius:10px;background:#171d3b;border:1px solid #2d3768;">
+            <strong style="font-size:14px;">Ajouter une vidéo en direct continu</strong>
+            <input id="c3-vid-title" type="text" placeholder="Titre de la vidéo" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+            <input id="c3-vid-url" type="url" placeholder="Lien vidéo (YouTube ou .mp4)" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+            <input id="c3-vid-dur" type="number" min="10" value="180" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+            <button type="submit" style="background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;">+ Ajouter à la diffusion continue</button>
+          </form>
+
+          <div style="margin-bottom:14px;">
+            <strong style="font-size:13px;">Liste des vidéos en continu</strong>
+            <div id="c3-playlist" style="display:grid;gap:6px;margin-top:8px;"></div>
+          </div>
+
+          <form id="c3-ad-form" style="display:grid;gap:8px;padding:10px;border-radius:10px;background:#171d3b;border:1px solid #2d3768;">
+            <strong style="font-size:14px;">Publicité (Texte, Image, Lien)</strong>
+            <input id="c3-ad-head-in" type="text" placeholder="Titre publicité" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+            <textarea id="c3-ad-txt-in" rows="2" placeholder="Texte publicitaire..." style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;"></textarea>
+            <input id="c3-ad-img-in" type="url" placeholder="URL image publicitaire (optionnel)" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+            <input id="c3-ad-link-in" type="url" placeholder="Lien publicitaire (optionnel)" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
+            <button type="submit" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;">Enregistrer &amp; Publier</button>
+          </form>
         </div>
+      `;
 
-        <div id="c3-ad-zone" style="margin-bottom:12px;padding:10px;border-radius:10px;background:rgba(59,130,246,0.1);border:1px dashed #60a5fa;">
-          <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#93c5fd;">Publicité</div>
-          <div id="c3-ad-head" style="font-weight:700;margin-top:4px;"></div>
-          <div id="c3-ad-txt" style="font-size:13px;color:#cbd5e1;margin-top:2px;"></div>
-          <img id="c3-ad-img" alt="Publicité" style="display:none;max-width:100%;max-height:180px;border-radius:8px;margin-top:8px;" />
-          <a id="c3-ad-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;margin-top:6px;font-size:13px;color:#93c5fd;">Ouvrir le lien publicitaire</a>
-        </div>
+      target.querySelector('#c3-publish-btn').addEventListener('click', () => {
+        publishNow(loadState());
+        renderCarre3Admin(true);
+      });
 
-        <div id="c3-player-wrap" style="margin-bottom:12px;background:#050712;border:1px solid #232b52;border-radius:10px;padding:10px;">
-          <div id="c3-now-title" style="font-weight:700;margin-bottom:4px;">Aucune vidéo</div>
-          <div id="c3-now-meta" style="font-size:12px;color:#94a3b8;margin-bottom:8px;"></div>
-          <div id="c3-media-slot"></div>
-        </div>
+      target.querySelector('#c3-video-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = target.querySelector('#c3-vid-title').value.trim();
+        const url = target.querySelector('#c3-vid-url').value.trim();
+        const durationSec = Math.max(10, Number(target.querySelector('#c3-vid-dur').value || 180));
+        if (!title || !url) return;
+        const cur = loadState();
+        cur.videos.push({ id: 'c3-' + Date.now(), title, url, durationSec });
+        cur.streamAnchorTimestamp = Date.now();
+        lastRenderedVideoKey = '';
+        publishNow(cur);
+        e.target.reset();
+        target.querySelector('#c3-vid-dur').value = '180';
+        renderCarre3Admin(true);
+      });
 
-        <form id="c3-video-form" style="display:grid;gap:8px;margin-bottom:14px;padding:10px;border-radius:10px;background:#171d3b;border:1px solid #2d3768;">
-          <strong style="font-size:14px;">Ajouter une vidéo en direct continu</strong>
-          <input id="c3-vid-title" type="text" placeholder="Titre de la vidéo" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-          <input id="c3-vid-url" type="url" placeholder="Lien vidéo (YouTube ou .mp4)" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-          <input id="c3-vid-dur" type="number" min="10" value="180" placeholder="Durée en secondes" required style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-          <button type="submit" style="background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;">+ Ajouter &amp; Enchaîner</button>
-        </form>
+      target.querySelector('#c3-ad-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cur = loadState();
+        cur.ads = {
+          active: true,
+          headline: target.querySelector('#c3-ad-head-in').value.trim(),
+          text: target.querySelector('#c3-ad-txt-in').value.trim(),
+          imageUrl: target.querySelector('#c3-ad-img-in').value.trim(),
+          linkUrl: target.querySelector('#c3-ad-link-in').value.trim()
+        };
+        publishNow(cur);
+        renderCarre3Admin(true);
+      });
+    }
 
-        <div style="margin-bottom:14px;">
-          <strong style="font-size:13px;">File de diffusion continue (enchaînement automatique)</strong>
-          <div id="c3-playlist" style="display:grid;gap:6px;margin-top:8px;"></div>
-        </div>
+    const state = loadState();
+    const pos = computeLivePosition(state);
+    const t = new Date(state.lastPublishedAt).toLocaleTimeString('fr-FR');
+    const pubEl = target.querySelector('#c3-pub-status');
+    if (pubEl) pubEl.textContent = `Admin Carré 3 — Publié (${t})`;
 
-        <form id="c3-ad-form" style="display:grid;gap:8px;padding:10px;border-radius:10px;background:#171d3b;border:1px solid #2d3768;">
-          <strong style="font-size:14px;">Gérer la Publicité (Texte, Image, Lien)</strong>
-          <input id="c3-ad-head-in" type="text" placeholder="Titre / accroche publicitaire" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-          <textarea id="c3-ad-txt-in" rows="2" placeholder="Texte ou annonce..." style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;"></textarea>
-          <input id="c3-ad-img-in" type="url" placeholder="URL image publicitaire (optionnel)" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-          <input id="c3-ad-link-in" type="url" placeholder="Lien publicitaire (optionnel)" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-          <button type="submit" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer;">Enregistrer &amp; Publier Publicité</button>
-        </form>
-      </div>
-    `;
+    const headIn = target.querySelector('#c3-ad-head-in');
+    const txtIn = target.querySelector('#c3-ad-txt-in');
+    const imgIn = target.querySelector('#c3-ad-img-in');
+    const linkIn = target.querySelector('#c3-ad-link-in');
+    if (headIn && document.activeElement !== headIn) headIn.value = state.ads.headline || '';
+    if (txtIn && document.activeElement !== txtIn) txtIn.value = state.ads.text || '';
+    if (imgIn && document.activeElement !== imgIn) imgIn.value = state.ads.imageUrl || '';
+    if (linkIn && document.activeElement !== linkIn) linkIn.value = state.ads.linkUrl || '';
 
-    let lastRenderedVideoKey = '';
-
-    function paintAdsAndPlaylist() {
-      const t = new Date(state.lastPublishedAt).toLocaleTimeString('fr-FR');
-      const pubEl = containerEl.querySelector('#c3-pub-status');
-      if (pubEl) pubEl.textContent = `Carré 3 — Publié (${t})`;
-
-      const headIn = containerEl.querySelector('#c3-ad-head-in');
-      const txtIn = containerEl.querySelector('#c3-ad-txt-in');
-      const imgIn = containerEl.querySelector('#c3-ad-img-in');
-      const linkIn = containerEl.querySelector('#c3-ad-link-in');
-
-      if (headIn && document.activeElement !== headIn) headIn.value = state.ads.headline || '';
-      if (txtIn && document.activeElement !== txtIn) txtIn.value = state.ads.text || '';
-      if (imgIn && document.activeElement !== imgIn) imgIn.value = state.ads.imageUrl || '';
-      if (linkIn && document.activeElement !== linkIn) linkIn.value = state.ads.linkUrl || '';
-
-      containerEl.querySelector('#c3-ad-head').textContent = state.ads.headline || 'Publicité';
-      containerEl.querySelector('#c3-ad-txt').textContent = state.ads.text || '';
-
-      const adImg = containerEl.querySelector('#c3-ad-img');
-      if (state.ads.imageUrl) {
-        adImg.src = state.ads.imageUrl;
-        adImg.style.display = 'block';
-      } else {
-        adImg.removeAttribute('src');
-        adImg.style.display = 'none';
-      }
-
-      const adLink = containerEl.querySelector('#c3-ad-link');
-      if (state.ads.linkUrl) {
-        adLink.href = state.ads.linkUrl;
-        adLink.style.display = 'inline-block';
-      } else {
-        adLink.style.display = 'none';
-      }
-
-      const listEl = containerEl.querySelector('#c3-playlist');
+    const listEl = target.querySelector('#c3-playlist');
+    if (listEl) {
       listEl.innerHTML = '';
       state.videos.forEach((v, idx) => {
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-radius:8px;background:#11152b;border:1px solid #2a3361;';
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-radius:8px;background:#0b1024;border:1px solid #2a3361;';
         const left = document.createElement('div');
         left.innerHTML = `<div style="font-weight:700;font-size:13px;">${idx + 1}. ${v.title}</div><div style="font-size:11px;color:#94a3b8;word-break:break-all;">${v.url} (${v.durationSec}s)</div>`;
         const del = document.createElement('button');
@@ -190,12 +234,12 @@
         del.textContent = 'Suppr.';
         del.style.cssText = 'background:#ef4444;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;';
         del.addEventListener('click', () => {
-          state.videos = state.videos.filter(item => item.id !== v.id);
-          state.streamAnchorTimestamp = Date.now();
+          const cur = loadState();
+          cur.videos = cur.videos.filter(item => item.id !== v.id);
+          cur.streamAnchorTimestamp = Date.now();
           lastRenderedVideoKey = '';
-          saveState(state);
-          tick();
-          paintAdsAndPlaylist();
+          saveState(cur);
+          renderCarre3Admin(true);
         });
         row.appendChild(left);
         row.appendChild(del);
@@ -203,99 +247,56 @@
       });
     }
 
-    function tick() {
-      if (!document.body.contains(containerEl)) return;
-      const pos = computeLivePosition(state);
-      const elapsed = Math.max(0, Math.floor((Date.now() - Number(state.streamAnchorTimestamp || Date.now())) / 1000));
-      const clockEl = containerEl.querySelector('#c3-clock');
-      if (clockEl) clockEl.textContent = `Lecture continue sans pause (+${elapsed}s)`;
+    const titleEl = target.querySelector('#c3-now-title');
+    const metaEl = target.querySelector('#c3-now-meta');
+    const slotEl = target.querySelector('#c3-media-slot');
+    const clockEl = target.querySelector('#c3-clock');
+    const elapsed = Math.max(0, Math.floor((Date.now() - Number(state.streamAnchorTimestamp || Date.now())) / 1000));
+    if (clockEl) clockEl.textContent = `Lecture continue sans pause (+${elapsed}s)`;
 
-      const titleEl = containerEl.querySelector('#c3-now-title');
-      const metaEl = containerEl.querySelector('#c3-now-meta');
-      const slotEl = containerEl.querySelector('#c3-media-slot');
-
-      if (!pos.video) {
-        if (titleEl) titleEl.textContent = 'Aucune vidéo en direct';
-        if (metaEl) metaEl.textContent = '';
-        if (slotEl) slotEl.innerHTML = '';
-        lastRenderedVideoKey = '';
-        return;
-      }
-
-      if (titleEl) titleEl.textContent = pos.video.title;
-      if (metaEl) metaEl.textContent = `Piste ${pos.index + 1}/${state.videos.length} • Position continue : ${pos.offsetSec}s`;
-
-      const key = `${pos.video.id}-${pos.index}`;
-      if (key !== lastRenderedVideoKey && slotEl) {
-        lastRenderedVideoKey = key;
-        const yt = getYouTubeEmbedUrl(pos.video.url, pos.offsetSec);
-        if (yt) {
-          slotEl.innerHTML = `<iframe src="${yt}" style="width:100%;height:210px;border:0;border-radius:8px;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-        } else {
-          slotEl.innerHTML = `<video src="${pos.video.url}" controls autoplay muted playsinline style="width:100%;max-height:220px;border-radius:8px;"></video>`;
-        }
-      }
-    }
-
-    containerEl.querySelector('#c3-publish-btn').addEventListener('click', () => {
-      state = publishNow(state);
-      paintAdsAndPlaylist();
-      tick();
-    });
-
-    containerEl.querySelector('#c3-video-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const title = containerEl.querySelector('#c3-vid-title').value.trim();
-      const url = containerEl.querySelector('#c3-vid-url').value.trim();
-      const durationSec = Math.max(10, Number(containerEl.querySelector('#c3-vid-dur').value || 180));
-      if (!title || !url) return;
-      state.videos.push({ id: 'c3-' + Date.now(), title, url, durationSec });
-      state.streamAnchorTimestamp = Date.now();
+    if (!pos.video) {
+      if (titleEl) titleEl.textContent = 'Aucune vidéo en direct';
+      if (metaEl) metaEl.textContent = '';
+      if (slotEl) slotEl.innerHTML = '';
       lastRenderedVideoKey = '';
-      state = publishNow(state);
-      e.target.reset();
-      containerEl.querySelector('#c3-vid-dur').value = '180';
-      paintAdsAndPlaylist();
-      tick();
-    });
+      return;
+    }
 
-    containerEl.querySelector('#c3-ad-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.ads = {
-        active: true,
-        headline: containerEl.querySelector('#c3-ad-head-in').value.trim(),
-        text: containerEl.querySelector('#c3-ad-txt-in').value.trim(),
-        imageUrl: containerEl.querySelector('#c3-ad-img-in').value.trim(),
-        linkUrl: containerEl.querySelector('#c3-ad-link-in').value.trim()
-      };
-      state = publishNow(state);
-      paintAdsAndPlaylist();
-    });
+    if (titleEl) titleEl.textContent = pos.video.title;
+    if (metaEl) metaEl.textContent = `Piste ${pos.index + 1}/${state.videos.length} • Position continue : ${pos.offsetSec}s`;
 
-    paintAdsAndPlaylist();
-    tick();
-    setInterval(tick, 1000);
-  }
-
-  function autoMountCarre3() {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      if (node.nodeValue && node.nodeValue.includes('Espace administrateur du Carré 3 prêt.')) {
-        const target = node.parentElement;
-        if (target && !target.dataset.c3Mounted) {
-          target.dataset.c3Mounted = '1';
-          renderCarre3Into(target);
-        }
+    const key = `${pos.video.id}-${pos.index}`;
+    if ((key !== lastRenderedVideoKey || forcePlayerReload) && slotEl) {
+      lastRenderedVideoKey = key;
+      const yt = getYouTubeEmbedUrl(pos.video.url, pos.offsetSec);
+      if (yt) {
+        slotEl.innerHTML = `<iframe src="${yt}" style="width:100%;height:210px;border:0;border-radius:8px;" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      } else {
+        slotEl.innerHTML = `<video src="${pos.video.url}" controls autoplay muted playsinline style="width:100%;max-height:220px;border-radius:8px;"></video>`;
       }
     }
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    autoMountCarre3();
-    const obs = new MutationObserver(autoMountCarre3);
-    obs.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('[data-square], button, .roi-square') : null;
+    if (!btn) return;
+    const sqAttr = (btn.getAttribute('data-square') || '').trim();
+    const txt = (btn.textContent || '').trim().toLowerCase();
+
+    if (sqAttr === '3' || txt === 'carré 3') {
+      carre3Selected = true;
+      lastRenderedVideoKey = '';
+      setTimeout(() => renderCarre3Admin(true), 60);
+    } else if (sqAttr || txt.startsWith('carré ')) {
+      carre3Selected = false;
+    }
   });
+
+  setInterval(() => {
+    if (carre3Selected && isAdminModeActive()) {
+      renderCarre3Admin(false);
+    }
+  }, 1000);
 
   window.RoiCarre3 = {
     STORAGE_KEY,
@@ -303,7 +304,6 @@
     saveState,
     computeLivePosition,
     publishNow,
-    renderCarre3Into,
-    autoMountCarre3
+    renderCarre3Admin
   };
 })();
