@@ -215,6 +215,7 @@
         statusMsg.textContent = 'Publicité publiée sur le Petit Écran Vidéo !';
         renderPublicAd(res.state);
         renderCarre5AdminPanel(true);
+      } catch (_) {}
       };
     }
 
