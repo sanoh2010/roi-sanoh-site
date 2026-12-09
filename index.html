@@ -1150,4 +1150,261 @@ if(location.hash==="#admin"&&auth())showAdmin();
 })();
 </script>
 
+
+<script>
+(function(){
+  if(window.__roiPlateforme3BeatsV1) return;
+  window.__roiPlateforme3BeatsV1 = true;
+
+  const PISTES = [
+    { cle: "instru", label: "Instru / Beat", freq: 220, desc: "Mélodie & accompagnement musical" },
+    { cle: "voix", label: "Voix / Acapella", freq: 440, desc: "Piste chant / rap / voix principale" },
+    { cle: "basse", label: "Basse", freq: 110, desc: "Ligne de basse profonde" },
+    { cle: "batterie", label: "Batterie / Drums", freq: 150, desc: "Kick, snare & percussions" }
+  ];
+
+  window.etat = window.etat || {};
+  if(!window.etat.plateforme3Beats){
+    window.etat.plateforme3Beats = {
+      actif: true,
+      titreMorceau: "Beat Studio Roi Sanoh",
+      audioUrl: "",
+      pisteActive: "instru",
+      conditionsTexte: "En utilisant le séparateur de musique et d'extraits de beats, vous acceptez de respecter les droits d'auteur et les règles d'utilisation de Roi Sanoh / Média+224.",
+      favoris: [
+        { nom: "Beat Trap FR #1", piste: "batterie" },
+        { nom: "Instru Manga Vibe", piste: "instru" }
+      ]
+    };
+  }
+  if(!Array.isArray(window.etat.plateforme3Beats.favoris)){
+    window.etat.plateforme3Beats.favoris = [];
+  }
+
+  let conditionsAcceptees = false;
+  let audioCtx = null;
+  let osc = null;
+  let gainNode = null;
+  let enLecture = false;
+
+  function sauverP3(){
+    try { if(typeof save === "function") save(); } catch(e){}
+    try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
+  }
+
+  function arreterSonTest(){
+    try { if(osc){ osc.stop(); osc.disconnect(); } } catch(e){}
+    osc = null;
+    enLecture = false;
+  }
+
+  function demarrerPiste(pisteCle){
+    const p3 = window.etat.plateforme3Beats;
+    p3.pisteActive = pisteCle || "instru";
+    sauverP3();
+
+    const elAudio = document.getElementById("roi-p3-audio-el");
+    if(p3.audioUrl && elAudio){
+      arreterSonTest();
+      elAudio.src = p3.audioUrl;
+      elAudio.play().catch(() => {});
+      enLecture = true;
+      rendrePlateforme3Public();
+      return;
+    }
+
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      if(!audioCtx) audioCtx = new Ctx();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      arreterSonTest();
+
+      const info = PISTES.find(x => x.cle === p3.pisteActive) || PISTES[0];
+      osc = audioCtx.createOscillator();
+      gainNode = audioCtx.createGain();
+      osc.type = p3.pisteActive === "batterie" ? "square" : (p3.pisteActive === "basse" ? "sawtooth" : "sine");
+      osc.frequency.setValueAtTime(info.freq, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      osc.start();
+      enLecture = true;
+    } catch(e){}
+    rendrePlateforme3Public();
+  }
+
+  function trouverZonePlateformes(){
+    const reps = ["Bot WhatsApp Roi_Sanoh", "Studio Musique & Rap", "Espace plateforme 2", "Suivi appareils & visites"];
+    for(const el of document.querySelectorAll("div, section, ul, nav")){
+      if(el.id && el.id.startsWith("roi-")) continue;
+      const t = el.innerText || "";
+      if(reps.filter(r => t.includes(r)).length >= 2 && el.offsetHeight > 40 && el.offsetHeight < 1500) return el;
+    }
+    return null;
+  }
+
+  function rendrePlateforme3Public(){
+    const p3 = window.etat.plateforme3Beats;
+    let carte = document.getElementById("roi-plateforme-3-beats");
+    if(!p3 || p3.actif === false){
+      if(carte) carte.remove();
+      arreterSonTest();
+      return;
+    }
+
+    const plats = trouverZonePlateformes();
+    if(!plats) return;
+
+    if(!carte){
+      carte = document.createElement("div");
+      carte.id = "roi-plateforme-3-beats";
+      carte.style.cssText = "padding:14px;border-radius:12px;border:1px solid rgba(74,222,128,0.65);background:#0b1324;color:#f8fafc;display:grid;gap:8px;";
+      plats.appendChild(carte);
+    }
+
+    const pistesBtns = PISTES.map(p => {
+      const act = p.cle === (p3.pisteActive || "instru");
+      return `<button type="button" data-p3-piste="${p.cle}" style="padding:6px 10px;border-radius:8px;border:1px solid #4ade80;background:${act ? "#15803d" : "#0f172a"};color:#fff;font-size:11px;font-weight:700;cursor:pointer">${p.label}</button>`;
+    }).join("");
+
+    const favsHtml = (p3.favoris || []).map((f, i) => `<span style="padding:3px 8px;border-radius:999px;background:#1e293b;color:#e2e8f0;font-size:11px">#${i+1} ${String(f.nom||"").replace(/</g,"&lt;")} (${String(f.piste||"instru").replace(/</g,"&lt;")})</span>`).join(" ");
+
+    carte.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+        <strong style="font-size:14px;color:#4ade80">Plateforme 3 · Séparateur Musique &amp; Beats</strong>
+        <span style="font-size:11px;font-weight:700;color:#4ade80">Actif</span>
+      </div>
+      <div style="font-size:12px;color:#cbd5e1">Morceau / Beat : <strong>${String(p3.titreMorceau || "Beat Studio Roi Sanoh").replace(/</g,"&lt;")}</strong></div>
+
+      <div style="padding:8px;border-radius:8px;background:#020617;border:1px solid #1e293b;font-size:11px;color:#cbd5e1;display:grid;gap:6px">
+        <div>${String(p3.conditionsTexte || "").replace(/</g,"&lt;")}</div>
+        <label style="display:flex;align-items:center;gap:6px;color:#fff;font-weight:700;cursor:pointer">
+          <input type="checkbox" id="roi-p3-cgu" ${conditionsAcceptees ? "checked" : ""}>
+          J'accepte les conditions d'utilisation
+        </label>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${pistesBtns}</div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button type="button" id="roi-p3-play" style="padding:6px 11px;border-radius:8px;border:0;background:#16a34a;color:#fff;font-size:12px;font-weight:700;cursor:pointer">${enLecture ? "En lecture (" + (p3.pisteActive||"instru") + ")" : "Extraire / Lire piste"}</button>
+        <button type="button" id="roi-p3-stop" style="padding:6px 11px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;font-weight:700;cursor:pointer">Stop</button>
+      </div>
+
+      <audio id="roi-p3-audio-el" controls style="width:100%;max-height:36px;display:${p3.audioUrl ? "block" : "none"}"></audio>
+
+      ${favsHtml ? `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span style="font-size:11px;color:#94a3b8">Favoris :</span> ${favsHtml}</div>` : ""}
+      <div id="roi-p3-msg" style="font-size:11px;color:#4ade80">Piste sélectionnée : ${p3.pisteActive || "instru"}</div>
+    `;
+
+    const chk = document.getElementById("roi-p3-cgu");
+    if(chk){
+      chk.onchange = () => {
+        conditionsAcceptees = !!chk.checked;
+        const m = document.getElementById("roi-p3-msg");
+        if(m) m.textContent = conditionsAcceptees ? "Conditions acceptées : vous pouvez extraire les pistes." : "Cochez les conditions pour extraire.";
+      };
+    }
+
+    carte.querySelectorAll("[data-p3-piste]").forEach(b => {
+      b.onclick = () => {
+        if(!conditionsAcceptees){
+          const m = document.getElementById("roi-p3-msg");
+          if(m) m.textContent = "Acceptez d'abord les conditions d'utilisation ci-dessus.";
+          return;
+        }
+        demarrerPiste(b.getAttribute("data-p3-piste") || "instru");
+      };
+    });
+
+    document.getElementById("roi-p3-play").onclick = () => {
+      if(!conditionsAcceptees){
+        const m = document.getElementById("roi-p3-msg");
+        if(m) m.textContent = "Acceptez d'abord les conditions d'utilisation ci-dessus.";
+        return;
+      }
+      demarrerPiste(p3.pisteActive || "instru");
+    };
+
+    document.getElementById("roi-p3-stop").onclick = () => {
+      const elAudio = document.getElementById("roi-p3-audio-el");
+      if(elAudio) elAudio.pause();
+      arreterSonTest();
+      rendrePlateforme3Public();
+    };
+  }
+
+  function rendreControleAdminP3(){
+    const secPub = Array.from(document.querySelectorAll("div, section")).find(el => (el.innerText||"").includes("Publications (synchronisées avec Système)") && el.offsetHeight > 50 && el.offsetHeight < 950);
+    let box = document.getElementById("roi-admin-plateforme-3-beats");
+    if(!secPub){ if(box) box.remove(); return; }
+    if(!box){
+      box = document.createElement("div");
+      box.id = "roi-admin-plateforme-3-beats";
+      box.style.cssText = "margin-top:10px;padding:10px;border-radius:10px;border:1px solid #4ade80;background:#091122;display:grid;gap:6px;";
+      secPub.appendChild(box);
+    }
+
+    const p3 = window.etat.plateforme3Beats;
+    const vMorceau = (document.getElementById("roi-a3-morceau")||{}).value ?? (p3.titreMorceau || "");
+    const vUrl = (document.getElementById("roi-a3-url")||{}).value ?? (p3.audioUrl || "");
+    const vCgu = (document.getElementById("roi-a3-cgu")||{}).value ?? (p3.conditionsTexte || "");
+    const vFav = (document.getElementById("roi-a3-fav")||{}).value ?? "";
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+        <strong style="font-size:12px;color:#4ade80">🎛️ Contrôle Plateforme 3 · Beats, Conditions &amp; Favoris</strong>
+        <button type="button" id="roi-a3-toggle" style="padding:4px 9px;border-radius:7px;border:0;background:${p3.actif !== false ? "#16a34a" : "#dc2626"};color:#fff;font-size:11px;font-weight:700;cursor:pointer">${p3.actif !== false ? "Activée" : "Désactivée"}</button>
+      </div>
+      <input id="roi-a3-morceau" placeholder="Nom du morceau / beat" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
+      <input id="roi-a3-url" placeholder="Lien audio .mp3 / .wav (optionnel)" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
+      <textarea id="roi-a3-cgu" rows="2" placeholder="Conditions d'utilisation" style="padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155"></textarea>
+      <div style="display:flex;gap:6px">
+        <input id="roi-a3-fav" placeholder="Ajouter un beat favori" style="flex:1;padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #334155">
+        <button type="button" id="roi-a3-add-fav" style="padding:7px 10px;border-radius:7px;border:0;background:#15803d;color:#fff;font-weight:700;font-size:11px;cursor:pointer">+ Favori</button>
+      </div>
+      <button type="button" id="roi-a3-save" style="padding:7px;border-radius:7px;border:0;background:#16a34a;color:#fff;font-weight:700;cursor:pointer">Enregistrer Plateforme 3</button>
+    `;
+
+    if(document.getElementById("roi-a3-morceau")) document.getElementById("roi-a3-morceau").value = vMorceau;
+    if(document.getElementById("roi-a3-url")) document.getElementById("roi-a3-url").value = vUrl;
+    if(document.getElementById("roi-a3-cgu")) document.getElementById("roi-a3-cgu").value = vCgu;
+    if(document.getElementById("roi-a3-fav")) document.getElementById("roi-a3-fav").value = vFav;
+
+    document.getElementById("roi-a3-toggle").onclick = () => {
+      p3.actif = p3.actif === false ? true : false;
+      sauverP3();
+      rendrePlateforme3Public();
+      rendreControleAdminP3();
+    };
+
+    document.getElementById("roi-a3-add-fav").onclick = () => {
+      const nomFav = (document.getElementById("roi-a3-fav").value || "").trim();
+      if(!nomFav) return;
+      p3.favoris.push({ nom: nomFav, piste: p3.pisteActive || "instru" });
+      document.getElementById("roi-a3-fav").value = "";
+      sauverP3();
+      rendrePlateforme3Public();
+    };
+
+    document.getElementById("roi-a3-save").onclick = () => {
+      p3.titreMorceau = (document.getElementById("roi-a3-morceau").value || "").trim() || "Beat Studio Roi Sanoh";
+      p3.audioUrl = (document.getElementById("roi-a3-url").value || "").trim();
+      p3.conditionsTexte = (document.getElementById("roi-a3-cgu").value || "").trim();
+      sauverP3();
+      rendrePlateforme3Public();
+    };
+  }
+
+  setInterval(() => {
+    rendrePlateforme3Public();
+    const act = document.activeElement;
+    if(!act || !["roi-a3-morceau", "roi-a3-url", "roi-a3-cgu", "roi-a3-fav"].includes(act.id)){
+      rendreControleAdminP3();
+    }
+  }, 1500);
+})();
+</script>
+
 </body></html>
