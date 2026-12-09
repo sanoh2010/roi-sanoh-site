@@ -588,75 +588,59 @@ if(location.hash==="#admin"&&auth())showAdmin();
 
 </script>
 
+
 <script>
 (function(){
-  if(window.__roiLecteurUnique60s) return;
-  window.__roiLecteurUnique60s = true;
+  if(window.__roiUniqueTvPublications) return;
+  window.__roiUniqueTvPublications = true;
 
   const DUREE_60S = 60;
-  const SOURCES = [
-    {
-      categorie: "Manga FR",
-      titre: "Manga en Français — Diffusion Continue (60s)",
-      chaine: "Manga FR Officiel · Studio VF",
-      sortieYt: "Sortie YouTube FR : Films, séries & vidéos manga en français (60s)",
-      paroleFr: "Manga en français diffusé pendant 60 secondes sur un seul écran public.",
-      url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-      accent: "#38bdf8"
-    },
-    {
-      categorie: "Otaku FR",
-      titre: "Otaku & Culture FR — Programme 60 Secondes",
-      chaine: "Otaku France & Média+224",
-      sortieYt: "Sortie YouTube FR : Culture Otaku & génériques en français (60s)",
-      paroleFr: "Programme Otaku en français pendant 60 secondes, puis on avance devant.",
-      url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-      accent: "#facc15"
-    },
-    {
-      categorie: "Musique FR",
-      titre: "Musique en Français — Clip & Vibe (60s)",
-      chaine: "Musique FR Express · Hits Francophones",
-      sortieYt: "Sortie YouTube FR : Clip & musique en français (60s)",
-      paroleFr: "Musique en français pendant 60 secondes sur l'écran unique du public.",
-      url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-      accent: "#4ade80"
-    },
-    {
-      categorie: "Film & Série FR",
-      titre: "Film & Série en Français — Sélection (60s)",
-      chaine: "Cinéma & Séries VF · Sélection FR",
-      sortieYt: "Sortie YouTube FR : Film & série en français (60s)",
-      paroleFr: "Film et série en français pendant 60 secondes vers l'avant.",
-      url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4",
-      accent: "#f472b6"
-    }
+  const CATEGORIES = [
+    { cle: "Manga", label: "Manga", chaine: "Manga FR Officiel · Studio VF", accent: "#38bdf8" },
+    { cle: "Otaku", label: "Otaku", chaine: "Otaku France & Média+224", accent: "#facc15" },
+    { cle: "Musique", label: "Musique", chaine: "Musique FR Express · Hits Francophones", accent: "#4ade80" },
+    { cle: "Série", label: "Série", chaine: "Séries VF & Divertissement FR", accent: "#f472b6" },
+    { cle: "Film", label: "Film", chaine: "Cinéma & Film FR · Sélection 224", accent: "#a78bfa" }
   ];
 
-  let idx = 0;
-  let sec = DUREE_60S;
-  let passage = 1;
+  window.etat = window.etat || {};
+  if(!window.etat.tvUnique){
+    window.etat.tvUnique = {
+      actif: true,
+      categorie: "Manga",
+      titreSaisi: "",
+      urlVideo: "",
+      etape: 0,
+      rang: 1,
+      secondes: DUREE_60S,
+      vus: []
+    };
+  }
+  if(typeof window.etat.tvUnique.secondes !== "number") window.etat.tvUnique.secondes = DUREE_60S;
+  if(typeof window.etat.tvUnique.rang !== "number") window.etat.tvUnique.rang = 1;
+  if(typeof window.etat.tvUnique.etape !== "number") window.etat.tvUnique.etape = 0;
+  if(!Array.isArray(window.etat.tvUnique.vus)) window.etat.tvUnique.vus = [];
+
+  let catSelection = window.etat.tvUnique.categorie || "Manga";
+  let zoneClavierActive = false;
   let volume = 0.8;
   let muet = true;
-  let fallbackCanvasActif = false;
-  let animFrameId = null;
+  let rafId = null;
 
-  function supprimerDoublons(){
-    const idsAnciens = ["roi-ecran-tv-visiteur", "roi-vrai-lecteur-60s", "roi-lecteur-auto-60s"];
-    idsAnciens.forEach(id => {
-      document.querySelectorAll("#" + id).forEach(el => el.remove());
-    });
-    const tousUniques = document.querySelectorAll("#roi-lecteur-unique-60s");
-    tousUniques.forEach((el, i) => {
-      if(i > 0) el.remove();
-    });
+  function sauvegarder(){
+    try { if(typeof save === "function") save(); } catch(e){}
+    try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
   }
 
-  function parlerFr(txt){
+  function getCat(cle){
+    return CATEGORIES.find(c => c.cle.toLowerCase() === String(cle || "").toLowerCase()) || CATEGORIES[0];
+  }
+
+  function lireFrancais(texte){
     try {
       if(muet || volume <= 0 || typeof window.speechSynthesis === "undefined") return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt);
+      const u = new SpeechSynthesisUtterance(texte);
       u.lang = "fr-FR";
       u.volume = Math.max(0, Math.min(1, volume));
       const v = window.speechSynthesis.getVoices().find(voix => (voix.lang || "").toLowerCase().startsWith("fr"));
@@ -665,211 +649,407 @@ if(location.hash==="#admin"&&auth())showAdmin();
     } catch(e){}
   }
 
-  function trouverCible(){
+  function construireProgramme(tv){
+    const cat = getCat(tv.categorie || "Manga");
+    const rang = Math.max(1, Number(tv.rang || 1));
+    const etape = Math.max(0, Number(tv.etape || 0));
+    const nom = (tv.titreSaisi || "").trim();
+    const formats = ["Film en Français", "Série VF", "Vidéo & Chronique FR", "Épisode Spécial FR"];
+    const fmt = formats[etape % formats.length];
+
+    if(nom){
+      if(etape === 0){
+        return {
+          cat,
+          titre: nom + " — " + cat.label + " en Français (60s)",
+          chaine: cat.chaine,
+          sortieYt: "Sortie YouTube FR : " + nom + " (" + cat.label + " · 60s)",
+          parole: "Diffusion en français de " + nom + " pendant 60 secondes."
+        };
+      }
+      return {
+        cat,
+        titre: fmt + " · Suite après " + nom + " (#" + rang + ")",
+        chaine: cat.chaine,
+        sortieYt: "Sortie YouTube FR : " + fmt + " après " + nom + " (60s)",
+        parole: "Suite en français après " + nom + " : " + fmt + " pendant 60 secondes."
+      };
+    }
+
+    return {
+      cat,
+      titre: fmt + " · " + cat.label + " FR (#" + rang + ")",
+      chaine: cat.chaine,
+      sortieYt: "Sortie YouTube FR : " + fmt + " en français (60s)",
+      parole: "Diffusion en français de " + fmt + " (" + cat.label + ") pendant 60 secondes."
+    };
+  }
+
+  function purgerAutresLecteurs(){
+    const anciensIds = ["roi-ecran-tv-visiteur", "roi-vrai-lecteur-60s", "roi-lecteur-auto-60s", "roi-tv-unique-public"];
+    anciensIds.forEach(id => {
+      document.querySelectorAll("#" + id).forEach(el => el.remove());
+    });
+    const uniques = document.querySelectorAll("#roi-plateforme-video-unique");
+    uniques.forEach((el, idx) => {
+      if(idx > 0) el.remove();
+    });
+  }
+
+  function trouverZonePlateformes(){
     const reperes = ["Bot WhatsApp Roi_Sanoh", "Studio Musique & Rap", "Espace plateforme 2", "Suivi appareils & visites"];
     const els = Array.from(document.querySelectorAll("div, section, ul, nav"));
     for(const el of els){
       const t = el.innerText || "";
-      const n = reperes.filter(r => t.includes(r)).length;
-      if(n >= 2 && el.offsetHeight > 40 && el.offsetHeight < 1500){
+      const c = reperes.filter(r => t.includes(r)).length;
+      if(c >= 2 && el.offsetHeight > 40 && el.offsetHeight < 1500){
         return el;
       }
     }
     return null;
   }
 
-  function demarrerCanvasSecours(item){
-    fallbackCanvasActif = true;
-    const vid = document.getElementById("roi-video-unique");
-    const canvas = document.getElementById("roi-canvas-unique");
+  function lancerContenu(cle, nomSaisi, urlSaisie){
+    const tv = window.etat.tvUnique;
+    const cat = getCat(cle);
+    const idCourant = (tv.categorie || "Manga") + "-" + (tv.rang || 1) + "-" + (tv.etape || 0);
+    if(!tv.vus.includes(idCourant)) tv.vus.push(idCourant);
+
+    tv.actif = true;
+    tv.categorie = cat.cle;
+    tv.titreSaisi = (nomSaisi || "").trim();
+    if(typeof urlSaisie === "string") tv.urlVideo = urlSaisie.trim();
+    tv.etape = 0;
+    tv.rang = Number(tv.rang || 1) + 1;
+    tv.secondes = DUREE_60S;
+
+    sauvegarder();
+    rendrePlateformeUnique(true);
+    lireFrancais(construireProgramme(tv).parole);
+  }
+
+  function avancerAvant(avecVoix){
+    const tv = window.etat.tvUnique;
+    const idCourant = (tv.categorie || "Manga") + "-" + (tv.rang || 1) + "-" + (tv.etape || 0);
+    if(!tv.vus.includes(idCourant)) tv.vus.push(idCourant);
+
+    tv.etape = Number(tv.etape || 0) + 1;
+    tv.rang = Number(tv.rang || 1) + 1;
+    tv.secondes = DUREE_60S;
+
+    sauvegarder();
+    rendrePlateformeUnique(true);
+    if(avecVoix) lireFrancais(construireProgramme(tv).parole);
+  }
+
+  function animerSecours(prog, secRest){
+    const vid = document.getElementById("roi-unique-video-tag");
+    const cv = document.getElementById("roi-unique-canvas-tag");
     if(vid) vid.style.display = "none";
-    if(!canvas) return;
-    canvas.style.display = "block";
-    const ctx = canvas.getContext("2d");
+    if(!cv) return;
+    cv.style.display = "block";
+    const ctx = cv.getContext("2d");
     if(!ctx) return;
 
-    if(animFrameId) cancelAnimationFrame(animFrameId);
-    let t0 = 0;
+    if(rafId) cancelAnimationFrame(rafId);
+    function boucle(ts){
+      const t = ts / 1000;
+      const w = cv.width, hC = cv.height;
+      const grd = ctx.createLinearGradient(0, 0, w, hC);
+      grd.addColorStop(0, "#081226");
+      grd.addColorStop(1, "#1e3a8a");
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, w, hC);
 
-    function dessiner(ts){
-      if(!t0) t0 = ts;
-      const dt = (ts - t0) / 1000;
-      const w = canvas.width;
-      const hCanvas = canvas.height;
-
-      const grad = ctx.createLinearGradient(0, 0, w, hCanvas);
-      grad.addColorStop(0, "#091122");
-      grad.addColorStop(1, "#172554");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, hCanvas);
-
-      const rayon = 34 + Math.sin(dt * 3.2) * 8;
-      const cx = w * 0.5 + Math.cos(dt * 1.4) * 35;
-      const cy = hCanvas * 0.36;
+      const r = 30 + Math.sin(t * 3.5) * 7;
+      const x = w * 0.5 + Math.cos(t * 1.4) * 38;
+      const y = hC * 0.34;
       ctx.beginPath();
-      ctx.arc(cx, cy, rayon, 0, Math.PI * 2);
-      ctx.fillStyle = item.accent || "#38bdf8";
-      ctx.globalAlpha = 0.28;
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = prog.cat.accent || "#38bdf8";
+      ctx.globalAlpha = 0.32;
       ctx.fill();
       ctx.globalAlpha = 1;
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 16px sans-serif";
+      ctx.font = "bold 15px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(item.categorie + " · 100 % FRANÇAIS", w * 0.5, hCanvas * 0.62);
+      ctx.fillText(prog.titre.slice(0, 48), w * 0.5, hC * 0.62);
 
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "13px sans-serif";
-      ctx.fillText("Décompte : " + sec + "s  |  Lecture continue (60s)", w * 0.5, hCanvas * 0.78);
+      ctx.fillText("Français · " + secRest + "s / 60s · Vers l'avant", w * 0.5, hC * 0.80);
 
-      animFrameId = requestAnimationFrame(dessiner);
+      rafId = requestAnimationFrame(boucle);
     }
-    animFrameId = requestAnimationFrame(dessiner);
+    rafId = requestAnimationFrame(boucle);
   }
 
-  function suivant(avecVoix){
-    idx = (idx + 1) % SOURCES.length;
-    passage += 1;
-    sec = DUREE_60S;
-    fallbackCanvasActif = false;
-    rendreUnique(true);
-    if(avecVoix) parlerFr(SOURCES[idx].paroleFr);
-  }
+  function rendrePlateformeUnique(forcer){
+    purgerAutresLecteurs();
+    const tv = window.etat.tvUnique;
+    let box = document.getElementById("roi-plateforme-video-unique");
+    if(tv.actif === false){
+      if(box) box.remove();
+      return;
+    }
 
-  function appliquerAudio(){
-    const vid = document.getElementById("roi-video-unique");
-    if(!vid) return;
-    vid.volume = Math.max(0, Math.min(1, volume));
-    vid.muted = muet || volume <= 0;
-    if(!vid.muted) vid.play().catch(()=>{});
-  }
-
-  function rendreUnique(forcer){
-    supprimerDoublons();
-    const cible = trouverCible();
+    const cible = trouverZonePlateformes();
     if(!cible || !cible.parentNode) return;
 
-    const item = SOURCES[idx];
+    const prog = construireProgramme(tv);
+    const sec = Math.max(1, Math.min(DUREE_60S, Number(tv.secondes ?? DUREE_60S)));
     const pct = Math.round(((DUREE_60S - sec) / DUREE_60S) * 100);
+    const urlVid = (tv.urlVideo || "").trim();
 
-    let box = document.getElementById("roi-lecteur-unique-60s");
     if(!box){
       box = document.createElement("div");
-      box.id = "roi-lecteur-unique-60s";
+      box.id = "roi-plateforme-video-unique";
       box.style.cssText = "margin:10px auto 16px auto;max-width:1100px;padding:12px;border-radius:14px;border:1px solid rgba(56,189,248,0.65);background:#0b1324;color:#f8fafc;box-shadow:0 10px 26px rgba(0,0,0,0.5);position:relative;z-index:25;";
       cible.parentNode.insertBefore(box, cible);
     } else if(box.nextSibling !== cible){
       cible.parentNode.insertBefore(box, cible);
     }
 
-    const memeEtat = box.getAttribute("data-pass") === String(passage) && box.getAttribute("data-src") === item.url;
-    if(memeEtat && !forcer && box.querySelector("#roi-sec-unique") && box.querySelector("#roi-barre-unique")){
-      box.querySelector("#roi-sec-unique").textContent = sec + "s";
-      box.querySelector("#roi-barre-unique").style.width = pct + "%";
+    const cleSync = prog.titre + "|" + urlVid;
+    if(box.getAttribute("data-sync") === cleSync && !forcer && box.querySelector("#roi-u-sec") && box.querySelector("#roi-u-bar")){
+      box.querySelector("#roi-u-sec").textContent = sec + "s";
+      box.querySelector("#roi-u-bar").style.width = pct + "%";
       return;
     }
 
-    box.setAttribute("data-pass", String(passage));
-    box.setAttribute("data-src", item.url);
-
-    const texteSon = muet ? "🔇 Son coupé (Cliquer pour son)" : ("🔊 Volume " + Math.round(volume * 100) + "%");
+    box.setAttribute("data-sync", cleSync);
+    const lblSon = muet ? "🔇 Son coupé (Cliquer pour son)" : ("🔊 Volume " + Math.round(volume * 100) + "%");
 
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.18);color:${item.accent}">
-          🎬 ÉCRAN UNIQUE #${passage} · ${item.categorie} · <span id="roi-sec-unique">${sec}s</span>
+        <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(56,189,248,0.18);color:${prog.cat.accent}">
+          🎬 PLATEFORME VIDÉO UNIQUE · ${prog.cat.label.toUpperCase()} · <span id="roi-u-sec">${sec}s</span>
         </span>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-          <button type="button" id="roi-btn-son-unique" style="padding:5px 10px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#ffffff;font-weight:700;font-size:11px;cursor:pointer">
-            ${texteSon}
+          <button type="button" id="roi-u-btn-son" style="padding:5px 10px;border-radius:8px;border:1px solid #38bdf8;background:#0f172a;color:#ffffff;font-weight:700;font-size:11px;cursor:pointer">
+            ${lblSon}
           </button>
-          <input type="range" id="roi-range-unique" min="0" max="100" value="${muet ? 0 : Math.round(volume * 100)}" aria-label="Volume" style="width:75px;accent-color:#38bdf8">
-          <button type="button" id="roi-btn-suivant-unique" style="padding:5px 10px;border-radius:8px;border:0;background:#2563eb;color:#ffffff;font-weight:700;font-size:11px;cursor:pointer">
+          <input type="range" id="roi-u-range" min="0" max="100" value="${muet ? 0 : Math.round(volume * 100)}" aria-label="Volume" style="width:72px;accent-color:#38bdf8">
+          <button type="button" id="roi-u-btn-suiv" style="padding:5px 10px;border-radius:8px;border:0;background:#2563eb;color:#ffffff;font-weight:700;font-size:11px;cursor:pointer">
             Suivante ▶
           </button>
         </div>
       </div>
 
       <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,0.3);background:#020617">
-        <video id="roi-video-unique" src="${item.url}" autoplay playsinline controls preload="auto" style="width:100%;max-height:220px;display:block;background:#020617"></video>
-        <canvas id="roi-canvas-unique" width="640" height="220" style="width:100%;max-height:220px;display:none"></canvas>
+        <video id="roi-unique-video-tag" src="${urlVid.replace(/"/g, "&quot;")}" autoplay playsinline controls preload="auto" style="width:100%;max-height:220px;display:${urlVid ? "block" : "none"};background:#020617"></video>
+        <canvas id="roi-unique-canvas-tag" width="640" height="220" style="width:100%;max-height:220px;display:${urlVid ? "none" : "block"}"></canvas>
         <div style="padding:10px 12px;background:#0b1324">
-          <div style="font-size:14px;font-weight:800;color:#ffffff">${item.titre}</div>
-          <div style="font-size:12px;color:#38bdf8;margin-top:2px">📺 Chaîne : ${item.chaine}</div>
-          <div style="font-size:12px;color:#e2e8f0;margin-top:2px">▶️ ${item.sortieYt}</div>
-          <div style="font-size:11px;color:#cbd5e1;margin-top:4px">🗣️ Français : ${item.paroleFr}</div>
+          <div style="font-size:14px;font-weight:800;color:#ffffff">${prog.titre.replace(/</g, "&lt;")}</div>
+          <div style="font-size:12px;color:#38bdf8;margin-top:2px">📺 Chaîne : ${prog.chaine.replace(/</g, "&lt;")}</div>
+          <div style="font-size:12px;color:#e2e8f0;margin-top:2px">▶️ ${prog.sortieYt.replace(/</g, "&lt;")}</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:4px">🗣️ Français : ${prog.parole.replace(/</g, "&lt;")}</div>
         </div>
         <div style="height:4px;width:100%;background:#1e293b">
-          <div id="roi-barre-unique" style="height:100%;width:${pct}%;background:${item.accent};transition:width 0.5s linear"></div>
+          <div id="roi-u-bar" style="height:100%;width:${pct}%;background:${prog.cat.accent};transition:width 0.5s linear"></div>
         </div>
       </div>
     `;
 
-    const vid = document.getElementById("roi-video-unique");
-    if(vid){
-      vid.volume = Math.max(0, Math.min(1, volume));
-      vid.muted = muet || volume <= 0;
-      vid.onerror = () => demarrerCanvasSecours(item);
-      vid.onstalled = () => {
-        setTimeout(() => {
-          if(vid.readyState === 0 && !fallbackCanvasActif) demarrerCanvasSecours(item);
-        }, 2500);
-      };
-      vid.play().catch(() => {
-        vid.muted = true;
-        vid.play().catch(() => demarrerCanvasSecours(item));
-      });
-      setTimeout(() => {
-        if(vid.readyState === 0 && !fallbackCanvasActif) demarrerCanvasSecours(item);
-      }, 3000);
+    if(urlVid){
+      const vid = document.getElementById("roi-unique-video-tag");
+      if(vid){
+        vid.volume = Math.max(0, Math.min(1, volume));
+        vid.muted = muet || volume <= 0;
+        vid.onerror = () => animerSecours(prog, sec);
+        vid.play().catch(() => {
+          vid.muted = true;
+          vid.play().catch(() => animerSecours(prog, sec));
+        });
+      }
+    } else {
+      animerSecours(prog, sec);
     }
 
-    const bSon = document.getElementById("roi-btn-son-unique");
+    const bSon = document.getElementById("roi-u-btn-son");
     if(bSon){
       bSon.onclick = () => {
-        if(muet){
-          muet = false;
-          if(volume <= 0) volume = 0.8;
-        } else {
-          muet = true;
-        }
-        appliquerAudio();
-        rendreUnique(true);
-        if(!muet) parlerFr(item.paroleFr);
+        muet = !muet;
+        if(!muet && volume <= 0) volume = 0.8;
+        rendrePlateformeUnique(true);
+        if(!muet) lireFrancais(prog.parole);
       };
     }
 
-    const rVol = document.getElementById("roi-range-unique");
+    const rVol = document.getElementById("roi-u-range");
     if(rVol){
       rVol.oninput = (e) => {
         const v = Number(e.target.value || 0) / 100;
         volume = v;
         muet = v <= 0;
-        appliquerAudio();
+        const vid = document.getElementById("roi-unique-video-tag");
+        if(vid){
+          vid.volume = Math.max(0, Math.min(1, volume));
+          vid.muted = muet || volume <= 0;
+        }
         if(bSon){
           bSon.textContent = muet ? "🔇 Son coupé (Cliquer pour son)" : ("🔊 Volume " + Math.round(volume * 100) + "%");
         }
       };
     }
 
-    const bSuiv = document.getElementById("roi-btn-suivant-unique");
+    const bSuiv = document.getElementById("roi-u-btn-suiv");
     if(bSuiv){
-      bSuiv.onclick = () => suivant(true);
+      bSuiv.onclick = () => avancerAvant(true);
+    }
+  }
+
+  function trouverSectionPublications(){
+    const els = Array.from(document.querySelectorAll("div, section"));
+    for(const el of els){
+      const txt = (el.innerText || "").trim();
+      if(txt.includes("Publications (synchronisées avec Système)") && el.offsetHeight > 50 && el.offsetHeight < 950){
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function rendrePanneauDansPublications(){
+    const secPub = trouverSectionPublications();
+    let box = document.getElementById("roi-admin-controles-publications");
+    if(!secPub){
+      if(box) box.remove();
+      return;
+    }
+
+    const tv = window.etat.tvUnique;
+    const cat = getCat(catSelection);
+    const prevNom = (document.getElementById("roi-pub-nom") || {}).value ?? (tv.titreSaisi || "");
+    const prevUrl = (document.getElementById("roi-pub-url") || {}).value ?? (tv.urlVideo || "");
+
+    if(!box){
+      box = document.createElement("div");
+      box.id = "roi-admin-controles-publications";
+      box.style.cssText = "margin-top:12px;padding:12px;border-radius:12px;border:1px solid rgba(56,189,248,0.6);background:#0f172a;color:#f8fafc;display:grid;gap:8px;";
+      secPub.appendChild(box);
+    }
+
+    const boutonsCats = CATEGORIES.map(c => {
+      const actif = c.cle.toLowerCase() === cat.cle.toLowerCase();
+      return `<button type="button" data-roi-pub-cat="${c.cle}" style="padding:7px 11px;border-radius:8px;border:1px solid ${actif ? c.accent : "#334155"};background:${actif ? "#1d4ed8" : "#020617"};color:#ffffff;font-weight:700;font-size:12px;cursor:pointer">${c.label}</button>`;
+    }).join("");
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong style="font-size:13px;color:#38bdf8">🎛️ Contrôle des Plateformes · Publications &amp; Publicité (60s)</strong>
+        <span style="font-size:11px;color:#4ade80;font-weight:700">Choix : ${cat.label}</span>
+      </div>
+
+      <div style="font-size:12px;color:#cbd5e1">
+        Clique sur une catégorie, choisis un lancement direct ou ouvre le champ clavier pour écrire le nom et publier sur le site public :
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${boutonsCats}</div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="roi-pub-choix-direct" style="padding:7px 11px;border-radius:8px;border:0;background:#16a34a;color:#ffffff;font-weight:700;font-size:12px;cursor:pointer">
+          Choix 1 : Lancer ${cat.label} (60s)
+        </button>
+        <button type="button" id="roi-pub-choix-clavier" style="padding:7px 11px;border-radius:8px;border:1px solid #38bdf8;background:#020617;color:#ffffff;font-weight:700;font-size:12px;cursor:pointer">
+          Choix 2 : Écrire le nom (clavier)
+        </button>
+      </div>
+
+      ${zoneClavierActive ? `
+        <div style="display:grid;gap:8px;margin-top:4px;padding:10px;border-radius:10px;background:#020617;border:1px solid #1e293b">
+          <label for="roi-pub-nom" style="font-size:12px;font-weight:700;color:#ffffff">
+            Écris le nom à diffuser / modifier (manga, otaku, film, série, musique) :
+          </label>
+          <input type="text" id="roi-pub-nom" placeholder="Ex. : Naruto, film manga..." autocomplete="off" style="padding:9px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#ffffff;font-size:13px">
+          <label for="roi-pub-url" style="font-size:11px;color:#cbd5e1">
+            Lien vidéo .mp4 optionnel :
+          </label>
+          <input type="text" id="roi-pub-url" placeholder="https://.../video.mp4 (optionnel)" autocomplete="off" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#ffffff;font-size:12px">
+          <button type="button" id="roi-pub-valider" style="padding:8px 12px;border-radius:8px;border:0;background:#2563eb;color:#ffffff;font-weight:700;font-size:12px;cursor:pointer">
+            Publier &amp; envoyer sur le public (60s)
+          </button>
+        </div>
+      ` : ""}
+
+      <div id="roi-pub-message" style="font-size:12px;color:#4ade80">
+        En diffusion sur le site public : ${construireProgramme(tv).titre}
+      </div>
+    `;
+
+    const iNom = document.getElementById("roi-pub-nom");
+    const iUrl = document.getElementById("roi-pub-url");
+    if(iNom && prevNom) iNom.value = prevNom;
+    if(iUrl && prevUrl) iUrl.value = prevUrl;
+
+    box.querySelectorAll("[data-roi-pub-cat]").forEach(btn => {
+      btn.onclick = () => {
+        catSelection = btn.getAttribute("data-roi-pub-cat") || "Manga";
+        zoneClavierActive = true;
+        rendrePanneauDansPublications();
+        setTimeout(() => {
+          const el = document.getElementById("roi-pub-nom");
+          if(el) el.focus();
+        }, 60);
+      };
+    });
+
+    const bDirect = document.getElementById("roi-pub-choix-direct");
+    if(bDirect){
+      bDirect.onclick = () => {
+        const nomVal = iNom ? iNom.value : "";
+        const urlVal = iUrl ? iUrl.value : "";
+        lancerContenu(catSelection, nomVal, urlVal);
+        const msg = document.getElementById("roi-pub-message");
+        if(msg) msg.textContent = "Envoyé sur le public : " + (nomVal.trim() || catSelection) + " (60s)";
+      };
+    }
+
+    const bClav = document.getElementById("roi-pub-choix-clavier");
+    if(bClav){
+      bClav.onclick = () => {
+        zoneClavierActive = !zoneClavierActive;
+        rendrePanneauDansPublications();
+        if(zoneClavierActive){
+          setTimeout(() => {
+            const el = document.getElementById("roi-pub-nom");
+            if(el) el.focus();
+          }, 60);
+        }
+      };
+    }
+
+    const bVal = document.getElementById("roi-pub-valider");
+    if(bVal){
+      bVal.onclick = () => {
+        const nomVal = iNom ? iNom.value : "";
+        const urlVal = iUrl ? iUrl.value : "";
+        lancerContenu(catSelection, nomVal, urlVal);
+        const msg = document.getElementById("roi-pub-message");
+        if(msg) msg.textContent = "Publié sur le public : " + (nomVal.trim() || catSelection) + " (60s)";
+      };
     }
   }
 
   setInterval(() => {
-    sec -= 1;
-    if(sec <= 0){
-      suivant(false);
+    const tv = window.etat.tvUnique;
+    if(!tv || tv.actif === false) return;
+    let s = Number(tv.secondes ?? DUREE_60S) - 1;
+    if(s <= 0){
+      avancerAvant(false);
       return;
     }
-    rendreUnique(false);
+    tv.secondes = s;
+    rendrePlateformeUnique(false);
   }, 1000);
 
   setInterval(() => {
-    supprimerDoublons();
-    rendreUnique(false);
+    rendrePlateformeUnique(false);
+    const act = document.activeElement;
+    if(!act || !["roi-pub-nom", "roi-pub-url"].includes(act.id)){
+      rendrePanneauDansPublications();
+    }
   }, 1500);
 })();
 </script>
