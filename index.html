@@ -626,4 +626,252 @@
   }
 
   function audioBufferToWavBlob(buffer) {
-    const numOfChan = buffer.numberOfCEOF
+    const numOfChan = buffer.numberOfChannels;
+    const length = buffer.length * numOfChan * 2 + 44;
+    const out = new ArrayBuffer(length);
+    const view = new DataView(out);
+    let pos = 0;
+
+    function setUint16(data) { view.setUint16(pos, data, true); pos += 2; }
+    function setUint32(data) { view.setUint32(pos, data, true); pos += 4; }
+
+    setUint32(0x46464952);
+    setUint32(length - 8);
+    setUint32(0x45564157);
+    setUint32(0x20746d66);
+    setUint32(16);
+    setUint16(1);
+    setUint16(numOfChan);
+    setUint32(buffer.sampleRate);
+    setUint32(buffer.sampleRate * 2 * numOfChan);
+    setUint16(numOfChan * 2);
+    setUint16(16);
+    setUint32(0x61746164);
+    setUint32(length - pos - 4);
+
+    const channels = [];
+    for (let i = 0; i < numOfChan; i++) channels.push(buffer.getChannelData(i));
+
+    let offset = 0;
+    while (pos < length) {
+      for (let i = 0; i < numOfChan; i++) {
+        let sample = Math.max(-1, Math.min(1, channels[i][offset]));
+        sample = (sample < 0 ? sample * 0x8000 : sample * 0x7FFF) | 0;
+        view.setInt16(pos, sample, true);
+        pos += 2;
+      }
+      offset++;
+    }
+    return new Blob([out], { type: 'audio/wav' });
+  }
+
+  async function processAndPlayStem() {
+    if (!document.getElementById('cgu-check').checked) {
+      alert("Veuillez cocher la case d'acceptation des règles d'utilisation.");
+      return;
+    }
+
+    stopStemAudio();
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+    const baseBuffer = uploadedAudioBuffer || createDefaultBeatBuffer(audioCtx);
+    document.getElementById('studio-status').textContent = "Extraction de la piste (" + selectedStem.toUpperCase() + ") en cours...";
+
+    const processedBuffer = await renderStemOffline(baseBuffer, selectedStem);
+    const wavBlob = audioBufferToWavBlob(processedBuffer);
+    if (renderedBlobUrl) URL.revokeObjectURL(renderedBlobUrl);
+    renderedBlobUrl = URL.createObjectURL(wavBlob);
+
+    currentSourceNode = audioCtx.createBufferSource();
+    currentSourceNode.buffer = processedBuffer;
+    currentSourceNode.connect(audioCtx.destination);
+    currentSourceNode.start(0);
+
+    document.getElementById('studio-status').textContent =
+      "Lecture active : " + selectedStem.toUpperCase() + " — Prêt à télécharger !";
+  }
+
+  function stopStemAudio() {
+    if (currentSourceNode) {
+      try { currentSourceNode.stop(); } catch (e) {}
+      currentSourceNode = null;
+    }
+    document.getElementById('studio-status').textContent = "Lecture arrêtée.";
+  }
+
+  async function downloadExtractedStem() {
+    if (!renderedBlobUrl) {
+      await processAndPlayStem();
+      stopStemAudio();
+    }
+    const a = document.createElement('a');
+    a.href = renderedBlobUrl;
+    a.download = `${currentFileName}_${selectedStem}.wav`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById('studio-status').textContent =
+      "Téléchargement lancé : " + `${currentFileName}_${selectedStem}.wav`;
+  }
+
+  function generateSmartReply(question) {
+    const q = question.toLowerCase().trim();
+
+    if (q.includes('bonjour') || q.includes('salut') || q.includes('bonsoir') || q.includes('ça va')) {
+      return "Salut ! Bienvenue sur le site officiel de Roi Sanoh (Média+224). Comment puis-je t'aider aujourd'hui ?";
+    }
+    if (q.includes('roi sanoh') || q.includes('qui es') || q.includes('créateur') || q.includes('media+224') || q.includes('média+224')) {
+      return "Roi Sanoh est le fondateur de Média+224 et de la chaîne WhatsApp LA GUINÉE BLAGUE. Tu peux le suivre sur TikTok (@roisanoh6) et Snapchat (lepatronat224).";
+    }
+    if (q.includes('tv') || q.includes('vidéo') || q.includes('manga') || q.includes('animé')) {
+      return "La section TV, Vidéos & Manga est dans le Carré 1 en haut à gauche ! Clique sur un des boutons (Manga & Animé, TV Média+224, Clips) pour lancer la vidéo.";
+    }
+    if (q.includes('musique') || q.includes('beat') || q.includes('voix') || q.includes('télécharger') || q.includes('galerie')) {
+      return "Dans le Carré 2 (Séparateur Musique & Beats), clique sur 'Importer une musique depuis la galerie', choisis Voix, Instru, Basse ou Batterie, clique sur 'Extraire & Lire', puis sur 'Télécharger la piste'.";
+    }
+    if (q.includes('blague') || q.includes('humour') || q.includes('rire')) {
+      const blagues = [
+        "Un élève dit à son prof : 'Monsieur, est-ce qu'on peut être puni pour quelque chose qu'on n'a pas fait ?' Le prof dit : 'Bien sûr que non !' L'élève répond : 'Ouf, je n'ai pas fait mes devoirs !'",
+        "Pourquoi les plongeurs plongent-ils toujours en arrière et jamais en avant ? Parce que sinon ils tombent dans le bateau !"
+      ];
+      return blagues[Math.floor(Math.random() * blagues.length)];
+    }
+    if (q.includes('heure') || q.includes('date')) {
+      return "Nous sommes le " + new Date().toLocaleDateString('fr-FR') + " et il est " + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ".";
+    }
+    if (q.includes('whatsapp') || q.includes('chaîne') || q.includes('contact')) {
+      return "Tu peux rejoindre la chaîne officielle LA GUINÉE BLAGUE et le Bot WhatsApp Roi_Sanoh directement dans le Carré 4.";
+    }
+
+    return "Bonne question ! Voici ce que je peux faire pour toi : te guider sur la TV & Manga (Carré 1), t'aider à extraire et télécharger une musique (Carré 2), te raconter une blague ou te donner les liens officiels de Roi Sanoh (Carré 4). Que souhaites-tu faire ?";
+  }
+
+  function sendIaMessage() {
+    const input = document.getElementById('ia-user-input');
+    const chatBox = document.getElementById('ia-chat-box');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const userDiv = document.createElement('div');
+    userDiv.className = 'msg-user';
+    userDiv.textContent = text;
+    chatBox.appendChild(userDiv);
+    input.value = '';
+
+    setTimeout(() => {
+      const botDiv = document.createElement('div');
+      botDiv.className = 'msg-bot';
+      botDiv.textContent = generateSmartReply(text);
+      chatBox.appendChild(botDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }, 250);
+  }
+
+  function initDeviceInfo() {
+    const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+    const platform = navigator.platform || "Navigateur Web";
+    document.getElementById('device-tracker-text').textContent =
+      `Appareil détecté : ${isMobile ? 'Mobile' : 'Ordinateur'} (${platform}) · Connexion sécurisée active.`;
+  }
+
+  function openAdminModal() {
+    document.getElementById('admin-modal').style.display = 'flex';
+  }
+
+  function closeAdminModal() {
+    document.getElementById('admin-modal').style.display = 'none';
+  }
+
+  function loginAdmin() {
+    const pass = document.getElementById('admin-pass-input').value;
+    if (pass === '224' || pass === 'admin') {
+      document.getElementById('admin-login-section').style.display = 'none';
+      document.getElementById('admin-controls-section').style.display = 'block';
+    } else {
+      alert("Mot de passe incorrect (essayez 224).");
+    }
+  }
+
+  function adminAddTvChannel() {
+    const name = document.getElementById('admin-new-tv-name').value.trim();
+    const url = document.getElementById('admin-new-tv-url').value.trim();
+    if (!name || !url) {
+      alert("Entrez le nom et le lien vidéo.");
+      return;
+    }
+    const container = document.getElementById('tv-channel-buttons');
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-blue';
+    btn.textContent = name;
+    btn.onclick = () => playTvMedia(url, name);
+    container.appendChild(btn);
+
+    const savedChannels = JSON.parse(localStorage.getItem('roi_custom_tv') || '[]');
+    savedChannels.push({ name, url });
+    localStorage.setItem('roi_custom_tv', JSON.stringify(savedChannels));
+
+    document.getElementById('admin-new-tv-name').value = '';
+    document.getElementById('admin-new-tv-url').value = '';
+    alert("Chaîne ajoutée à la section TV !");
+  }
+
+  function saveAdminSettings() {
+    const settings = {
+      bannerText: document.getElementById('admin-banner-text').value,
+      bannerActive: document.getElementById('admin-banner-active').checked,
+      showTv: document.getElementById('toggle-tv').checked,
+      showStudio: document.getElementById('toggle-studio').checked,
+      showIa: document.getElementById('toggle-ia').checked,
+      showInfos: document.getElementById('toggle-infos').checked,
+      waLink: document.getElementById('admin-wa-link').value
+    };
+    localStorage.setItem('roi_admin_settings', JSON.stringify(settings));
+    applyAdminSettings();
+    closeAdminModal();
+  }
+
+  function applyAdminSettings() {
+    const raw = localStorage.getItem('roi_admin_settings');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+
+    const banner = document.getElementById('roi-top-banner');
+    if (s.bannerActive && s.bannerText) {
+      banner.textContent = s.bannerText;
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+
+    document.getElementById('card-tv').style.display = s.showTv !== false ? 'flex' : 'none';
+    document.getElementById('card-studio').style.display = s.showStudio !== false ? 'flex' : 'none';
+    document.getElementById('card-ia').style.display = s.showIa !== false ? 'flex' : 'none';
+    document.getElementById('card-infos').style.display = s.showInfos !== false ? 'flex' : 'none';
+
+    if (s.waLink) {
+      document.getElementById('link-whatsapp-channel').href = s.waLink;
+    }
+  }
+
+  function loadSavedTvChannels() {
+    const savedChannels = JSON.parse(localStorage.getItem('roi_custom_tv') || '[]');
+    const container = document.getElementById('tv-channel-buttons');
+    savedChannels.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-blue';
+      btn.textContent = ch.name;
+      btn.onclick = () => playTvMedia(ch.url, ch.name);
+      container.appendChild(btn);
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initDeviceInfo();
+    loadSavedTvChannels();
+    applyAdminSettings();
+  });
+</script>
+
+</body>
+</html>
