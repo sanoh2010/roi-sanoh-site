@@ -135,7 +135,7 @@
           <button id="mc2-pub" type="button" style="background:#38bdf8;color:#04131d;border:none;border-radius:6px;padding:8px;font-weight:700;font-size:12px;">Publier Vidéo sur Petit Écran</button>
           <div id="mc-status" style="font-size:11px;color:#86efac;min-height:14px;"></div>
         `;
-        box.appendChild(panel);
+        box.prepend(panel);
         panel.querySelector('#mc2-title').value = d.c2.title || '';
         panel.querySelector('#mc2-url').value = (d.c2.videoUrl || '').startsWith('blob:') ? '' : (d.c2.videoUrl || '');
         let vBlob = (d.c2.videoUrl || '').startsWith('blob:') ? d.c2.videoUrl : '';
@@ -198,7 +198,7 @@
           <button id="mc5-pub" type="button" style="background:#22c55e;color:#052e16;border:none;border-radius:6px;padding:8px;font-weight:700;font-size:12px;">Publier Image sur Petit Écran</button>
           <div id="mc-status" style="font-size:11px;color:#86efac;min-height:14px;"></div>
         `;
-        box.appendChild(panel);
+        box.prepend(panel);
         panel.querySelector('#mc5-head').value = d.c5.headline || '';
         panel.querySelector('#mc5-txt').value = d.c5.text || '';
         panel.querySelector('#mc5-img').value = (d.c5.imageUrl || '').startsWith('data:') ? '' : (d.c5.imageUrl || '');
