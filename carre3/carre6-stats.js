@@ -172,7 +172,7 @@
             '<span style="color:#e2e8f0;">' + escapeHtml(ev.text) + '</span>' +
           '</div>'
         ).join('')
-      : '<div style="padding:10px;border-radius:8px;background:#111833;color:#94a3b8;font-size:12px;">En attente d'activité en direct...</div>';
+      : '<div style="padding:10px;border-radius:8px;background:#111833;color:#94a3b8;font-size:12px;">En attente d\'activité en direct...</div>';
 
     panel.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">' +
