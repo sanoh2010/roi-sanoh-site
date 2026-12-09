@@ -312,11 +312,3 @@
 
   window.RoiCarre5 = { STORAGE_KEY, loadState, saveState, publishAd, syncC5 };
 })();
-
-  window.addEventListener('DOMContentLoaded', () => {
-    syncC5(false);
-    setInterval(() => renderPublicAd(loadState()), 1000);
-  });
-
-  window.RoiCarre5 = { STORAGE_KEY, loadState, saveState, publishAd, syncC5 };
-})();
