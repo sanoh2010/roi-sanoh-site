@@ -2244,16 +2244,32 @@
       function renderPubSlot(st) {
         const frame = document.getElementById("roi-pub-frame");
         if (!frame) return;
-        if (st.pubImageUrl) {
-          const imgHtml = '<img src="' + esc(st.pubImageUrl) + '" alt="' + esc(st.pubTitle || "Publicité") + '" class="roi-pub-image" />';
-          if (st.pubLinkUrl) {
-            frame.innerHTML = '<a href="' + esc(st.pubLinkUrl) + '" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;height:100%;">' + imgHtml + '</a>';
+        const hasImg = Boolean(st.pubImageUrl && String(st.pubImageUrl).trim());
+        const hasTitle = Boolean(st.pubTitle && String(st.pubTitle).trim());
+        const hasText = Boolean(st.pubText && String(st.pubText).trim());
+
+        if (hasImg || hasTitle || hasText) {
+          const imgPart = hasImg
+            ? '<img src="' + esc(st.pubImageUrl) + '" alt="' + esc(st.pubTitle || "Publicité") + '" class="roi-pub-image" style="max-height:65%;object-fit:cover;border-radius:8px;" />'
+            : "";
+          const titlePart = hasTitle
+            ? '<div style="font-weight:700;font-size:13px;margin-top:6px;color:#f8fafc;">' + esc(st.pubTitle) + '</div>'
+            : "";
+          const textPart = hasText
+            ? '<div style="font-size:12px;margin-top:3px;color:#cbd5e1;white-space:pre-line;">' + esc(st.pubText) + '</div>'
+            : "";
+
+          const cardHtml = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;padding:8px;text-align:center;overflow:auto;">' + imgPart + titlePart + textPart + '</div>';
+
+          if (st.pubLinkUrl && String(st.pubLinkUrl).trim()) {
+            frame.innerHTML = '<a href="' + esc(st.pubLinkUrl.trim()) + '" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;height:100%;text-decoration:none;color:inherit;">' + cardHtml + '</a>';
           } else {
-            frame.innerHTML = imgHtml;
+            frame.innerHTML = cardHtml;
           }
           return;
         }
-        frame.innerHTML = '<div class="roi-screen-placeholder">Espace Pub prêt — ajoute une image de pub dans Carré 2.</div>';
+
+        frame.innerHTML = '<div class="roi-screen-placeholder">Écran public prêt — ajoute une image et des écritures depuis Carré 5.</div>';
       }
 
       function playContinuousPlaylist(list) {
@@ -2548,5 +2564,6 @@
 
 <script src="carre3/carre3-live.js?v=8"></script>
 <script src="carre3/carre4-tv.js?v=1"></script>
+<script src="carre3/carre5-pub.js?v=1"></script>
 </body>
 </html>
