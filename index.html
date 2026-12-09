@@ -802,12 +802,13 @@
   }
 
   function loginAdmin() {
-    const pass = document.getElementById('admin-pass-input').value;
-    if (pass === '224' || pass === 'admin') {
+    const pass = document.getElementById('admin-pass-input').value.trim();
+    const validCodes = ['Sanoh2010', 'sanoh2010', '224', 'admin'];
+    if (validCodes.includes(pass)) {
       document.getElementById('admin-login-section').style.display = 'none';
       document.getElementById('admin-controls-section').style.display = 'block';
     } else {
-      alert("Mot de passe incorrect (essayez 224).");
+      alert("Mot de passe incorrect.");
     }
   }
 
