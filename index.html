@@ -482,24 +482,99 @@
 
 <!-- PLATEFORME ADMINISTRATEUR DÉDIÉE (4 CARRÉS CLASSÉS, RÉSERVÉE AUX ADMINS) -->
 <section id="admin-platform-view" style="display:none;">
-  <div class="square-header" style="background:#0e172a; padding:14px 18px; border-radius:14px; border:1px solid #38bdf8; margin-bottom:18px;">
+  <div class="square-header" style="background:#0e172a; padding:14px 18px; border-radius:14px; border:1px solid #38bdf8; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
     <div>
       <span class="square-title">Plateforme Administrateur · Roi Sanoh</span>
-      <p style="font-size:0.82rem; color:#94a3b8; margin-top:3px;">Espace réservé exclusivement aux administrateurs · Tous les contrôles du site</p>
+      <p style="font-size:0.82rem; color:#94a3b8; margin-top:3px;">Espace réservé aux administrateurs · Tout classé en 4 carrés</p>
     </div>
-    <button class="btn btn-red" onclick="logoutAdminPlatform()">Quitter l'Admin</button>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <button class="btn btn-blue" onclick="openAdminSubView('stats')">Statistiques</button>
+      <button class="btn btn-purple" onclick="openAdminSubView('modify')">Modifier</button>
+      <button class="btn btn-green" onclick="openAdminSubView('system')">Système</button>
+      <button class="btn btn-active" onclick="openAdminSubView('all')">Tout</button>
+      <button class="btn btn-red" onclick="logoutAdminPlatform()">Quitter l'Admin</button>
+    </div>
   </div>
 
-  <div class="four-squares-grid">
-    <!-- ADMIN CARRÉ 1 : BANNIÈRE & VISIBILITÉ -->
-    <div class="square-card">
+  <!-- SOUS-VUE STATISTIQUES EN 4 CARRÉS (STYLE GRAPHIQUES & ANALYSE) -->
+  <div id="admin-subview-stats" style="display:none; margin-bottom:20px;">
+    <div class="square-header" style="margin-bottom:12px;">
+      <span class="square-title">Statistiques Détaillées (4 Carrés)</span>
+      <button class="btn" onclick="openAdminSubView('all')">Voir Tout</button>
+    </div>
+    <div class="four-squares-grid">
+      <div class="square-card">
+        <div>
+          <div class="square-header">
+            <span class="square-title">1. Audience & Visites</span>
+            <span class="badge-actif">Live</span>
+          </div>
+          <p id="stat-total-visits" style="font-size:1.5rem; font-weight:800; color:#38bdf8; margin-bottom:8px;">0 visites</p>
+          <p style="font-size:0.84rem; color:#cbd5e1;">Suivi des visites et consultations sur votre navigateur.</p>
+          <div style="display:flex; align-items:flex-end; gap:8px; height:70px; margin-top:14px; padding-top:8px; border-top:1px solid #233354;">
+            <div style="flex:1; height:35%; background:#0284c7; border-radius:4px 4px 0 0;"></div>
+            <div style="flex:1; height:55%; background:#38bdf8; border-radius:4px 4px 0 0;"></div>
+            <div style="flex:1; height:75%; background:#22c55e; border-radius:4px 4px 0 0;"></div>
+            <div style="flex:1; height:95%; background:#8b5cf6; border-radius:4px 4px 0 0;"></div>
+          </div>
+        </div>
+        <p class="status-text">Données statistiques actives</p>
+      </div>
+
+      <div class="square-card">
+        <div>
+          <div class="square-header">
+            <span class="square-title">2. Appareils & Connexion</span>
+            <span class="badge-actif">Actif</span>
+          </div>
+          <p id="stat-device-detail" style="font-size:0.9rem; color:#f8fafc; margin-bottom:8px;">Analyse en cours...</p>
+          <p style="font-size:0.84rem; color:#94a3b8;">Détection du type d'appareil, navigateur et résolution d'écran.</p>
+        </div>
+        <p class="status-text" id="stat-screen-detail">Écran : --</p>
+      </div>
+
+      <div class="square-card">
+        <div>
+          <div class="square-header">
+            <span class="square-title">3. Activité des Modules</span>
+            <span class="badge-actif">4 Carrés</span>
+          </div>
+          <p id="stat-modules-summary" style="font-size:0.86rem; color:#e2e8f0; line-height:1.6;">
+            • TV, Vidéos & Manga : Actif<br/>
+            • Séparateur Musique & Beats : Actif<br/>
+            • Assistant Roi IA : Actif<br/>
+            • Infos & Liens Officiels : Actif
+          </p>
+        </div>
+        <p class="status-text">Tous les modules sont opérationnels</p>
+      </div>
+
+      <div class="square-card">
+        <div>
+          <div class="square-header">
+            <span class="square-title">4. Publications & Données</span>
+            <span class="badge-actif">Sauvegardé</span>
+          </div>
+          <p id="stat-counts-summary" style="font-size:0.86rem; color:#e2e8f0; line-height:1.6;">
+            Chargement des compteurs...
+          </p>
+        </div>
+        <p class="status-text">Stockage navigateur synchronisé</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRILLE PRINCIPALE EN 4 CARRÉS ADMIN -->
+  <div class="four-squares-grid" id="admin-main-4squares">
+    <!-- CARRÉ ADMIN 1 : BANNIÈRE, 4 CARRÉS & RÉGLAGES -->
+    <div class="square-card" id="admin-box-modify">
       <div>
         <div class="square-header">
-          <span class="square-title">Admin 1. Bannière & 4 Carrés</span>
-          <span class="badge-actif">Contrôle</span>
+          <span class="square-title">1. Bannière, Carrés & Réglages</span>
+          <span class="badge-actif">Modifier</span>
         </div>
         <div class="admin-control-group">
-          <label>Texte de la bannière en haut du site :</label>
+          <label>Bannière d'annonce en haut du site :</label>
           <input type="text" id="admin-banner-text" placeholder="Ex: Nouveaux épisodes Manga & Beats !" />
           <label><input type="checkbox" id="admin-banner-active" /> Activer la bannière sur le site public</label>
         </div>
@@ -510,15 +585,22 @@
           <label><input type="checkbox" id="toggle-ia" checked /> Carré 3 : Assistant Roi IA</label>
           <label><input type="checkbox" id="toggle-infos" checked /> Carré 4 : Bot WhatsApp & Infos</label>
         </div>
+        <div class="admin-control-group">
+          <label>Slider arrondi des cartes (px) : <span id="slider-radius-val">16</span></label>
+          <input type="range" id="admin-card-radius" min="8" max="28" value="16" style="width:100%;" oninput="document.getElementById('slider-radius-val').textContent=this.value" />
+        </div>
       </div>
-      <button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Enregistrer Bannière & Carrés</button>
+      <div class="action-row">
+        <button class="btn btn-blue" style="flex:1;" onclick="saveAdminSettings()">Enregistrer</button>
+        <button class="btn btn-purple" onclick="openAdminSubView('stats')">Voir Stats</button>
+      </div>
     </div>
 
-    <!-- ADMIN CARRÉ 2 : TV, VIDÉOS & MANGA -->
-    <div class="square-card">
+    <!-- CARRÉ ADMIN 2 : TV, VIDÉOS, MANGA & PUBLICATIONS -->
+    <div class="square-card" id="admin-box-media">
       <div>
         <div class="square-header">
-          <span class="square-title">Admin 2. TV, Vidéos & Manga</span>
+          <span class="square-title">2. TV, Manga & Publications</span>
           <span class="badge-actif">Médias</span>
         </div>
         <div class="admin-control-group">
@@ -527,16 +609,22 @@
           <input type="text" id="admin-new-tv-url" placeholder="Lien URL vidéo (.mp4)" />
           <button class="btn btn-green" style="width:100%;" onclick="adminAddTvChannel()">Ajouter à la TV publique</button>
         </div>
-        <p style="font-size:0.82rem; color:#94a3b8;">Les chaînes ajoutées apparaissent immédiatement dans le Carré 1 du site public.</p>
+        <div class="admin-control-group">
+          <label>Publications (Actus & Photos) :</label>
+          <input type="text" id="admin-pub-title" placeholder="Titre de l'actu ou photo" />
+          <input type="text" id="admin-pub-url" placeholder="Lien photo (optionnel)" />
+          <button class="btn btn-purple" style="width:100%;" onclick="adminAddPublication()">Publier l'actu</button>
+          <div id="admin-pub-list" style="margin-top:8px; font-size:0.8rem; color:#cbd5e1;"></div>
+        </div>
       </div>
-      <p class="status-text" id="admin-tv-feedback">Prêt à ajouter des vidéos.</p>
+      <p class="status-text" id="admin-tv-feedback">TV & Publications prêtes.</p>
     </div>
 
-    <!-- ADMIN CARRÉ 3 : STUDIO AUDIO & ASSISTANT IA -->
-    <div class="square-card">
+    <!-- CARRÉ ADMIN 3 : IA, STUDIO & COMMANDES -->
+    <div class="square-card" id="admin-box-system">
       <div>
         <div class="square-header">
-          <span class="square-title">Admin 3. Studio Audio & IA</span>
+          <span class="square-title">3. IA, Studio & Commandes</span>
           <span class="badge-actif">Système</span>
         </div>
         <div class="admin-control-group">
@@ -544,27 +632,51 @@
           <input type="text" id="admin-ia-welcome" placeholder="Bonjour ! Bienvenue sur l'espace Roi Sanoh..." />
           <button class="btn btn-purple" style="width:100%;" onclick="saveAdminSettings()">Mettre à jour l'IA</button>
         </div>
-        <p style="font-size:0.82rem; color:#94a3b8;">Le séparateur audio gère l'import galerie, l'extraction (Voix, Instru, Basse, Batterie) et le téléchargement WAV.</p>
+        <div class="admin-control-group">
+          <label>Catalogue des Commandes système :</label>
+          <div id="admin-commands-catalog" style="font-size:0.8rem; color:#cbd5e1; line-height:1.5;">
+            • <strong>/tv</strong> — Lancer ou changer de chaîne TV / Manga<br/>
+            • <strong>/stem</strong> — Extraire Voix, Instru, Basse ou Batterie<br/>
+            • <strong>/ia</strong> — Discuter avec l'Assistant Roi IA<br/>
+            • <strong>/stats</strong> — Consulter les visites et l'audience
+          </div>
+          <input type="text" id="admin-new-cmd" placeholder="Ajouter une commande (ex: /blague - Rire)" style="margin-top:8px;" />
+          <button class="btn btn-blue" style="width:100%;" onclick="adminAddCommand()">Ajouter commande</button>
+        </div>
       </div>
-      <p class="status-text">Studio & IA actifs.</p>
+      <p class="status-text">Commandes & Studio actifs.</p>
     </div>
 
-    <!-- ADMIN CARRÉ 4 : LIENS OFFICIELS & SUIVI -->
-    <div class="square-card">
+    <!-- CARRÉ ADMIN 4 : UTILISATEURS, STATISTIQUES & THÈME -->
+    <div class="square-card" id="admin-box-theme">
       <div>
         <div class="square-header">
-          <span class="square-title">Admin 4. WhatsApp, Liens & Suivi</span>
-          <span class="badge-actif">Réseau</span>
+          <span class="square-title">4. Comptes, Stats & Thème</span>
+          <span class="badge-actif">Tout</span>
         </div>
         <div class="admin-control-group">
-          <label>Lien officiel de la chaîne WhatsApp :</label>
-          <input type="text" id="admin-wa-link" placeholder="https://whatsapp.com/channel/..." />
-          <label>Lien TikTok officiel :</label>
-          <input type="text" id="admin-tt-link" placeholder="https://www.tiktok.com/@roisanoh6" />
+          <label>Utilisateurs & Rôles :</label>
+          <div id="admin-users-list" style="font-size:0.8rem; color:#cbd5e1; margin-bottom:6px;">
+            • Roi Sanoh — Rôle : Super Admin (Actif)
+          </div>
+          <input type="text" id="admin-new-user" placeholder="Nom ou pseudo utilisateur" />
+          <button class="btn btn-green" style="width:100%;" onclick="adminAddUser()">Ajouter utilisateur</button>
         </div>
-        <p style="font-size:0.82rem; color:#94a3b8;" id="admin-device-summary">Suivi actif sur ce navigateur.</p>
+        <div class="admin-control-group">
+          <label>Statistiques rapides :</label>
+          <p id="admin-stats-box" style="font-size:0.8rem; color:#7dd3fc;">Chargement des statistiques...</p>
+          <button class="btn btn-blue" style="width:100%; margin-top:6px;" onclick="openAdminSubView('stats')">Ouvrir Statistiques (4 Carrés)</button>
+        </div>
+        <div class="admin-control-group">
+          <label>Mise à jour & Photo fond :</label>
+          <input type="text" id="admin-bg-color" placeholder="Couleur fond (ex: #070d19)" />
+          <input type="text" id="admin-bg-photo" placeholder="URL photo d'arrière-plan (optionnel)" />
+          <input type="text" id="admin-wa-link" placeholder="Lien officiel chaîne WhatsApp" />
+          <input type="text" id="admin-tt-link" placeholder="Lien TikTok officiel" />
+          <button class="btn btn-purple" style="width:100%;" onclick="saveAdminSettings()">Appliquer & Publier</button>
+        </div>
       </div>
-      <button class="btn btn-green" style="width:100%;" onclick="saveAdminSettings()">Enregistrer les liens officiels</button>
+      <p class="status-text" id="admin-device-summary">Suivi actif sur ce navigateur.</p>
     </div>
   </div>
 </section>
