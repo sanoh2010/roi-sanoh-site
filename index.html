@@ -693,4 +693,88 @@ if(location.hash==="#admin"&&auth())showAdmin();
   setInterval(rendreControleMusiqueAdmin, 500);
 })();
 
+
+(function(){
+  if(window.__roiAdminControlePropre) return;
+  window.__roiAdminControlePropre = true;
+  window.etat = window.etat || {};
+  if(typeof window.etat.studioLimite !== "number") window.etat.studioLimite = Number(window.etat.studioLimite ?? 3);
+  if(!Array.isArray(window.etat.studioNoms)) window.etat.studioNoms = [];
+  if(typeof window.etat.studioApiUrl !== "string") window.etat.studioApiUrl = "";
+
+  function sauverEtat(){
+    try { if(typeof save === "function") save(); } catch(e){}
+    try { localStorage.setItem("roi_sanoh_studio_state", JSON.stringify(window.etat)); } catch(e){}
+  }
+
+  function estAdminConnecte(){
+    const txt = document.body ? document.body.innerText : "";
+    return (txt.includes("ROI_SANOH PANEL") || txt.includes("Contrôle de musique (Admin)") || txt.includes("Personnalisation Studio Musique & Rap (Admin)")) && !txt.includes("Se connecter en tant que admin");
+  }
+
+  function afficherControleAdmin(){
+    const existant = document.getElementById("roi-admin-controle-musique");
+    if(!estAdminConnecte()){
+      if(existant) existant.remove();
+      return;
+    }
+    if(existant) return;
+
+    const lim = Number(window.etat.studioLimite ?? 3);
+    const noms = Array.isArray(window.etat.studioNoms) ? window.etat.studioNoms : [];
+    const apiUrl = window.etat.studioApiUrl || "";
+
+    const box = document.createElement("div");
+    box.id = "roi-admin-controle-musique";
+    box.style.cssText = "margin-top:14px;padding:14px;border-radius:12px;border:1px solid rgba(96,165,250,0.45);background:rgba(15,23,42,0.95);color:#f8fafc;";
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong>🎛️ Contrôle de musique (Admin uniquement)</strong>
+        <span>Limite active : <strong id="roi-admin-lim-val">${lim}</strong> / personne</span>
+      </div>
+      <div style="display:grid;gap:10px;margin-top:10px">
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">
+          <span>Nombre maximum de musiques par utilisateur</span>
+          <input type="number" id="roi-admin-lim-input" min="0" max="999" value="${lim}" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">
+          <span>URL API externe / serveur (POST)</span>
+          <input type="text" id="roi-admin-api-input" value="${apiUrl.replace(/"/g,"&quot;")}" placeholder="https://..." style="padding:8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff">
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" id="roi-admin-save-btn" style="padding:8px 12px;border-radius:8px;border:0;background:#16a34a;color:#fff;font-weight:600">Enregistrer</button>
+        <button type="button" id="roi-admin-moins-btn" style="padding:8px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">-1</button>
+        <button type="button" id="roi-admin-plus-btn" style="padding:8px 12px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff">+1</button>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:#cbd5e1">
+        <strong>Utilisateurs enregistrés (${noms.length}) :</strong> ${noms.length ? noms.join(", ") : "Aucun pour l'instant"}
+      </div>
+      <div id="roi-admin-msg" style="margin-top:6px;font-size:12px;color:#4ade80"></div>
+    `;
+
+    const hote = document.querySelector(".panel-card") || document.querySelector("main") || document.body;
+    hote.appendChild(box);
+
+    const maj = (val)=>{
+      const propre = Math.max(0, Number(val) || 0);
+      window.etat.studioLimite = propre;
+      window.etat.studioApiUrl = (document.getElementById("roi-admin-api-input")?.value || "").trim();
+      sauverEtat();
+      const inp = document.getElementById("roi-admin-lim-input");
+      const badge = document.getElementById("roi-admin-lim-val");
+      const msg = document.getElementById("roi-admin-msg");
+      if(inp) inp.value = String(propre);
+      if(badge) badge.textContent = String(propre);
+      if(msg) msg.textContent = "Enregistré : limite fixée à " + propre + ".";
+    };
+
+    document.getElementById("roi-admin-save-btn").onclick = ()=>maj(document.getElementById("roi-admin-lim-input").value);
+    document.getElementById("roi-admin-moins-btn").onclick = ()=>maj((Number(document.getElementById("roi-admin-lim-input").value) || 0) - 1);
+    document.getElementById("roi-admin-plus-btn").onclick = ()=>maj((Number(document.getElementById("roi-admin-lim-input").value) || 0) + 1);
+  }
+
+  setInterval(afficherControleAdmin, 500);
+})();
+
 </script></body></html>
