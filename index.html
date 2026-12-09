@@ -1209,5 +1209,261 @@ window.openModuleIn4Squares = function(modName) {
 };
 </script>
 
+
+/* === ROI_SANOH_4SQUARES_ADMIN_FIX === */
+<style>
+  #admin-platform-view .square-card,
+  #module-4squares-grid .square-card {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  #module-4squares-grid input,
+  #module-4squares-grid textarea,
+  #module-4squares-grid select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+</style>
+<script>
+(function() {
+  function getData() {
+    return {
+      visits: parseInt(localStorage.getItem("roi_visits_count") || "1", 10),
+      pubs: JSON.parse(localStorage.getItem("roi_admin_pubs") || "[]"),
+      cmds: JSON.parse(localStorage.getItem("roi_admin_cmds") || "[]"),
+      users: JSON.parse(localStorage.getItem("roi_admin_users") || "[]"),
+      s: JSON.parse(localStorage.getItem("roi_admin_settings") || "{}")
+    };
+  }
+
+  function esc(v) {
+    return String(v || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  }
+
+  function box(title, badge, bodyHtml, footHtml, radius) {
+    return '<div class="square-card" style="border-radius:' + radius + 'px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">' +
+      '<div><div class="square-header" style="margin-bottom:8px;"><span class="square-title">' + title + '</span><span class="badge-actif">' + badge + '</span></div>' +
+      bodyHtml + '</div>' + (footHtml || '') + '</div>';
+  }
+
+  window.openModuleIn4Squares = function(modName) {
+    const adminSec = document.getElementById("admin-platform-view");
+    if (adminSec) adminSec.style.display = "block";
+    const zone = document.getElementById("active-module-4squares-zone");
+    const grid = document.getElementById("module-4squares-grid");
+    const titleEl = document.getElementById("active-module-title");
+    if (!grid || !titleEl) return;
+    if (zone) zone.style.display = "block";
+
+    const d = getData();
+    const r = parseInt(d.s.cardRadius || 16, 10);
+    const key = modName || "statistiques";
+
+    if (key === "publications") {
+      titleEl.textContent = "Module actif : Publications (4 Carrés)";
+      grid.innerHTML =
+        box("1. Ajouter Publication", "Créer",
+          '<div class="admin-control-group"><label>Titre</label><input type="text" id="m-pub-title" placeholder="Titre actu ou photo..." /><label>Lien image / vidéo</label><input type="text" id="m-pub-url" placeholder="https://..." /></div>',
+          '<button type="button" class="btn btn-purple" style="width:100%;" onclick="mAddPub()">Publier</button>', r) +
+        box("2. Dossier Publications", d.pubs.length + " item(s)",
+          '<div style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">' +
+          (d.pubs.length ? d.pubs.map((p, i) => '• <strong>' + esc(p.title) + '</strong> <button type="button" class="btn btn-red" style="padding:2px 7px;font-size:0.72rem;" onclick="mDelPub(' + i + ')">Suppr</button>').join("<br/>") : "Aucune publication.") + '</div>',
+          '<p class="status-text">Liste modifiable</p>', r) +
+        box("3. Bannière du Site", "Top",
+          '<div class="admin-control-group"><label>Texte bannière</label><input type="text" id="m-banner-txt" value="' + esc(d.s.bannerText) + '" placeholder="Annonce en haut..." /><label style="display:flex;align-items:center;gap:6px;margin-top:6px;"><input type="checkbox" id="m-banner-on" ' + (d.s.bannerActive ? "checked" : "") + ' /> Activer</label></div>',
+          '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mSaveAll()">Enregistrer</button>', r) +
+        box("4. Carrés Publics", "Affichage",
+          '<div class="admin-control-group">' +
+          '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-show-tv" ' + (d.s.showTv !== false ? "checked" : "") + ' /> 1. TV, Vidéos & Manga</label>' +
+          '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-show-st" ' + (d.s.showStudio !== false ? "checked" : "") + ' /> 2. Séparateur Audio</label>' +
+          '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-show-ia" ' + (d.s.showIa !== false ? "checked" : "") + ' /> 3. Assistant IA</label>' +
+          '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-show-in" ' + (d.s.showInfos !== false ? "checked" : "") + ' /> 4. Infos & Liens</label></div>',
+          '<button type="button" class="btn btn-green" style="width:100%;" onclick="mSaveAll()">Appliquer</button>', r);
+    } else if (key === "commandes") {
+      titleEl.textContent = "Module actif : Commandes (4 Carrés)";
+      grid.innerHTML =
+        box("1. Ajouter Commande", "Ajouter",
+          '<div class="admin-control-group"><label>Nouvelle commande</label><input type="text" id="m-cmd-in" placeholder="Ex: /film - Catalogue FR" /></div>',
+          '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mAddCmd()">Ajouter</button>', r) +
+        box("2. Commandes Système", "Actif",
+          '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.6;">• <strong>/tv</strong> — Dessin animé, Série, Film FR<br/>• <strong>/stem</strong> — Pistes audio<br/>• <strong>/ia</strong> — Assistant Roi IA<br/>• <strong>/stats</strong> — Statistiques</p>',
+          '<p class="status-text">Commandes actives</p>', r) +
+        box("3. Commandes Ajoutées", d.cmds.length + " cmd",
+          '<div style="font-size:0.84rem;color:#cbd5e1;line-height:1.5;">' +
+          (d.cmds.length ? d.cmds.map((c, i) => '• ' + esc(c) + ' <button type="button" class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="mDelCmd(' + i + ')">X</button>').join("<br/>") : "Aucune commande ajoutée.") + '</div>',
+          '<p class="status-text">Catalogue perso</p>', r) +
+        box("4. Ajouter Vidéo FR", "TV",
+          '<div class="admin-control-group"><label>Titre</label><input type="text" id="m-tv-title" placeholder="Ex: Dessin animé FR" /><label>Lien YouTube / .mp4</label><input type="text" id="m-tv-url" placeholder="https://..." /></div>',
+          '<button type="button" class="btn btn-green" style="width:100%;" onclick="mAddTv()">Ajouter & Jouer</button>', r);
+    } else if (key === "utilisateurs") {
+      titleEl.textContent = "Module actif : Utilisateurs (4 Carrés)";
+      grid.innerHTML =
+        box("1. Ajouter Utilisateur", "Ajouter",
+          '<div class="admin-control-group"><label>Nom ou pseudo</label><input type="text" id="m-user-in" placeholder="Nom utilisateur..." /></div>',
+          '<button type="button" class="btn btn-green" style="width:100%;" onclick="mAddUser()">Ajouter</button>', r) +
+        box("2. Administrateur", "Super Admin",
+          '<p style="font-size:0.86rem;color:#f8fafc;">Roi Sanoh</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Contrôle complet actif dans ce navigateur.</p>',
+          '<p class="status-text">Session admin</p>', r) +
+        box("3. Liste Comptes", (d.users.length + 1) + " total",
+          '<div style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• Roi Sanoh (Admin)<br/>' +
+          d.users.map((u, i) => '• ' + esc(u) + ' <button type="button" class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="mDelUser(' + i + ')">X</button>').join("<br/>") + '</div>',
+          '<p class="status-text">Comptes enregistrés</p>', r) +
+        box("4. Appareil", "Infos",
+          '<p style="font-size:0.84rem;color:#cbd5e1;">' + esc(navigator.platform || "Web") + '</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Écran : ' + window.innerWidth + ' × ' + window.innerHeight + ' px</p>',
+          '<p class="status-text">Connexion active</p>', r);
+    } else if (key === "sliders") {
+      titleEl.textContent = "Module actif : Sliders & Réglages (4 Carrés)";
+      grid.innerHTML =
+        box("1. Slider Arrondi", r + "px",
+          '<div class="admin-control-group"><label>Arrondi carrés : <strong id="m-rad-val">' + r + '</strong>px</label><input type="range" id="m-rad-in" min="8" max="28" value="' + r + '" style="width:100%;" oninput="document.getElementById('m-rad-val').textContent=this.value" /></div>',
+          '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mSaveAll()">Appliquer</button>', r) +
+        box("2. Accueil Assistant IA", "IA",
+          '<div class="admin-control-group"><label>Message d'accueil</label><input type="text" id="m-ia-in" value="' + esc(d.s.iaWelcome) + '" placeholder="Bonjour !..." /></div>',
+          '<button type="button" class="btn btn-purple" style="width:100%;" onclick="mSaveAll()">Enregistrer</button>', r) +
+        box("3. Lien WhatsApp", "Chaîne",
+          '<div class="admin-control-group"><label>URL chaîne WhatsApp</label><input type="text" id="m-wa-in" value="' + esc(d.s.waLink) + '" placeholder="https://whatsapp.com/channel/..." /></div>',
+          '<button type="button" class="btn btn-green" style="width:100%;" onclick="mSaveAll()">Enregistrer</button>', r) +
+        box("4. Lien TikTok", "Profil",
+          '<div class="admin-control-group"><label>URL TikTok</label><input type="text" id="m-tt-in" value="' + esc(d.s.ttLink) + '" placeholder="https://www.tiktok.com/@roisanoh6" /></div>',
+          '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mSaveAll()">Enregistrer</button>', r);
+    } else if (key === "theme") {
+      titleEl.textContent = "Module actif : Mise à jour & Photo fond (4 Carrés)";
+      grid.innerHTML =
+        box("1. Couleur de Fond", "Couleur",
+          '<div class="admin-control-group"><label>Code couleur (ex: #070d19)</label><input type="text" id="m-bg-color" value="' + esc(d.s.bgColor) + '" placeholder="#070d19" /></div>',
+          '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mSaveAll()">Appliquer Couleur</button>', r) +
+        box("2. Photo Arrière-Plan", "Fond",
+          '<div class="admin-control-group"><label>URL photo d'arrière-plan</label><input type="text" id="m-bg-photo" value="' + esc(d.s.bgPhoto) + '" placeholder="https://.../image.jpg" /></div>',
+          '<button type="button" class="btn btn-purple" style="width:100%;" onclick="mSaveAll()">Activer Photo Fond</button>', r) +
+        box("3. Slider Bordures", r + "px",
+          '<div class="admin-control-group"><label>Arrondi : <strong id="m-rad-val">' + r + '</strong>px</label><input type="range" id="m-rad-in" min="8" max="28" value="' + r + '" style="width:100%;" oninput="document.getElementById('m-rad-val').textContent=this.value" /></div>',
+          '<button type="button" class="btn btn-green" style="width:100%;" onclick="mSaveAll()">Appliquer Style</button>', r) +
+        box("4. Réinitialiser Fond", "Défaut",
+          '<p style="font-size:0.84rem;color:#cbd5e1;">Retirer photo ou couleur personnalisée et revenir au fond sombre.</p>',
+          '<button type="button" class="btn btn-red" style="width:100%;" onclick="mResetBg()">Réinitialiser</button>', r);
+    } else {
+      titleEl.textContent = "Module actif : Statistiques (4 Carrés)";
+      grid.innerHTML =
+        box("1. Audience & Visites", "Live",
+          '<p style="font-size:1.35rem;font-weight:800;color:#38bdf8;margin-bottom:8px;">' + d.visits + ' ' + (d.visits > 1 ? "visites" : "visite") + '</p>' +
+          '<div style="display:flex;align-items:flex-end;gap:8px;height:52px;"><div style="flex:1;height:40%;background:#0284c7;"></div><div style="flex:1;height:65%;background:#38bdf8;"></div><div style="flex:1;height:80%;background:#22c55e;"></div><div style="flex:1;height:100%;background:#8b5cf6;"></div></div>',
+          '<p class="status-text">Suivi actif</p>', r) +
+        box("2. Appareil", "Actif",
+          '<p style="font-size:0.86rem;color:#f8fafc;">' + (/Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Ordinateur") + ' · ' + esc(navigator.platform || "Web") + '</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Écran : ' + window.innerWidth + ' × ' + window.innerHeight + '</p>',
+          '<p class="status-text">Détecté</p>', r) +
+        box("3. Carrés Publics", "4 Carrés",
+          '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• TV, Vidéos & Manga : Actif<br/>• Séparateur Audio : Actif<br/>• Assistant IA : Actif<br/>• Infos & Liens : Actif</p>',
+          '<p class="status-text">Site en ligne</p>', r) +
+        box("4. Données Admin", "Total",
+          '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• Publications : <strong>' + d.pubs.length + '</strong><br/>• Commandes : <strong>' + d.cmds.length + '</strong><br/>• Utilisateurs : <strong>' + d.users.length + '</strong></p>',
+          '<p class="status-text">Sauvegardé</p>', r);
+    }
+  };
+
+  window.mAddPub = function() {
+    const t = (document.getElementById("m-pub-title") || {}).value || "";
+    const u = (document.getElementById("m-pub-url") || {}).value || "";
+    if (!t.trim()) { alert("Entrez un titre."); return; }
+    const pubs = JSON.parse(localStorage.getItem("roi_admin_pubs") || "[]");
+    pubs.push({ title: t.trim(), url: u.trim(), date: new Date().toLocaleDateString("fr-FR") });
+    localStorage.setItem("roi_admin_pubs", JSON.stringify(pubs));
+    openModuleIn4Squares("publications");
+  };
+
+  window.mDelPub = function(i) {
+    const pubs = JSON.parse(localStorage.getItem("roi_admin_pubs") || "[]");
+    pubs.splice(i, 1);
+    localStorage.setItem("roi_admin_pubs", JSON.stringify(pubs));
+    openModuleIn4Squares("publications");
+  };
+
+  window.mAddCmd = function() {
+    const c = (document.getElementById("m-cmd-in") || {}).value || "";
+    if (!c.trim()) { alert("Entrez une commande."); return; }
+    const cmds = JSON.parse(localStorage.getItem("roi_admin_cmds") || "[]");
+    cmds.push(c.trim());
+    localStorage.setItem("roi_admin_cmds", JSON.stringify(cmds));
+    openModuleIn4Squares("commandes");
+  };
+
+  window.mDelCmd = function(i) {
+    const cmds = JSON.parse(localStorage.getItem("roi_admin_cmds") || "[]");
+    cmds.splice(i, 1);
+    localStorage.setItem("roi_admin_cmds", JSON.stringify(cmds));
+    openModuleIn4Squares("commandes");
+  };
+
+  window.mAddUser = function() {
+    const u = (document.getElementById("m-user-in") || {}).value || "";
+    if (!u.trim()) { alert("Entrez un nom ou pseudo."); return; }
+    const users = JSON.parse(localStorage.getItem("roi_admin_users") || "[]");
+    users.push(u.trim());
+    localStorage.setItem("roi_admin_users", JSON.stringify(users));
+    openModuleIn4Squares("utilisateurs");
+  };
+
+  window.mDelUser = function(i) {
+    const users = JSON.parse(localStorage.getItem("roi_admin_users") || "[]");
+    users.splice(i, 1);
+    localStorage.setItem("roi_admin_users", JSON.stringify(users));
+    openModuleIn4Squares("utilisateurs");
+  };
+
+  window.mAddTv = function() {
+    const t = (document.getElementById("m-tv-title") || {}).value || "";
+    const u = (document.getElementById("m-tv-url") || {}).value || "";
+    if (!u.trim()) { alert("Entrez un lien vidéo."); return; }
+    if (typeof playTvMedia === "function") {
+      playTvMedia(u.trim(), t.trim() || "Vidéo FR");
+    }
+    alert("Vidéo ajoutée !");
+  };
+
+  window.mResetBg = function() {
+    const s = JSON.parse(localStorage.getItem("roi_admin_settings") || "{}");
+    delete s.bgColor;
+    delete s.bgPhoto;
+    localStorage.setItem("roi_admin_settings", JSON.stringify(s));
+    document.body.style.background = "";
+    document.body.style.backgroundImage = "";
+    openModuleIn4Squares("theme");
+  };
+
+  window.mSaveAll = window.saveAdminSettings = function() {
+    const prev = JSON.parse(localStorage.getItem("roi_admin_settings") || "{}");
+    const g = id => document.getElementById(id);
+    const next = Object.assign({}, prev, {
+      bannerText: g("m-banner-txt") ? g("m-banner-txt").value : prev.bannerText,
+      bannerActive: g("m-banner-on") ? g("m-banner-on").checked : prev.bannerActive,
+      showTv: g("m-show-tv") ? g("m-show-tv").checked : prev.showTv,
+      showStudio: g("m-show-st") ? g("m-show-st").checked : prev.showStudio,
+      showIa: g("m-show-ia") ? g("m-show-ia").checked : prev.showIa,
+      showInfos: g("m-show-in") ? g("m-show-in").checked : prev.showInfos,
+      cardRadius: g("m-rad-in") ? g("m-rad-in").value : prev.cardRadius,
+      iaWelcome: g("m-ia-in") ? g("m-ia-in").value : prev.iaWelcome,
+      waLink: g("m-wa-in") ? g("m-wa-in").value : prev.waLink,
+      ttLink: g("m-tt-in") ? g("m-tt-in").value : prev.ttLink,
+      bgColor: g("m-bg-color") ? g("m-bg-color").value : prev.bgColor,
+      bgPhoto: g("m-bg-photo") ? g("m-bg-photo").value : prev.bgPhoto
+    });
+    localStorage.setItem("roi_admin_settings", JSON.stringify(next));
+    if (next.bgColor) document.body.style.backgroundColor = next.bgColor;
+    if (next.bgPhoto) {
+      document.body.style.backgroundImage = "url('" + next.bgPhoto.replace(/'/g, "%27") + "')";
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundAttachment = "fixed";
+    }
+    if (typeof applyAdminSettings === "function") applyAdminSettings();
+    alert("Enregistré avec succès !");
+  };
+
+  document.addEventListener("DOMContentLoaded", function() {
+    if (document.getElementById("module-4squares-grid")) {
+      window.openModuleIn4Squares("statistiques");
+    }
+  });
+})();
+</script>
 </body>
 </html>
