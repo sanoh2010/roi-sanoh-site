@@ -12,19 +12,29 @@
       min-height: 100%;
       background: #000000;
       color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      box-sizing: border-box;
+    }
+
+    *, *::before, *::after {
+      box-sizing: inherit;
+    }
+
+    #public-view {
+      width: 100%;
+      min-height: 100vh;
+      background: #000000;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
     }
 
     #roi-stage {
       width: 100%;
       padding: 20px 14px 16px;
       text-align: center;
-      box-sizing: border-box;
     }
 
     #roi-typewriter {
@@ -42,6 +52,12 @@
       transform: translateY(-10px) scale(0.8);
       animation: roiPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards, roiRainbow 3.2s linear infinite;
       text-shadow: 0 0 14px currentColor;
+    }
+
+    .roi-computer-trigger {
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .roi-space {
@@ -66,12 +82,207 @@
       85%  { color: #ff4dff; }
       100% { color: #ff2a85; }
     }
+
+    /* Fenêtre mot de passe */
+    #auth-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    #auth-modal.open {
+      display: flex;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 360px;
+      background: #0d0d10;
+      border: 1px solid #2b2b36;
+      border-radius: 14px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .auth-title {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    #admin-password-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #3a3a48;
+      background: #000000;
+      color: #ffffff;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    #admin-password-input:focus {
+      border-color: #00d9f5;
+    }
+
+    .auth-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #00d9f5;
+      color: #000000;
+    }
+
+    .btn-secondary {
+      background: #1d1d24;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: #ff2a85;
+      color: #ffffff;
+    }
+
+    #auth-error {
+      min-height: 20px;
+      margin: 10px 0 0;
+      font-size: 0.88rem;
+      color: #ff4d6d;
+    }
+
+    /* Page administrateur séparée */
+    #admin-view {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      background: #000000;
+      padding: 20px 16px 32px;
+    }
+
+    #admin-view.active {
+      display: block;
+    }
+
+    .admin-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid #252530;
+      border-radius: 12px;
+      background: #09090c;
+      margin-bottom: 20px;
+    }
+
+    .admin-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .status-connected {
+      background: rgba(0, 245, 160, 0.16);
+      color: #00f5a0;
+      border: 1px solid #00f5a0;
+    }
+
+    .status-disconnected {
+      background: rgba(255, 42, 133, 0.16);
+      color: #ff2a85;
+      border: 1px solid #ff2a85;
+    }
+
+    .admin-panel-card {
+      border: 1px solid #20202a;
+      border-radius: 14px;
+      background: #07070a;
+      padding: 20px 16px;
+    }
+
+    .admin-panel-card h1 {
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+    }
+
+    .admin-panel-card p {
+      margin: 0;
+      color: #b5b5c3;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
-  <header id="roi-stage">
-    <div id="roi-typewriter" aria-label="SITE OFFICIEL ROI SANOH"></div>
-  </header>
+  <!-- PAGE PUBLIQUE VISITEURS -->
+  <div id="public-view">
+    <header id="roi-stage">
+      <div id="roi-typewriter" aria-label="SITE OFFICIEL ROI SANOH"></div>
+    </header>
+  </div>
+
+  <!-- MODALE MOT DE PASSE ADMIN -->
+  <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="auth-box">
+      <h2 id="auth-title" class="auth-title">Accès Administrateur</h2>
+      <input
+        id="admin-password-input"
+        type="password"
+        placeholder="Entrez le mot de passe"
+        autocomplete="current-password"
+      />
+      <div class="auth-actions">
+        <button id="auth-cancel-btn" class="btn btn-secondary" type="button">Annuler</button>
+        <button id="auth-submit-btn" class="btn btn-primary" type="button">Valider</button>
+      </div>
+      <p id="auth-error"></p>
+    </div>
+  </div>
+
+  <!-- PAGE ADMINISTRATEUR SÉPARÉE -->
+  <section id="admin-view" aria-label="Espace Administrateur">
+    <div class="admin-topbar">
+      <div class="admin-status-wrap">
+        <span>ESPACE ADMIN</span>
+        <span id="admin-status-badge" class="status-badge status-disconnected">Déconnecté</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button id="admin-logout-btn" class="btn btn-danger" type="button">Déconnecté — Retour visiteurs</button>
+      </div>
+    </div>
+
+    <div class="admin-panel-card">
+      <h1>Page Administrateur</h1>
+      <p>Vous êtes séparé de la page visiteurs. Utilisez le bouton pour vous déconnecter et revenir sur le site public.</p>
+    </div>
+  </section>
 
   <script>
     (function () {
@@ -79,11 +290,55 @@
       const container = document.getElementById("roi-typewriter");
       const chars = Array.from(text);
 
+      const publicView = document.getElementById("public-view");
+      const adminView = document.getElementById("admin-view");
+      const authModal = document.getElementById("auth-modal");
+      const passwordInput = document.getElementById("admin-password-input");
+      const submitBtn = document.getElementById("auth-submit-btn");
+      const cancelBtn = document.getElementById("auth-cancel-btn");
+      const logoutBtn = document.getElementById("admin-logout-btn");
+      const errorEl = document.getElementById("auth-error");
+      const statusBadge = document.getElementById("admin-status-badge");
+
+      const SECRET_CODE = "Sanoh2010";
+      const SESSION_KEY = "roi_sanoh_admin_connected";
+
       const palette = [
         "#ff2a85", "#ff9f1c", "#ffe600", "#00f5a0",
         "#00d9f5", "#7b61ff", "#ff4dff", "#ff5e5b",
         "#38ef7d", "#f953c6", "#4facfe", "#f7971e"
       ];
+
+      function openAuthModal() {
+        errorEl.textContent = "";
+        passwordInput.value = "";
+        authModal.classList.add("open");
+        setTimeout(() => passwordInput.focus(), 50);
+      }
+
+      function closeAuthModal() {
+        authModal.classList.remove("open");
+        errorEl.textContent = "";
+        passwordInput.value = "";
+      }
+
+      function showAdminPage() {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        closeAuthModal();
+        publicView.style.display = "none";
+        adminView.classList.add("active");
+        statusBadge.textContent = "Connecté";
+        statusBadge.className = "status-badge status-connected";
+      }
+
+      function showPublicPage() {
+        sessionStorage.removeItem(SESSION_KEY);
+        closeAuthModal();
+        adminView.classList.remove("active");
+        publicView.style.display = "flex";
+        statusBadge.textContent = "Déconnecté";
+        statusBadge.className = "status-badge status-disconnected";
+      }
 
       chars.forEach((ch, idx) => {
         if (ch === " ") {
@@ -101,8 +356,48 @@
         span.style.color = baseColor;
         span.style.animationDelay = `${idx * 0.08}s, ${-(idx * 0.25)}s`;
 
+        if (ch === "💻") {
+          span.classList.add("roi-computer-trigger");
+          span.title = "Accès Admin";
+          span.addEventListener("click", function (e) {
+            e.stopPropagation();
+            openAuthModal();
+          });
+        }
+
         container.appendChild(span);
       });
+
+      function verifyPassword() {
+        const entered = passwordInput.value;
+        if (entered === SECRET_CODE) {
+          showAdminPage();
+        } else {
+          errorEl.textContent = "Mot de passe incorrect.";
+          passwordInput.focus();
+        }
+      }
+
+      submitBtn.addEventListener("click", verifyPassword);
+      cancelBtn.addEventListener("click", closeAuthModal);
+      logoutBtn.addEventListener("click", showPublicPage);
+
+      passwordInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          verifyPassword();
+        } else if (e.key === "Escape") {
+          closeAuthModal();
+        }
+      });
+
+      authModal.addEventListener("click", function (e) {
+        if (e.target === authModal) {
+          closeAuthModal();
+        }
+      });
+
+      // Toujours démarrer sur la page visiteurs au chargement
+      showPublicPage();
     })();
   </script>
 </body>
