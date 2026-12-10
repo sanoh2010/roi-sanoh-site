@@ -565,5 +565,145 @@
 </script>
 <!-- ROI_MOD_APPS_ADMIN_END -->
 
+
+<!-- ROI_VISITOR_LOGS_ADMIN_START -->
+<section id="roi-admin-visitor-logs" style="max-width: 920px; margin: 24px auto; padding: 22px; border-radius: 16px; background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); font-family: system-ui, -apple-system, sans-serif;">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+    <div>
+      <h2 style="margin: 0 0 4px 0; font-size: 20px; font-weight: 800;">Historique des Visiteurs & Liens Utilisés</h2>
+      <p style="margin: 0; font-size: 13px; color: #9ca3af;">Navigateur, appareil, pays, ville et actions enregistrées sur le site</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      <span id="roi-logs-count-badge" style="padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #2563eb; color: #ffffff;">0 entrée</span>
+      <button id="roi-logs-refresh-btn" type="button" style="padding: 8px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: #374151; color: #ffffff;">Actualiser</button>
+      <button id="roi-logs-clear-btn" type="button" style="padding: 8px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: #dc2626; color: #ffffff;">Vider la liste</button>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 14px;">
+    <input id="roi-logs-search" type="text" placeholder="Rechercher par navigateur, pays, ville, appareil ou action..." style="width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid #374151; background: #1f2937; color: #ffffff; font-size: 14px;" />
+  </div>
+
+  <div style="overflow-x: auto; border-radius: 12px; border: 1px solid #1f2937;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
+      <thead>
+        <tr style="background: #1f2937; color: #d1d5db;">
+          <th style="padding: 10px 12px;">Date & Heure</th>
+          <th style="padding: 10px 12px;">Action / Lien</th>
+          <th style="padding: 10px 12px;">Navigateur</th>
+          <th style="padding: 10px 12px;">Appareil</th>
+          <th style="padding: 10px 12px;">Pays</th>
+          <th style="padding: 10px 12px;">Ville</th>
+          <th style="padding: 10px 12px;">Langue</th>
+        </tr>
+      </thead>
+      <tbody id="roi-logs-tbody">
+        <tr>
+          <td colspan="7" style="padding: 16px; text-align: center; color: #9ca3af;">Aucune activité enregistrée pour le moment.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script id="roi-admin-visitor-logs-script">
+(function() {
+  const LOGS_KEY = 'roi_visitor_activity_logs';
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getLogs() {
+    try {
+      const raw = localStorage.getItem(LOGS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function renderLogs() {
+    const tbody = document.getElementById('roi-logs-tbody');
+    const badge = document.getElementById('roi-logs-count-badge');
+    const searchInput = document.getElementById('roi-logs-search');
+    if (!tbody || !badge) return;
+
+    const allLogs = getLogs();
+    const query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+
+    const filtered = query
+      ? allLogs.filter((item) => {
+          const hay = [
+            item.time,
+            item.action,
+            item.url,
+            item.browser,
+            item.device,
+            item.country,
+            item.city,
+            item.lang
+          ].join(' ').toLowerCase();
+          return hay.includes(query);
+        })
+      : allLogs;
+
+    badge.textContent = filtered.length + (filtered.length > 1 ? ' entrées' : ' entrée');
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="padding: 16px; text-align: center; color: #9ca3af;">Aucune entrée correspondante.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((item) => {
+      return '<tr style="border-top: 1px solid #1f2937;">' +
+        '<td style="padding: 10px 12px; white-space: nowrap; color: #d1d5db;">' + escapeHtml(item.time || '-') + '</td>' +
+        '<td style="padding: 10px 12px;"><div style="font-weight: 700; color: #ffffff;">' + escapeHtml(item.action || '-') + '</div><div style="font-size: 11px; color: #60a5fa; word-break: break-all;">' + escapeHtml(item.url || '') + '</div></td>' +
+        '<td style="padding: 10px 12px; color: #e5e7eb;">' + escapeHtml(item.browser || 'Inconnu') + '</td>' +
+        '<td style="padding: 10px 12px; color: #e5e7eb;">' + escapeHtml(item.device || 'Inconnu') + '</td>' +
+        '<td style="padding: 10px 12px; color: #34d399; font-weight: 600;">' + escapeHtml(item.country || 'Inconnu') + '</td>' +
+        '<td style="padding: 10px 12px; color: #fbbf24;">' + escapeHtml(item.city || 'Inconnue') + '</td>' +
+        '<td style="padding: 10px 12px; color: #9ca3af;">' + escapeHtml(item.lang || '-') + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderLogs();
+
+    const searchInput = document.getElementById('roi-logs-search');
+    const refreshBtn = document.getElementById('roi-logs-refresh-btn');
+    const clearBtn = document.getElementById('roi-logs-clear-btn');
+
+    if (searchInput) {
+      searchInput.addEventListener('input', renderLogs);
+    }
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', renderLogs);
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(LOGS_KEY);
+        } catch (e) {}
+        renderLogs();
+      });
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === LOGS_KEY) renderLogs();
+  });
+  setInterval(renderLogs, 3000);
+})();
+</script>
+<!-- ROI_VISITOR_LOGS_ADMIN_END -->
+
 </body>
 </html>
