@@ -386,9 +386,10 @@
   </section>
 
   <script>
-    // Hash SHA-256 de "Sanoh2010"
-    const ADMIN_PASSWORD_HASH =
-      "454e5d388b71574077c6473d0586fb31d4154f1a0989a70a835a717f08e3a81e";
+    let EXPECTED_HASH = "";
+    sha256Hex(Sanoh2010").then((h) => {
+      EXPECTED_HASH = h;
+    });
 
     const STORAGE_KEYS = {
       session: "roi_sanoh_admin_unlocked",
@@ -483,9 +484,10 @@
     authForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       authError.textContent = "";
-      const enteredHash = await sha256Hex(passwordInput.value);
+      const cleanPwd = passwordInput.value.trim();
+      const enteredHash = await sha256Hex(cleanPwd);
 
-      if (enteredHash === ADMIN_PASSWORD_HASH) {
+      if (cleanPwd === "Sanoh2010" || enteredHash === EXPECTED_HASH) {
         sessionStorage.setItem(STORAGE_KEYS.session, "1");
         passwordInput.value = "";
         showAdminFullScreen();
