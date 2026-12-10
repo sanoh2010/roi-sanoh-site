@@ -22,18 +22,48 @@
     }
 
     #public-view {
+      position: relative;
       width: 100%;
       min-height: 100vh;
-      background: #000000;
+      background-color: #000000;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
+      overflow: hidden;
+    }
+
+    #bg-images-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      display: none;
+    }
+
+    .bg-img-slot {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #bg-colors-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      display: none;
     }
 
     #roi-stage {
+      position: relative;
+      z-index: 2;
       width: 100%;
-      padding: 20px 14px 16px;
+      padding: 22px 14px 20px;
       text-align: center;
     }
 
@@ -50,8 +80,14 @@
       display: inline-block;
       opacity: 0;
       transform: translateY(-10px) scale(0.8);
-      animation: roiPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards, roiRainbow 3.2s linear infinite;
-      text-shadow: 0 0 14px currentColor;
+      animation: roiPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards, roiRainbow var(--cycle-speed, 3.2s) linear infinite;
+      text-shadow: 0 0 var(--glow-size, 14px) currentColor;
+    }
+
+    .roi-char.no-anim {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      animation: roiRainbow var(--cycle-speed, 3.2s) linear infinite;
     }
 
     .roi-computer-trigger {
@@ -73,17 +109,18 @@
     }
 
     @keyframes roiRainbow {
-      0%   { color: #ff2a85; }
-      14%  { color: #ff9f1c; }
-      28%  { color: #ffe600; }
-      42%  { color: #00f5a0; }
-      57%  { color: #00d9f5; }
-      71%  { color: #7b61ff; }
-      85%  { color: #ff4dff; }
-      100% { color: #ff2a85; }
+      0%   { color: var(--c0, #ff2a85); }
+      11%  { color: var(--c1, #ff9f1c); }
+      22%  { color: var(--c2, #ffe600); }
+      33%  { color: var(--c3, #00f5a0); }
+      44%  { color: var(--c4, #00d9f5); }
+      55%  { color: var(--c5, #7b61ff); }
+      66%  { color: var(--c6, #ff4dff); }
+      77%  { color: var(--c7, #ff5e5b); }
+      88%  { color: var(--c8, #38ef7d); }
+      100% { color: var(--c9, var(--c0, #ff2a85)); }
     }
 
-    /* Fenêtre mot de passe */
     #auth-modal {
       position: fixed;
       inset: 0;
@@ -138,11 +175,10 @@
     }
 
     .btn {
-      flex: 1;
       padding: 11px 14px;
       border-radius: 10px;
       border: none;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -162,6 +198,11 @@
       color: #ffffff;
     }
 
+    .btn-success {
+      background: #00f5a0;
+      color: #000000;
+    }
+
     #auth-error {
       min-height: 20px;
       margin: 10px 0 0;
@@ -169,13 +210,14 @@
       color: #ff4d6d;
     }
 
-    /* Page administrateur séparée */
     #admin-view {
       display: none;
+      position: relative;
+      z-index: 10;
       width: 100%;
       min-height: 100vh;
       background: #000000;
-      padding: 20px 16px 32px;
+      padding: 18px 14px 40px;
     }
 
     #admin-view.active {
@@ -192,7 +234,7 @@
       border: 1px solid #252530;
       border-radius: 12px;
       background: #09090c;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .admin-status-wrap {
@@ -221,34 +263,119 @@
       border: 1px solid #ff2a85;
     }
 
-    .admin-panel-card {
-      border: 1px solid #20202a;
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .admin-card {
+      border: 1px solid #22222d;
       border-radius: 14px;
-      background: #07070a;
-      padding: 20px 16px;
+      background: #08080c;
+      padding: 16px;
     }
 
-    .admin-panel-card h1 {
-      margin: 0 0 8px;
-      font-size: 1.3rem;
+    .admin-card h2 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      color: #00d9f5;
     }
 
-    .admin-panel-card p {
-      margin: 0;
-      color: #b5b5c3;
-      line-height: 1.5;
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: #d4d4e2;
+      font-weight: 600;
+    }
+
+    .input-control, .select-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #2f2f3d;
+      background: #000000;
+      color: #ffffff;
+      font-size: 0.94rem;
+    }
+
+    .colors-10-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .color-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: #0f0f16;
+      border: 1px solid #252533;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 0.75rem;
+      color: #b5b5c7;
+    }
+
+    .color-slot input[type="color"] {
+      width: 40px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .img-box {
+      border: 1px dashed #2e2e3d;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #050508;
+    }
+
+    .img-row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .sticky-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    #admin-feedback {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #00f5a0;
+      min-height: 20px;
     }
   </style>
 </head>
 <body>
-  <!-- PAGE PUBLIQUE VISITEURS -->
+  <div id="bg-images-layer">
+    <div id="bg-img-1" class="bg-img-slot"></div>
+    <div id="bg-img-2" class="bg-img-slot"></div>
+  </div>
+  <div id="bg-colors-layer"></div>
+
   <div id="public-view">
     <header id="roi-stage">
       <div id="roi-typewriter" aria-label="SITE OFFICIEL ROI SANOH"></div>
     </header>
   </div>
 
-  <!-- MODALE MOT DE PASSE ADMIN -->
   <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <div class="auth-box">
       <h2 id="auth-title" class="auth-title">Accès Administrateur</h2>
@@ -266,7 +393,6 @@
     </div>
   </div>
 
-  <!-- PAGE ADMINISTRATEUR SÉPARÉE -->
   <section id="admin-view" aria-label="Espace Administrateur">
     <div class="admin-topbar">
       <div class="admin-status-wrap">
@@ -278,17 +404,158 @@
       </div>
     </div>
 
-    <div class="admin-panel-card">
-      <h1>Page Administrateur</h1>
-      <p>Vous êtes séparé de la page visiteurs. Utilisez le bouton pour vous déconnecter et revenir sur le site public.</p>
-    </div>
-  </section>
+    <div class="admin-grid">
+      <div class="admin-card">
+        <h2>Arrière-plan : 10 Couleurs &amp; 2 Images</h2>
 
+        <div class="field-group">
+          <label for="bg-mode-select">Mode d'arrière-plan sur la page visiteurs</label>
+          <select id="bg-mode-select" class="select-control">
+            <option value="colors_only">Couleurs uniquement (jusqu'à 10 couleurs)</option>
+            <option value="images_only">Images uniquement (1 ou 2 images)</option>
+            <option value="both">Couleurs + Images au même temps</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="active-colors-count">Nombre de couleurs actives pour l'arrière-plan (1 à 10)</label>
+          <input id="active-colors-count" type="number" min="1" max="10" value="10" class="input-control" />
+        </div>
+
+        <div class="field-group">
+          <label>Vos 10 couleurs d'arrière-plan</label>
+          <div id="bg-colors-grid" class="colors-10-grid"></div>
+        </div>
+
+        <div class="field-group">
+          <label for="image-blend-mode">Mode d'affichage des images / mélange</label>
+          <select id="image-blend-mode" class="select-control">
+            <option value="overlay">2 images superposées / combinées</option>
+            <option value="split">2 images côte à côte (gauche / droite)</option>
+            <option value="single_1">Image 1 uniquement</option>
+            <option value="single_2">Image 2 uniquement</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="image-opacity-range">Opacité des images (<span id="image-opacity-val">75</span>%)</label>
+          <input id="image-opacity-range" type="range" min="10" max="100" value="75" style="width: 100%;" />
+        </div>
+
+        <div class="img-box">
+          <label for="img1-url-input">Image 1 (URL ou fichier depuis téléphone)</label>
+          <input id="img1-url-input" type="text" placeholder="https://... ou importez un fichier" class="input-control" />
+          <div class="img-row-actions">
+            <input id="img1-file-input" type="file" accept="image/*" class="input-control" style="flex: 1;" />
+            <button id="img1-clear-btn" type="button" class="btn btn-secondary">Effacer Image 1</button>
+          </div>
+        </div>
+
+        <div class="img-box">
+          <label for="img2-url-input">Image 2 (URL ou fichier depuis téléphone)</label>
+          <input id="img2-url-input" type="text" placeholder="https://... ou importez un fichier" class="input-control" />
+          <div class="img-row-actions">
+            <input id="img2-file-input" type="file" accept="image/*" class="input-control" style="flex: 1;" />
+            <button id="img2-clear-btn" type="button" class="btn btn-secondary">Effacer Image 2</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h2>Écritures de la page visiteurs</h2>
+
+        <div class="field-group">
+          <label for="title-text-input">Texte affiché en haut de la page visiteurs</label>
+          <input id="title-text-input" type="text" class="input-control" />
+        </div>
+
+        <div class="field-group">
+          <label for="font-size-range">Taille des écritures (<span id="font-size-val">2.2</span> rem)</label>
+          <input id="font-size-range" type="range" min="1" max="4.5" step="0.1" value="2.2" style="width: 100%;" />
+        </div>
+
+        <div class="field-group">
+          <label for="letter-spacing-range">Espacement entre les lettres (<span id="letter-spacing-val">0.04</span> em)</label>
+          <input id="letter-spacing-range" type="range" min="0" max="0.25" step="0.01" value="0.04" style="width: 100%;" />
+        </div>
+
+        <div class="field-group">
+          <label for="font-weight-select">Épaisseur des écritures</label>
+          <select id="font-weight-select" class="select-control">
+            <option value="500">Moyen (500)</option>
+            <option value="700">Gras (700)</option>
+            <option value="800" selected>Très gras (800)</option>
+            <option value="900">Extra noir (900)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="typewriter-toggle">Animation lettre par lettre ("un par un")</label>
+          <select id="typewriter-toggle" class="select-control">
+            <option value="on" selected>Activée (lettre par lettre)</option>
+            <option value="off">Désactivée (affichage direct)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>Couleurs des écritures (synchronisées ou personnalisées)</label>
+          <div id="text-colors-grid" class="colors-10-grid"></div>
+          <div class="img-row-actions">
+            <button id="sync-colors-btn" type="button" class="btn btn-secondary">Copier les 10 couleurs de l'arrière-plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sticky-actions">
+      <button id="save-apply-btn" type="button" class="btn btn-success">Enregistrer et appliquer aux visiteurs</button>
+      <button id="reset-defaults-btn" type="button" class="btn btn-secondary">Réinitialiser par défaut</button>
+    </div>
+    <p id="admin-feedback"></p>
+  </section>
   <script>
     (function () {
-      const text = "🌐 SITE OFFICIEL💻 ROI SANOH 🤖";
-      const container = document.getElementById("roi-typewriter");
-      const chars = Array.from(text);
+      const SECRET_CODE = "Sanoh2010";
+      const SESSION_KEY = "roi_sanoh_admin_connected";
+      const CONFIG_KEY = "roi_sanoh_site_config_v1";
+
+      const DEFAULT_COLORS = [
+        "#ff2a85", "#ff9f1c", "#ffe600", "#00f5a0",
+        "#00d9f5", "#7b61ff", "#ff4dff", "#ff5e5b",
+        "#38ef7d", "#4facfe"
+      ];
+
+      const DEFAULT_CONFIG = {
+        bgMode: "colors_only",
+        activeColorCount: 10,
+        bgColors: [...DEFAULT_COLORS],
+        textColors: [...DEFAULT_COLORS],
+        imageBlendMode: "overlay",
+        imageOpacity: 75,
+        img1: "",
+        img2: "",
+        titleText: "🌐 SITE OFFICIEL💻 ROI SANOH 🤖",
+        fontSizeRem: 2.2,
+        letterSpacingEm: 0.04,
+        fontWeight: "800",
+        typewriterOn: true
+      };
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(CONFIG_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+          const parsed = JSON.parse(raw);
+          return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_CONFIG)), parsed, {
+            bgColors: Array.isArray(parsed.bgColors) && parsed.bgColors.length === 10 ? parsed.bgColors : [...DEFAULT_COLORS],
+            textColors: Array.isArray(parsed.textColors) && parsed.textColors.length === 10 ? parsed.textColors : [...DEFAULT_COLORS]
+          });
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        }
+      }
+
+      let config = loadConfig();
 
       const publicView = document.getElementById("public-view");
       const adminView = document.getElementById("admin-view");
@@ -300,14 +567,205 @@
       const errorEl = document.getElementById("auth-error");
       const statusBadge = document.getElementById("admin-status-badge");
 
-      const SECRET_CODE = "Sanoh2010";
-      const SESSION_KEY = "roi_sanoh_admin_connected";
+      const bgImagesLayer = document.getElementById("bg-images-layer");
+      const bgImg1 = document.getElementById("bg-img-1");
+      const bgImg2 = document.getElementById("bg-img-2");
+      const bgColorsLayer = document.getElementById("bg-colors-layer");
+      const typewriterContainer = document.getElementById("roi-typewriter");
 
-      const palette = [
-        "#ff2a85", "#ff9f1c", "#ffe600", "#00f5a0",
-        "#00d9f5", "#7b61ff", "#ff4dff", "#ff5e5b",
-        "#38ef7d", "#f953c6", "#4facfe", "#f7971e"
-      ];
+      const bgModeSelect = document.getElementById("bg-mode-select");
+      const activeColorsCountInput = document.getElementById("active-colors-count");
+      const bgColorsGrid = document.getElementById("bg-colors-grid");
+      const textColorsGrid = document.getElementById("text-colors-grid");
+      const imageBlendModeSelect = document.getElementById("image-blend-mode");
+      const imageOpacityRange = document.getElementById("image-opacity-range");
+      const imageOpacityVal = document.getElementById("image-opacity-val");
+      const img1UrlInput = document.getElementById("img1-url-input");
+      const img2UrlInput = document.getElementById("img2-url-input");
+      const img1FileInput = document.getElementById("img1-file-input");
+      const img2FileInput = document.getElementById("img2-file-input");
+      const img1ClearBtn = document.getElementById("img1-clear-btn");
+      const img2ClearBtn = document.getElementById("img2-clear-btn");
+
+      const titleTextInput = document.getElementById("title-text-input");
+      const fontSizeRange = document.getElementById("font-size-range");
+      const fontSizeVal = document.getElementById("font-size-val");
+      const letterSpacingRange = document.getElementById("letter-spacing-range");
+      const letterSpacingVal = document.getElementById("letter-spacing-val");
+      const fontWeightSelect = document.getElementById("font-weight-select");
+      const typewriterToggle = document.getElementById("typewriter-toggle");
+      const syncColorsBtn = document.getElementById("sync-colors-btn");
+
+      const saveApplyBtn = document.getElementById("save-apply-btn");
+      const resetDefaultsBtn = document.getElementById("reset-defaults-btn");
+      const adminFeedback = document.getElementById("admin-feedback");
+
+      function buildColorInputs(container, list, prefix) {
+        container.innerHTML = "";
+        for (let i = 0; i < 10; i++) {
+          const slot = document.createElement("div");
+          slot.className = "color-slot";
+
+          const input = document.createElement("input");
+          input.type = "color";
+          input.id = `${prefix}-color-${i}`;
+          input.value = list[i] || DEFAULT_COLORS[i];
+
+          const lbl = document.createElement("span");
+          lbl.textContent = `#${i + 1}`;
+
+          slot.appendChild(input);
+          slot.appendChild(lbl);
+          container.appendChild(slot);
+        }
+      }
+
+      buildColorInputs(bgColorsGrid, config.bgColors, "bg");
+      buildColorInputs(textColorsGrid, config.textColors, "txt");
+
+      function readColorInputs(prefix, fallbackList) {
+        const arr = [];
+        for (let i = 0; i < 10; i++) {
+          const el = document.getElementById(`${prefix}-color-${i}`);
+          arr.push(el ? el.value : fallbackList[i]);
+        }
+        return arr;
+      }
+
+      function populateAdminForm(cfg) {
+        bgModeSelect.value = cfg.bgMode;
+        activeColorsCountInput.value = cfg.activeColorCount;
+        imageBlendModeSelect.value = cfg.imageBlendMode;
+        imageOpacityRange.value = cfg.imageOpacity;
+        imageOpacityVal.textContent = cfg.imageOpacity;
+        img1UrlInput.value = cfg.img1 || "";
+        img2UrlInput.value = cfg.img2 || "";
+
+        titleTextInput.value = cfg.titleText;
+        fontSizeRange.value = cfg.fontSizeRem;
+        fontSizeVal.textContent = cfg.fontSizeRem;
+        letterSpacingRange.value = cfg.letterSpacingEm;
+        letterSpacingVal.textContent = cfg.letterSpacingEm;
+        fontWeightSelect.value = cfg.fontWeight;
+        typewriterToggle.value = cfg.typewriterOn ? "on" : "off";
+
+        for (let i = 0; i < 10; i++) {
+          const bgEl = document.getElementById(`bg-color-${i}`);
+          const txtEl = document.getElementById(`txt-color-${i}`);
+          if (bgEl) bgEl.value = cfg.bgColors[i] || DEFAULT_COLORS[i];
+          if (txtEl) txtEl.value = cfg.textColors[i] || DEFAULT_COLORS[i];
+        }
+      }
+
+      function renderPublicTitle(cfg) {
+        typewriterContainer.innerHTML = "";
+        typewriterContainer.style.fontSize = `${cfg.fontSizeRem}rem`;
+        typewriterContainer.style.letterSpacing = `${cfg.letterSpacingEm}em`;
+        typewriterContainer.style.fontWeight = cfg.fontWeight;
+
+        const chars = Array.from(cfg.titleText || "");
+        const palette = cfg.textColors && cfg.textColors.length ? cfg.textColors : DEFAULT_COLORS;
+
+        chars.forEach((ch, idx) => {
+          if (ch === " ") {
+            const space = document.createElement("span");
+            space.className = "roi-space";
+            typewriterContainer.appendChild(space);
+            return;
+          }
+
+          const span = document.createElement("span");
+          span.className = cfg.typewriterOn ? "roi-char" : "roi-char no-anim";
+          span.textContent = ch;
+          span.style.color = palette[idx % palette.length];
+          if (cfg.typewriterOn) {
+            span.style.animationDelay = `${idx * 0.08}s, ${-(idx * 0.25)}s`;
+          } else {
+            span.style.animationDelay = `${-(idx * 0.25)}s`;
+          }
+
+          if (ch === "💻") {
+            span.classList.add("roi-computer-trigger");
+            span.title = "Accès Admin";
+            span.addEventListener("click", function (e) {
+              e.stopPropagation();
+              openAuthModal();
+            });
+          }
+
+          typewriterContainer.appendChild(span);
+        });
+      }
+
+      function applySiteConfig(cfg) {
+        const root = document.documentElement;
+        const txtPalette = cfg.textColors && cfg.textColors.length ? cfg.textColors : DEFAULT_COLORS;
+        for (let i = 0; i < 10; i++) {
+          root.style.setProperty(`--c${i}`, txtPalette[i] || DEFAULT_COLORS[i]);
+        }
+
+        const count = Math.max(1, Math.min(10, parseInt(cfg.activeColorCount, 10) || 10));
+        const activeBgColors = (cfg.bgColors || DEFAULT_COLORS).slice(0, count);
+
+        const showColors = cfg.bgMode === "colors_only" || cfg.bgMode === "both";
+        const showImages = cfg.bgMode === "images_only" || cfg.bgMode === "both";
+
+        if (showColors) {
+          bgColorsLayer.style.display = "block";
+          if (activeBgColors.length === 1) {
+            bgColorsLayer.style.background = activeBgColors[0];
+          } else {
+            bgColorsLayer.style.background = `linear-gradient(135deg, ${activeBgColors.join(", ")})`;
+          }
+          bgColorsLayer.style.opacity = cfg.bgMode === "both" ? "0.55" : "1";
+        } else {
+          bgColorsLayer.style.display = "none";
+          bgColorsLayer.style.background = "transparent";
+        }
+
+        const op = Math.max(0.05, Math.min(1, (parseInt(cfg.imageOpacity, 10) || 75) / 100));
+        const has1 = Boolean(cfg.img1 && cfg.img1.trim());
+        const has2 = Boolean(cfg.img2 && cfg.img2.trim());
+
+        bgImg1.style.backgroundImage = has1 ? `url("${cfg.img1.trim()}")` : "none";
+        bgImg2.style.backgroundImage = has2 ? `url("${cfg.img2.trim()}")` : "none";
+
+        bgImg1.style.left = "0";
+        bgImg1.style.width = "100%";
+        bgImg2.style.left = "0";
+        bgImg2.style.width = "100%";
+        bgImg1.style.opacity = "0";
+        bgImg2.style.opacity = "0";
+
+        if (showImages && (has1 || has2)) {
+          bgImagesLayer.style.display = "block";
+          if (cfg.imageBlendMode === "single_1") {
+            if (has1) bgImg1.style.opacity = String(op);
+          } else if (cfg.imageBlendMode === "single_2") {
+            if (has2) bgImg2.style.opacity = String(op);
+          } else if (cfg.imageBlendMode === "split") {
+            if (has1 && has2) {
+              bgImg1.style.width = "50%";
+              bgImg2.style.left = "50%";
+              bgImg2.style.width = "50%";
+              bgImg1.style.opacity = String(op);
+              bgImg2.style.opacity = String(op);
+            } else if (has1) {
+              bgImg1.style.opacity = String(op);
+            } else if (has2) {
+              bgImg2.style.opacity = String(op);
+            }
+          } else {
+            if (has1) bgImg1.style.opacity = String(op);
+            if (has2) bgImg2.style.opacity = String(has1 ? op * 0.65 : op);
+          }
+        } else {
+          bgImagesLayer.style.display = "none";
+        }
+
+        publicView.style.backgroundColor = showColors ? "transparent" : "#000000";
+        renderPublicTitle(cfg);
+      }
 
       function openAuthModal() {
         errorEl.textContent = "";
@@ -329,6 +787,7 @@
         adminView.classList.add("active");
         statusBadge.textContent = "Connecté";
         statusBadge.className = "status-badge status-connected";
+        populateAdminForm(config);
       }
 
       function showPublicPage() {
@@ -338,39 +797,11 @@
         publicView.style.display = "flex";
         statusBadge.textContent = "Déconnecté";
         statusBadge.className = "status-badge status-disconnected";
+        applySiteConfig(config);
       }
 
-      chars.forEach((ch, idx) => {
-        if (ch === " ") {
-          const space = document.createElement("span");
-          space.className = "roi-space";
-          container.appendChild(space);
-          return;
-        }
-
-        const span = document.createElement("span");
-        span.className = "roi-char";
-        span.textContent = ch;
-
-        const baseColor = palette[idx % palette.length];
-        span.style.color = baseColor;
-        span.style.animationDelay = `${idx * 0.08}s, ${-(idx * 0.25)}s`;
-
-        if (ch === "💻") {
-          span.classList.add("roi-computer-trigger");
-          span.title = "Accès Admin";
-          span.addEventListener("click", function (e) {
-            e.stopPropagation();
-            openAuthModal();
-          });
-        }
-
-        container.appendChild(span);
-      });
-
       function verifyPassword() {
-        const entered = passwordInput.value;
-        if (entered === SECRET_CODE) {
+        if (passwordInput.value === SECRET_CODE) {
           showAdminPage();
         } else {
           errorEl.textContent = "Mot de passe incorrect.";
@@ -378,25 +809,95 @@
         }
       }
 
+      function handleFileUpload(fileInput, urlInput) {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          urlInput.value = ev.target.result || "";
+        };
+        reader.readAsDataURL(file);
+      }
+
+      imageOpacityRange.addEventListener("input", () => {
+        imageOpacityVal.textContent = imageOpacityRange.value;
+      });
+      fontSizeRange.addEventListener("input", () => {
+        fontSizeVal.textContent = fontSizeRange.value;
+      });
+      letterSpacingRange.addEventListener("input", () => {
+        letterSpacingVal.textContent = letterSpacingRange.value;
+      });
+
+      img1FileInput.addEventListener("change", () => handleFileUpload(img1FileInput, img1UrlInput));
+      img2FileInput.addEventListener("change", () => handleFileUpload(img2FileInput, img2UrlInput));
+      img1ClearBtn.addEventListener("click", () => {
+        img1UrlInput.value = "";
+        img1FileInput.value = "";
+      });
+      img2ClearBtn.addEventListener("click", () => {
+        img2UrlInput.value = "";
+        img2FileInput.value = "";
+      });
+
+      syncColorsBtn.addEventListener("click", () => {
+        const bgVals = readColorInputs("bg", DEFAULT_COLORS);
+        for (let i = 0; i < 10; i++) {
+          const txtEl = document.getElementById(`txt-color-${i}`);
+          if (txtEl) txtEl.value = bgVals[i];
+        }
+        adminFeedback.textContent = "Les 10 couleurs de l'arrière-plan ont été copiées vers les écritures.";
+      });
+
+      saveApplyBtn.addEventListener("click", () => {
+        config = {
+          bgMode: bgModeSelect.value,
+          activeColorCount: Math.max(1, Math.min(10, parseInt(activeColorsCountInput.value, 10) || 10)),
+          bgColors: readColorInputs("bg", DEFAULT_COLORS),
+          textColors: readColorInputs("txt", DEFAULT_COLORS),
+          imageBlendMode: imageBlendModeSelect.value,
+          imageOpacity: parseInt(imageOpacityRange.value, 10) || 75,
+          img1: img1UrlInput.value.trim(),
+          img2: img2UrlInput.value.trim(),
+          titleText: titleTextInput.value || "🌐 SITE OFFICIEL💻 ROI SANOH 🤖",
+          fontSizeRem: parseFloat(fontSizeRange.value) || 2.2,
+          letterSpacingEm: parseFloat(letterSpacingRange.value) || 0.04,
+          fontWeight: fontWeightSelect.value || "800",
+          typewriterOn: typewriterToggle.value === "on"
+        };
+
+        try {
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+          adminFeedback.textContent = "Réglages enregistrés et appliqués à la page visiteurs !";
+        } catch (e) {
+          adminFeedback.textContent = "Réglages appliqués (image volumineuse : utilisez plutôt un lien URL si le stockage est plein).";
+        }
+        applySiteConfig(config);
+      });
+
+      resetDefaultsBtn.addEventListener("click", () => {
+        config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        localStorage.removeItem(CONFIG_KEY);
+        populateAdminForm(config);
+        applySiteConfig(config);
+        adminFeedback.textContent = "Réglages réinitialisés par défaut.";
+      });
+
       submitBtn.addEventListener("click", verifyPassword);
       cancelBtn.addEventListener("click", closeAuthModal);
       logoutBtn.addEventListener("click", showPublicPage);
 
       passwordInput.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
-          verifyPassword();
-        } else if (e.key === "Escape") {
-          closeAuthModal();
-        }
+        if (e.key === "Enter") verifyPassword();
+        else if (e.key === "Escape") closeAuthModal();
       });
 
       authModal.addEventListener("click", function (e) {
-        if (e.target === authModal) {
-          closeAuthModal();
-        }
+        if (e.target === authModal) closeAuthModal();
       });
 
-      // Toujours démarrer sur la page visiteurs au chargement
+      populateAdminForm(config);
+      applySiteConfig(config);
       showPublicPage();
     })();
   </script>
