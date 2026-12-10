@@ -3,148 +3,291 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROI_SANOH PANEL — Espace Administrateur</title>
+  <title>Panneau Admin - ROI SANOH</title>
   <style>
-    :root { --bg:#070b14; --panel:#111827; --card:#0b1220; --border:#1e293b; --accent:#38bdf8; --ok:#22c55e; --danger:#ef4444; --text:#f8fafc; --muted:#94a3b8; }
-    * { box-sizing:border-box; }
-    body { margin:0; padding:18px; font-family:system-ui,Arial,sans-serif; background:var(--bg); color:var(--text); }
-    .wrap { max-width:920px; margin:0 auto; }
-    .box { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:18px; }
-    .badge { display:inline-block; font-size:11px; font-weight:700; padding:5px 10px; border-radius:999px; background:rgba(129,140,248,0.16); color:#c7d2fe; margin-bottom:10px; }
-    .top-bar { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
-    h1 { margin:0 0 6px; font-size:24px; }
-    .sub { color:var(--muted); font-size:14px; margin:0; }
-    .section-title { font-size:12px; font-weight:700; letter-spacing:0.08em; color:var(--muted); margin:18px 0 12px; text-transform:uppercase; }
-    .grid-modules { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
-    .mod-btn { text-align:left; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; color:var(--text); cursor:pointer; }
-    .mod-btn:hover, .mod-btn.active { border-color:var(--accent); background:#101d33; }
-    .mod-head { font-weight:700; font-size:15px; margin-bottom:5px; }
-    .mod-desc { font-size:12.5px; color:var(--muted); line-height:1.4; }
-    .btn { padding:9px 14px; border-radius:9px; border:none; font-weight:700; font-size:13px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
-    .btn-public { background:var(--accent); color:#07111f; }
-    .btn-ok { background:var(--ok); color:#06210f; }
-    .btn-danger { background:var(--danger); color:#fff; }
-    .btn-ghost { background:#1e293b; color:var(--text); border:1px solid #334155; }
-    input, select, textarea { width:100%; padding:10px 12px; border-radius:9px; border:1px solid #334155; background:var(--card); color:var(--text); font-size:14px; margin:6px 0 12px; }
-    label { font-size:13px; color:#cbd5e1; font-weight:600; }
-    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; margin:10px 0 14px; }
-    .stat-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; }
-    .stat-val { font-size:22px; font-weight:800; color:var(--accent); margin-top:4px; }
-    .list-item { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:13px; }
-    .pill { font-size:11px; padding:3px 8px; border-radius:999px; background:rgba(56,189,248,0.15); color:var(--accent); font-weight:700; }
-    .logs { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; max-height:220px; overflow-y:auto; font-size:12.5px; line-height:1.5; }
-    .hidden { display:none; }
-    .toast { margin-top:10px; font-size:13px; color:#4ade80; min-height:18px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #06070c;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 16px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      background: #0e111d;
+      border: 1px solid #1e263d;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .topbar-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #38bdf8;
+    }
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-back { background: #1e293b; border: 1px solid #334155; }
+    .btn-success { background: #059669; }
+    .btn-muted { background: #374151; }
+
+    /* Bannière globale de succès */
+    #toast-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+    }
+    #toast-box.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    #toast-box.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .card {
+      background: #0e111d;
+      border: 1px solid #1e263d;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #f1f5f9;
+    }
+    .status-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #172036;
+      color: #93c5fd;
+    }
+    .status-badge.done {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+    p.desc {
+      color: #94a3b8;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input, textarea {
+      width: 100%;
+      background: #070911;
+      color: #ffffff;
+      border: 1px solid #28324d;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .feature-result {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #34d399;
+      min-height: 18px;
+    }
+    .footer-nav {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div id="authGate" class="box" style="max-width:520px;margin:40px auto;">
-    <div class="badge">ACCÈS PRIVÉ · ROI_SANOH PANEL</div>
-    <h1>Connexion Administrateur</h1>
-    <p class="sub">Réservé uniquement aux administrateurs.</p>
-    <label for="adminPassInput">Mot de passe administrateur</label>
-    <input type="password" id="adminPassInput" placeholder="Entre ton mot de passe..." />
-    <div class="row">
-      <button class="btn btn-ok" onclick="verifierMotDePasse()">Entrer dans le panel</button>
-      <a href="index.html" class="btn btn-public">Site public</a>
-    </div>
-    <p id="authError" style="color:#f87171;margin-top:10px;font-size:13px;"></p>
-  </div>
-  <div id="adminApp" class="hidden">
-    <div class="box">
-      <div class="top-bar">
-        <div>
-          <div class="badge">✦ NOUVELLE INTERFACE · ROI_SANOH</div>
-          <h1>⚡ ROI_SANOH PANEL</h1>
-          <p class="sub">Espace de pilotage · Roi Sanoh &amp; Média+224</p>
-        </div>
-        <div class="row">
-          <a href="index.html" class="btn btn-public">Site public</a>
-          <a href="admin-tv.html" class="btn btn-ghost">Admin TV</a>
-          <button class="btn btn-danger" onclick="deconnecterAdmin()">Verrouiller</button>
-        </div>
-      </div>
-      <div class="section-title">Modules du panneau</div>
-      <div class="grid-modules">
-        <button class="mod-btn active" data-mod="bot" onclick="ouvrirModule('bot')"><div class="mod-head">🤖 WhatsApp Bot</div><div class="mod-desc">État de connexion, session et contrôle du bot</div></button>
-        <button class="mod-btn" data-mod="commandes" onclick="ouvrirModule('commandes')"><div class="mod-head">🎛️ Commandes</div><div class="mod-desc">Explorer et consulter le catalogue de commandes</div></button>
-        <button class="mod-btn" data-mod="utilisateurs" onclick="ouvrirModule('utilisateurs')"><div class="mod-head">🛡️ Utilisateurs</div><div class="mod-desc">Accès, rôles et gestion des comptes</div></button>
-        <button class="mod-btn" data-mod="stats" onclick="ouvrirModule('stats')"><div class="mod-head">📈 Statistiques</div><div class="mod-desc">Audience, visites et activité du site</div></button>
-        <button class="mod-btn" data-mod="sliders" onclick="ouvrirModule('sliders')"><div class="mod-head">⚙️ Sliders &amp; Réglages</div><div class="mod-desc">Paramètres généraux et préférences du panel</div></button>
-        <button class="mod-btn" data-mod="publications" onclick="ouvrirModule('publications')"><div class="mod-head">📁 Publications</div><div class="mod-desc">Créer, publier et gérer les actus et photos</div></button>
-        <button class="mod-btn" data-mod="theme" onclick="ouvrirModule('theme')"><div class="mod-head">🎨 Mise à jour &amp; Photo fond</div><div class="mod-desc">Changer les couleurs, photo d'arrière-plan et publier</div></button>
+  <script>
+    if (sessionStorage.getItem("roi_admin_auth") !== "1") {
+      window.location.replace("index.html");
+    }
+  </script>
+
+  <div class="container">
+    <div class="topbar">
+      <div class="topbar-title">⚙️ ESPACE ADMIN — ROI SANOH</div>
+      <div class="topbar-actions">
+        <a class="btn btn-back" href="index.html">← Retour</a>
+        <button type="button" class="btn btn-muted" onclick="deconnexionAdmin()">Déconnexion</button>
       </div>
     </div>
-    <div id="moduleWorkspace" class="box"></div>
+
+    <div id="toast-box" role="status" aria-live="polite"></div>
+
+    <div class="grid">
+      <!-- Fonctionnalité 1 : Préparer un lien YouTube -->
+      <section class="card" id="feat-yt">
+        <div class="card-head">
+          <h2 class="card-title">🎬 Préparer un lien YouTube</h2>
+          <span class="status-badge" id="badge-yt">Prêt</span>
+        </div>
+        <p class="desc">Vérifie un lien YouTube et génère l'entrée propre à copier dans <code>tv-streams.json</code>.</p>
+        <label for="yt-title">Titre de la vidéo / du film</label>
+        <input id="yt-title" type="text" placeholder="Ex : Film / Direct du soir" />
+        <label for="yt-url">Lien YouTube (watch, youtu.be, shorts)</label>
+        <input id="yt-url" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+        <button type="button" class="btn btn-success" onclick="genererEntreeYouTube()">✓ Valider et générer</button>
+        <textarea id="yt-output" readonly placeholder="Le bloc JSON prêt à coller apparaîtra ici..."></textarea>
+        <div class="feature-result" id="res-yt"></div>
+      </section>
+
+      <!-- Fonctionnalité 2 : Note / Bloc-notes admin -->
+      <section class="card" id="feat-note">
+        <div class="card-head">
+          <h2 class="card-title">📝 Bloc-notes Administrateur</h2>
+          <span class="status-badge" id="badge-note">Prêt</span>
+        </div>
+        <p class="desc">Enregistre tes idées, liens ou prochaines étapes directement dans ton navigateur.</p>
+        <textarea id="admin-note" placeholder="Écris ta note ici..."></textarea>
+        <button type="button" class="btn" onclick="sauvegarderNote()">✓ Enregistrer la note</button>
+        <div class="feature-result" id="res-note"></div>
+      </section>
+    </div>
+
+    <div class="footer-nav">
+      <a class="btn btn-back" href="index.html">← Retourner sur le site public</a>
+    </div>
   </div>
-</div>
-<script>
-const ADMIN_PASS = "Sanoh2010";
-const AUTH_KEY = "roi_admin_auth_ok";
-const KEYS = { bot:"roi_panel_bot_v1", cmds:"roi_panel_cmds_v1", users:"roi_panel_users_v1", settings:"roi_panel_settings_v1", posts:"roi_panel_posts_v1", theme:"roi_platform_theme_v1" };
-const loadJson = (k, f) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch(_) { return f; } };
-const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(_) {} };
-function addAdminLog(type, detail) { const t = new Date().toLocaleTimeString("fr-FR",{hour12:false}); const l = loadJson("admin_logs",[]); l.unshift(`[${t}] ${type}: ${detail}`); saveJson("admin_logs", l.slice(0,80)); }
-function estConnecte() { try { return sessionStorage.getItem(AUTH_KEY) === "1"; } catch(_) { return false; } }
-function ouvrirModule(modKey) {
-  setActiveButton(modKey);
-  const ws = document.getElementById("moduleWorkspace");
-  if (modKey==="bot") {
-    const b = loadJson(KEYS.bot,{active:true,prefix:".",autoReact:true,sessionName:"ROI_BOT_224",statusMsg:"Connecté · Média+224"});
-    ws.innerHTML = `<h2>🤖 WhatsApp Bot</h2><p class="sub">État de connexion, session et contrôle du bot</p><div class="stats-grid"><div class="stat-card"><div>État</div><div class="stat-val">${b.active?"ACTIF":"PAUSE"}</div></div><div class="stat-card"><div>Préfixe</div><div class="stat-val">${b.prefix}</div></div><div class="stat-card"><div>Auto-réaction</div><div class="stat-val">${b.autoReact?"ON":"OFF"}</div></div></div><label>Nom de session</label><input id="botSession" value="${b.sessionName}"/><label>Préfixe</label><input id="botPrefix" value="${b.prefix}" maxlength="5"/><label>Statut</label><input id="botStatus" value="${b.statusMsg}"/><label>État</label><select id="botActive"><option value="true" ${b.active?"selected":""}>Actif</option><option value="false" ${!b.active?"selected":""}>En pause</option></select><label>Réactions auto</label><select id="botReact"><option value="true" ${b.autoReact?"selected":""}>Activées</option><option value="false" ${!b.autoReact?"selected":""}>Désactivées</option></select><button class="btn btn-ok" onclick="saveBot()">Enregistrer</button><div id="wsToast" class="toast"></div>`;
-  }
-  if (modKey==="commandes") {
-    const cmds = loadJson(KEYS.cmds,[{name:"menu",desc:"Menu principal Média+224",enabled:true},{name:"ping",desc:"État du bot",enabled:true},{name:"tts",desc:"Texte en vocal",enabled:true}]);
-    ws.innerHTML = `<h2>🎛️ Commandes</h2><p class="sub">Explorer et consulter le catalogue de commandes</p>
-<div id="roi-liteapks-box" style="margin:12px 0;padding:12px 14px;background:#0b1220;border:1px solid #38bdf8;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-  <div>
-    <strong style="color:#38bdf8;">🔓 Applications débloquées (LiteAPKs)</strong>
-    <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Accès réservé à l'administrateur · https://liteapks.com/</div>
-  </div>
-  <a href="https://liteapks.com/" target="_blank" rel="noopener noreferrer" onclick="if(typeof addAdminLog==='function')addAdminLog('COMMANDES','Ouverture https://liteapks.com/');" style="background:#38bdf8;color:#07111f;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:13px;">Ouvrir le lien</a>
-</div>
-<label>Commande</label><input id="cmdName" placeholder="Ex: sticker"/><label>Description</label><input id="cmdDesc" placeholder="Ex: Crée un sticker"/><button class="btn btn-ok" onclick="addCmd()">Ajouter</button><div class="section-title">Catalogue (${cmds.length})</div>${cmds.map((c,i)=>`<div class="list-item"><div><strong>.${c.name}</strong> — <span style="color:#94a3b8">${c.desc}</span></div><div class="row"><button class="btn btn-ghost" onclick="toggleCmd(${i})">${c.enabled?"Activée":"Off"}</button><button class="btn btn-danger" onclick="delCmd(${i})">Suppr</button></div></div>`).join("")}<div id="wsToast" class="toast"></div>`;
-  }
-  if (modKey==="utilisateurs") {
-    const users = loadJson(KEYS.users,[{name:"Roi Sanoh",role:"Super Admin"},{name:"Modérateur Média+224",role:"Modérateur"}]);
-    ws.innerHTML = `<h2>🛡️ Utilisateurs</h2><p class="sub">Accès, rôles et gestion des comptes</p><label>Nom</label><input id="userName" placeholder="Nom utilisateur"/><label>Rôle</label><select id="userRole"><option>Super Admin</option><option>Modérateur</option><option>VIP</option></select><button class="btn btn-ok" onclick="addUser()">Ajouter</button><div class="section-title">Comptes (${users.length})</div>${users.map((u,i)=>`<div class="list-item"><div><strong>${u.name}</strong> <span class="pill">${u.role}</span></div><button class="btn btn-danger" onclick="delUser(${i})">Retirer</button></div>`).join("")}<div id="wsToast" class="toast"></div>`;
-  }
-  if (modKey==="stats") {
-    const s = getStats();
-    ws.innerHTML = `<h2>📈 Statistiques</h2><p class="sub">Audience, visites et activité du site</p><div class="stats-grid"><div class="stat-card"><div>Visites</div><div class="stat-val">${s.visits}</div></div><div class="stat-card"><div>Vocaux</div><div class="stat-val">${s.generations}</div></div><div class="stat-card"><div>Clics</div><div class="stat-val">${s.clicks}</div></div><div class="stat-card"><div>Téléchargements</div><div class="stat-val">${s.downloads}</div></div></div><button class="btn btn-danger" onclick="resetStats()">Réinitialiser</button><div class="section-title">Journal d'activité</div><div class="logs">${s.logs.length?s.logs.map(l=>`<div>${l}</div>`).join(""):"<div>Aucune activité.</div>"}</div><div id="wsToast" class="toast"></div>`;
-  }
-  if (modKey==="sliders") {
-    const cfg = loadJson(KEYS.settings,{siteName:"ROI SANOH — Média+224",bannerText:"Bienvenue sur Roi Sanoh & Média+224",bannerEnabled:true,voiceSpeed:1});
-    ws.innerHTML = `<h2>⚙️ Sliders &amp; Réglages</h2><p class="sub">Paramètres généraux et préférences du panel</p><label>Nom du site</label><input id="cfgName" value="${cfg.siteName}"/><label>Bannière</label><input id="cfgBanner" value="${cfg.bannerText}"/><label>Afficher bannière</label><select id="cfgBannerOn"><option value="true" ${cfg.bannerEnabled?"selected":""}>Oui</option><option value="false" ${!cfg.bannerEnabled?"selected":""}>Non</option></select><label>Vitesse vocale : <span id="speedVal">${cfg.voiceSpeed}x</span></label><input type="range" id="cfgSpeed" min="0.5" max="2" step="0.1" value="${cfg.voiceSpeed}" oninput="document.getElementById('speedVal').textContent=this.value+'x'"/><button class="btn btn-ok" onclick="saveSettings()">Sauvegarder</button><div id="wsToast" class="toast"></div>`;
-  }
-  if (modKey==="publications") {
-    const posts = loadJson(KEYS.posts,[]);
-    ws.innerHTML = `<h2>📁 Publications</h2><p class="sub">Créer, publier et gérer les actus et photos</p><label>Titre</label><input id="postTitle" placeholder="Titre actu ou photo"/><label>Lien photo (optionnel)</label><input id="postImg" placeholder="https://..."/><label>Description</label><textarea id="postBody" rows="3" placeholder="Écris ton annonce..."></textarea><button class="btn btn-ok" onclick="addPost()">Publier</button><div class="section-title">Publications (${posts.length})</div>${posts.length?posts.map((p,i)=>`<div class="list-item"><div><strong>${p.title}</strong> <span class="pill">${p.date}</span><div style="color:#94a3b8;margin-top:4px;">${p.body||""}</div></div><button class="btn btn-danger" onclick="delPost(${i})">Suppr</button></div>`).join(""):"<p class='sub'>Aucune publication.</p>"}<div id="wsToast" class="toast"></div>`;
-  }
-  if (modKey==="theme") {
-    const th = loadJson(KEYS.theme,{bgColor:"#070b14",bgImage:""});
-    ws.innerHTML = `<h2>🎨 Mise à jour &amp; Photo fond</h2><p class="sub">Changer les couleurs, photo d'arrière-plan et publier</p><label>Couleur fond</label><input type="color" id="themeColor" value="${th.bgColor||"#070b14"}" style="height:44px;padding:4px;"/><label>URL photo d'arrière-plan</label><input id="themeImg" value="${th.bgImage||""}" placeholder="https://..."/><div class="row"><button class="btn btn-ok" onclick="saveTheme()">Publier le thème</button><button class="btn btn-ghost" onclick="resetTheme()">Réinitialiser</button></div><div id="wsToast" class="toast"></div>`;
-  }
-}
-function saveBot(){ saveJson(KEYS.bot,{sessionName:botSession.value.trim()||"ROI_BOT_224",prefix:botPrefix.value.trim()||".",statusMsg:botStatus.value.trim()||"En ligne",active:botActive.value==="true",autoReact:botReact.value==="true"}); addAdminLog("BOT","Config enregistrée"); ouvrirModule("bot"); showToast("Bot enregistré."); }
-function addCmd(){ const n=(cmdName.value||"").trim().replace(/^\.+/,""); if(!n)return showToast("Nom requis.",true); const c=loadJson(KEYS.cmds,[]); c.unshift({name:n,desc:(cmdDesc.value||"").trim()||"Commande",enabled:true}); saveJson(KEYS.cmds,c); addAdminLog("COMMANDES","Ajout ."+n); ouvrirModule("commandes"); showToast("Commande ajoutée."); }
-function toggleCmd(i){ const c=loadJson(KEYS.cmds,[]); if(c[i]){ c[i].enabled=!c[i].enabled; saveJson(KEYS.cmds,c); ouvrirModule("commandes"); } }
-function delCmd(i){ const c=loadJson(KEYS.cmds,[]); c.splice(i,1); saveJson(KEYS.cmds,c); ouvrirModule("commandes"); }
-function addUser(){ const n=(userName.value||"").trim(); if(!n)return showToast("Nom requis.",true); const u=loadJson(KEYS.users,[]); u.unshift({name:n,role:userRole.value}); saveJson(KEYS.users,u); addAdminLog("UTILISATEURS","Ajout "+n); ouvrirModule("utilisateurs"); showToast("Utilisateur ajouté."); }
-function delUser(i){ const u=loadJson(KEYS.users,[]); u.splice(i,1); saveJson(KEYS.users,u); ouvrirModule("utilisateurs"); }
-function resetStats(){ ["stats_visites","stats_vocaux","stats_clics","stats_downloads"].forEach(k=>localStorage.setItem(k,"0")); saveJson("admin_logs",[]); ouvrirModule("stats"); showToast("Stats réinitialisées."); }
-function saveSettings(){ saveJson(KEYS.settings,{siteName:cfgName.value.trim()||"ROI SANOH",bannerText:cfgBanner.value.trim(),bannerEnabled:cfgBannerOn.value==="true",voiceSpeed:Number(cfgSpeed.value||1)}); addAdminLog("RÉGLAGES","Réglages sauvés"); ouvrirModule("sliders"); showToast("Réglages sauvés."); }
-function addPost(){ const t=(postTitle.value||"").trim(); if(!t)return showToast("Titre requis.",true); const p=loadJson(KEYS.posts,[]); p.unshift({title:t,body:(postBody.value||"").trim(),img:(postImg.value||"").trim(),date:new Date().toLocaleDateString("fr-FR")}); saveJson(KEYS.posts,p); addAdminLog("PUBLICATIONS","Publié: "+t); ouvrirModule("publications"); showToast("Publication enregistrée."); }
-function delPost(i){ const p=loadJson(KEYS.posts,[]); p.splice(i,1); saveJson(KEYS.posts,p); ouvrirModule("publications"); }
-function saveTheme(){ const th={bgColor:themeColor.value,bgImage:themeImg.value.trim()}; saveJson(KEYS.theme,th); document.body.style.backgroundColor=th.bgColor; document.body.style.backgroundImage=th.bgImage?`url("${th.bgImage}")`:"none"; addAdminLog("THÈME","Thème publié"); ouvrirModule("theme"); showToast("Thème publié."); }
-function resetTheme(){ saveJson(KEYS.theme,{bgColor:"#070b14",bgImage:""}); document.body.style.backgroundColor="#070b14"; document.body.style.backgroundImage="none"; ouvrirModule("theme"); showToast("Thème réinitialisé."); }
-if (estConnecte()) afficherPanel();
-</script>
-<script src="carre3/carre1-assistant.js?v=1"></script>
-<script src="carre3/carre1-theme-admin.js?v=1"></script>
-<script src="carre3/carre2-stem-splitter.js?v=1"></script>
-<script src="carre3/stage-lock.js?v=1"></script>
+
+  <script>
+    function notifierSucces(message, badgeId, resultId) {
+      const toast = document.getElementById("toast-box");
+      toast.className = "ok";
+      toast.textContent = "✓ Succès : " + message;
+
+      if (badgeId) {
+        const b = document.getElementById(badgeId);
+        if (b) {
+          b.textContent = "Succès ✓";
+          b.classList.add("done");
+        }
+      }
+      if (resultId) {
+        const r = document.getElementById(resultId);
+        if (r) r.textContent = "✓ " + message;
+      }
+    }
+
+    function notifierErreur(message, resultId) {
+      const toast = document.getElementById("toast-box");
+      toast.className = "err";
+      toast.textContent = "✕ " + message;
+      if (resultId) {
+        const r = document.getElementById(resultId);
+        if (r) {
+          r.style.color = "#f87171";
+          r.textContent = "✕ " + message;
+        }
+      }
+    }
+
+    function extraireIdYt(url) {
+      const m = (url || "").trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : null;
+    }
+
+    function genererEntreeYouTube() {
+      const titre = (document.getElementById("yt-title").value || "").trim() || "Programme YouTube";
+      const url = (document.getElementById("yt-url").value || "").trim();
+      const id = extraireIdYt(url);
+
+      if (!id) {
+        notifierErreur("Lien YouTube invalide. Vérifie l'URL.", "res-yt");
+        return;
+      }
+
+      const item = {
+        cat: "series",
+        badge: "🎬 YOUTUBE",
+        title: titre,
+        info: "Lecture YouTube",
+        url: "https://www.youtube.com/watch?v=" + id
+      };
+
+      document.getElementById("yt-output").value = JSON.stringify(item, null, 2);
+      const resEl = document.getElementById("res-yt");
+      resEl.style.color = "#34d399";
+      notifierSucces("Lien YouTube validé (ID : " + id + ") et bloc généré.", "badge-yt", "res-yt");
+    }
+
+    function sauvegarderNote() {
+      const txt = document.getElementById("admin-note").value;
+      localStorage.setItem("roi_admin_note", txt);
+      const resEl = document.getElementById("res-note");
+      resEl.style.color = "#34d399";
+      notifierSucces("Note enregistrée avec succès.", "badge-note", "res-note");
+    }
+
+    function deconnexionAdmin() {
+      sessionStorage.removeItem("roi_admin_auth");
+      window.location.href = "index.html";
+    }
+
+    (function chargerEtatInitial() {
+      const savedNote = localStorage.getItem("roi_admin_note");
+      if (savedNote !== null) {
+        document.getElementById("admin-note").value = savedNote;
+      }
+    })();
+  </script>
 </body>
 </html>

@@ -18,6 +18,25 @@
       text-align: center;
       padding: 18px 14px;
     }
+    .site-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .globe-btn {
+      background: transparent;
+      border: none;
+      font-size: clamp(1.25rem, 4.8vw, 2.2rem);
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 8px;
+    }
+    .globe-btn:active {
+      transform: scale(0.95);
+    }
     .site-title {
       font-size: clamp(1.15rem, 4.5vw, 2.2rem);
       font-weight: 900;
@@ -30,6 +49,23 @@
   </style>
 </head>
 <body>
-  <h1 class="site-title">🌐 SITE OFFICIEL 🖥️ ROI SANOH 🤖</h1>
+  <div class="site-header">
+    <button type="button" class="globe-btn" id="openAdminBtn" title="Accès admin" aria-label="Accès admin">🌐</button>
+    <h1 class="site-title">SITE OFFICIEL 🖥️ ROI SANOH 🤖</h1>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "TON_MOT_DE_PASSE";
+    document.getElementById("openAdminBtn").addEventListener("click", function () {
+      const saisie = window.prompt("Mot de passe administrateur :");
+      if (saisie === null) return;
+      if (saisie === ADMIN_PASS) {
+        sessionStorage.setItem("roi_admin_auth", "1");
+        window.location.href = "admin.html";
+      } else {
+        alert("Mot de passe incorrect.");
+      }
+    });
+  </script>
 </body>
 </html>
