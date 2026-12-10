@@ -18,9 +18,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding-top: clamp(1.5rem, 6vh, 4rem);
+      padding-top: clamp(1.5rem, 5vh, 3.2rem);
       padding-left: 1rem;
       padding-right: 1rem;
+      padding-bottom: 2.5rem;
       background-color: var(--bg-c1);
       background-position: center;
       background-size: cover;
@@ -98,7 +99,78 @@
         filter: brightness(1.2);
       }
     }
-    .connect-area { margin-top: 2.5rem; }
+    .tv-section {
+      width: 100%;
+      max-width: 780px;
+      margin-top: 2rem;
+    }
+    .tv-frame {
+      width: 100%;
+      background: #0b0b10;
+      border: 2px solid rgba(0, 245, 255, 0.35);
+      border-radius: 18px;
+      padding: 0.65rem;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    }
+    .tv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.35rem 0.6rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #00f5ff;
+      text-transform: uppercase;
+    }
+    .tv-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255, 42, 133, 0.16);
+      color: #ff5c9d;
+      border: 1px solid rgba(255, 42, 133, 0.4);
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+    }
+    .tv-screen-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #040407;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .tv-screen-wrap video,
+    .tv-screen-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #040407;
+    }
+    .tv-touch-lock {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: transparent;
+      pointer-events: auto;
+    }
+    .tv-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      text-align: center;
+      color: #9ca3af;
+      font-size: 0.92rem;
+      z-index: 2;
+    }
+    .connect-area { margin-top: 2rem; }
     .btn-connect {
       background: rgba(255, 255, 255, 0.08);
       color: var(--public-text);
@@ -207,6 +279,20 @@
   <button type="button" class="btn-help" id="openInfoModal" aria-label="Informations et contacts" title="Informations">?</button>
 
   <h1>roi_ sanoh_officiel</h1>
+
+  <section class="tv-section" aria-label="Écran TV en direct">
+    <div class="tv-frame">
+      <div class="tv-header">
+        <span>ÉCRAN TV — ROI_ SANOH_OFFICIEL</span>
+        <span class="tv-live-badge" id="tvStatusBadge">DIRECT</span>
+      </div>
+      <div class="tv-screen-wrap" id="tvScreenWrap">
+        <div class="tv-empty" id="tvEmptyMsg">Aucune vidéo configurée pour le moment.</div>
+        <div class="tv-touch-lock" id="tvTouchLock" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
   <div class="connect-area">
     <button type="button" class="btn-connect" id="openAdminModal">Se connecter</button>
   </div>
@@ -271,6 +357,14 @@
   </div>
 
   <script>
+    const TV_KEY = 'roi_public_tv_config_v1';
+    const DEFAULT_TV = {
+      playlist: [],
+      currentIndex: 0,
+      isPlaying: true,
+      volume: 1
+    };
+
     function applyPublicBackground() {
       let cfg = {};
       try { cfg = JSON.parse(localStorage.getItem('roi_public_bg_config_v1') || '{}'); } catch { cfg = {}; }
@@ -295,6 +389,130 @@
       } else document.body.style.backgroundColor = c1;
     }
     applyPublicBackground();
+
+    function getTvConfig() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(TV_KEY) || '{}');
+        const list = Array.isArray(parsed.playlist) ? parsed.playlist.filter(Boolean) : [];
+        const idx = list.length ? Math.min(Math.max(Number(parsed.currentIndex) || 0, 0), list.length - 1) : 0;
+        const vol = typeof parsed.volume === 'number' ? Math.min(Math.max(parsed.volume, 0), 1) : 1;
+        return {
+          playlist: list,
+          currentIndex: idx,
+          isPlaying: parsed.isPlaying !== false,
+          volume: vol
+        };
+      } catch {
+        return { ...DEFAULT_TV };
+      }
+    }
+
+    function saveTvConfig(nextCfg) {
+      localStorage.setItem(TV_KEY, JSON.stringify(nextCfg));
+    }
+
+    function parseYouTubeId(url) {
+      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : null;
+    }
+
+    const tvScreenWrap = document.getElementById('tvScreenWrap');
+    const tvEmptyMsg = document.getElementById('tvEmptyMsg');
+    const tvTouchLock = document.getElementById('tvTouchLock');
+    const tvStatusBadge = document.getElementById('tvStatusBadge');
+
+    let activeVideoEl = null;
+    let lastRenderedKey = '';
+
+    function syncVideoPlayback(cfg) {
+      if (!activeVideoEl) return;
+      activeVideoEl.volume = cfg.volume;
+      activeVideoEl.muted = cfg.volume === 0;
+      if (cfg.isPlaying) {
+        const p = activeVideoEl.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            activeVideoEl.muted = true;
+            activeVideoEl.play().catch(() => {});
+          });
+        }
+      } else {
+        activeVideoEl.pause();
+      }
+    }
+
+    function renderTvScreen() {
+      const cfg = getTvConfig();
+      tvStatusBadge.textContent = cfg.isPlaying ? 'DIRECT' : 'PAUSE ADMIN';
+
+      if (!cfg.playlist.length) {
+        lastRenderedKey = '';
+        activeVideoEl = null;
+        tvScreenWrap.querySelectorAll('video, iframe').forEach((el) => el.remove());
+        tvEmptyMsg.style.display = 'flex';
+        tvTouchLock.style.display = 'none';
+        return;
+      }
+
+      tvEmptyMsg.style.display = 'none';
+      tvTouchLock.style.display = 'block';
+
+      const currentUrl = cfg.playlist[cfg.currentIndex];
+      const renderKey = `${cfg.currentIndex}::${currentUrl}`;
+
+      if (renderKey !== lastRenderedKey) {
+        lastRenderedKey = renderKey;
+        activeVideoEl = null;
+        tvScreenWrap.querySelectorAll('video, iframe').forEach((el) => el.remove());
+
+        const ytId = parseYouTubeId(currentUrl);
+        if (ytId) {
+          const iframe = document.createElement('iframe');
+          const autoplayVal = cfg.isPlaying ? '1' : '0';
+          const muteVal = cfg.volume === 0 ? '1' : '0';
+          iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=${autoplayVal}&mute=${muteVal}&controls=0&rel=0&playsinline=1`;
+          iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+          iframe.setAttribute('tabindex', '-1');
+          tvScreenWrap.insertBefore(iframe, tvTouchLock);
+        } else {
+          const video = document.createElement('video');
+          video.src = currentUrl;
+          video.controls = false;
+          video.disablePictureInPicture = true;
+          video.setAttribute('playsinline', '');
+          video.setAttribute('webkit-playsinline', '');
+          video.addEventListener('contextmenu', (e) => e.preventDefault());
+          video.addEventListener('pause', () => {
+            const latest = getTvConfig();
+            if (latest.isPlaying && !video.ended) {
+              video.play().catch(() => {});
+            }
+          });
+          video.addEventListener('ended', () => {
+            const latest = getTvConfig();
+            if (!latest.playlist.length) return;
+            const nextIdx = (latest.currentIndex + 1) % latest.playlist.length;
+            const updated = { ...latest, currentIndex: nextIdx, isPlaying: true };
+            saveTvConfig(updated);
+            renderTvScreen();
+          });
+          activeVideoEl = video;
+          tvScreenWrap.insertBefore(video, tvTouchLock);
+          syncVideoPlayback(cfg);
+        }
+      } else {
+        syncVideoPlayback(cfg);
+      }
+    }
+
+    tvTouchLock.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+    tvTouchLock.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); });
+    window.addEventListener('storage', (e) => {
+      if (e.key === TV_KEY) renderTvScreen();
+      if (e.key === 'roi_public_bg_config_v1') applyPublicBackground();
+    });
+
+    renderTvScreen();
 
     const openInfoBtn = document.getElementById('openInfoModal');
     const closeInfoBtn = document.getElementById('closeInfoModal');
