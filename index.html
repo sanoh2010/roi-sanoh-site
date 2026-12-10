@@ -1424,6 +1424,22 @@
   });
 })();
 </script>
+
+<div id="roi-learning-box">
+  <input id="roi-ask-input" type="text" placeholder="Pose une question..." />
+  <button id="roi-ask-btn" type="button">Demander</button>
+  <p id="roi-ask-output"></p>
+
+  <input id="roi-teach-q" type="text" placeholder="Question à apprendre..." />
+  <input id="roi-teach-a" type="text" placeholder="Réponse à retenir..." />
+  <button id="roi-teach-btn" type="button">Apprendre</button>
+
+  <div id="roi-knowledge-list"></div>
+</div>
+
+<script src="js/learning-engine.js"></script>
+<script src="js/learning-ui.js"></script>
+
 <!-- ROI_QMARK_ADDON_END -->
 
 </body>
