@@ -283,6 +283,129 @@
       min-height: 20px;
       margin-top: 8px;
     }
+  
+    .screens-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .screen-card {
+      background: #10131d;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .screen-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .tv-title {
+      color: #60a5fa;
+      text-transform: uppercase;
+    }
+    .badge-direct {
+      background: #dc2626;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+    }
+    .ad-title {
+      color: #e5e7eb;
+      text-transform: uppercase;
+    }
+    .badge-ad-admin {
+      background: #b45309;
+      color: #fde68a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+    }
+    .tv-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #05070c;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .tv-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .tv-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      background: rgba(5, 7, 12, 0.85);
+    }
+    .wa-status-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      line-height: 1.4;
+      word-break: break-word;
+      background: #1d4ed8;
+      color: #4ade80;
+    }
+    .wa-theme-blue { background: #1d4ed8; color: #4ade80; }
+    .wa-theme-green { background: #15803d; color: #ffffff; }
+    .wa-theme-purple { background: #6d28d9; color: #fef08a; }
+    .wa-theme-dark { background: #111827; color: #38bdf8; }
+    .video-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .video-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      font-size: 0.82rem;
+    }
+    .video-item-url {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .admin-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
   </style>
 </head>
 <body>
@@ -303,7 +426,26 @@
 
     <section class="public-container">
       <div id="public-banner" class="public-banner hidden"></div>
-      <!-- Contenu public à ajouter aux prochaines étapes -->
+      <div class="screens-grid">
+        <div class="screen-card">
+          <div class="screen-header">
+            <span class="tv-title">ÉCRAN TV — ROI_SANOH_OFFICIEL</span>
+            <span class="badge-direct">DIRECT</span>
+          </div>
+          <div class="tv-box">
+            <video id="public-tv-video" playsinline preload="metadata" disablePictureInPicture></video>
+            <div id="public-tv-fallback" class="tv-fallback hidden"></div>
+          </div>
+        </div>
+
+        <div class="screen-card">
+          <div class="screen-header">
+            <span class="ad-title">ÉCRAN PUBLICITÉ</span>
+            <span class="badge-ad-admin">PUBLICITÉS - ADMIN</span>
+          </div>
+          <div id="public-ad-box" class="wa-status-box wa-theme-blue">VOTRE PUBLICITÉ ICI</div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -378,8 +520,49 @@
         </div>
 
         <div class="admin-card">
-          <h2>Contrôles de la plateforme</h2>
-          <p>Les prochains réglages qui piloteront la page publique seront ajoutés ici.</p>
+          <h2>Écran TV en direct (Admin)</h2>
+          <p>Ajoutez plusieurs liens vidéo, faites défiler ou mettez en pause la diffusion.</p>
+          <div class="field-group">
+            <input
+              type="url"
+              id="tv-url-input"
+              class="input-field"
+              placeholder="Coller un lien vidéo (.mp4 / flux direct)..."
+            />
+            <button type="button" id="add-tv-url-btn" class="btn btn-neon">
+              Ajouter et publier
+            </button>
+          </div>
+          <div class="admin-btn-row">
+            <button type="button" id="prev-tv-btn" class="btn">◀ Précédent</button>
+            <button type="button" id="next-tv-btn" class="btn">Suivant ▶</button>
+            <button type="button" id="toggle-tv-pause-btn" class="btn btn-neon">Pause</button>
+          </div>
+          <div id="tv-admin-status" class="status-note"></div>
+          <div id="tv-video-list" class="video-list"></div>
+        </div>
+
+        <div class="admin-card">
+          <h2>Écran Publicité (Style Statut)</h2>
+          <p>Publiez une annonce texte façon statut WhatsApp sur l'écran publicité.</p>
+          <div class="field-group">
+            <textarea
+              id="ad-text-input"
+              class="input-field"
+              rows="3"
+              placeholder="Écrire votre publicité ici..."
+            ></textarea>
+            <select id="ad-theme-select" class="input-field">
+              <option value="wa-theme-blue">Bleu vif (texte vert)</option>
+              <option value="wa-theme-green">Vert statut (texte blanc)</option>
+              <option value="wa-theme-purple">Violet (texte jaune)</option>
+              <option value="wa-theme-dark">Sombre (texte bleu clair)</option>
+            </select>
+            <button type="button" id="publish-ad-btn" class="btn btn-neon">
+              Publier la publicité
+            </button>
+          </div>
+          <div id="ad-admin-status" class="status-note"></div>
         </div>
       </div>
     </div>
@@ -443,7 +626,262 @@
       authModal.classList.add("hidden");
       publicView.classList.add("hidden");
       adminView.classList.remove("hidden");
-      syncBannerUI();
+  
+    const TV_STORAGE_KEY = "roi_sanoh_tv_state_v1";
+    const AD_STORAGE_KEY = "roi_sanoh_ad_state_v1";
+
+    const DEFAULT_TV_STATE = {
+      videos: [
+        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+      ],
+      currentIndex: 0,
+      startedAt: Date.now(),
+      pausedByAdmin: false
+    };
+
+    const DEFAULT_AD_STATE = {
+      text: "VOTRE PUBLICITÉ ICI",
+      theme: "wa-theme-blue"
+    };
+
+    function loadTvState() {
+      try {
+        const raw = localStorage.getItem(TV_STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_TV_STATE, videos: [...DEFAULT_TV_STATE.videos] };
+        const parsed = JSON.parse(raw);
+        return {
+          videos: Array.isArray(parsed.videos) && parsed.videos.length ? parsed.videos : [...DEFAULT_TV_STATE.videos],
+          currentIndex: typeof parsed.currentIndex === "number" ? parsed.currentIndex : 0,
+          startedAt: typeof parsed.startedAt === "number" ? parsed.startedAt : Date.now(),
+          pausedByAdmin: Boolean(parsed.pausedByAdmin)
+        };
+      } catch (_) {
+        return { ...DEFAULT_TV_STATE, videos: [...DEFAULT_TV_STATE.videos] };
+      }
+    }
+
+    function saveTvState(state) {
+      localStorage.setItem(TV_STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadAdState() {
+      try {
+        const raw = localStorage.getItem(AD_STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_AD_STATE };
+        const parsed = JSON.parse(raw);
+        return {
+          text: typeof parsed.text === "string" && parsed.text.trim() ? parsed.text : DEFAULT_AD_STATE.text,
+          theme: typeof parsed.theme === "string" ? parsed.theme : DEFAULT_AD_STATE.theme
+        };
+      } catch (_) {
+        return { ...DEFAULT_AD_STATE };
+      }
+    }
+
+    function saveAdState(state) {
+      localStorage.setItem(AD_STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const publicTvVideo = document.getElementById("public-tv-video");
+    const publicTvFallback = document.getElementById("public-tv-fallback");
+    const publicAdBox = document.getElementById("public-ad-box");
+
+    const tvUrlInput = document.getElementById("tv-url-input");
+    const addTvUrlBtn = document.getElementById("add-tv-url-btn");
+    const prevTvBtn = document.getElementById("prev-tv-btn");
+    const nextTvBtn = document.getElementById("next-tv-btn");
+    const toggleTvPauseBtn = document.getElementById("toggle-tv-pause-btn");
+    const tvAdminStatus = document.getElementById("tv-admin-status");
+    const tvVideoList = document.getElementById("tv-video-list");
+
+    const adTextInput = document.getElementById("ad-text-input");
+    const adThemeSelect = document.getElementById("ad-theme-select");
+    const publishAdBtn = document.getElementById("publish-ad-btn");
+    const adAdminStatus = document.getElementById("ad-admin-status");
+
+    let tvState = loadTvState();
+    let adState = loadAdState();
+
+    function syncTvPositionAndPlay(forceSeek = false) {
+      if (!publicTvVideo) return;
+      const url = tvState.videos[tvState.currentIndex] || "";
+      if (!url) return;
+
+      if (publicTvVideo.src !== url) {
+        publicTvVideo.src = url;
+        publicTvVideo.load();
+      }
+
+      if (tvState.pausedByAdmin) {
+        publicTvVideo.pause();
+        publicTvFallback.textContent = "Diffusion mise en pause par l'administrateur.";
+        publicTvFallback.classList.remove("hidden");
+        return;
+      }
+
+      publicTvFallback.classList.add("hidden");
+
+      const duration = publicTvVideo.duration;
+      if (Number.isFinite(duration) && duration > 0) {
+        const elapsedSec = Math.max(0, (Date.now() - tvState.startedAt) / 1000);
+        const targetTime = elapsedSec % duration;
+        if (forceSeek || Math.abs(publicTvVideo.currentTime - targetTime) > 2) {
+          publicTvVideo.currentTime = targetTime;
+        }
+      }
+
+      publicTvVideo.play().catch(() => {
+        publicTvFallback.textContent = "Touchez l'écran pour activer le son/lecture du direct.";
+        publicTvFallback.classList.remove("hidden");
+      });
+    }
+
+    function renderTvAdminList() {
+      if (!tvVideoList) return;
+      tvVideoList.innerHTML = "";
+      tvState.videos.forEach((url, idx) => {
+        const row = document.createElement("div");
+        row.className = "video-item";
+
+        const label = document.createElement("span");
+        label.className = "video-item-url";
+        const activeTag = idx === tvState.currentIndex ? " [EN DIRECT]" : "";
+        label.textContent = `${idx + 1}.${activeTag} ${url}`;
+
+        const selectBtn = document.createElement("button");
+        selectBtn.type = "button";
+        selectBtn.className = "btn";
+        selectBtn.textContent = "Diffuser";
+        selectBtn.addEventListener("click", () => {
+          tvState.currentIndex = idx;
+          tvState.startedAt = Date.now();
+          tvState.pausedByAdmin = false;
+          saveTvState(tvState);
+          syncTvPositionAndPlay(true);
+          renderTvAdminList();
+          updatePauseBtnLabel();
+        });
+
+        row.appendChild(label);
+        row.appendChild(selectBtn);
+        tvVideoList.appendChild(row);
+      });
+    }
+
+    function updatePauseBtnLabel() {
+      if (!toggleTvPauseBtn) return;
+      toggleTvPauseBtn.textContent = tvState.pausedByAdmin ? "Reprendre le direct" : "Pause";
+    }
+
+    function renderAdUI() {
+      if (publicAdBox) {
+        publicAdBox.className = `wa-status-box ${adState.theme}`;
+        publicAdBox.textContent = adState.text;
+      }
+      if (adTextInput && document.activeElement !== adTextInput) {
+        adTextInput.value = adState.text;
+      }
+      if (adThemeSelect && document.activeElement !== adThemeSelect) {
+        adThemeSelect.value = adState.theme;
+      }
+    }
+
+    publicTvVideo.addEventListener("loadedmetadata", () => {
+      syncTvPositionAndPlay(true);
+    });
+
+    publicTvVideo.addEventListener("ended", () => {
+      if (!tvState.pausedByAdmin) {
+        tvState.currentIndex = (tvState.currentIndex + 1) % tvState.videos.length;
+        tvState.startedAt = Date.now();
+        saveTvState(tvState);
+        syncTvPositionAndPlay(true);
+        renderTvAdminList();
+      }
+    });
+
+    publicTvVideo.addEventListener("pause", () => {
+      if (!tvState.pausedByAdmin) {
+        syncTvPositionAndPlay(false);
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !tvState.pausedByAdmin) {
+        syncTvPositionAndPlay(true);
+      }
+    });
+
+    setInterval(() => {
+      if (!tvState.pausedByAdmin) {
+        syncTvPositionAndPlay(false);
+      }
+    }, 3000);
+
+    addTvUrlBtn.addEventListener("click", () => {
+      const url = tvUrlInput.value.trim();
+      if (!url) return;
+      tvState.videos.push(url);
+      tvState.currentIndex = tvState.videos.length - 1;
+      tvState.startedAt = Date.now();
+      tvState.pausedByAdmin = false;
+      saveTvState(tvState);
+      tvUrlInput.value = "";
+      syncTvPositionAndPlay(true);
+      renderTvAdminList();
+      updatePauseBtnLabel();
+      tvAdminStatus.textContent = "Vidéo ajoutée et diffusée.";
+      setTimeout(() => { tvAdminStatus.textContent = ""; }, 2000);
+    });
+
+    prevTvBtn.addEventListener("click", () => {
+      tvState.currentIndex = (tvState.currentIndex - 1 + tvState.videos.length) % tvState.videos.length;
+      tvState.startedAt = Date.now();
+      tvState.pausedByAdmin = false;
+      saveTvState(tvState);
+      syncTvPositionAndPlay(true);
+      renderTvAdminList();
+      updatePauseBtnLabel();
+    });
+
+    nextTvBtn.addEventListener("click", () => {
+      tvState.currentIndex = (tvState.currentIndex + 1) % tvState.videos.length;
+      tvState.startedAt = Date.now();
+      tvState.pausedByAdmin = false;
+      saveTvState(tvState);
+      syncTvPositionAndPlay(true);
+      renderTvAdminList();
+      updatePauseBtnLabel();
+    });
+
+    toggleTvPauseBtn.addEventListener("click", () => {
+      tvState.pausedByAdmin = !tvState.pausedByAdmin;
+      if (!tvState.pausedByAdmin) {
+        tvState.startedAt = Date.now() - ((publicTvVideo.currentTime || 0) * 1000);
+      }
+      saveTvState(tvState);
+      syncTvPositionAndPlay(true);
+      updatePauseBtnLabel();
+    });
+
+    publishAdBtn.addEventListener("click", () => {
+      const txt = adTextInput.value.trim();
+      adState = {
+        text: txt || DEFAULT_AD_STATE.text,
+        theme: adThemeSelect.value || DEFAULT_AD_STATE.theme
+      };
+      saveAdState(adState);
+      renderAdUI();
+      adAdminStatus.textContent = "Publicité publiée.";
+      setTimeout(() => { adAdminStatus.textContent = ""; }, 2000);
+    });
+
+    renderTvAdminList();
+    updatePauseBtnLabel();
+    renderAdUI();
+    syncTvPositionAndPlay(true);
+
+    syncBannerUI();
     }
 
     function showPublicOnly() {
