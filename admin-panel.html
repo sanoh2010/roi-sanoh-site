@@ -59,7 +59,7 @@
     .sub-box h3 { font-size: 0.9rem; color: #e5e7eb; }
     .color-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; font-size: 0.85rem; }
     input[type="color"] { width: 46px; height: 34px; border: none; background: transparent; cursor: pointer; }
-    input[type="text"], input[type="password"], input[type="file"], textarea, select {
+    input[type="text"], input[type="file"], textarea, select {
       width: 100%; background: #09090e; color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 0.6rem 0.75rem; font-size: 0.88rem; outline: none;
     }
@@ -150,17 +150,7 @@
         </div>
       </section>
       <section class="card">
-        <div class="card-header"><h2>Mot de passe de session</h2><span class="card-num">#02</span></div>
-        <p>Modifie le mot de passe actif dans cette session ou réinitialise sur <strong>Sanoh2010</strong>.</p>
-        <input type="password" id="newPassInput" placeholder="Nouveau mot de passe">
-        <div class="row-actions">
-          <button type="button" class="btn-primary" id="savePassBtn">Mettre à jour</button>
-          <button type="button" class="btn-secondary" id="resetPassBtn">Réinitialiser</button>
-        </div>
-        <div class="status-text" id="passStatus"></div>
-      </section>
-      <section class="card">
-        <div class="card-header"><h2>Notes privées admin</h2><span class="card-num">#03</span></div>
+        <div class="card-header"><h2>Notes privées admin</h2><span class="card-num">#01</span></div>
         <p>Bloc-notes réservé à l'administrateur, enregistré localement sur cet appareil.</p>
         <textarea id="privateNotesInput" placeholder="Écris tes notes privées ici..."></textarea>
         <div class="row-actions">
@@ -170,7 +160,7 @@
         <div class="status-text" id="notesStatus"></div>
       </section>
       <section class="card">
-        <div class="card-header"><h2>Brouillon publication</h2><span class="card-num">#04</span></div>
+        <div class="card-header"><h2>Brouillon publication</h2><span class="card-num">#02</span></div>
         <p>Prépare un texte ou une annonce avant de le publier sur tes réseaux.</p>
         <textarea id="draftInput" placeholder="Rédige ton brouillon ici..."></textarea>
         <div class="row-actions" style="justify-content: space-between; align-items: center;">
@@ -183,7 +173,7 @@
         <div class="status-text" id="draftStatus"></div>
       </section>
       <section class="card">
-        <div class="card-header"><h2>Copie rapide</h2><span class="card-num">#05</span></div>
+        <div class="card-header"><h2>Copie rapide</h2><span class="card-num">#03</span></div>
         <p>Copie instantanément les informations clés de la plateforme en un clic.</p>
         <div class="row-actions">
           <button type="button" class="btn-secondary" id="copyNameBtn">Copier le nom</button>
@@ -192,7 +182,7 @@
         <div class="status-text" id="copyStatus"></div>
       </section>
       <section class="card">
-        <div class="card-header"><h2>Checklist admin</h2><span class="card-num">#06</span></div>
+        <div class="card-header"><h2>Checklist admin</h2><span class="card-num">#04</span></div>
         <p>Gère tes tâches d'administration sans encombrer l'écran.</p>
         <div class="row-actions">
           <input type="text" id="todoInput" placeholder="Nouvelle tâche..." style="flex: 1; min-width: 140px;">
@@ -201,7 +191,7 @@
         <ul class="todo-list" id="todoList"></ul>
       </section>
       <section class="card">
-        <div class="card-header"><h2>Raccourcis rapides</h2><span class="card-num">#07</span></div>
+        <div class="card-header"><h2>Raccourcis rapides</h2><span class="card-num">#05</span></div>
         <p>Accède rapidement à la page publique ou au dépôt GitHub du projet.</p>
         <div class="row-actions">
           <a href="index.html" class="btn-secondary btn-link">Voir le site</a>
@@ -210,19 +200,19 @@
         <div class="status-text" id="shortcutStatus">Navigation isolée et sans superposition.</div>
       </section>
       <section class="card">
-        <div class="card-header"><h2>Journal d'activité</h2><span class="card-num">#08</span></div>
+        <div class="card-header"><h2>Journal d'activité</h2><span class="card-num">#06</span></div>
         <p>Suivi clair des actions effectuées dans cet espace administrateur.</p>
         <div class="log-box" id="logBox"></div>
         <div class="row-actions"><button type="button" class="btn-secondary" id="clearLogsBtn">Vider le journal</button></div>
       </section>
       <section class="card">
-        <div class="card-header"><h2>Export JSON</h2><span class="card-num">#09</span></div>
+        <div class="card-header"><h2>Export JSON</h2><span class="card-num">#07</span></div>
         <p>Télécharge une sauvegarde complète de tes notes, brouillons, tâches et logs.</p>
         <div class="row-actions"><button type="button" class="btn-primary" id="exportJsonBtn">Télécharger .JSON</button></div>
         <div class="status-text" id="exportStatus"></div>
       </section>
       <section class="card">
-        <div class="card-header"><h2>Réinitialisation contrôlée</h2><span class="card-num">#10</span></div>
+        <div class="card-header"><h2>Réinitialisation contrôlée</h2><span class="card-num">#08</span></div>
         <p>Efface proprement les données locales de l'admin après double confirmation.</p>
         <div class="row-actions"><button type="button" class="btn-danger" id="resetDataBtn">Réinitialiser les données</button></div>
         <div class="warn-text" id="resetStatus"></div>
@@ -232,7 +222,7 @@
   <script>
     const STORAGE_KEYS = {
       notes: 'roi_admin_notes_v1', draft: 'roi_admin_draft_v1', todos: 'roi_admin_todos_v1',
-      logs: 'roi_admin_logs_v1', passOverride: 'roi_admin_pass_override_v1', bgConfig: 'roi_public_bg_config_v1'
+      logs: 'roi_admin_logs_v1', bgConfig: 'roi_public_bg_config_v1'
     };
     const DEFAULT_BG = {
       mode: 'cycle3', color1: '#060608', color2: '#120624', color3: '#051c24', textColor: '#ffffff', image1: '', image2: ''
@@ -334,17 +324,6 @@
       addLog('Déconnexion.'); sessionStorage.removeItem('roi_admin_auth'); window.location.href = 'index.html';
     });
     document.getElementById('reloadBtn').addEventListener('click', () => window.location.reload());
-    const newPassInput = document.getElementById('newPassInput'), passStatus = document.getElementById('passStatus');
-    document.getElementById('savePassBtn').addEventListener('click', () => {
-      const val = newPassInput.value.trim();
-      if (val.length < 4) { passStatus.textContent = 'Choisis au moins 4 caractères.'; return; }
-      sessionStorage.setItem(STORAGE_KEYS.passOverride, val); newPassInput.value = '';
-      passStatus.textContent = 'Mot de passe de session mis à jour.'; addLog('Mot de passe de session modifié.');
-    });
-    document.getElementById('resetPassBtn').addEventListener('click', () => {
-      sessionStorage.removeItem(STORAGE_KEYS.passOverride); newPassInput.value = '';
-      passStatus.textContent = 'Mot de passe réinitialisé sur Sanoh2010.'; addLog('Mot de passe réinitialisé.');
-    });
     const privateNotesInput = document.getElementById('privateNotesInput'), notesStatus = document.getElementById('notesStatus');
     privateNotesInput.value = localStorage.getItem(STORAGE_KEYS.notes) || '';
     document.getElementById('saveNotesBtn').addEventListener('click', () => {
@@ -418,7 +397,6 @@
       }
       armedReset = false;
       [STORAGE_KEYS.notes, STORAGE_KEYS.draft, STORAGE_KEYS.todos, STORAGE_KEYS.logs].forEach((k) => localStorage.removeItem(k));
-      sessionStorage.removeItem(STORAGE_KEYS.passOverride);
       privateNotesInput.value = ''; draftInput.value = ''; updateDraftCount(); renderTodos(); renderLogs();
       resetStatus.textContent = 'Données locales réinitialisées.';
     });
