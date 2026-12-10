@@ -12,12 +12,9 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      min-height: 100vh;
-      background-color: #09090d;
-      color: #f3f4f6;
+      min-height: 100vh; background-color: #09090d; color: #f3f4f6;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 1rem;
-      overflow-x: hidden;
+      padding: 1rem; overflow-x: hidden;
     }
     .container { width: 100%; max-width: 1060px; margin: 0 auto; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1.25rem; }
     .topbar {
@@ -129,19 +126,16 @@
         <button type="button" class="btn-danger" id="logoutBtn">Déconnexion</button>
       </div>
     </header>
-
     <section class="card">
       <div class="card-header">
         <h2>Écran TV en Direct (Liste, Lecture / Pause &amp; Volume)</h2>
         <span class="card-num">ADMIN TV</span>
       </div>
-      <p>Ajoute autant de liens vidéo que tu veux. L'enchaînement est automatique sur la page publique, et toi seul contrôles la pause, la sélection et le volume.</p>
-
+      <p>Ajoute autant de liens vidéo que tu veux. L'enchaînement est automatique et les minutes écoulées avancent en direct même si un visiteur quitte puis revient.</p>
       <div class="tv-add-row">
         <input type="text" id="videoUrlInput" placeholder="Colle un lien vidéo (ex: https://.../video.mp4 ou lien YouTube)">
         <button type="button" class="btn-primary" id="addVideoBtn">Ajouter le lien</button>
       </div>
-
       <div class="tv-controls-bar">
         <button type="button" class="btn-primary" id="togglePlayBtn">Pause</button>
         <button type="button" class="btn-secondary" id="nextVideoBtn">Vidéo suivante</button>
@@ -150,11 +144,9 @@
           <input type="range" id="volumeRange" min="0" max="100" value="100">
         </label>
       </div>
-
       <div class="playlist-box" id="playlistContainer"></div>
       <div class="status-text" id="tvStatus"></div>
     </section>
-
     <section class="card">
       <div class="card-header">
         <h2>Arrière-plan &amp; Couleurs de la page publique</h2>
@@ -202,98 +194,48 @@
       </div>
     </section>
   </div>
-
   <div class="modal-backdrop" id="infoModal" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-labelledby="infoModalTitle">
       <h2 id="infoModalTitle">Informations &amp; Contact</h2>
       <p>Coordonnées personnelles et officielles.</p>
       <div class="info-list">
-        <div class="info-item">
-          <span class="info-label">Nom</span>
-          <span class="info-value">Mohamed sanoh</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Pays</span>
-          <span class="info-value">Guinée</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Ville</span>
-          <span class="info-value">Conakry</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Quartier</span>
-          <span class="info-value">Taouyah Petit Lac</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Email</span>
-          <a href="mailto:sanoh611954207@gmail.com" class="info-link">sanoh611954207@gmail.com</a>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Chaîne officielle</span>
-          <span class="info-value">🌐 SITE OFFICIEL💻 ROI SANOH 🤖</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Lien de la chaîne WhatsApp</span>
-          <a href="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" target="_blank" rel="noopener noreferrer" class="info-link">https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S</a>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Numéro WhatsApp</span>
-          <a href="https://wa.me/224627301956" target="_blank" rel="noopener noreferrer" class="info-link">+224 627301956</a>
-        </div>
+        <div class="info-item"><span class="info-label">Nom</span><span class="info-value">Mohamed sanoh</span></div>
+        <div class="info-item"><span class="info-label">Pays</span><span class="info-value">Guinée</span></div>
+        <div class="info-item"><span class="info-label">Ville</span><span class="info-value">Conakry</span></div>
+        <div class="info-item"><span class="info-label">Quartier</span><span class="info-value">Taouyah Petit Lac</span></div>
+        <div class="info-item"><span class="info-label">Email</span><a href="mailto:sanoh611954207@gmail.com" class="info-link">sanoh611954207@gmail.com</a></div>
+        <div class="info-item"><span class="info-label">Chaîne officielle</span><span class="info-value">🌐 SITE OFFICIEL💻 ROI SANOH 🤖</span></div>
+        <div class="info-item"><span class="info-label">Lien de la chaîne WhatsApp</span><a href="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" target="_blank" rel="noopener noreferrer" class="info-link">https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S</a></div>
+        <div class="info-item"><span class="info-label">Numéro WhatsApp</span><a href="https://wa.me/224627301956" target="_blank" rel="noopener noreferrer" class="info-link">+224 627301956</a></div>
       </div>
-      <div class="row-actions" style="justify-content: center;">
-        <button type="button" class="btn-primary" id="closeInfoModal">Fermer</button>
-      </div>
+      <div class="row-actions" style="justify-content: center;"><button type="button" class="btn-primary" id="closeInfoModal">Fermer</button></div>
     </div>
   </div>
-
   <script>
     const BG_KEY = 'roi_public_bg_config_v1';
-    const DEFAULT_BG = {
-      mode: 'cycle3', color1: '#060608', color2: '#120624', color3: '#051c24', textColor: '#ffffff', image1: '', image2: ''
-    };
-
+    const DEFAULT_BG = { mode: 'cycle3', color1: '#060608', color2: '#120624', color3: '#051c24', textColor: '#ffffff', image1: '', image2: '' };
     const TV_KEY = 'roi_public_tv_config_v1';
-    const DEFAULT_TV = {
-      playlist: [],
-      currentIndex: 0,
-      isPlaying: true,
-      volume: 1
-    };
+    const DEFAULT_TV = { playlist: [], currentIndex: 0, isPlaying: true, volume: 1, streamStartTime: Date.now(), streamOffsetSec: 0 };
 
-    const startTime = Date.now();
-    const sessionInfo = document.getElementById('sessionInfo');
+    const startTime = Date.now(), sessionInfo = document.getElementById('sessionInfo');
     setInterval(() => {
       const elapsed = Math.floor((Date.now() - startTime) / 1000);
       sessionInfo.textContent = `Session active • Durée : ${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
     }, 1000);
 
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      sessionStorage.removeItem('roi_admin_auth');
-      window.location.href = 'index.html';
-    });
+    document.getElementById('logoutBtn').addEventListener('click', () => { sessionStorage.removeItem('roi_admin_auth'); window.location.href = 'index.html'; });
     document.getElementById('reloadBtn').addEventListener('click', () => window.location.reload());
 
     const infoModal = document.getElementById('infoModal');
-    document.getElementById('openInfoModal').addEventListener('click', () => {
-      infoModal.classList.add('open');
-      infoModal.setAttribute('aria-hidden', 'false');
-    });
-    function closeInfoModal() {
-      infoModal.classList.remove('open');
-      infoModal.setAttribute('aria-hidden', 'true');
-    }
+    document.getElementById('openInfoModal').addEventListener('click', () => { infoModal.classList.add('open'); infoModal.setAttribute('aria-hidden', 'false'); });
+    function closeInfoModal() { infoModal.classList.remove('open'); infoModal.setAttribute('aria-hidden', 'true'); }
     document.getElementById('closeInfoModal').addEventListener('click', closeInfoModal);
     infoModal.addEventListener('click', (e) => { if (e.target === infoModal) closeInfoModal(); });
 
-    const videoUrlInput = document.getElementById('videoUrlInput');
-    const addVideoBtn = document.getElementById('addVideoBtn');
-    const togglePlayBtn = document.getElementById('togglePlayBtn');
-    const nextVideoBtn = document.getElementById('nextVideoBtn');
-    const volumeRange = document.getElementById('volumeRange');
-    const volumeValueLabel = document.getElementById('volumeValueLabel');
-    const playlistContainer = document.getElementById('playlistContainer');
-    const tvStatus = document.getElementById('tvStatus');
+    const videoUrlInput = document.getElementById('videoUrlInput'), addVideoBtn = document.getElementById('addVideoBtn');
+    const togglePlayBtn = document.getElementById('togglePlayBtn'), nextVideoBtn = document.getElementById('nextVideoBtn');
+    const volumeRange = document.getElementById('volumeRange'), volumeValueLabel = document.getElementById('volumeValueLabel');
+    const playlistContainer = document.getElementById('playlistContainer'), tvStatus = document.getElementById('tvStatus');
 
     function getTvConfig() {
       try {
@@ -302,16 +244,16 @@
         const idx = list.length ? Math.min(Math.max(Number(parsed.currentIndex) || 0, 0), list.length - 1) : 0;
         const vol = typeof parsed.volume === 'number' ? Math.min(Math.max(parsed.volume, 0), 1) : 1;
         return {
-          playlist: list,
-          currentIndex: idx,
-          isPlaying: parsed.isPlaying !== false,
-          volume: vol
+          playlist: list, currentIndex: idx, isPlaying: parsed.isPlaying !== false, volume: vol,
+          streamStartTime: Number(parsed.streamStartTime) || Date.now(),
+          streamOffsetSec: Number(parsed.streamOffsetSec) || 0
         };
-      } catch {
-        return { ...DEFAULT_TV };
-      }
+      } catch { return { ...DEFAULT_TV }; }
     }
-
+    function getElapsedSeconds(cfg) {
+      if (!cfg.isPlaying) return Math.max(0, cfg.streamOffsetSec || 0);
+      return Math.max(0, (cfg.streamOffsetSec || 0) + Math.floor((Date.now() - (cfg.streamStartTime || Date.now())) / 1000));
+    }
     function saveTvConfig(nextCfg, message) {
       localStorage.setItem(TV_KEY, JSON.stringify(nextCfg));
       renderTvAdmin();
@@ -324,7 +266,6 @@
       const volPct = Math.round(cfg.volume * 100);
       volumeRange.value = String(volPct);
       volumeValueLabel.textContent = `${volPct}%`;
-
       playlistContainer.innerHTML = '';
       if (!cfg.playlist.length) {
         const empty = document.createElement('p');
@@ -332,71 +273,61 @@
         playlistContainer.appendChild(empty);
         return;
       }
-
       cfg.playlist.forEach((url, index) => {
         const item = document.createElement('div');
         item.className = `playlist-item${index === cfg.currentIndex ? ' active' : ''}`;
-
         const label = document.createElement('div');
         label.className = 'playlist-url';
         label.textContent = `#${index + 1}${index === cfg.currentIndex ? ' [EN DIRECT]' : ''} — ${url}`;
-
         const actions = document.createElement('div');
         actions.className = 'playlist-actions';
-
         const selectBtn = document.createElement('button');
-        selectBtn.type = 'button';
-        selectBtn.className = 'btn-primary btn-sm';
-        selectBtn.textContent = 'Diffuser';
+        selectBtn.type = 'button'; selectBtn.className = 'btn-primary btn-sm'; selectBtn.textContent = 'Diffuser';
         selectBtn.addEventListener('click', () => {
-          saveTvConfig({ ...cfg, currentIndex: index, isPlaying: true }, `Vidéo #${index + 1} sélectionnée pour le direct.`);
+          saveTvConfig({ ...cfg, currentIndex: index, isPlaying: true, streamStartTime: Date.now(), streamOffsetSec: 0 }, `Vidéo #${index + 1} sélectionnée pour le direct.`);
         });
-
         const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'btn-danger btn-sm';
-        delBtn.textContent = 'Supprimer';
+        delBtn.type = 'button'; delBtn.className = 'btn-danger btn-sm'; delBtn.textContent = 'Supprimer';
         delBtn.addEventListener('click', () => {
           const nextList = cfg.playlist.filter((_, i) => i !== index);
           const nextIdx = nextList.length ? Math.min(cfg.currentIndex, nextList.length - 1) : 0;
-          saveTvConfig({ ...cfg, playlist: nextList, currentIndex: nextIdx }, 'Lien vidéo supprimé.');
+          saveTvConfig({ ...cfg, playlist: nextList, currentIndex: nextIdx, streamStartTime: Date.now(), streamOffsetSec: 0 }, 'Lien vidéo supprimé.');
         });
-
-        actions.appendChild(selectBtn);
-        actions.appendChild(delBtn);
-        item.appendChild(label);
-        item.appendChild(actions);
+        actions.appendChild(selectBtn); actions.appendChild(delBtn);
+        item.appendChild(label); item.appendChild(actions);
         playlistContainer.appendChild(item);
       });
     }
 
     addVideoBtn.addEventListener('click', () => {
       const url = videoUrlInput.value.trim();
-      if (!url) {
-        tvStatus.textContent = 'Colle d’abord un lien vidéo.';
-        return;
-      }
+      if (!url) { tvStatus.textContent = 'Colle d’abord un lien vidéo.'; return; }
       const cfg = getTvConfig();
       const nextList = [...cfg.playlist, url];
-      const nextIdx = cfg.playlist.length === 0 ? 0 : cfg.currentIndex;
+      const isFirst = cfg.playlist.length === 0;
       videoUrlInput.value = '';
-      saveTvConfig({ ...cfg, playlist: nextList, currentIndex: nextIdx, isPlaying: true }, 'Lien vidéo ajouté à la liste TV.');
+      saveTvConfig({
+        ...cfg, playlist: nextList, currentIndex: isFirst ? 0 : cfg.currentIndex, isPlaying: true,
+        streamStartTime: isFirst ? Date.now() : cfg.streamStartTime,
+        streamOffsetSec: isFirst ? 0 : cfg.streamOffsetSec
+      }, 'Lien vidéo ajouté à la liste TV.');
     });
 
     togglePlayBtn.addEventListener('click', () => {
       const cfg = getTvConfig();
-      const nextPlaying = !cfg.isPlaying;
-      saveTvConfig({ ...cfg, isPlaying: nextPlaying }, nextPlaying ? 'Lecture relancée sur l’écran TV.' : 'Écran TV mis en pause par l’admin.');
+      const elapsed = getElapsedSeconds(cfg);
+      if (cfg.isPlaying) {
+        saveTvConfig({ ...cfg, isPlaying: false, streamOffsetSec: elapsed, streamStartTime: Date.now() }, 'Écran TV mis en pause par l’admin.');
+      } else {
+        saveTvConfig({ ...cfg, isPlaying: true, streamOffsetSec: elapsed, streamStartTime: Date.now() }, 'Lecture relancée sur l’écran TV.');
+      }
     });
 
     nextVideoBtn.addEventListener('click', () => {
       const cfg = getTvConfig();
-      if (!cfg.playlist.length) {
-        tvStatus.textContent = 'Ajoute d’abord au moins un lien vidéo.';
-        return;
-      }
+      if (!cfg.playlist.length) { tvStatus.textContent = 'Ajoute d’abord au moins un lien vidéo.'; return; }
       const nextIdx = (cfg.currentIndex + 1) % cfg.playlist.length;
-      saveTvConfig({ ...cfg, currentIndex: nextIdx, isPlaying: true }, `Passage à la vidéo #${nextIdx + 1}.`);
+      saveTvConfig({ ...cfg, currentIndex: nextIdx, isPlaying: true, streamStartTime: Date.now(), streamOffsetSec: 0 }, `Passage à la vidéo #${nextIdx + 1}.`);
     });
 
     volumeRange.addEventListener('input', () => {
@@ -405,7 +336,6 @@
       volumeValueLabel.textContent = `${Math.round(vol * 100)}%`;
       saveTvConfig({ ...cfg, volume: vol }, `Volume réglé à ${Math.round(vol * 100)}%.`);
     });
-
     renderTvAdmin();
 
     const bgColor1 = document.getElementById('bgColor1'), bgColor2 = document.getElementById('bgColor2'), bgColor3 = document.getElementById('bgColor3');

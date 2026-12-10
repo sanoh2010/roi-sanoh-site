@@ -99,187 +99,84 @@
         filter: brightness(1.2);
       }
     }
-    .tv-section {
-      width: 100%;
-      max-width: 780px;
-      margin-top: 2rem;
-    }
+    .tv-section { width: 100%; max-width: 780px; margin-top: 2rem; }
     .tv-frame {
-      width: 100%;
-      background: #0b0b10;
-      border: 2px solid rgba(0, 245, 255, 0.35);
-      border-radius: 18px;
-      padding: 0.65rem;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      width: 100%; background: #0b0b10; border: 2px solid rgba(0, 245, 255, 0.35);
+      border-radius: 18px; padding: 0.65rem; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
     }
     .tv-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      padding: 0.35rem 0.6rem 0.65rem;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      color: #00f5ff;
-      text-transform: uppercase;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      padding: 0.35rem 0.6rem 0.65rem; font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.05em; color: #00f5ff; text-transform: uppercase;
     }
     .tv-live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      background: rgba(255, 42, 133, 0.16);
-      color: #ff5c9d;
-      border: 1px solid rgba(255, 42, 133, 0.4);
-      padding: 0.18rem 0.55rem;
-      border-radius: 999px;
-      font-size: 0.72rem;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      background: rgba(255, 42, 133, 0.16); color: #ff5c9d;
+      border: 1px solid rgba(255, 42, 133, 0.4); padding: 0.18rem 0.55rem;
+      border-radius: 999px; font-size: 0.72rem;
     }
     .tv-screen-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #040407;
-      border-radius: 12px;
-      overflow: hidden;
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #040407; border-radius: 12px; overflow: hidden;
     }
-    .tv-screen-wrap video,
-    .tv-screen-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-      background: #040407;
+    .tv-screen-wrap video, .tv-screen-wrap iframe {
+      width: 100%; height: 100%; border: none; display: block; background: #040407;
     }
-    .tv-touch-lock {
-      position: absolute;
-      inset: 0;
-      z-index: 5;
-      background: transparent;
-      pointer-events: auto;
-    }
+    .tv-touch-lock { position: absolute; inset: 0; z-index: 5; background: transparent; pointer-events: auto; }
     .tv-empty {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.25rem;
-      text-align: center;
-      color: #9ca3af;
-      font-size: 0.92rem;
-      z-index: 2;
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      padding: 1.25rem; text-align: center; color: #9ca3af; font-size: 0.92rem; z-index: 2;
     }
     .connect-area { margin-top: 2rem; }
     .btn-connect {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--public-text);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 0.75rem 1.75rem;
-      font-size: 1rem;
-      font-weight: 600;
-      border-radius: 999px;
-      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08); color: var(--public-text);
+      border: 1px solid rgba(255, 255, 255, 0.25); padding: 0.75rem 1.75rem;
+      font-size: 1rem; font-weight: 600; border-radius: 999px; cursor: pointer;
       transition: background 0.2s, border-color 0.2s, transform 0.15s;
     }
-    .btn-connect:hover {
-      background: rgba(0, 245, 255, 0.16);
-      border-color: #00f5ff;
-      transform: translateY(-1px);
-    }
+    .btn-connect:hover { background: rgba(0, 245, 255, 0.16); border-color: #00f5ff; transform: translateY(-1px); }
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 1000;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+      display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 1000;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      width: 100%;
-      max-width: 420px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: #121218;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 16px;
-      padding: 1.6rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-      text-align: center;
-      color: #ffffff;
+      width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto;
+      background: #121218; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 16px;
+      padding: 1.6rem; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75); text-align: center; color: #ffffff;
     }
     .modal-box h2 { font-size: 1.2rem; margin-bottom: 0.45rem; color: #00f5ff; }
     .modal-box p { font-size: 0.88rem; color: #b8bcc8; margin-bottom: 1rem; }
     .info-list {
-      text-align: left;
-      background: #09090d;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 0.9rem 1rem;
-      margin-bottom: 1.15rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      font-size: 0.9rem;
+      text-align: left; background: #09090d; border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px; padding: 0.9rem 1rem; margin-bottom: 1.15rem;
+      display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.9rem;
     }
     .info-item { display: flex; flex-direction: column; gap: 0.2rem; word-break: break-word; }
     .info-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: #9ca3af; }
     .info-value { color: #ffffff; font-weight: 600; }
     .info-link { color: #00f5ff; text-decoration: none; font-weight: 600; }
-    .info-link:hover { text-decoration: underline; }
     .modal-box input[type="password"] {
-      width: 100%;
-      padding: 0.8rem 1rem;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: #09090d;
-      color: #ffffff;
-      font-size: 1rem;
-      margin-bottom: 1rem;
-      outline: none;
+      width: 100%; padding: 0.8rem 1rem; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2); background: #09090d;
+      color: #ffffff; font-size: 1rem; margin-bottom: 1rem; outline: none;
     }
-    .modal-box input[type="password"]:focus { border-color: #00f5ff; }
     .modal-actions { display: flex; gap: 0.75rem; }
     .btn-valider {
-      flex: 1;
-      padding: 0.8rem;
-      border: none;
-      border-radius: 10px;
-      background: #00f5ff;
-      color: #060608;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
+      flex: 1; padding: 0.8rem; border: none; border-radius: 10px;
+      background: #00f5ff; color: #060608; font-weight: 700; font-size: 1rem; cursor: pointer;
     }
     .btn-fermer {
-      padding: 0.8rem 1rem;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-      background: transparent;
-      color: #cccccc;
-      font-size: 0.95rem;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      padding: 0.8rem 1rem; border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px; background: transparent; color: #cccccc; font-size: 0.95rem;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
     }
-    .error-msg {
-      color: #ff4d6d;
-      font-size: 0.88rem;
-      margin-top: 0.85rem;
-      min-height: 1.2em;
-    }
+    .error-msg { color: #ff4d6d; font-size: 0.88rem; margin-top: 0.85rem; min-height: 1.2em; }
   </style>
 </head>
 <body>
   <button type="button" class="btn-help" id="openInfoModal" aria-label="Informations et contacts" title="Informations">?</button>
-
   <h1>roi_ sanoh_officiel</h1>
-
   <section class="tv-section" aria-label="Écran TV en direct">
     <div class="tv-frame">
       <div class="tv-header">
@@ -292,55 +189,26 @@
       </div>
     </div>
   </section>
-
   <div class="connect-area">
     <button type="button" class="btn-connect" id="openAdminModal">Se connecter</button>
   </div>
-
   <div class="modal-backdrop" id="infoModal" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-labelledby="infoModalTitle">
       <h2 id="infoModalTitle">Informations &amp; Contact</h2>
       <p>Coordonnées personnelles et officielles.</p>
       <div class="info-list">
-        <div class="info-item">
-          <span class="info-label">Nom</span>
-          <span class="info-value">Mohamed sanoh</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Pays</span>
-          <span class="info-value">Guinée</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Ville</span>
-          <span class="info-value">Conakry</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Quartier</span>
-          <span class="info-value">Taouyah Petit Lac</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Email</span>
-          <a href="mailto:sanoh611954207@gmail.com" class="info-link">sanoh611954207@gmail.com</a>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Chaîne officielle</span>
-          <span class="info-value">🌐 SITE OFFICIEL💻 ROI SANOH 🤖</span>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Lien de la chaîne WhatsApp</span>
-          <a href="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" target="_blank" rel="noopener noreferrer" class="info-link">https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S</a>
-        </div>
-        <div class="info-item">
-          <span class="info-label">Numéro WhatsApp</span>
-          <a href="https://wa.me/224627301956" target="_blank" rel="noopener noreferrer" class="info-link">+224 627301956</a>
-        </div>
+        <div class="info-item"><span class="info-label">Nom</span><span class="info-value">Mohamed sanoh</span></div>
+        <div class="info-item"><span class="info-label">Pays</span><span class="info-value">Guinée</span></div>
+        <div class="info-item"><span class="info-label">Ville</span><span class="info-value">Conakry</span></div>
+        <div class="info-item"><span class="info-label">Quartier</span><span class="info-value">Taouyah Petit Lac</span></div>
+        <div class="info-item"><span class="info-label">Email</span><a href="mailto:sanoh611954207@gmail.com" class="info-link">sanoh611954207@gmail.com</a></div>
+        <div class="info-item"><span class="info-label">Chaîne officielle</span><span class="info-value">🌐 SITE OFFICIEL💻 ROI SANOH 🤖</span></div>
+        <div class="info-item"><span class="info-label">Lien de la chaîne WhatsApp</span><a href="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" target="_blank" rel="noopener noreferrer" class="info-link">https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S</a></div>
+        <div class="info-item"><span class="info-label">Numéro WhatsApp</span><a href="https://wa.me/224627301956" target="_blank" rel="noopener noreferrer" class="info-link">+224 627301956</a></div>
       </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-valider" id="closeInfoModal">Fermer</button>
-      </div>
+      <div class="modal-actions"><button type="button" class="btn-valider" id="closeInfoModal">Fermer</button></div>
     </div>
   </div>
-
   <div class="modal-backdrop" id="adminModal" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-labelledby="adminModalTitle">
       <h2 id="adminModalTitle">Accès Administrateur</h2>
@@ -355,15 +223,9 @@
       </form>
     </div>
   </div>
-
   <script>
     const TV_KEY = 'roi_public_tv_config_v1';
-    const DEFAULT_TV = {
-      playlist: [],
-      currentIndex: 0,
-      isPlaying: true,
-      volume: 1
-    };
+    const DEFAULT_TV = { playlist: [], currentIndex: 0, isPlaying: true, volume: 1, streamStartTime: Date.now(), streamOffsetSec: 0 };
 
     function applyPublicBackground() {
       let cfg = {};
@@ -397,134 +259,110 @@
         const idx = list.length ? Math.min(Math.max(Number(parsed.currentIndex) || 0, 0), list.length - 1) : 0;
         const vol = typeof parsed.volume === 'number' ? Math.min(Math.max(parsed.volume, 0), 1) : 1;
         return {
-          playlist: list,
-          currentIndex: idx,
-          isPlaying: parsed.isPlaying !== false,
-          volume: vol
+          playlist: list, currentIndex: idx, isPlaying: parsed.isPlaying !== false, volume: vol,
+          streamStartTime: Number(parsed.streamStartTime) || Date.now(),
+          streamOffsetSec: Number(parsed.streamOffsetSec) || 0
         };
-      } catch {
-        return { ...DEFAULT_TV };
-      }
+      } catch { return { ...DEFAULT_TV }; }
     }
-
-    function saveTvConfig(nextCfg) {
-      localStorage.setItem(TV_KEY, JSON.stringify(nextCfg));
+    function saveTvConfig(nextCfg) { localStorage.setItem(TV_KEY, JSON.stringify(nextCfg)); }
+    function getElapsedSeconds(cfg) {
+      if (!cfg.isPlaying) return Math.max(0, cfg.streamOffsetSec || 0);
+      return Math.max(0, (cfg.streamOffsetSec || 0) + Math.floor((Date.now() - (cfg.streamStartTime || Date.now())) / 1000));
     }
-
     function parseYouTubeId(url) {
       const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
       return m ? m[1] : null;
     }
 
-    const tvScreenWrap = document.getElementById('tvScreenWrap');
-    const tvEmptyMsg = document.getElementById('tvEmptyMsg');
-    const tvTouchLock = document.getElementById('tvTouchLock');
-    const tvStatusBadge = document.getElementById('tvStatusBadge');
+    const tvScreenWrap = document.getElementById('tvScreenWrap'), tvEmptyMsg = document.getElementById('tvEmptyMsg');
+    const tvTouchLock = document.getElementById('tvTouchLock'), tvStatusBadge = document.getElementById('tvStatusBadge');
+    let activeVideoEl = null, lastRenderedKey = '';
 
-    let activeVideoEl = null;
-    let lastRenderedKey = '';
-
-    function syncVideoPlayback(cfg) {
-      if (!activeVideoEl) return;
-      activeVideoEl.volume = cfg.volume;
-      activeVideoEl.muted = cfg.volume === 0;
-      if (cfg.isPlaying) {
-        const p = activeVideoEl.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(() => {
-            activeVideoEl.muted = true;
-            activeVideoEl.play().catch(() => {});
-          });
+    function applyVideoPositionAndPlay(video, cfg) {
+      video.volume = cfg.volume;
+      video.muted = cfg.volume === 0;
+      const elapsed = getElapsedSeconds(cfg);
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        if (elapsed >= video.duration) {
+          const nextIdx = (cfg.currentIndex + 1) % cfg.playlist.length;
+          const updated = { ...cfg, currentIndex: nextIdx, isPlaying: true, streamStartTime: Date.now(), streamOffsetSec: 0 };
+          saveTvConfig(updated);
+          lastRenderedKey = '';
+          renderTvScreen();
+          return;
         }
-      } else {
-        activeVideoEl.pause();
+        if (Math.abs(video.currentTime - elapsed) > 2) {
+          video.currentTime = elapsed;
+        }
       }
+      if (cfg.isPlaying) {
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => { video.muted = true; video.play().catch(() => {}); });
+      } else video.pause();
     }
 
     function renderTvScreen() {
       const cfg = getTvConfig();
       tvStatusBadge.textContent = cfg.isPlaying ? 'DIRECT' : 'PAUSE ADMIN';
-
       if (!cfg.playlist.length) {
-        lastRenderedKey = '';
-        activeVideoEl = null;
+        lastRenderedKey = ''; activeVideoEl = null;
         tvScreenWrap.querySelectorAll('video, iframe').forEach((el) => el.remove());
-        tvEmptyMsg.style.display = 'flex';
-        tvTouchLock.style.display = 'none';
+        tvEmptyMsg.style.display = 'flex'; tvTouchLock.style.display = 'none';
         return;
       }
-
-      tvEmptyMsg.style.display = 'none';
-      tvTouchLock.style.display = 'block';
-
+      tvEmptyMsg.style.display = 'none'; tvTouchLock.style.display = 'block';
       const currentUrl = cfg.playlist[cfg.currentIndex];
       const renderKey = `${cfg.currentIndex}::${currentUrl}`;
-
       if (renderKey !== lastRenderedKey) {
-        lastRenderedKey = renderKey;
-        activeVideoEl = null;
+        lastRenderedKey = renderKey; activeVideoEl = null;
         tvScreenWrap.querySelectorAll('video, iframe').forEach((el) => el.remove());
-
         const ytId = parseYouTubeId(currentUrl);
         if (ytId) {
           const iframe = document.createElement('iframe');
-          const autoplayVal = cfg.isPlaying ? '1' : '0';
-          const muteVal = cfg.volume === 0 ? '1' : '0';
-          iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=${autoplayVal}&mute=${muteVal}&controls=0&rel=0&playsinline=1`;
+          const startSec = Math.floor(getElapsedSeconds(cfg));
+          iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=${cfg.isPlaying ? '1' : '0'}&mute=${cfg.volume === 0 ? '1' : '0'}&start=${startSec}&controls=0&rel=0&playsinline=1`;
           iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
           iframe.setAttribute('tabindex', '-1');
           tvScreenWrap.insertBefore(iframe, tvTouchLock);
         } else {
           const video = document.createElement('video');
-          video.src = currentUrl;
-          video.controls = false;
-          video.disablePictureInPicture = true;
-          video.setAttribute('playsinline', '');
-          video.setAttribute('webkit-playsinline', '');
+          video.src = currentUrl; video.controls = false; video.disablePictureInPicture = true;
+          video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
           video.addEventListener('contextmenu', (e) => e.preventDefault());
+          video.addEventListener('loadedmetadata', () => applyVideoPositionAndPlay(video, getTvConfig()));
           video.addEventListener('pause', () => {
             const latest = getTvConfig();
-            if (latest.isPlaying && !video.ended) {
-              video.play().catch(() => {});
-            }
+            if (latest.isPlaying && !video.ended) video.play().catch(() => {});
           });
           video.addEventListener('ended', () => {
             const latest = getTvConfig();
             if (!latest.playlist.length) return;
             const nextIdx = (latest.currentIndex + 1) % latest.playlist.length;
-            const updated = { ...latest, currentIndex: nextIdx, isPlaying: true };
-            saveTvConfig(updated);
-            renderTvScreen();
+            saveTvConfig({ ...latest, currentIndex: nextIdx, isPlaying: true, streamStartTime: Date.now(), streamOffsetSec: 0 });
+            lastRenderedKey = ''; renderTvScreen();
           });
           activeVideoEl = video;
           tvScreenWrap.insertBefore(video, tvTouchLock);
-          syncVideoPlayback(cfg);
+          applyVideoPositionAndPlay(video, cfg);
         }
-      } else {
-        syncVideoPlayback(cfg);
+      } else if (activeVideoEl) {
+        applyVideoPositionAndPlay(activeVideoEl, cfg);
       }
     }
 
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) renderTvScreen(); });
     tvTouchLock.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
     tvTouchLock.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); });
     window.addEventListener('storage', (e) => {
-      if (e.key === TV_KEY) renderTvScreen();
+      if (e.key === TV_KEY) { lastRenderedKey = ''; renderTvScreen(); }
       if (e.key === 'roi_public_bg_config_v1') applyPublicBackground();
     });
-
     renderTvScreen();
 
-    const openInfoBtn = document.getElementById('openInfoModal');
-    const closeInfoBtn = document.getElementById('closeInfoModal');
-    const infoModal = document.getElementById('infoModal');
-    openInfoBtn.addEventListener('click', () => {
-      infoModal.classList.add('open');
-      infoModal.setAttribute('aria-hidden', 'false');
-    });
-    function closeInfoModal() {
-      infoModal.classList.remove('open');
-      infoModal.setAttribute('aria-hidden', 'true');
-    }
+    const openInfoBtn = document.getElementById('openInfoModal'), closeInfoBtn = document.getElementById('closeInfoModal'), infoModal = document.getElementById('infoModal');
+    openInfoBtn.addEventListener('click', () => { infoModal.classList.add('open'); infoModal.setAttribute('aria-hidden', 'false'); });
+    function closeInfoModal() { infoModal.classList.remove('open'); infoModal.setAttribute('aria-hidden', 'true'); }
     closeInfoBtn.addEventListener('click', closeInfoModal);
     infoModal.addEventListener('click', (e) => { if (e.target === infoModal) closeInfoModal(); });
 
@@ -536,18 +374,14 @@
       modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
       errorBox.textContent = ''; passwordInput.value = ''; setTimeout(() => passwordInput.focus(), 50);
     });
-    function closeModal() {
-      modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); errorBox.textContent = '';
-    }
+    function closeModal() { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); errorBox.textContent = ''; }
     closeBtn.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (passwordInput.value.trim() === getExpectedPassword()) {
         sessionStorage.setItem('roi_admin_auth', 'true'); window.location.href = 'admin-panel.html';
-      } else {
-        errorBox.textContent = 'Mot de passe incorrect. Accès refusé.'; passwordInput.value = ''; passwordInput.focus();
-      }
+      } else { errorBox.textContent = 'Mot de passe incorrect. Accès refusé.'; passwordInput.value = ''; passwordInput.focus(); }
     });
   </script>
 </body>
