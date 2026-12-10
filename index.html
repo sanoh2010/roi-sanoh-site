@@ -19,21 +19,68 @@
     }
 
     .top-header {
-      padding: 20px 16px;
+      padding: 28px 14px;
       text-align: center;
     }
 
     .site-title {
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
+      font-size: clamp(1.85rem, 6.8vw, 3rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #e879f9;
-      text-shadow: 0 0 14px rgba(217, 70, 239, 0.55);
+      animation: rainbowShift 8s linear infinite;
+    }
+
+    @keyframes rainbowShift {
+      0% {
+        color: #ff1744;
+        text-shadow: 0 0 22px rgba(255, 23, 68, 0.85);
+      }
+      10% {
+        color: #ff9100;
+        text-shadow: 0 0 22px rgba(255, 145, 0, 0.85);
+      }
+      20% {
+        color: #ffea00;
+        text-shadow: 0 0 22px rgba(255, 234, 0, 0.85);
+      }
+      30% {
+        color: #76ff03;
+        text-shadow: 0 0 22px rgba(118, 255, 3, 0.85);
+      }
+      40% {
+        color: #00e676;
+        text-shadow: 0 0 22px rgba(0, 230, 118, 0.85);
+      }
+      50% {
+        color: #00e5ff;
+        text-shadow: 0 0 22px rgba(0, 229, 255, 0.85);
+      }
+      60% {
+        color: #2979ff;
+        text-shadow: 0 0 22px rgba(41, 121, 255, 0.85);
+      }
+      70% {
+        color: #651fff;
+        text-shadow: 0 0 22px rgba(101, 31, 255, 0.85);
+      }
+      80% {
+        color: #d500f9;
+        text-shadow: 0 0 22px rgba(213, 0, 249, 0.85);
+      }
+      90% {
+        color: #ff4081;
+        text-shadow: 0 0 22px rgba(255, 64, 129, 0.85);
+      }
+      100% {
+        color: #ff1744;
+        text-shadow: 0 0 22px rgba(255, 23, 68, 0.85);
+      }
     }
 
     .empty-workspace {
-      min-height: calc(100vh - 80px);
+      min-height: calc(100vh - 100px);
     }
   </style>
 </head>
