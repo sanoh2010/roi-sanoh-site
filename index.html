@@ -908,125 +908,131 @@
         statusBadge.textContent = "Connecte";
         statusBadge.className = "status-badge status-connected";
   
-      function roiExtractYouTubeId(url) {
-        if (!url) return "";
-        const clean = String(url).trim();
-        const patterns = [
+
+      function roiGetYtId(rawUrl) {
+        if (!rawUrl) return "";
+        const str = String(rawUrl).trim();
+        const matchers = [
           /youtu\.be\/([A-Za-z0-9_-]{6,})/,
           /[?&]v=([A-Za-z0-9_-]{6,})/,
           /youtube\.com\/(?:embed|v|shorts|live)\/([A-Za-z0-9_-]{6,})/,
           /youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{6,})/
         ];
-        for (const re of patterns) {
-          const m = clean.match(re);
+        for (const r of matchers) {
+          const m = str.match(r);
           if (m && m[1]) return m[1];
         }
         return "";
       }
 
-      function roiFindLiveContainer() {
-        const byId = document.getElementById("liveTvBox") ||
-          document.getElementById("liveVideoBox") ||
-          document.getElementById("livePlayerBox") ||
-          document.getElementById("tv2Screen") ||
-          document.getElementById("tv2Player");
-        if (byId) return byId;
-        if (typeof liveVideoEl !== "undefined" && liveVideoEl && liveVideoEl.parentElement) {
-          return liveVideoEl.parentElement;
+      function roiFindTv2Target() {
+        const candidates = [
+          document.getElementById("liveTvScreen"),
+          document.getElementById("liveTvBox"),
+          document.getElementById("liveVideoContainer"),
+          document.getElementById("tv2Screen"),
+          document.getElementById("tv2Box"),
+          document.querySelector("[data-tv=\"2\"]"),
+          document.querySelector(".tv2-screen"),
+          document.querySelector(".tv2-box")
+        ];
+        for (const el of candidates) {
+          if (el) return el;
         }
-        const videos = document.querySelectorAll("video");
-        if (videos.length > 0 && videos[videos.length - 1].parentElement) {
-          return videos[videos.length - 1].parentElement;
+        const allSections = Array.from(document.querySelectorAll("div, section, article"));
+        for (const box of allSections) {
+          const txt = (box.textContent || "").toUpperCase();
+          if (txt.includes("TELE 2") && box.children.length >= 1 && box.children.length <= 4) {
+            const mediaChild = box.querySelector("video, iframe, canvas, .tv-screen, .video-screen");
+            if (mediaChild && mediaChild.parentElement) return mediaChild.parentElement;
+          }
+        }
+        const vids = document.querySelectorAll("video");
+        if (vids.length > 0 && vids[vids.length - 1].parentElement) {
+          return vids[vids.length - 1].parentElement;
         }
         return null;
       }
 
-      function roiRenderLivePlayer() {
-        const container = roiFindLiveContainer();
-        if (!container) return;
+      function roiRenderTv2Now() {
+        const box = roiFindTv2Target();
+        if (!box) return;
 
-        const tracks = Array.isArray(config.liveVideos)
-          ? config.liveVideos.filter((u) => typeof u === "string" && u.trim().length > 0)
+        const list = (typeof config !== "undefined" && config && Array.isArray(config.liveVideos))
+          ? config.liveVideos.map((x) => String(x || "").trim()).filter(Boolean)
           : [];
 
-        if (!tracks.length) {
-          container.innerHTML = "<div style=\"width:100%;height:100%;min-height:160px;display:flex;align-items:center;justify-content:center;color:#e2e8f0;background:#090d16;font-size:0.9rem;padding:12px;text-align:center;\">Aucune video en direct ajoutee</div>";
+        if (!list.length) {
+          box.innerHTML = "<div style=\"width:100%;height:100%;min-height:150px;display:flex;align-items:center;justify-content:center;color:#cbd5e1;background:#090d16;font-size:0.88rem;padding:10px;text-align:center;\">Aucune video en direct</div>";
           return;
         }
 
-        const idx = ((Number(liveProgress.trackIndex || 0) % tracks.length) + tracks.length) % tracks.length;
-        const currentUrl = tracks[idx].trim();
-        const volPct = Math.max(0, Math.min(100, Number(config.liveVolume ?? 31)));
-        const isPaused = Boolean(liveProgress.paused);
-        const ytId = roiExtractYouTubeId(currentUrl);
+        const prog = (typeof liveProgress !== "undefined" && liveProgress) ? liveProgress : { trackIndex: 0, positionSec: 0, paused: false };
+        const idx = ((Number(prog.trackIndex || 0) % list.length) + list.length) % list.length;
+        const url = list[idx];
+        const vol = (typeof config !== "undefined" && config && typeof config.liveVolume === "number") ? config.liveVolume : 31;
+        const paused = Boolean(prog.paused);
+        const ytId = roiGetYtId(url);
 
-        container.innerHTML = "";
+        box.innerHTML = "";
+        box.style.position = box.style.position || "relative";
+        box.style.overflow = "hidden";
+        box.style.background = "#05070d";
 
         if (ytId) {
-          const muteFlag = (!isPaused && volPct > 0) ? "0" : "1";
-          const autoFlag = isPaused ? "0" : "1";
           const iframe = document.createElement("iframe");
-          iframe.src =
-            "https://www.youtube.com/embed/" +
-            encodeURIComponent(ytId) +
-            "?autoplay=" + autoFlag +
-            "&mute=" + muteFlag +
-            "&playsinline=1&rel=0&modestbranding=1";
-          iframe.title = "Film / Video en direct YouTube";
+          const muteVal = (!paused && vol > 0) ? "0" : "1";
+          const autoVal = paused ? "0" : "1";
+          iframe.src = "https://www.youtube.com/embed/" + encodeURIComponent(ytId) + "?autoplay=" + autoVal + "&mute=" + muteVal + "&playsinline=1&rel=0";
+          iframe.title = "Video YouTube en direct";
           iframe.setAttribute("frameborder", "0");
           iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
           iframe.setAttribute("allowfullscreen", "true");
           iframe.style.width = "100%";
           iframe.style.height = "100%";
-          iframe.style.minHeight = "160px";
+          iframe.style.minHeight = "150px";
           iframe.style.border = "0";
           iframe.style.display = "block";
-          container.appendChild(iframe);
+          box.appendChild(iframe);
           return;
         }
 
         const video = document.createElement("video");
-        video.src = currentUrl;
+        video.src = url;
         video.playsInline = true;
         video.setAttribute("playsinline", "");
         video.setAttribute("webkit-playsinline", "");
         video.controls = true;
-        video.loop = tracks.length === 1;
-        video.muted = (volPct === 0);
-        video.volume = volPct / 100;
+        video.loop = list.length === 1;
+        video.muted = vol <= 0;
+        video.volume = Math.max(0, Math.min(1, vol / 100));
         video.style.width = "100%";
         video.style.height = "100%";
-        video.style.minHeight = "160px";
+        video.style.minHeight = "150px";
         video.style.objectFit = "cover";
         video.style.display = "block";
         video.style.background = "#000";
 
         video.addEventListener("ended", () => {
-          liveProgress.trackIndex = (idx + 1) % tracks.length;
-          liveProgress.positionSec = 0;
-          liveProgress.lastTick = Date.now();
-          try {
-            localStorage.setItem(LIVE_STATE_KEY, JSON.stringify(liveProgress));
-          } catch (e) {}
-          roiRenderLivePlayer();
-        });
-
-        container.appendChild(video);
-
-        if (Number(liveProgress.positionSec || 0) > 0) {
-          video.addEventListener("loadedmetadata", () => {
+          if (typeof liveProgress !== "undefined" && liveProgress) {
+            liveProgress.trackIndex = (idx + 1) % list.length;
+            liveProgress.positionSec = 0;
+            liveProgress.lastTick = Date.now();
             try {
-              if (video.duration && liveProgress.positionSec < video.duration) {
-                video.currentTime = liveProgress.positionSec;
+              if (typeof LIVE_STATE_KEY !== "undefined") {
+                localStorage.setItem(LIVE_STATE_KEY, JSON.stringify(liveProgress));
               }
             } catch (e) {}
-          }, { once: true });
-        }
+          }
+          roiRenderTv2Now();
+        });
 
-        if (!isPaused) {
-          const playPromise = video.play();
-          if (playPromise && typeof playPromise.catch === "function") {
-            playPromise.catch(() => {
+        box.appendChild(video);
+
+        if (!paused) {
+          const p = video.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
               video.muted = true;
               video.play().catch(() => {});
             });
@@ -1036,23 +1042,43 @@
         }
       }
 
-      const _origApplySiteConfig = typeof applySiteConfig === "function" ? applySiteConfig : null;
-      if (_origApplySiteConfig) {
-        applySiteConfig = function (cfg) {
-          _origApplySiteConfig(cfg);
-          roiRenderLivePlayer();
-        };
-      }
+      document.addEventListener("click", (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+        if (!btn) return;
+        const label = (btn.textContent || "").toLowerCase();
+        if (
+          label.includes("enregistrer") ||
+          label.includes("ajouter lien") ||
+          label.includes("video suivante") ||
+          label.includes("pause") ||
+          label.includes("lecture") ||
+          label.includes("retour") ||
+          label.includes("visiteurs")
+        ) {
+          setTimeout(() => {
+            try {
+              if (typeof CONFIG_KEY !== "undefined" && typeof config !== "undefined") {
+                const safeCfg = {
+                  ...config,
+                  img1: config.img1 && String(config.img1).startsWith("data:") ? "" : config.img1,
+                  img2: config.img2 && String(config.img2).startsWith("data:") ? "" : config.img2,
+                  pubs: Array.isArray(config.pubs) ? config.pubs.map((p) => ({
+                    ...p,
+                    mediaUrl: p.mediaUrl && String(p.mediaUrl).startsWith("data:") ? "" : p.mediaUrl
+                  })) : []
+                };
+                localStorage.setItem(CONFIG_KEY, JSON.stringify(safeCfg));
+              }
+            } catch (e) {}
+            roiRenderTv2Now();
+          }, 80);
+        }
+      }, true);
 
-      const _origShowPublicPage = typeof showPublicPage === "function" ? showPublicPage : null;
-      if (_origShowPublicPage) {
-        showPublicPage = function () {
-          _origShowPublicPage();
-          roiRenderLivePlayer();
-        };
-      }
+      setInterval(roiRenderTv2Now, 2500);
 
       populateAdminForm(config);
+      roiRenderTv2Now();
       }
 
       function showPublicPage() {
