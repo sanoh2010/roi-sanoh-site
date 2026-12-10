@@ -3,31 +3,83 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Roi Sanoh</title>
+  <title>ROI_ SANOH_OFFICIEL</title>
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
     }
+
     body {
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      background-color: #0b0b0d;
-      color: #ffffff;
+      justify-content: flex-start;
+      padding-top: clamp(1.5rem, 6vh, 4rem);
+      padding-left: 1rem;
+      padding-right: 1rem;
+      background-color: #060608;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
     }
+
     h1 {
-      font-size: clamp(2rem, 6vw, 4rem);
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      font-size: clamp(2.1rem, 8vw, 5.5rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
       text-align: center;
+      animation: allumageCouleurs 6s ease-in-out infinite;
+    }
+
+    @keyframes allumageCouleurs {
+      0%, 100% {
+        color: #00f5ff;
+        text-shadow:
+          0 0 8px #00f5ff,
+          0 0 24px #00f5ff,
+          0 0 55px rgba(0, 245, 255, 0.8);
+        filter: brightness(1.15);
+      }
+      20% {
+        color: #ff2a85;
+        text-shadow:
+          0 0 10px #ff2a85,
+          0 0 28px #ff2a85,
+          0 0 60px rgba(255, 42, 133, 0.85);
+        filter: brightness(1.25);
+      }
+      40% {
+        color: #b537ff;
+        text-shadow:
+          0 0 10px #b537ff,
+          0 0 28px #b537ff,
+          0 0 60px rgba(181, 55, 255, 0.85);
+        filter: brightness(1.2);
+      }
+      60% {
+        color: #2bff88;
+        text-shadow:
+          0 0 10px #2bff88,
+          0 0 28px #2bff88,
+          0 0 60px rgba(43, 255, 136, 0.85);
+        filter: brightness(1.25);
+      }
+      80% {
+        color: #ffd000;
+        text-shadow:
+          0 0 10px #ffd000,
+          0 0 28px #ffd000,
+          0 0 60px rgba(255, 208, 0, 0.85);
+        filter: brightness(1.2);
+      }
     }
   </style>
 </head>
 <body>
-  <h1>Roi Sanoh</h1>
+  <h1>roi_ sanoh_officiel</h1>
 </body>
 </html>
