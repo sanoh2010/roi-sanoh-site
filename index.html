@@ -1075,9 +1075,232 @@
         }
       }, true);
 
-      setInterval(roiRenderTv2Now, 2500);
+
+      function getRealYouTubeId(raw) {
+        if (!raw) return "";
+        const s = String(raw).trim();
+        const regs = [
+          /youtu\.be\/([A-Za-z0-9_-]{6,})/,
+          /[?&]v=([A-Za-z0-9_-]{6,})/,
+          /youtube\.com\/(?:embed|v|shorts|live)\/([A-Za-z0-9_-]{6,})/,
+          /youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{6,})/
+        ];
+        for (const r of regs) {
+          const m = s.match(r);
+          if (m && m[1]) return m[1];
+        }
+        return "";
+      }
+
+      function renderRealTv2() {
+        const screen = document.getElementById("live-screen");
+        const emptyMsg = document.getElementById("live-empty-msg");
+        if (!screen) return;
+
+        const tracks = (typeof config !== "undefined" && config && Array.isArray(config.liveVideos))
+          ? config.liveVideos.map((u) => String(u || "").trim()).filter(Boolean)
+          : [];
+
+        const oldIframe = screen.querySelector("iframe[data-roi-yt=\"1\"]");
+        if (oldIframe) oldIframe.remove();
+
+        const vidEl = document.getElementById("live-video-el");
+
+        if (!tracks.length) {
+          if (vidEl) {
+            vidEl.pause();
+            vidEl.removeAttribute("src");
+            vidEl.style.display = "none";
+          }
+          if (emptyMsg) {
+            emptyMsg.textContent = "Aucune video en direct";
+            emptyMsg.style.display = "flex";
+          }
+          return;
+        }
+
+        const prog = (typeof liveProgress !== "undefined" && liveProgress)
+          ? liveProgress
+          : { trackIndex: 0, positionSec: 0, paused: false };
+
+        const safeIndex = ((Number(prog.trackIndex || 0) % tracks.length) + tracks.length) % tracks.length;
+        const currentUrl = tracks[safeIndex];
+        const vol = (typeof config !== "undefined" && config && typeof config.liveVolume === "number")
+          ? config.liveVolume
+          : 31;
+        const paused = Boolean(prog.paused);
+        const ytId = getRealYouTubeId(currentUrl);
+
+        if (ytId) {
+          if (emptyMsg) emptyMsg.style.display = "none";
+          if (vidEl) {
+            vidEl.pause();
+            vidEl.removeAttribute("src");
+            vidEl.style.display = "none";
+          }
+          const muteFlag = (!paused && vol > 0) ? "0" : "1";
+          const autoFlag = paused ? "0" : "1";
+          const iframe = document.createElement("iframe");
+          iframe.setAttribute("data-roi-yt", "1");
+          iframe.src =
+            "https://www.youtube.com/embed/" +
+            encodeURIComponent(ytId) +
+            "?autoplay=" + autoFlag +
+            "&mute=" + muteFlag +
+            "&playsinline=1&rel=0&modestbranding=1";
+          iframe.title = "Film / Video YouTube";
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          iframe.allowFullscreen = true;
+          iframe.style.position = "absolute";
+          iframe.style.inset = "0";
+          iframe.style.width = "100%";
+          iframe.style.height = "100%";
+          iframe.style.border = "0";
+          iframe.style.zIndex = "2";
+          screen.appendChild(iframe);
+          return;
+        }
+
+        if (emptyMsg) emptyMsg.style.display = "none";
+        if (vidEl) {
+          vidEl.style.display = "block";
+          vidEl.style.position = "relative";
+          vidEl.style.zIndex = "2";
+          if (vidEl.src !== currentUrl) {
+            vidEl.src = currentUrl;
+          }
+          vidEl.playsInline = true;
+          vidEl.setAttribute("playsinline", "");
+          vidEl.setAttribute("webkit-playsinline", "");
+          vidEl.controls = true;
+          vidEl.loop = tracks.length === 1;
+          vidEl.muted = vol <= 0;
+          vidEl.volume = Math.max(0, Math.min(1, vol / 100));
+          vidEl.onended = () => {
+            if (typeof liveProgress !== "undefined" && liveProgress) {
+              liveProgress.trackIndex = (safeIndex + 1) % tracks.length;
+              liveProgress.positionSec = 0;
+              liveProgress.lastTick = Date.now();
+              try {
+                if (typeof LIVE_STATE_KEY !== "undefined") {
+                  localStorage.setItem(LIVE_STATE_KEY, JSON.stringify(liveProgress));
+                }
+              } catch (e) {}
+            }
+            renderRealTv2();
+          };
+          if (!paused) {
+            const p = vidEl.play();
+            if (p && typeof p.catch === "function") {
+              p.catch(() => {
+                vidEl.muted = true;
+                vidEl.play().catch(() => {});
+              });
+            }
+          } else {
+            vidEl.pause();
+          }
+        }
+      }
+
+      function renderRealTv1AndBg() {
+        if (typeof config === "undefined" || !config) return;
+
+        const img1El = document.getElementById("bg-img-1");
+        const img2El = document.getElementById("bg-img-2");
+        if (img1El) {
+          if (config.img1) {
+            img1El.src = config.img1;
+            img1El.style.display = "block";
+          } else {
+            img1El.removeAttribute("src");
+            img1El.style.display = "none";
+          }
+        }
+        if (img2El) {
+          if (config.img2) {
+            img2El.src = config.img2;
+            img2El.style.display = "block";
+          } else {
+            img2El.removeAttribute("src");
+            img2El.style.display = "none";
+          }
+        }
+
+        const pubs = Array.isArray(config.pubs) ? config.pubs : [];
+        const pImg = document.getElementById("pub-media-img");
+        const pVid = document.getElementById("pub-media-video");
+        const pCap = document.getElementById("pub-caption-wrap");
+        const pEmpty = document.getElementById("pub-empty-msg");
+
+        if (!pubs.length) {
+          if (pImg) pImg.style.display = "none";
+          if (pVid) { pVid.pause(); pVid.style.display = "none"; }
+          if (pCap) pCap.style.display = "none";
+          if (pEmpty) pEmpty.style.display = "flex";
+          return;
+        }
+
+        const pIdx = ((Number(config.activePubIndex || 0) % pubs.length) + pubs.length) % pubs.length;
+        const pub = pubs[pIdx] || {};
+        const media = String(pub.mediaUrl || "").trim();
+        const capText = String(pub.caption || "").trim();
+        const isVideoMedia = media.startsWith("data:video/") || /\.(mp4|webm|ogg|mov)(\?|$)/i.test(media);
+
+        if (pEmpty) pEmpty.style.display = (media || capText) ? "none" : "flex";
+
+        if (media && isVideoMedia) {
+          if (pImg) pImg.style.display = "none";
+          if (pVid) {
+            if (pVid.src !== media) pVid.src = media;
+            pVid.style.display = "block";
+            pVid.muted = true;
+            pVid.loop = true;
+            pVid.playsInline = true;
+            pVid.play().catch(() => {});
+          }
+        } else if (media) {
+          if (pVid) { pVid.pause(); pVid.style.display = "none"; }
+          if (pImg) {
+            if (pImg.src !== media) pImg.src = media;
+            pImg.style.display = "block";
+          }
+        } else {
+          if (pImg) pImg.style.display = "none";
+          if (pVid) { pVid.pause(); pVid.style.display = "none"; }
+        }
+
+        if (pCap) {
+          pCap.textContent = capText;
+          pCap.style.display = capText ? "block" : "none";
+        }
+      }
+
+      function refreshAllRoiViews() {
+        renderRealTv1AndBg();
+        renderRealTv2();
+      }
+
+      document.addEventListener("click", (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+        if (!btn) return;
+        const txt = (btn.textContent || "").toLowerCase();
+        if (
+          txt.includes("enregistrer") ||
+          txt.includes("ajouter lien") ||
+          txt.includes("video suivante") ||
+          txt.includes("pause") ||
+          txt.includes("lecture") ||
+          txt.includes("retour") ||
+          txt.includes("visiteurs") ||
+          txt.includes("effacer")
+        ) {
+          setTimeout(refreshAllRoiViews, 100);
+        }
+      }, true);
 
       populateAdminForm(config);
+      refreshAllRoiViews();
       roiRenderTv2Now();
       }
 
