@@ -3,18 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROI_SANOH</title>
+  <title>SITE OFFICIEL ROI SANOH</title>
   <style>
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      min-height: 100%;
       background: #000000;
       color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    #roi-stage {
+      padding: 24px 16px;
+      text-align: center;
+      max-width: 100%;
+    }
+
+    #roi-typewriter {
+      display: inline-block;
+      font-size: clamp(1.4rem, 5.5vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .roi-char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(14px) scale(0.75);
+      animation: roiPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards, roiRainbow 3.2s linear infinite;
+      text-shadow: 0 0 14px currentColor;
+    }
+
+    .roi-space {
+      display: inline-block;
+      width: 0.35em;
+    }
+
+    @keyframes roiPopIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes roiRainbow {
+      0%   { color: #ff2a85; }
+      14%  { color: #ff9f1c; }
+      28%  { color: #ffe600; }
+      42%  { color: #00f5a0; }
+      57%  { color: #00d9f5; }
+      71%  { color: #7b61ff; }
+      85%  { color: #ff4dff; }
+      100% { color: #ff2a85; }
     }
   </style>
 </head>
 <body>
+  <main id="roi-stage">
+    <div id="roi-typewriter" aria-label="SITE OFFICIEL ROI SANOH"></div>
+  </main>
+
+  <script>
+    (function () {
+      const text = "🌐 SITE OFFICIEL💻 ROI SANOH 🤖";
+      const container = document.getElementById("roi-typewriter");
+      const chars = Array.from(text);
+
+      const palette = [
+        "#ff2a85", "#ff9f1c", "#ffe600", "#00f5a0",
+        "#00d9f5", "#7b61ff", "#ff4dff", "#ff5e5b",
+        "#38ef7d", "#f953c6", "#4facfe", "#f7971e"
+      ];
+
+      chars.forEach((ch, idx) => {
+        if (ch === " ") {
+          const space = document.createElement("span");
+          space.className = "roi-space";
+          container.appendChild(space);
+          return;
+        }
+
+        const span = document.createElement("span");
+        span.className = "roi-char";
+        span.textContent = ch;
+
+        const baseColor = palette[idx % palette.length];
+        span.style.color = baseColor;
+        span.style.animationDelay = `${idx * 0.08}s, ${-(idx * 0.25)}s`;
+
+        container.appendChild(span);
+      });
+    })();
+  </script>
 </body>
 </html>
