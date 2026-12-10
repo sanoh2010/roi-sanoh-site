@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espace Administrateur — ROI_ SANOH_OFFICIEL</title>
+  <script>
+    if (sessionStorage.getItem('roi_admin_auth') !== 'true') {
+      window.location.replace('index.html');
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #09090d;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: #13131b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      margin-bottom: 2rem;
+    }
+
+    .topbar-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #00f5ff;
+    }
+
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .link-site {
+      text-decoration: none;
+      background: #00f5ff;
+      color: #060608;
+      font-weight: 700;
+      padding: 0.6rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .link-site:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-logout {
+      background: transparent;
+      color: #ff6b81;
+      border: 1px solid rgba(255, 107, 129, 0.4);
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .admin-card {
+      width: 100%;
+      max-width: 900px;
+      background: #13131b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .admin-card h1 {
+      font-size: 1.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .admin-card p {
+      color: #b5b5c5;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">ADMIN — ROI_ SANOH_OFFICIEL</div>
+    <div class="topbar-links">
+      <a href="index.html" class="link-site">Retour sur la page / Voir le site</a>
+      <button type="button" class="btn-logout" id="logoutBtn">Déconnexion</button>
+    </div>
+  </header>
+
+  <main class="admin-card">
+    <h1>Bienvenue dans l'espace administrateur</h1>
+    <p>Cet espace est réservé uniquement aux administrateurs de <strong>ROI_ SANOH_OFFICIEL</strong>.</p>
+  </main>
+
+  <script>
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      sessionStorage.removeItem('roi_admin_auth');
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>
