@@ -705,5 +705,103 @@
 </script>
 <!-- ROI_VISITOR_LOGS_ADMIN_END -->
 
+
+<!-- ROI_STAR_RATING_ADMIN_START -->
+<section id="roi-admin-star-ratings" style="max-width: 920px; margin: 24px auto; padding: 22px; border-radius: 16px; background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); font-family: system-ui, -apple-system, sans-serif;">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+    <div>
+      <h2 style="margin: 0 0 4px 0; font-size: 20px; font-weight: 800;">Évaluations & Étoiles des Visiteurs</h2>
+      <p style="margin: 0; font-size: 13px; color: #9ca3af;">Notes laissées par les visiteurs pour améliorer la page</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <span id="roi-rating-summary-badge" style="padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; background: #f59e0b; color: #111827;">0.0 / 5 (0 vote)</span>
+      <button id="roi-rating-clear-btn" type="button" style="padding: 8px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: #dc2626; color: #ffffff;">Effacer les avis</button>
+    </div>
+  </div>
+
+  <div id="roi-rating-list" style="display: grid; gap: 10px;">
+    <div style="padding: 14px; border-radius: 12px; background: #1f2937; color: #9ca3af; text-align: center; font-size: 13px;">
+      Aucune étoile enregistrée pour le moment.
+    </div>
+  </div>
+</section>
+
+<script id="roi-admin-star-ratings-script">
+(function() {
+  const RATINGS_KEY = 'roi_visitor_star_ratings';
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getRatings() {
+    try {
+      const raw = localStorage.getItem(RATINGS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function renderRatings() {
+    const badge = document.getElementById('roi-rating-summary-badge');
+    const listEl = document.getElementById('roi-rating-list');
+    if (!badge || !listEl) return;
+
+    const ratings = getRatings();
+    const total = ratings.length;
+    const sum = ratings.reduce((acc, item) => acc + (Number(item.stars) || 0), 0);
+    const avg = total > 0 ? (sum / total).toFixed(1) : '0.0';
+
+    badge.textContent = avg + ' / 5 (' + total + (total > 1 ? ' votes' : ' vote') + ')';
+
+    if (total === 0) {
+      listEl.innerHTML = '<div style="padding: 14px; border-radius: 12px; background: #1f2937; color: #9ca3af; text-align: center; font-size: 13px;">Aucune étoile enregistrée pour le moment.</div>';
+      return;
+    }
+
+    listEl.innerHTML = ratings.map((item) => {
+      const n = Math.max(1, Math.min(5, Number(item.stars) || 0));
+      const starsVisual = '★'.repeat(n) + '☆'.repeat(5 - n);
+      return '<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #1f2937;">' +
+        '<div>' +
+          '<span style="font-size: 18px; color: #fbbf24; letter-spacing: 2px; font-weight: 800;">' + starsVisual + '</span>' +
+          '<span style="margin-left: 8px; font-size: 13px; font-weight: 700; color: #ffffff;">(' + n + '/5)</span>' +
+        '</div>' +
+        '<div style="font-size: 12px; color: #9ca3af;">' +
+          escapeHtml(item.browser || 'Inconnu') + ' • ' + escapeHtml(item.device || 'Inconnu') + ' • ' + escapeHtml(item.time || '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderRatings();
+
+    const clearBtn = document.getElementById('roi-rating-clear-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(RATINGS_KEY);
+        } catch (e) {}
+        renderRatings();
+      });
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === RATINGS_KEY) renderRatings();
+  });
+  setInterval(renderRatings, 2500);
+})();
+</script>
+<!-- ROI_STAR_RATING_ADMIN_END -->
+
 </body>
 </html>
