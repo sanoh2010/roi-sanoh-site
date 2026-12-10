@@ -384,5 +384,103 @@
       } else { errorBox.textContent = 'Mot de passe incorrect. Accès refusé.'; passwordInput.value = ''; passwordInput.focus(); }
     });
   </script>
+
+<script id="roi-live-sync-engine">
+(function() {
+  const LIVE_KEYS = ['roi_live_state', 'liveState', 'tvState', 'roi_sanoh_live', 'roi_tv_state'];
+
+  function parseState() {
+    for (const k of LIVE_KEYS) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return { key: k, data: parsed };
+      } catch (e) {}
+    }
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      try {
+        const raw = localStorage.getItem(k);
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && ('startedAt' in parsed || 'startTime' in parsed || 'playlist' in parsed || 'videos' in parsed)) {
+          return { key: k, data: parsed };
+        }
+      } catch (e) {}
+    }
+    return { key: 'roi_live_state', data: {} };
+  }
+
+  function computeElapsedSeconds(state, nowMs) {
+    const startRaw = state.startedAt || state.startTime || state.started_at || state.start_at || 0;
+    const startMs = typeof startRaw === 'number' ? startRaw : Date.parse(startRaw);
+    if (!startMs || Number.isNaN(startMs)) return 0;
+
+    const pausedMs = Number(state.totalPausedMs || state.pausedDurationMs || 0) || 0;
+    const isPaused = Boolean(state.isPaused || state.paused);
+    const pausedAtRaw = state.pausedAt || state.paused_at || nowMs;
+    const pausedAtMs = typeof pausedAtRaw === 'number' ? pausedAtRaw : Date.parse(pausedAtRaw);
+
+    const endReferenceMs = isPaused ? (Number.isNaN(pausedAtMs) ? nowMs : pausedAtMs) : nowMs;
+    return Math.max(0, Math.floor((endReferenceMs - startMs - pausedMs) / 1000));
+  }
+
+  function extractYouTubeId(url) {
+    if (!url || typeof url !== 'string') return null;
+    const m = url.match(/(?:youtube.com/(?:watch?v=|embed/|shorts/|live/)|youtu.be/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+
+  function applyLivePosition() {
+    const { data: state } = parseState();
+    const isPaused = Boolean(state.isPaused || state.paused);
+    if (isPaused) return;
+
+    const nowMs = Date.now();
+    const targetSec = computeElapsedSeconds(state, nowMs);
+
+    const videoEl = document.querySelector('video');
+    if (videoEl) {
+      if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+        const loopedSec = targetSec % videoEl.duration;
+        if (Math.abs(videoEl.currentTime - loopedSec) > 2) {
+          videoEl.currentTime = loopedSec;
+        }
+      } else if (targetSec > 0 && Math.abs(videoEl.currentTime - targetSec) > 2) {
+        videoEl.currentTime = targetSec;
+      }
+      videoEl.muted = true;
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    }
+
+    const iframe = document.querySelector('iframe');
+    if (iframe && iframe.src) {
+      const ytId = extractYouTubeId(iframe.src);
+      if (ytId) {
+        const expectedSrc = 'https://www.youtube.com/embed/' + ytId + '?autoplay=1&mute=1&playsinline=1&start=' + targetSec;
+        const currentStartMatch = iframe.src.match(/[?&]start=(d+)/);
+        const currentStart = currentStartMatch ? parseInt(currentStartMatch[1], 10) : 0;
+        if (Math.abs(currentStart - targetSec) > 3) {
+          iframe.src = expectedSrc;
+        }
+      }
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      setTimeout(applyLivePosition, 80);
+    }
+  });
+  window.addEventListener('pageshow', () => setTimeout(applyLivePosition, 80));
+  window.addEventListener('focus', () => setTimeout(applyLivePosition, 80));
+  window.addEventListener('DOMContentLoaded', () => setTimeout(applyLivePosition, 120));
+  setInterval(applyLivePosition, 3000);
+})();
+</script>
+
 </body>
 </html>
