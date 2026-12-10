@@ -357,7 +357,29 @@
       color: #cbd5e1;
       background: rgba(5, 7, 12, 0.85);
     }
-    .wa-status-box {
+
+      position: relative;
+      overflow: hidden;
+    }
+    .wa-status-box img,
+    .wa-status-box video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .wa-ad-caption {
+      position: relative;
+      z-index: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    .wa-ad-caption.has-media {
+      background: rgba(0, 0, 0, 0.45);
+    }
+
       width: 100%;
       aspect-ratio: 16 / 9;
       border-radius: 10px;
@@ -552,6 +574,18 @@
               rows="3"
               placeholder="Écrire votre publicité ici..."
             ></textarea>
+            <label style="font-size:0.85rem; color:#cbd5e1;">
+              Image ou vidéo depuis la galerie :
+            </label>
+            <input
+              type="file"
+              id="ad-media-input"
+              class="input-field"
+              accept="image/*,video/*"
+            />
+            <button type="button" id="clear-ad-media-btn" class="btn">
+              Retirer le média (texte seul)
+            </button>
             <select id="ad-theme-select" class="input-field">
               <option value="wa-theme-blue">Bleu vif (texte vert)</option>
               <option value="wa-theme-green">Vert statut (texte blanc)</option>
@@ -641,7 +675,9 @@
 
     const DEFAULT_AD_STATE = {
       text: "VOTRE PUBLICITÉ ICI",
-      theme: "wa-theme-blue"
+      theme: "wa-theme-blue",
+      mediaType: "",
+      mediaDataUrl: ""
     };
 
     function loadTvState() {
@@ -670,8 +706,10 @@
         if (!raw) return { ...DEFAULT_AD_STATE };
         const parsed = JSON.parse(raw);
         return {
-          text: typeof parsed.text === "string" && parsed.text.trim() ? parsed.text : DEFAULT_AD_STATE.text,
-          theme: typeof parsed.theme === "string" ? parsed.theme : DEFAULT_AD_STATE.theme
+          text: typeof parsed.text === "string" ? parsed.text : DEFAULT_AD_STATE.text,
+          theme: typeof parsed.theme === "string" ? parsed.theme : DEFAULT_AD_STATE.theme,
+          mediaType: typeof parsed.mediaType === "string" ? parsed.mediaType : "",
+          mediaDataUrl: typeof parsed.mediaDataUrl === "string" ? parsed.mediaDataUrl : ""
         };
       } catch (_) {
         return { ...DEFAULT_AD_STATE };
@@ -695,9 +733,12 @@
     const tvVideoList = document.getElementById("tv-video-list");
 
     const adTextInput = document.getElementById("ad-text-input");
+    const adMediaInput = document.getElementById("ad-media-input");
+    const clearAdMediaBtn = document.getElementById("clear-ad-media-btn");
     const adThemeSelect = document.getElementById("ad-theme-select");
     const publishAdBtn = document.getElementById("publish-ad-btn");
     const adAdminStatus = document.getElementById("ad-admin-status");
+    let pendingAdMedia = null;
 
     let tvState = loadTvState();
     let adState = loadAdState();
@@ -776,7 +817,33 @@
     function renderAdUI() {
       if (publicAdBox) {
         publicAdBox.className = `wa-status-box ${adState.theme}`;
-        publicAdBox.textContent = adState.text;
+        publicAdBox.innerHTML = "";
+
+        const hasMedia = Boolean(adState.mediaDataUrl && adState.mediaType);
+        if (hasMedia) {
+          if (adState.mediaType.startsWith("video/")) {
+            const vid = document.createElement("video");
+            vid.src = adState.mediaDataUrl;
+            vid.autoplay = true;
+            vid.loop = true;
+            vid.muted = true;
+            vid.playsinline = true;
+            publicAdBox.appendChild(vid);
+          } else if (adState.mediaType.startsWith("image/")) {
+            const img = document.createElement("img");
+            img.src = adState.mediaDataUrl;
+            img.alt = "Publicité";
+            publicAdBox.appendChild(img);
+          }
+        }
+
+        const captionText = (adState.text || "").trim();
+        if (captionText || !hasMedia) {
+          const cap = document.createElement("div");
+          cap.className = hasMedia ? "wa-ad-caption has-media" : "wa-ad-caption";
+          cap.textContent = captionText || DEFAULT_AD_STATE.text;
+          publicAdBox.appendChild(cap);
+        }
       }
       if (adTextInput && document.activeElement !== adTextInput) {
         adTextInput.value = adState.text;
@@ -864,16 +931,51 @@
       updatePauseBtnLabel();
     });
 
+    adMediaInput.addEventListener("change", () => {
+      const file = adMediaInput.files && adMediaInput.files[0];
+      if (!file) {
+        pendingAdMedia = null;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingAdMedia = {
+          mediaType: file.type || "",
+          mediaDataUrl: typeof reader.result === "string" ? reader.result : ""
+        };
+        adAdminStatus.textContent = `Média prêt : ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearAdMediaBtn.addEventListener("click", () => {
+      pendingAdMedia = { mediaType: "", mediaDataUrl: "" };
+      if (adMediaInput) adMediaInput.value = "";
+      adAdminStatus.textContent = "Média retiré (mode texte).";
+      setTimeout(() => { adAdminStatus.textContent = ""; }, 2000);
+    });
+
     publishAdBtn.addEventListener("click", () => {
       const txt = adTextInput.value.trim();
+      const nextMedia = pendingAdMedia !== null
+        ? pendingAdMedia
+        : { mediaType: adState.mediaType, mediaDataUrl: adState.mediaDataUrl };
+
       adState = {
-        text: txt || DEFAULT_AD_STATE.text,
-        theme: adThemeSelect.value || DEFAULT_AD_STATE.theme
+        text: txt,
+        theme: adThemeSelect.value || DEFAULT_AD_STATE.theme,
+        mediaType: nextMedia.mediaType,
+        mediaDataUrl: nextMedia.mediaDataUrl
       };
-      saveAdState(adState);
-      renderAdUI();
-      adAdminStatus.textContent = "Publicité publiée.";
-      setTimeout(() => { adAdminStatus.textContent = ""; }, 2000);
+      try {
+        saveAdState(adState);
+        pendingAdMedia = null;
+        renderAdUI();
+        adAdminStatus.textContent = "Publicité publiée.";
+      } catch (_) {
+        adAdminStatus.textContent = "Fichier trop volumineux pour la mémoire locale. Choisissez une image ou vidéo plus légère.";
+      }
+      setTimeout(() => { adAdminStatus.textContent = ""; }, 3000);
     });
 
     renderTvAdminList();
