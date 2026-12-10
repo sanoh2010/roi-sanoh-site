@@ -907,7 +907,152 @@
         adminView.classList.add("active");
         statusBadge.textContent = "Connecte";
         statusBadge.className = "status-badge status-connected";
-        populateAdminForm(config);
+  
+      function roiExtractYouTubeId(url) {
+        if (!url) return "";
+        const clean = String(url).trim();
+        const patterns = [
+          /youtu\.be\/([A-Za-z0-9_-]{6,})/,
+          /[?&]v=([A-Za-z0-9_-]{6,})/,
+          /youtube\.com\/(?:embed|v|shorts|live)\/([A-Za-z0-9_-]{6,})/,
+          /youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{6,})/
+        ];
+        for (const re of patterns) {
+          const m = clean.match(re);
+          if (m && m[1]) return m[1];
+        }
+        return "";
+      }
+
+      function roiFindLiveContainer() {
+        const byId = document.getElementById("liveTvBox") ||
+          document.getElementById("liveVideoBox") ||
+          document.getElementById("livePlayerBox") ||
+          document.getElementById("tv2Screen") ||
+          document.getElementById("tv2Player");
+        if (byId) return byId;
+        if (typeof liveVideoEl !== "undefined" && liveVideoEl && liveVideoEl.parentElement) {
+          return liveVideoEl.parentElement;
+        }
+        const videos = document.querySelectorAll("video");
+        if (videos.length > 0 && videos[videos.length - 1].parentElement) {
+          return videos[videos.length - 1].parentElement;
+        }
+        return null;
+      }
+
+      function roiRenderLivePlayer() {
+        const container = roiFindLiveContainer();
+        if (!container) return;
+
+        const tracks = Array.isArray(config.liveVideos)
+          ? config.liveVideos.filter((u) => typeof u === "string" && u.trim().length > 0)
+          : [];
+
+        if (!tracks.length) {
+          container.innerHTML = "<div style=\"width:100%;height:100%;min-height:160px;display:flex;align-items:center;justify-content:center;color:#e2e8f0;background:#090d16;font-size:0.9rem;padding:12px;text-align:center;\">Aucune video en direct ajoutee</div>";
+          return;
+        }
+
+        const idx = ((Number(liveProgress.trackIndex || 0) % tracks.length) + tracks.length) % tracks.length;
+        const currentUrl = tracks[idx].trim();
+        const volPct = Math.max(0, Math.min(100, Number(config.liveVolume ?? 31)));
+        const isPaused = Boolean(liveProgress.paused);
+        const ytId = roiExtractYouTubeId(currentUrl);
+
+        container.innerHTML = "";
+
+        if (ytId) {
+          const muteFlag = (!isPaused && volPct > 0) ? "0" : "1";
+          const autoFlag = isPaused ? "0" : "1";
+          const iframe = document.createElement("iframe");
+          iframe.src =
+            "https://www.youtube.com/embed/" +
+            encodeURIComponent(ytId) +
+            "?autoplay=" + autoFlag +
+            "&mute=" + muteFlag +
+            "&playsinline=1&rel=0&modestbranding=1";
+          iframe.title = "Film / Video en direct YouTube";
+          iframe.setAttribute("frameborder", "0");
+          iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+          iframe.setAttribute("allowfullscreen", "true");
+          iframe.style.width = "100%";
+          iframe.style.height = "100%";
+          iframe.style.minHeight = "160px";
+          iframe.style.border = "0";
+          iframe.style.display = "block";
+          container.appendChild(iframe);
+          return;
+        }
+
+        const video = document.createElement("video");
+        video.src = currentUrl;
+        video.playsInline = true;
+        video.setAttribute("playsinline", "");
+        video.setAttribute("webkit-playsinline", "");
+        video.controls = true;
+        video.loop = tracks.length === 1;
+        video.muted = (volPct === 0);
+        video.volume = volPct / 100;
+        video.style.width = "100%";
+        video.style.height = "100%";
+        video.style.minHeight = "160px";
+        video.style.objectFit = "cover";
+        video.style.display = "block";
+        video.style.background = "#000";
+
+        video.addEventListener("ended", () => {
+          liveProgress.trackIndex = (idx + 1) % tracks.length;
+          liveProgress.positionSec = 0;
+          liveProgress.lastTick = Date.now();
+          try {
+            localStorage.setItem(LIVE_STATE_KEY, JSON.stringify(liveProgress));
+          } catch (e) {}
+          roiRenderLivePlayer();
+        });
+
+        container.appendChild(video);
+
+        if (Number(liveProgress.positionSec || 0) > 0) {
+          video.addEventListener("loadedmetadata", () => {
+            try {
+              if (video.duration && liveProgress.positionSec < video.duration) {
+                video.currentTime = liveProgress.positionSec;
+              }
+            } catch (e) {}
+          }, { once: true });
+        }
+
+        if (!isPaused) {
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {
+              video.muted = true;
+              video.play().catch(() => {});
+            });
+          }
+        } else {
+          video.pause();
+        }
+      }
+
+      const _origApplySiteConfig = typeof applySiteConfig === "function" ? applySiteConfig : null;
+      if (_origApplySiteConfig) {
+        applySiteConfig = function (cfg) {
+          _origApplySiteConfig(cfg);
+          roiRenderLivePlayer();
+        };
+      }
+
+      const _origShowPublicPage = typeof showPublicPage === "function" ? showPublicPage : null;
+      if (_origShowPublicPage) {
+        showPublicPage = function () {
+          _origShowPublicPage();
+          roiRenderLivePlayer();
+        };
+      }
+
+      populateAdminForm(config);
       }
 
       function showPublicPage() {
