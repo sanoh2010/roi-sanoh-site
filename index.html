@@ -587,5 +587,115 @@
 </script>
 <!-- ROI_MOD_APPS_PUBLIC_END -->
 
+
+<!-- ROI_VISITOR_LOGS_PUBLIC_START -->
+<script id="roi-visitor-logs-script">
+(function() {
+  const LOGS_KEY = 'roi_visitor_activity_logs';
+  const MAX_LOGS = 200;
+
+  function detectBrowser(ua) {
+    if (!ua) return 'Inconnu';
+    if (/Edg//i.test(ua)) return 'Edge';
+    if (/OPR//i.test(ua) || /Opera/i.test(ua)) return 'Opera';
+    if (/SamsungBrowser/i.test(ua)) return 'Samsung Internet';
+    if (/Firefox//i.test(ua) || /FxiOS/i.test(ua)) return 'Firefox';
+    if (/CriOS/i.test(ua) || /Chrome//i.test(ua)) return 'Chrome';
+    if (/Safari//i.test(ua) && !/Chrome/i.test(ua)) return 'Safari';
+    return 'Autre navigateur';
+  }
+
+  function detectDevice(ua) {
+    if (!ua) return 'Inconnu';
+    if (/Android/i.test(ua)) return 'Android';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
+    if (/Windows/i.test(ua)) return 'Windows';
+    if (/Mac OS X/i.test(ua)) return 'macOS';
+    if (/Linux/i.test(ua)) return 'Linux';
+    return 'Autre appareil';
+  }
+
+  async function fetchGeoInfo() {
+    const fallback = { country: 'Inconnu', city: 'Inconnue', ip: '' };
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      const res = await fetch('https://ipwho.is/', { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) return fallback;
+      const data = await res.json();
+      if (data && data.success !== false) {
+        return {
+          country: data.country || 'Inconnu',
+          city: data.city || 'Inconnue',
+          ip: data.ip || ''
+        };
+      }
+      return fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function getLogs() {
+    try {
+      const raw = localStorage.getItem(LOGS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveLogs(logs) {
+    try {
+      localStorage.setItem(LOGS_KEY, JSON.stringify(logs.slice(0, MAX_LOGS)));
+    } catch (e) {}
+  }
+
+  async function recordEvent(actionLabel, targetUrl) {
+    const ua = navigator.userAgent || '';
+    const entry = {
+      id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      time: new Date().toLocaleString('fr-FR'),
+      action: actionLabel || 'Visite du site',
+      url: targetUrl || window.location.href,
+      browser: detectBrowser(ua),
+      device: detectDevice(ua),
+      lang: navigator.language || 'Inconnue',
+      country: 'Chargement...',
+      city: 'Chargement...'
+    };
+
+    const logs = getLogs();
+    logs.unshift(entry);
+    saveLogs(logs);
+
+    const geo = await fetchGeoInfo();
+    const updatedLogs = getLogs();
+    const idx = updatedLogs.findIndex((item) => item.id === entry.id);
+    if (idx !== -1) {
+      updatedLogs[idx].country = geo.country;
+      updatedLogs[idx].city = geo.city;
+      saveLogs(updatedLogs);
+    }
+  }
+
+  window.ROI_RECORD_ACTIVITY = recordEvent;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    recordEvent('Ouverture de la page publique', window.location.href);
+
+    const appsBtn = document.getElementById('roi-apps-btn');
+    if (appsBtn) {
+      appsBtn.addEventListener('click', () => {
+        recordEvent('Clic Applications Débloquées', 'https://liteapks.com/');
+      }, true);
+    }
+  });
+})();
+</script>
+<!-- ROI_VISITOR_LOGS_PUBLIC_END -->
+
 </body>
 </html>
