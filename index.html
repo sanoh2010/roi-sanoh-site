@@ -428,9 +428,45 @@
       margin-top: 8px;
     }
 
+  
+    #site-bg-slideshow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.5s ease, background-image 0.5s ease;
+    }
+    #site-bg-slideshow.active {
+      opacity: 0.35;
+    }
+    .color-row-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .color-row-5 input[type="color"] {
+      width: 100%;
+      height: 36px;
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: transparent;
+      cursor: pointer;
+    }
+    .style-two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
   </style>
 </head>
 <body>
+  <div id="site-bg-slideshow" aria-hidden="true"></div>
 
   <!-- ==================== VUE PUBLIQUE ==================== -->
   <main id="public-view">
@@ -564,6 +600,64 @@
           <div id="tv-video-list" class="video-list"></div>
         </div>
 
+
+        <div class="admin-card">
+          <h2>Arrière-plan &amp; Écritures (Admin)</h2>
+          <p>Choisissez 1 couleur, 5 couleurs, ou jusqu'à 3 images depuis la galerie, ainsi que le style des écritures.</p>
+          <div class="field-group">
+            <select id="style-bg-mode" class="input-field">
+              <option value="single">1 seule couleur d'arrière-plan</option>
+              <option value="five">5 couleurs en dégradé d'arrière-plan</option>
+              <option value="images">Jusqu'à 3 images (galerie)</option>
+            </select>
+
+            <div id="bg-single-box" class="style-two-cols">
+              <label style="font-size:0.85rem; color:#cbd5e1; align-self:center;">Couleur unique :</label>
+              <input type="color" id="bg-single-color" value="#07090f" style="width:100%; height:36px;" />
+            </div>
+
+            <div id="bg-five-box" class="hidden">
+              <label style="font-size:0.85rem; color:#cbd5e1; display:block; margin-bottom:6px;">5 couleurs :</label>
+              <div class="color-row-5">
+                <input type="color" id="bg-c1" value="#0f172a" />
+                <input type="color" id="bg-c2" value="#1d4ed8" />
+                <input type="color" id="bg-c3" value="#7c3aed" />
+                <input type="color" id="bg-c4" value="#059669" />
+                <input type="color" id="bg-c5" value="#111827" />
+              </div>
+            </div>
+
+            <div id="bg-images-box" class="hidden field-group">
+              <label style="font-size:0.85rem; color:#cbd5e1;">Images galerie (max 3) :</label>
+              <input type="file" id="bg-images-input" class="input-field" accept="image/*" multiple />
+              <button type="button" id="clear-bg-images-btn" class="btn">Effacer les images</button>
+              <div id="bg-images-count" class="status-note"></div>
+            </div>
+
+            <div class="style-two-cols">
+              <div>
+                <label style="font-size:0.82rem; color:#cbd5e1; display:block; margin-bottom:4px;">Texte principal</label>
+                <input type="color" id="text-main-color" value="#f8fafc" style="width:100%; height:34px;" />
+              </div>
+              <div>
+                <label style="font-size:0.82rem; color:#cbd5e1; display:block; margin-bottom:4px;">Titres / accents</label>
+                <input type="color" id="text-accent-color" value="#60a5fa" style="width:100%; height:34px;" />
+              </div>
+            </div>
+
+            <select id="text-font-style" class="input-field">
+              <option value="sans">Écriture moderne (Sans-serif)</option>
+              <option value="serif">Écriture classique (Serif)</option>
+              <option value="impact">Écriture large / dynamique</option>
+            </select>
+
+            <button type="button" id="apply-style-btn" class="btn btn-neon">
+              Appliquer l'apparence
+            </button>
+          </div>
+          <div id="style-admin-status" class="status-note"></div>
+        </div>
+
         <div class="admin-card">
           <h2>Écran Publicité (Style Statut)</h2>
           <p>Publiez une annonce texte façon statut WhatsApp sur l'écran publicité.</p>
@@ -663,6 +757,197 @@
   
     const TV_STORAGE_KEY = "roi_sanoh_tv_state_v1";
     const AD_STORAGE_KEY = "roi_sanoh_ad_state_v1";
+
+    
+    const STYLE_STORAGE_KEY = "roi_sanoh_appearance_v1";
+    const DEFAULT_STYLE_STATE = {
+      bgMode: "single",
+      singleColor: "#07090f",
+      fiveColors: ["#0f172a", "#1d4ed8", "#7c3aed", "#059669", "#111827"],
+      images: [],
+      textColor: "#f8fafc",
+      accentColor: "#60a5fa",
+      fontStyle: "sans"
+    };
+
+    function loadStyleState() {
+      try {
+        const raw = localStorage.getItem(STYLE_STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STYLE_STATE, fiveColors: [...DEFAULT_STYLE_STATE.fiveColors], images: [] };
+        const p = JSON.parse(raw);
+        return {
+          bgMode: ["single", "five", "images"].includes(p.bgMode) ? p.bgMode : "single",
+          singleColor: typeof p.singleColor === "string" ? p.singleColor : DEFAULT_STYLE_STATE.singleColor,
+          fiveColors: Array.isArray(p.fiveColors) && p.fiveColors.length === 5 ? p.fiveColors : [...DEFAULT_STYLE_STATE.fiveColors],
+          images: Array.isArray(p.images) ? p.images.slice(0, 3) : [],
+          textColor: typeof p.textColor === "string" ? p.textColor : DEFAULT_STYLE_STATE.textColor,
+          accentColor: typeof p.accentColor === "string" ? p.accentColor : DEFAULT_STYLE_STATE.accentColor,
+          fontStyle: ["sans", "serif", "impact"].includes(p.fontStyle) ? p.fontStyle : "sans"
+        };
+      } catch (_) {
+        return { ...DEFAULT_STYLE_STATE, fiveColors: [...DEFAULT_STYLE_STATE.fiveColors], images: [] };
+      }
+    }
+
+    function saveStyleState(st) {
+      localStorage.setItem(STYLE_STORAGE_KEY, JSON.stringify(st));
+    }
+
+    const styleBgMode = document.getElementById("style-bg-mode");
+    const bgSingleBox = document.getElementById("bg-single-box");
+    const bgFiveBox = document.getElementById("bg-five-box");
+    const bgImagesBox = document.getElementById("bg-images-box");
+    const bgSingleColor = document.getElementById("bg-single-color");
+    const bgColorInputs = [
+      document.getElementById("bg-c1"),
+      document.getElementById("bg-c2"),
+      document.getElementById("bg-c3"),
+      document.getElementById("bg-c4"),
+      document.getElementById("bg-c5")
+    ];
+    const bgImagesInput = document.getElementById("bg-images-input");
+    const clearBgImagesBtn = document.getElementById("clear-bg-images-btn");
+    const bgImagesCount = document.getElementById("bg-images-count");
+    const textMainColor = document.getElementById("text-main-color");
+    const textAccentColor = document.getElementById("text-accent-color");
+    const textFontStyle = document.getElementById("text-font-style");
+    const applyStyleBtn = document.getElementById("apply-style-btn");
+    const styleAdminStatus = document.getElementById("style-admin-status");
+    const siteBgSlideshow = document.getElementById("site-bg-slideshow");
+
+    let styleState = loadStyleState();
+    let pendingBgImages = null;
+    let bgSlideIdx = 0;
+
+    function updateBgModePanels(mode) {
+      if (bgSingleBox) bgSingleBox.classList.toggle("hidden", mode !== "single");
+      if (bgFiveBox) bgFiveBox.classList.toggle("hidden", mode !== "five");
+      if (bgImagesBox) bgImagesBox.classList.toggle("hidden", mode !== "images");
+    }
+
+    function applySiteAppearance() {
+      document.body.style.color = styleState.textColor;
+
+      if (styleState.fontStyle === "serif") {
+        document.body.style.fontFamily = "Georgia, 'Times New Roman', serif";
+        document.body.style.fontWeight = "400";
+      } else if (styleState.fontStyle === "impact") {
+        document.body.style.fontFamily = "Impact, 'Arial Black', sans-serif";
+        document.body.style.fontWeight = "700";
+      } else {
+        document.body.style.fontFamily = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+        document.body.style.fontWeight = "400";
+      }
+
+      document.querySelectorAll(".brand-title, .tv-title, .admin-title").forEach((el) => {
+        el.style.color = styleState.accentColor;
+      });
+
+      if (styleState.bgMode === "five") {
+        document.body.style.background = `linear-gradient(135deg, ${styleState.fiveColors.join(", ")})`;
+        if (siteBgSlideshow) {
+          siteBgSlideshow.classList.remove("active");
+          siteBgSlideshow.style.backgroundImage = "none";
+        }
+      } else if (styleState.bgMode === "images" && styleState.images.length > 0) {
+        document.body.style.background = "#07090f";
+        if (siteBgSlideshow) {
+          bgSlideIdx = bgSlideIdx % styleState.images.length;
+          siteBgSlideshow.style.backgroundImage = `url("${styleState.images[bgSlideIdx]}")`;
+          siteBgSlideshow.classList.add("active");
+        }
+      } else {
+        document.body.style.background = styleState.singleColor;
+        if (siteBgSlideshow) {
+          siteBgSlideshow.classList.remove("active");
+          siteBgSlideshow.style.backgroundImage = "none";
+        }
+      }
+
+      if (styleBgMode && document.activeElement !== styleBgMode) styleBgMode.value = styleState.bgMode;
+      if (bgSingleColor && document.activeElement !== bgSingleColor) bgSingleColor.value = styleState.singleColor;
+      bgColorInputs.forEach((inp, i) => {
+        if (inp && document.activeElement !== inp) inp.value = styleState.fiveColors[i] || "#07090f";
+      });
+      if (textMainColor && document.activeElement !== textMainColor) textMainColor.value = styleState.textColor;
+      if (textAccentColor && document.activeElement !== textAccentColor) textAccentColor.value = styleState.accentColor;
+      if (textFontStyle && document.activeElement !== textFontStyle) textFontStyle.value = styleState.fontStyle;
+      if (bgImagesCount) {
+        bgImagesCount.textContent = `${styleState.images.length} image(s) enregistrée(s) (max 3).`;
+      }
+      updateBgModePanels(styleBgMode ? styleBgMode.value : styleState.bgMode);
+    }
+
+    setInterval(() => {
+      if (styleState.bgMode === "images" && styleState.images.length > 1 && siteBgSlideshow) {
+        bgSlideIdx = (bgSlideIdx + 1) % styleState.images.length;
+        siteBgSlideshow.style.backgroundImage = `url("${styleState.images[bgSlideIdx]}")`;
+      }
+    }, 5000);
+
+    if (styleBgMode) {
+      styleBgMode.addEventListener("change", () => updateBgModePanels(styleBgMode.value));
+    }
+
+    if (bgImagesInput) {
+      bgImagesInput.addEventListener("change", async () => {
+        const files = Array.from(bgImagesInput.files || []).slice(0, 3);
+        if (!files.length) {
+          pendingBgImages = null;
+          return;
+        }
+        const readAsDataUrl = (file) => new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(typeof r.result === "string" ? r.result : null);
+          r.onerror = () => resolve(null);
+          r.readAsDataURL(file);
+        });
+        const results = (await Promise.all(files.map(readAsDataUrl))).filter(Boolean);
+        pendingBgImages = results;
+        if (bgImagesCount) {
+          bgImagesCount.textContent = `${results.length} image(s) prête(s) (max 3).`;
+        }
+      });
+    }
+
+    if (clearBgImagesBtn) {
+      clearBgImagesBtn.addEventListener("click", () => {
+        pendingBgImages = [];
+        if (bgImagesInput) bgImagesInput.value = "";
+        if (bgImagesCount) bgImagesCount.textContent = "0 image sélectionnée.";
+      });
+    }
+
+    if (applyStyleBtn) {
+      applyStyleBtn.addEventListener("click", () => {
+        const nextImages = pendingBgImages !== null ? pendingBgImages : styleState.images;
+        styleState = {
+          bgMode: styleBgMode ? styleBgMode.value : "single",
+          singleColor: bgSingleColor ? bgSingleColor.value : "#07090f",
+          fiveColors: bgColorInputs.map((inp) => (inp ? inp.value : "#07090f")),
+          images: nextImages.slice(0, 3),
+          textColor: textMainColor ? textMainColor.value : "#f8fafc",
+          accentColor: textAccentColor ? textAccentColor.value : "#60a5fa",
+          fontStyle: textFontStyle ? textFontStyle.value : "sans"
+        };
+        try {
+          saveStyleState(styleState);
+          pendingBgImages = null;
+          bgSlideIdx = 0;
+          applySiteAppearance();
+          if (styleAdminStatus) styleAdminStatus.textContent = "Apparence appliquée.";
+        } catch (_) {
+          if (styleAdminStatus) {
+            styleAdminStatus.textContent = "Images trop lourdes pour la mémoire locale. Choisissez des images plus légères.";
+          }
+        }
+        if (styleAdminStatus) {
+          setTimeout(() => { styleAdminStatus.textContent = ""; }, 3000);
+        }
+      });
+    }
+
+    applySiteAppearance();
 
     const DEFAULT_TV_STATE = {
       videos: [
