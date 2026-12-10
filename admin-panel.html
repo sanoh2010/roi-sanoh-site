@@ -10,115 +10,419 @@
     }
   </script>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       min-height: 100vh;
       background-color: #09090d;
-      color: #ffffff;
+      color: #f3f4f6;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      padding: 1rem;
+      overflow-x: hidden;
     }
-
+    .container { width: 100%; max-width: 1060px; margin: 0 auto; position: relative; z-index: 1; }
     .topbar {
-      width: 100%;
-      max-width: 900px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 1rem 1.25rem;
-      background: #13131b;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      margin-bottom: 2rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem; padding: 1rem 1.25rem; background: #13131c;
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; margin-bottom: 1.25rem;
     }
-
-    .topbar-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #00f5ff;
+    .topbar-brand { display: flex; flex-direction: column; gap: 0.2rem; }
+    .topbar-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; color: #00f5ff; }
+    .topbar-meta { font-size: 0.82rem; color: #9ca3af; }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    a, button, input, textarea, select { font-family: inherit; }
+    button, .btn-link {
+      cursor: pointer; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+      padding: 0.58rem 0.95rem; text-decoration: none; display: inline-flex;
+      align-items: center; justify-content: center; gap: 0.35rem; border: 1px solid transparent;
     }
-
-    .topbar-links {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
+    .btn-primary { background: #00f5ff; color: #060608; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.06); color: #f3f4f6; border-color: rgba(255, 255, 255, 0.18); }
+    .btn-danger { background: rgba(255, 77, 109, 0.12); color: #ff6b81; border-color: rgba(255, 77, 109, 0.35); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 1rem; }
+    .card {
+      background: #13131c; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px;
+      padding: 1.15rem; display: flex; flex-direction: column; gap: 0.75rem; min-width: 0;
     }
-
-    .link-site {
-      text-decoration: none;
-      background: #00f5ff;
-      color: #060608;
-      font-weight: 700;
-      padding: 0.6rem 1.1rem;
-      border-radius: 10px;
-      font-size: 0.95rem;
+    .card-wide { grid-column: 1 / -1; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .card-num {
+      font-size: 0.75rem; font-weight: 700; color: #00f5ff;
+      background: rgba(0, 245, 255, 0.12); padding: 0.2rem 0.55rem; border-radius: 999px;
     }
-
-    .link-site:hover {
-      filter: brightness(1.1);
+    .card h2 { font-size: 1rem; font-weight: 700; color: #ffffff; }
+    .card p { font-size: 0.85rem; color: #9ca3af; line-height: 1.45; }
+    .bg-controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; }
+    .sub-box {
+      background: #0c0c13; border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.65rem;
     }
-
-    .btn-logout {
-      background: transparent;
-      color: #ff6b81;
-      border: 1px solid rgba(255, 107, 129, 0.4);
-      padding: 0.6rem 1rem;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      cursor: pointer;
+    .sub-box h3 { font-size: 0.9rem; color: #e5e7eb; }
+    .color-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; font-size: 0.85rem; }
+    input[type="color"] { width: 46px; height: 34px; border: none; background: transparent; cursor: pointer; }
+    input[type="text"], input[type="password"], input[type="file"], textarea, select {
+      width: 100%; background: #09090e; color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 0.6rem 0.75rem; font-size: 0.88rem; outline: none;
     }
-
-    .admin-card {
-      width: 100%;
-      max-width: 900px;
-      background: #13131b;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 16px;
-      padding: 2rem;
+    textarea { min-height: 80px; resize: vertical; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .status-text { font-size: 0.82rem; color: #2bff88; min-height: 1.1em; }
+    .warn-text { font-size: 0.82rem; color: #ff6b81; min-height: 1.1em; }
+    .meta-counter { font-size: 0.78rem; color: #9ca3af; }
+    .preview-thumb {
+      width: 100%; height: 92px; object-fit: cover; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12); background: #08080c; display: none;
     }
-
-    .admin-card h1 {
-      font-size: 1.6rem;
-      margin-bottom: 0.75rem;
+    .preview-thumb.visible { display: block; }
+    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; max-height: 185px; overflow-y: auto; }
+    .todo-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: #0c0c13; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 0.45rem 0.65rem; font-size: 0.86rem;
     }
-
-    .admin-card p {
-      color: #b5b5c5;
-      line-height: 1.6;
+    .todo-left { display: flex; align-items: center; gap: 0.5rem; min-width: 0; word-break: break-word; }
+    .todo-done { text-decoration: line-through; color: #6b7280; }
+    .btn-mini { padding: 0.25rem 0.5rem; font-size: 0.76rem; border-radius: 6px; }
+    .log-box {
+      background: #09090e; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px;
+      padding: 0.65rem; max-height: 165px; overflow-y: auto; font-size: 0.78rem; color: #d1d5db; display: flex; flex-direction: column; gap: 0.35rem;
     }
+    .log-entry { border-bottom: 1px dashed rgba(255, 255, 255, 0.08); padding-bottom: 0.25rem; word-break: break-word; }
+    .log-time { color: #00f5ff; margin-right: 0.35rem; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-title">ADMIN — ROI_ SANOH_OFFICIEL</div>
-    <div class="topbar-links">
-      <a href="index.html" class="link-site">Retour sur la page / Voir le site</a>
-      <button type="button" class="btn-logout" id="logoutBtn">Déconnexion</button>
+  <div class="container">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="topbar-title">ADMIN — ROI_ SANOH_OFFICIEL</div>
+        <div class="topbar-meta" id="sessionInfo">Session active • Durée : 00:00</div>
+      </div>
+      <div class="topbar-actions">
+        <a href="index.html" class="btn-primary btn-link">Retour sur la page / Voir le site</a>
+        <button type="button" class="btn-secondary" id="reloadBtn">Actualiser</button>
+        <button type="button" class="btn-danger" id="logoutBtn">Déconnexion</button>
+      </div>
+    </header>
+    <div class="grid">
+      <section class="card card-wide">
+        <div class="card-header">
+          <h2>Arrière-plan &amp; Couleurs de la page publique</h2>
+          <span class="card-num">ADMIN BG</span>
+        </div>
+        <p>Configure 3 couleurs d'arrière-plan, 2 images d'arrière-plan, le mode d'affichage et la couleur du texte sur le fond public.</p>
+        <div class="bg-controls-grid">
+          <div class="sub-box">
+            <h3>3 Couleurs d'arrière-plan</h3>
+            <label class="color-row"><span>Couleur 1</span><input type="color" id="bgColor1" value="#060608"></label>
+            <label class="color-row"><span>Couleur 2</span><input type="color" id="bgColor2" value="#120624"></label>
+            <label class="color-row"><span>Couleur 3</span><input type="color" id="bgColor3" value="#051c24"></label>
+            <label class="color-row"><span>Couleur texte / fond</span><input type="color" id="publicTextColor" value="#ffffff"></label>
+          </div>
+          <div class="sub-box">
+            <h3>Image d'arrière-plan #1</h3>
+            <input type="file" id="bgImgFile1" accept="image/*">
+            <input type="text" id="bgImgUrl1" placeholder="Ou lien / nom fichier (ex: fond1.jpg)">
+            <img id="bgPreview1" class="preview-thumb" alt="Aperçu Image 1">
+            <button type="button" class="btn-secondary" id="useImg1Btn">Afficher Image #1 en arrière-plan</button>
+          </div>
+          <div class="sub-box">
+            <h3>Image d'arrière-plan #2</h3>
+            <input type="file" id="bgImgFile2" accept="image/*">
+            <input type="text" id="bgImgUrl2" placeholder="Ou lien / nom fichier (ex: fond2.jpg)">
+            <img id="bgPreview2" class="preview-thumb" alt="Aperçu Image 2">
+            <button type="button" class="btn-secondary" id="useImg2Btn">Afficher Image #2 en arrière-plan</button>
+          </div>
+          <div class="sub-box">
+            <h3>Mode d'arrière-plan public</h3>
+            <select id="bgModeSelect">
+              <option value="cycle3">Défilement des 3 couleurs en boucle</option>
+              <option value="color1">Couleur 1 fixe</option>
+              <option value="color2">Couleur 2 fixe</option>
+              <option value="color3">Couleur 3 fixe</option>
+              <option value="image1">Image #1 en arrière-plan</option>
+              <option value="image2">Image #2 en arrière-plan</option>
+            </select>
+            <div class="row-actions">
+              <button type="button" class="btn-primary" id="applyBgBtn">Appliquer sur le site public</button>
+              <button type="button" class="btn-secondary" id="resetBgBtn">Fond par défaut</button>
+            </div>
+            <div class="status-text" id="bgStatus"></div>
+          </div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-header"><h2>Mot de passe de session</h2><span class="card-num">#02</span></div>
+        <p>Modifie le mot de passe actif dans cette session ou réinitialise sur <strong>Sanoh2010</strong>.</p>
+        <input type="password" id="newPassInput" placeholder="Nouveau mot de passe">
+        <div class="row-actions">
+          <button type="button" class="btn-primary" id="savePassBtn">Mettre à jour</button>
+          <button type="button" class="btn-secondary" id="resetPassBtn">Réinitialiser</button>
+        </div>
+        <div class="status-text" id="passStatus"></div>
+      </section>
+      <section class="card">
+        <div class="card-header"><h2>Notes privées admin</h2><span class="card-num">#03</span></div>
+        <p>Bloc-notes réservé à l'administrateur, enregistré localement sur cet appareil.</p>
+        <textarea id="privateNotesInput" placeholder="Écris tes notes privées ici..."></textarea>
+        <div class="row-actions">
+          <button type="button" class="btn-primary" id="saveNotesBtn">Enregistrer</button>
+          <button type="button" class="btn-secondary" id="clearNotesBtn">Effacer</button>
+        </div>
+        <div class="status-text" id="notesStatus"></div>
+      </section>
+      <section class="card">
+        <div class="card-header"><h2>Brouillon publication</h2><span class="card-num">#04</span></div>
+        <p>Prépare un texte ou une annonce avant de le publier sur tes réseaux.</p>
+        <textarea id="draftInput" placeholder="Rédige ton brouillon ici..."></textarea>
+        <div class="row-actions" style="justify-content: space-between; align-items: center;">
+          <span class="meta-counter" id="draftCount">0 caractère</span>
+          <div class="row-actions">
+            <button type="button" class="btn-secondary" id="saveDraftBtn">Sauvegarder</button>
+            <button type="button" class="btn-primary" id="copyDraftBtn">Copier</button>
+          </div>
+        </div>
+        <div class="status-text" id="draftStatus"></div>
+      </section>
+      <section class="card">
+        <div class="card-header"><h2>Copie rapide</h2><span class="card-num">#05</span></div>
+        <p>Copie instantanément les informations clés de la plateforme en un clic.</p>
+        <div class="row-actions">
+          <button type="button" class="btn-secondary" id="copyNameBtn">Copier le nom</button>
+          <button type="button" class="btn-secondary" id="copyUrlBtn">Copier l'URL du site</button>
+        </div>
+        <div class="status-text" id="copyStatus"></div>
+      </section>
+      <section class="card">
+        <div class="card-header"><h2>Checklist admin</h2><span class="card-num">#06</span></div>
+        <p>Gère tes tâches d'administration sans encombrer l'écran.</p>
+        <div class="row-actions">
+          <input type="text" id="todoInput" placeholder="Nouvelle tâche..." style="flex: 1; min-width: 140px;">
+          <button type="button" class="btn-primary" id="addTodoBtn">Ajouter</button>
+        </div>
+        <ul class="todo-list" id="todoList"></ul>
+      </section>
+      <section class="card">
+        <div class="card-header"><h2>Raccourcis rapides</h2><span class="card-num">#07</span></div>
+        <p>Accède rapidement à la page publique ou au dépôt GitHub du projet.</p>
+        <div class="row-actions">
+          <a href="index.html" class="btn-secondary btn-link">Voir le site</a>
+          <a href="https://github.com/sanoh2010/roi-sanoh-site" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-link">Dépôt GitHub</a>
+        </div>
+        <div class="status-text" id="shortcutStatus">Navigation isolée et sans superposition.</div>
+      </section>
+      <section class="card">
+        <div class="card-header"><h2>Journal d'activité</h2><span class="card-num">#08</span></div>
+        <p>Suivi clair des actions effectuées dans cet espace administrateur.</p>
+        <div class="log-box" id="logBox"></div>
+        <div class="row-actions"><button type="button" class="btn-secondary" id="clearLogsBtn">Vider le journal</button></div>
+      </section>
+      <section class="card">
+        <div class="card-header"><h2>Export JSON</h2><span class="card-num">#09</span></div>
+        <p>Télécharge une sauvegarde complète de tes notes, brouillons, tâches et logs.</p>
+        <div class="row-actions"><button type="button" class="btn-primary" id="exportJsonBtn">Télécharger .JSON</button></div>
+        <div class="status-text" id="exportStatus"></div>
+      </section>
+      <section class="card">
+        <div class="card-header"><h2>Réinitialisation contrôlée</h2><span class="card-num">#10</span></div>
+        <p>Efface proprement les données locales de l'admin après double confirmation.</p>
+        <div class="row-actions"><button type="button" class="btn-danger" id="resetDataBtn">Réinitialiser les données</button></div>
+        <div class="warn-text" id="resetStatus"></div>
+      </section>
     </div>
-  </header>
-
-  <main class="admin-card">
-    <h1>Bienvenue dans l'espace administrateur</h1>
-    <p>Cet espace est réservé uniquement aux administrateurs de <strong>ROI_ SANOH_OFFICIEL</strong>.</p>
-  </main>
-
+  </div>
   <script>
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      sessionStorage.removeItem('roi_admin_auth');
-      window.location.href = 'index.html';
+    const STORAGE_KEYS = {
+      notes: 'roi_admin_notes_v1', draft: 'roi_admin_draft_v1', todos: 'roi_admin_todos_v1',
+      logs: 'roi_admin_logs_v1', passOverride: 'roi_admin_pass_override_v1', bgConfig: 'roi_public_bg_config_v1'
+    };
+    const DEFAULT_BG = {
+      mode: 'cycle3', color1: '#060608', color2: '#120624', color3: '#051c24', textColor: '#ffffff', image1: '', image2: ''
+    };
+    const startTime = Date.now();
+    const sessionInfo = document.getElementById('sessionInfo');
+    const logBox = document.getElementById('logBox');
+    function nowTimeStr() {
+      return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    function getLogs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.logs) || '[]'); } catch { return []; }
+    }
+    function addLog(message) {
+      const logs = getLogs();
+      logs.unshift({ time: nowTimeStr(), msg: message });
+      localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(logs.slice(0, 40)));
+      renderLogs();
+    }
+    function renderLogs() {
+      const logs = getLogs();
+      logBox.innerHTML = logs.length
+        ? logs.map((i) => `<div class="log-entry"><span class="log-time">[${i.time}]</span>${escapeHtml(i.msg)}</div>`).join('')
+        : '<div class="log-entry">Aucune activité enregistrée.</div>';
+    }
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    const bgColor1 = document.getElementById('bgColor1'), bgColor2 = document.getElementById('bgColor2'), bgColor3 = document.getElementById('bgColor3');
+    const publicTextColor = document.getElementById('publicTextColor');
+    const bgImgFile1 = document.getElementById('bgImgFile1'), bgImgFile2 = document.getElementById('bgImgFile2');
+    const bgImgUrl1 = document.getElementById('bgImgUrl1'), bgImgUrl2 = document.getElementById('bgImgUrl2');
+    const bgPreview1 = document.getElementById('bgPreview1'), bgPreview2 = document.getElementById('bgPreview2');
+    const bgModeSelect = document.getElementById('bgModeSelect'), bgStatus = document.getElementById('bgStatus');
+    function getBgConfig() {
+      try { return { ...DEFAULT_BG, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.bgConfig) || '{}') }; } catch { return { ...DEFAULT_BG }; }
+    }
+    function updatePreview(imgEl, src) {
+      if (src) { imgEl.src = src; imgEl.classList.add('visible'); }
+      else { imgEl.removeAttribute('src'); imgEl.classList.remove('visible'); }
+    }
+    function loadBgForm() {
+      const cfg = getBgConfig();
+      bgColor1.value = cfg.color1; bgColor2.value = cfg.color2; bgColor3.value = cfg.color3;
+      publicTextColor.value = cfg.textColor; bgModeSelect.value = cfg.mode;
+      if (cfg.image1 && !cfg.image1.startsWith('data:')) bgImgUrl1.value = cfg.image1;
+      if (cfg.image2 && !cfg.image2.startsWith('data:')) bgImgUrl2.value = cfg.image2;
+      updatePreview(bgPreview1, cfg.image1); updatePreview(bgPreview2, cfg.image2);
+    }
+    function handleFileUpload(fileInput, urlInput, previewEl, slotKey) {
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          urlInput.value = ''; updatePreview(previewEl, dataUrl);
+          const cfg = getBgConfig(); cfg[slotKey] = dataUrl;
+          localStorage.setItem(STORAGE_KEYS.bgConfig, JSON.stringify(cfg));
+          bgStatus.textContent = 'Image chargée en aperçu.';
+        };
+        reader.readAsDataURL(file);
+      });
+      urlInput.addEventListener('input', () => updatePreview(previewEl, urlInput.value.trim()));
+    }
+    handleFileUpload(bgImgFile1, bgImgUrl1, bgPreview1, 'image1');
+    handleFileUpload(bgImgFile2, bgImgUrl2, bgPreview2, 'image2');
+    function collectBgConfig(forcedMode) {
+      const current = getBgConfig();
+      const url1 = bgImgUrl1.value.trim(), url2 = bgImgUrl2.value.trim();
+      return {
+        mode: forcedMode || bgModeSelect.value, color1: bgColor1.value, color2: bgColor2.value, color3: bgColor3.value,
+        textColor: publicTextColor.value, image1: url1 || current.image1 || '', image2: url2 || current.image2 || ''
+      };
+    }
+    function saveAndApplyBg(forcedMode, logLabel) {
+      const nextCfg = collectBgConfig(forcedMode);
+      if (nextCfg.mode === 'image1' && !nextCfg.image1) { bgStatus.textContent = 'Ajoute d’abord l’Image #1.'; return; }
+      if (nextCfg.mode === 'image2' && !nextCfg.image2) { bgStatus.textContent = 'Ajoute d’abord l’Image #2.'; return; }
+      bgModeSelect.value = nextCfg.mode;
+      localStorage.setItem(STORAGE_KEYS.bgConfig, JSON.stringify(nextCfg));
+      bgStatus.textContent = 'Réglages d’arrière-plan enregistrés pour la page publique.';
+      addLog(logLabel || `Arrière-plan public mis à jour (${nextCfg.mode}).`);
+    }
+    document.getElementById('useImg1Btn').addEventListener('click', () => saveAndApplyBg('image1', 'Image #1 sélectionnée.'));
+    document.getElementById('useImg2Btn').addEventListener('click', () => saveAndApplyBg('image2', 'Image #2 sélectionnée.'));
+    document.getElementById('applyBgBtn').addEventListener('click', () => saveAndApplyBg(null, `Arrière-plan appliqué (${bgModeSelect.value}).`));
+    document.getElementById('resetBgBtn').addEventListener('click', () => {
+      localStorage.setItem(STORAGE_KEYS.bgConfig, JSON.stringify(DEFAULT_BG));
+      bgImgUrl1.value = ''; bgImgUrl2.value = ''; bgImgFile1.value = ''; bgImgFile2.value = '';
+      loadBgForm(); bgStatus.textContent = 'Arrière-plan réinitialisé par défaut.'; addLog('Arrière-plan réinitialisé.');
     });
+    loadBgForm();
+    setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      sessionInfo.textContent = `Session active • Durée : ${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+    }, 1000);
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      addLog('Déconnexion.'); sessionStorage.removeItem('roi_admin_auth'); window.location.href = 'index.html';
+    });
+    document.getElementById('reloadBtn').addEventListener('click', () => window.location.reload());
+    const newPassInput = document.getElementById('newPassInput'), passStatus = document.getElementById('passStatus');
+    document.getElementById('savePassBtn').addEventListener('click', () => {
+      const val = newPassInput.value.trim();
+      if (val.length < 4) { passStatus.textContent = 'Choisis au moins 4 caractères.'; return; }
+      sessionStorage.setItem(STORAGE_KEYS.passOverride, val); newPassInput.value = '';
+      passStatus.textContent = 'Mot de passe de session mis à jour.'; addLog('Mot de passe de session modifié.');
+    });
+    document.getElementById('resetPassBtn').addEventListener('click', () => {
+      sessionStorage.removeItem(STORAGE_KEYS.passOverride); newPassInput.value = '';
+      passStatus.textContent = 'Mot de passe réinitialisé sur Sanoh2010.'; addLog('Mot de passe réinitialisé.');
+    });
+    const privateNotesInput = document.getElementById('privateNotesInput'), notesStatus = document.getElementById('notesStatus');
+    privateNotesInput.value = localStorage.getItem(STORAGE_KEYS.notes) || '';
+    document.getElementById('saveNotesBtn').addEventListener('click', () => {
+      localStorage.setItem(STORAGE_KEYS.notes, privateNotesInput.value); notesStatus.textContent = 'Notes enregistrées.'; addLog('Notes enregistrées.');
+    });
+    document.getElementById('clearNotesBtn').addEventListener('click', () => {
+      privateNotesInput.value = ''; localStorage.removeItem(STORAGE_KEYS.notes); notesStatus.textContent = 'Notes effacées.'; addLog('Notes effacées.');
+    });
+    const draftInput = document.getElementById('draftInput'), draftCount = document.getElementById('draftCount'), draftStatus = document.getElementById('draftStatus');
+    draftInput.value = localStorage.getItem(STORAGE_KEYS.draft) || '';
+    function updateDraftCount() { const len = draftInput.value.length; draftCount.textContent = `${len} caractère${len > 1 ? 's' : ''}`; }
+    updateDraftCount(); draftInput.addEventListener('input', updateDraftCount);
+    document.getElementById('saveDraftBtn').addEventListener('click', () => {
+      localStorage.setItem(STORAGE_KEYS.draft, draftInput.value); draftStatus.textContent = 'Brouillon sauvegardé.'; addLog('Brouillon sauvegardé.');
+    });
+    document.getElementById('copyDraftBtn').addEventListener('click', async () => {
+      await copyText(draftInput.value, draftStatus, 'Brouillon copié !'); addLog('Brouillon copié.');
+    });
+    const copyStatus = document.getElementById('copyStatus');
+    async function copyText(text, targetEl, successMsg) {
+      if (!text) { targetEl.textContent = 'Rien à copier.'; return; }
+      try { await navigator.clipboard.writeText(text); targetEl.textContent = successMsg; }
+      catch {
+        const temp = document.createElement('textarea'); temp.value = text; document.body.appendChild(temp);
+        temp.select(); document.execCommand('copy'); document.body.removeChild(temp); targetEl.textContent = successMsg;
+      }
+    }
+    document.getElementById('copyNameBtn').addEventListener('click', async () => {
+      await copyText('ROI_ SANOH_OFFICIEL', copyStatus, 'Nom copié : ROI_ SANOH_OFFICIEL'); addLog('Nom copié.');
+    });
+    document.getElementById('copyUrlBtn').addEventListener('click', async () => {
+      await copyText('https://sanoh2010.github.io/', copyStatus, 'URL copiée : https://sanoh2010.github.io/'); addLog('URL copiée.');
+    });
+    const todoInput = document.getElementById('todoInput'), todoList = document.getElementById('todoList');
+    function getTodos() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.todos) || '[]'); } catch { return []; } }
+    function saveTodos(items) { localStorage.setItem(STORAGE_KEYS.todos, JSON.stringify(items)); renderTodos(); }
+    function renderTodos() {
+      const items = getTodos();
+      todoList.innerHTML = items.length
+        ? items.map((item, idx) => `<li class="todo-item"><label class="todo-left"><input type="checkbox" data-toggle="${idx}" ${item.done ? 'checked' : ''}><span class="${item.done ? 'todo-done' : ''}">${escapeHtml(item.text)}</span></label><button type="button" class="btn-danger btn-mini" data-del="${idx}">Suppr.</button></li>`).join('')
+        : '<li class="todo-item"><span class="todo-left" style="color:#9ca3af;">Aucune tâche pour le moment.</span></li>';
+    }
+    document.getElementById('addTodoBtn').addEventListener('click', () => {
+      const text = todoInput.value.trim(); if (!text) return;
+      const items = getTodos(); items.push({ text, done: false }); todoInput.value = ''; saveTodos(items); addLog(`Tâche ajoutée : "${text}"`);
+    });
+    todoList.addEventListener('click', (e) => {
+      const toggleIdx = e.target.getAttribute('data-toggle'), delIdx = e.target.getAttribute('data-del'), items = getTodos();
+      if (toggleIdx !== null) { const i = Number(toggleIdx); items[i].done = !items[i].done; saveTodos(items); addLog(`Tâche ${items[i].done ? 'terminée' : 'réouverte'}.`); }
+      else if (delIdx !== null) { const i = Number(delIdx); const removed = items.splice(i, 1)[0]; saveTodos(items); if (removed) addLog(`Tâche supprimée : "${removed.text}"`); }
+    });
+    renderTodos();
+    document.getElementById('clearLogsBtn').addEventListener('click', () => { localStorage.removeItem(STORAGE_KEYS.logs); renderLogs(); });
+    const exportStatus = document.getElementById('exportStatus');
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(), platform: 'ROI_ SANOH_OFFICIEL', bgConfig: getBgConfig(),
+        notes: localStorage.getItem(STORAGE_KEYS.notes) || '', draft: localStorage.getItem(STORAGE_KEYS.draft) || '', todos: getTodos(), logs: getLogs()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = 'roi-sanoh-admin-backup.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      exportStatus.textContent = 'Fichier roi-sanoh-admin-backup.json téléchargé.'; addLog('Export JSON effectué.');
+    });
+    const resetStatus = document.getElementById('resetStatus'); let armedReset = false;
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      if (!armedReset) {
+        armedReset = true; resetStatus.textContent = 'Clique encore une fois pour confirmer la réinitialisation.';
+        setTimeout(() => { armedReset = false; if (resetStatus.textContent.includes('Clique encore une fois')) resetStatus.textContent = ''; }, 5000);
+        return;
+      }
+      armedReset = false;
+      [STORAGE_KEYS.notes, STORAGE_KEYS.draft, STORAGE_KEYS.todos, STORAGE_KEYS.logs].forEach((k) => localStorage.removeItem(k));
+      sessionStorage.removeItem(STORAGE_KEYS.passOverride);
+      privateNotesInput.value = ''; draftInput.value = ''; updateDraftCount(); renderTodos(); renderLogs();
+      resetStatus.textContent = 'Données locales réinitialisées.';
+    });
+    addLog('Connexion à l’espace administrateur.'); renderLogs();
   </script>
 </body>
 </html>

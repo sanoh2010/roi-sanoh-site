@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ROI_ SANOH_OFFICIEL</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-c1: #060608;
+      --bg-c2: #120624;
+      --bg-c3: #051c24;
+      --public-text: #ffffff;
     }
-
     body {
       min-height: 100vh;
       display: flex;
@@ -20,12 +21,23 @@
       padding-top: clamp(1.5rem, 6vh, 4rem);
       padding-left: 1rem;
       padding-right: 1rem;
-      background-color: #060608;
-      color: #ffffff;
+      background-color: var(--bg-c1);
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      color: var(--public-text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
+      transition: background-color 0.5s ease, color 0.3s ease;
     }
-
+    body.bg-cycle-3 {
+      animation: fondTroisCouleurs 9s ease-in-out infinite;
+    }
+    @keyframes fondTroisCouleurs {
+      0%, 100% { background-color: var(--bg-c1); }
+      33% { background-color: var(--bg-c2); }
+      66% { background-color: var(--bg-c3); }
+    }
     h1 {
       font-size: clamp(2.1rem, 8vw, 5.5rem);
       font-weight: 900;
@@ -35,57 +47,37 @@
       text-align: center;
       animation: allumageCouleurs 6s ease-in-out infinite;
     }
-
     @keyframes allumageCouleurs {
       0%, 100% {
         color: #00f5ff;
-        text-shadow:
-          0 0 8px #00f5ff,
-          0 0 24px #00f5ff,
-          0 0 55px rgba(0, 245, 255, 0.8);
+        text-shadow: 0 0 8px #00f5ff, 0 0 24px #00f5ff, 0 0 55px rgba(0, 245, 255, 0.8);
         filter: brightness(1.15);
       }
       20% {
         color: #ff2a85;
-        text-shadow:
-          0 0 10px #ff2a85,
-          0 0 28px #ff2a85,
-          0 0 60px rgba(255, 42, 133, 0.85);
+        text-shadow: 0 0 10px #ff2a85, 0 0 28px #ff2a85, 0 0 60px rgba(255, 42, 133, 0.85);
         filter: brightness(1.25);
       }
       40% {
         color: #b537ff;
-        text-shadow:
-          0 0 10px #b537ff,
-          0 0 28px #b537ff,
-          0 0 60px rgba(181, 55, 255, 0.85);
+        text-shadow: 0 0 10px #b537ff, 0 0 28px #b537ff, 0 0 60px rgba(181, 55, 255, 0.85);
         filter: brightness(1.2);
       }
       60% {
         color: #2bff88;
-        text-shadow:
-          0 0 10px #2bff88,
-          0 0 28px #2bff88,
-          0 0 60px rgba(43, 255, 136, 0.85);
+        text-shadow: 0 0 10px #2bff88, 0 0 28px #2bff88, 0 0 60px rgba(43, 255, 136, 0.85);
         filter: brightness(1.25);
       }
       80% {
         color: #ffd000;
-        text-shadow:
-          0 0 10px #ffd000,
-          0 0 28px #ffd000,
-          0 0 60px rgba(255, 208, 0, 0.85);
+        text-shadow: 0 0 10px #ffd000, 0 0 28px #ffd000, 0 0 60px rgba(255, 208, 0, 0.85);
         filter: brightness(1.2);
       }
     }
-
-    .connect-area {
-      margin-top: 2.5rem;
-    }
-
+    .connect-area { margin-top: 2.5rem; }
     .btn-connect {
       background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
+      color: var(--public-text);
       border: 1px solid rgba(255, 255, 255, 0.25);
       padding: 0.75rem 1.75rem;
       font-size: 1rem;
@@ -94,14 +86,11 @@
       cursor: pointer;
       transition: background 0.2s, border-color 0.2s, transform 0.15s;
     }
-
     .btn-connect:hover {
       background: rgba(0, 245, 255, 0.16);
       border-color: #00f5ff;
       transform: translateY(-1px);
     }
-
-    /* Fenêtre d'administrateur (Modale) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -112,11 +101,7 @@
       padding: 1rem;
       z-index: 1000;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
+    .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
       max-width: 380px;
@@ -126,20 +111,10 @@
       padding: 1.75rem;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
       text-align: center;
-    }
-
-    .modal-box h2 {
-      font-size: 1.25rem;
-      margin-bottom: 0.5rem;
       color: #ffffff;
     }
-
-    .modal-box p {
-      font-size: 0.9rem;
-      color: #a0a0b0;
-      margin-bottom: 1.25rem;
-    }
-
+    .modal-box h2 { font-size: 1.25rem; margin-bottom: 0.5rem; color: #ffffff; }
+    .modal-box p { font-size: 0.9rem; color: #a0a0b0; margin-bottom: 1.25rem; }
     .modal-box input[type="password"] {
       width: 100%;
       padding: 0.8rem 1rem;
@@ -151,16 +126,8 @@
       margin-bottom: 1rem;
       outline: none;
     }
-
-    .modal-box input[type="password"]:focus {
-      border-color: #00f5ff;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 0.75rem;
-    }
-
+    .modal-box input[type="password"]:focus { border-color: #00f5ff; }
+    .modal-actions { display: flex; gap: 0.75rem; }
     .btn-valider {
       flex: 1;
       padding: 0.8rem;
@@ -172,11 +139,6 @@
       font-size: 1rem;
       cursor: pointer;
     }
-
-    .btn-valider:hover {
-      filter: brightness(1.1);
-    }
-
     .btn-fermer {
       padding: 0.8rem 1rem;
       border: 1px solid rgba(255, 255, 255, 0.2);
@@ -186,7 +148,6 @@
       font-size: 0.95rem;
       cursor: pointer;
     }
-
     .error-msg {
       color: #ff4d6d;
       font-size: 0.88rem;
@@ -197,23 +158,15 @@
 </head>
 <body>
   <h1>roi_ sanoh_officiel</h1>
-
   <div class="connect-area">
     <button type="button" class="btn-connect" id="openAdminModal">Se connecter</button>
   </div>
-
   <div class="modal-backdrop" id="adminModal" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-labelledby="adminModalTitle">
       <h2 id="adminModalTitle">Accès Administrateur</h2>
       <p>Entrez le mot de passe administrateur pour continuer.</p>
       <form id="adminLoginForm">
-        <input
-          type="password"
-          id="adminPasswordInput"
-          placeholder="Mot de passe"
-          autocomplete="current-password"
-          required
-        >
+        <input type="password" id="adminPasswordInput" placeholder="Mot de passe" autocomplete="current-password" required>
         <div class="modal-actions">
           <button type="button" class="btn-fermer" id="closeAdminModal">Annuler</button>
           <button type="submit" class="btn-valider">Valider</button>
@@ -222,46 +175,50 @@
       </form>
     </div>
   </div>
-
   <script>
-    const openBtn = document.getElementById('openAdminModal');
-    const closeBtn = document.getElementById('closeAdminModal');
-    const modal = document.getElementById('adminModal');
-    const form = document.getElementById('adminLoginForm');
-    const passwordInput = document.getElementById('adminPasswordInput');
-    const errorBox = document.getElementById('loginError');
-
-    const ADMIN_SECRET = 'Sanoh2010';
-
-    openBtn.addEventListener('click', () => {
-      modal.classList.add('open');
-      modal.setAttribute('aria-hidden', 'false');
-      errorBox.textContent = '';
-      passwordInput.value = '';
-      setTimeout(() => passwordInput.focus(), 50);
-    });
-
-    function closeModal() {
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-      errorBox.textContent = '';
+    function applyPublicBackground() {
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem('roi_public_bg_config_v1') || '{}'); } catch { cfg = {}; }
+      const c1 = cfg.color1 || '#060608', c2 = cfg.color2 || '#120624', c3 = cfg.color3 || '#051c24';
+      const textColor = cfg.textColor || '#ffffff', mode = cfg.mode || 'cycle3';
+      document.documentElement.style.setProperty('--bg-c1', c1);
+      document.documentElement.style.setProperty('--bg-c2', c2);
+      document.documentElement.style.setProperty('--bg-c3', c3);
+      document.documentElement.style.setProperty('--public-text', textColor);
+      document.body.classList.remove('bg-cycle-3');
+      document.body.style.backgroundImage = 'none';
+      if (mode === 'cycle3') document.body.classList.add('bg-cycle-3');
+      else if (mode === 'color1') document.body.style.backgroundColor = c1;
+      else if (mode === 'color2') document.body.style.backgroundColor = c2;
+      else if (mode === 'color3') document.body.style.backgroundColor = c3;
+      else if (mode === 'image1' && cfg.image1) {
+        document.body.style.backgroundColor = c1;
+        document.body.style.backgroundImage = `url("${cfg.image1.replace(/"/g, '%22')}")`;
+      } else if (mode === 'image2' && cfg.image2) {
+        document.body.style.backgroundColor = c1;
+        document.body.style.backgroundImage = `url("${cfg.image2.replace(/"/g, '%22')}")`;
+      } else document.body.style.backgroundColor = c1;
     }
-
-    closeBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
+    applyPublicBackground();
+    const openBtn = document.getElementById('openAdminModal'), closeBtn = document.getElementById('closeAdminModal');
+    const modal = document.getElementById('adminModal'), form = document.getElementById('adminLoginForm');
+    const passwordInput = document.getElementById('adminPasswordInput'), errorBox = document.getElementById('loginError');
+    function getExpectedPassword() { return sessionStorage.getItem('roi_admin_pass_override_v1') || 'Sanoh2010'; }
+    openBtn.addEventListener('click', () => {
+      modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+      errorBox.textContent = ''; passwordInput.value = ''; setTimeout(() => passwordInput.focus(), 50);
     });
-
+    function closeModal() {
+      modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); errorBox.textContent = '';
+    }
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const entered = passwordInput.value.trim();
-      if (entered === ADMIN_SECRET) {
-        sessionStorage.setItem('roi_admin_auth', 'true');
-        window.location.href = 'admin-panel.html';
+      if (passwordInput.value.trim() === getExpectedPassword()) {
+        sessionStorage.setItem('roi_admin_auth', 'true'); window.location.href = 'admin-panel.html';
       } else {
-        errorBox.textContent = 'Mot de passe incorrect. Accès refusé.';
-        passwordInput.value = '';
-        passwordInput.focus();
+        errorBox.textContent = 'Mot de passe incorrect. Accès refusé.'; passwordInput.value = ''; passwordInput.focus();
       }
     });
   </script>
