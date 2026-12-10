@@ -482,5 +482,110 @@
 })();
 </script>
 
+
+<!-- ROI_MOD_APPS_PUBLIC_START -->
+<section id="roi-unlocked-apps-section" style="max-width: 720px; margin: 24px auto; padding: 20px; border-radius: 16px; background: linear-gradient(135deg, #111827, #1f2937); color: #ffffff; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 10px 25px rgba(0,0,0,0.3); font-family: system-ui, -apple-system, sans-serif;">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+    <div>
+      <span id="roi-apps-badge" style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #10b981; color: #06281e; margin-bottom: 8px;">DISPONIBLE</span>
+      <h2 style="margin: 0 0 6px 0; font-size: 20px; font-weight: 800;">Applications Débloquées</h2>
+      <p id="roi-apps-desc" style="margin: 0; font-size: 14px; color: #d1d5db;">Accédez directement aux applications débloquées sélectionnées par ROI SANOH.</p>
+    </div>
+    <button id="roi-apps-btn" type="button" style="padding: 12px 22px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; background: #2563eb; color: #ffffff; transition: transform 0.15s ease, opacity 0.15s ease;">
+      Ouvrir les applications
+    </button>
+  </div>
+  <p id="roi-apps-status-msg" style="margin: 12px 0 0 0; font-size: 13px; color: #fbbf24; display: none;"></p>
+</section>
+
+<script id="roi-unlocked-apps-script">
+(function() {
+  const STORAGE_KEY = 'roi_mod_apps_config';
+  const DEFAULT_CONFIG = {
+    enabled: true,
+    maxClicks: 0, // 0 = illimité
+    clickCount: 0,
+    url: 'https://liteapks.com/',
+    pauseMessage: 'Les téléchargements sont temporairement mis en pause par l’administrateur.'
+  };
+
+  function getConfig() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...DEFAULT_CONFIG };
+      return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+    } catch (e) {
+      return { ...DEFAULT_CONFIG };
+    }
+  }
+
+  function saveConfig(cfg) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    } catch (e) {}
+  }
+
+  function refreshUI() {
+    const cfg = getConfig();
+    const badge = document.getElementById('roi-apps-badge');
+    const btn = document.getElementById('roi-apps-btn');
+    const msg = document.getElementById('roi-apps-status-msg');
+    if (!badge || !btn || !msg) return;
+
+    const limitReached = cfg.maxClicks > 0 && cfg.clickCount >= cfg.maxClicks;
+
+    if (!cfg.enabled) {
+      badge.textContent = 'EN PAUSE';
+      badge.style.background = '#f59e0b';
+      badge.style.color = '#1f2937';
+      btn.style.opacity = '0.6';
+      btn.textContent = 'Accès en pause';
+      msg.textContent = cfg.pauseMessage || 'Accès temporairement suspendu.';
+      msg.style.display = 'block';
+    } else if (limitReached) {
+      badge.textContent = 'LIMITE ATTEINTE';
+      badge.style.background = '#ef4444';
+      badge.style.color = '#ffffff';
+      btn.style.opacity = '0.6';
+      btn.textContent = 'Limite atteinte';
+      msg.textContent = 'Le nombre maximum de téléchargements autorisés a été atteint.';
+      msg.style.display = 'block';
+    } else {
+      badge.textContent = 'DISPONIBLE';
+      badge.style.background = '#10b981';
+      badge.style.color = '#06281e';
+      btn.style.opacity = '1';
+      btn.textContent = 'Ouvrir les applications';
+      msg.style.display = 'none';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    refreshUI();
+    const btn = document.getElementById('roi-apps-btn');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const cfg = getConfig();
+        const limitReached = cfg.maxClicks > 0 && cfg.clickCount >= cfg.maxClicks;
+        if (!cfg.enabled || limitReached) {
+          refreshUI();
+          return;
+        }
+        cfg.clickCount = (Number(cfg.clickCount) || 0) + 1;
+        saveConfig(cfg);
+        refreshUI();
+        window.open(cfg.url || 'https://liteapks.com/', '_blank', 'noopener');
+      });
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY) refreshUI();
+  });
+  setInterval(refreshUI, 2500);
+})();
+</script>
+<!-- ROI_MOD_APPS_PUBLIC_END -->
+
 </body>
 </html>
