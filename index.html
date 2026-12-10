@@ -1277,5 +1277,154 @@
       showAdminFullScreen();
     }
   </script>
+<!-- ROI_QMARK_ADDON_START -->
+<style>
+  #roi-qmark-btn {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 9999;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 1.3rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #roi-qmark-modal.roi-hidden {
+    display: none !important;
+  }
+  #roi-qmark-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(0, 0, 0, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .roi-qmark-card {
+    width: 100%;
+    max-width: 480px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .roi-qmark-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .roi-qmark-close {
+    background: #334155;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .roi-qmark-list {
+    margin: 0;
+    padding-left: 18px;
+    line-height: 1.65;
+    font-size: 0.92rem;
+  }
+  .roi-qmark-list a {
+    color: #60a5fa;
+    text-decoration: underline;
+  }
+  .roi-wa-contact-box {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .roi-wa-number-line {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+  }
+  .roi-wa-btn {
+    display: inline-block;
+    background: #16a34a;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+  }
+</style>
+
+<button type="button" id="roi-qmark-btn" aria-label="Informations" title="Informations">?</button>
+
+<div id="roi-qmark-modal" class="roi-hidden" role="dialog" aria-modal="true" aria-labelledby="roi-qmark-title">
+  <div class="roi-qmark-card">
+    <div class="roi-qmark-head">
+      <strong id="roi-qmark-title">Informations — ROI_SANOH</strong>
+      <button type="button" id="roi-qmark-close" class="roi-qmark-close">Fermer</button>
+    </div>
+    <ul class="roi-qmark-list">
+      <li><strong>Nom :</strong> Mohamed Sanoh</li>
+      <li><strong>Nom de créateur :</strong> ROI_SANOH / ROI SANOH</li>
+      <li><strong>TikTok :</strong> @roisanoh6</li>
+      <li><strong>Facebook :</strong> Mohamed Sanoh</li>
+      <li><strong>Instagram :</strong> PRO_SANOH5</li>
+      <li><strong>YouTube :</strong> prosanoh5</li>
+      <li><strong>Snapchat :</strong> lepatronat224</li>
+      <li><strong>WhatsApp :</strong> +224 627301956 (LA GUINÉE BLAGUE / Média+224)</li>
+      <li><strong>Chaîne WhatsApp :</strong> <a href="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" target="_blank" rel="noopener noreferrer">Ouvrir la chaîne WhatsApp</a></li>
+      <li><strong>Email :</strong> sanoh611954207@gmail.com</li>
+      <li><strong>Adresse :</strong> Guinée, Conakry, quartier Taouyah Petit Lac</li>
+    </ul>
+    <div class="roi-wa-contact-box">
+      <div class="roi-wa-number-line">
+        Numéro WhatsApp : <strong>+224 627301956</strong>
+      </div>
+      <a href="https://wa.me/224627301956" target="_blank" rel="noopener noreferrer" class="roi-wa-btn">
+        Contacter sur WhatsApp (+224 627301956)
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById("roi-qmark-btn");
+  var modal = document.getElementById("roi-qmark-modal");
+  var closeBtn = document.getElementById("roi-qmark-close");
+  if (!btn || !modal) return;
+  btn.addEventListener("click", function () {
+    modal.classList.remove("roi-hidden");
+  });
+  if (closeBtn) {
+    closeBtn.addEventListener("click", function () {
+      modal.classList.add("roi-hidden");
+    });
+  }
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) {
+      modal.classList.add("roi-hidden");
+    }
+  });
+})();
+</script>
+<!-- ROI_QMARK_ADDON_END -->
+
 </body>
 </html>
