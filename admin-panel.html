@@ -405,5 +405,165 @@
     });
     loadBgForm();
   </script>
+
+<!-- ROI_MOD_APPS_ADMIN_START -->
+<section id="roi-admin-unlocked-apps" style="max-width: 760px; margin: 24px auto; padding: 22px; border-radius: 16px; background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); font-family: system-ui, -apple-system, sans-serif;">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+    <div>
+      <h2 style="margin: 0 0 4px 0; font-size: 20px; font-weight: 800;">Contrôle — Applications Débloquées</h2>
+      <p style="margin: 0; font-size: 13px; color: #9ca3af;">Source : https://liteapks.com/ • Synchronisé avec la page publique</p>
+    </div>
+    <span id="roi-admin-apps-badge" style="padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #10b981; color: #06281e;">ACTIF</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
+    <div style="background: #1f2937; padding: 14px; border-radius: 12px;">
+      <div style="font-size: 12px; color: #9ca3af;">Clics / Téléchargements</div>
+      <div id="roi-admin-click-stat" style="font-size: 22px; font-weight: 800; margin-top: 4px;">0 / ∞</div>
+    </div>
+    <div style="background: #1f2937; padding: 14px; border-radius: 12px;">
+      <label for="roi-admin-max-clicks" style="display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px;">Limite max (0 = illimité)</label>
+      <input id="roi-admin-max-clicks" type="number" min="0" step="1" value="0" style="width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid #374151; background: #111827; color: #ffffff; font-size: 15px; font-weight: 700;" />
+    </div>
+  </div>
+
+  <div style="margin-bottom: 16px;">
+    <label for="roi-admin-pause-msg" style="display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px;">Message affiché si en pause</label>
+    <input id="roi-admin-pause-msg" type="text" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: #ffffff; font-size: 14px;" />
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+    <button id="roi-admin-toggle-pause" type="button" style="padding: 10px 16px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; background: #f59e0b; color: #111827;">
+      Mettre en pause
+    </button>
+    <button id="roi-admin-save-settings" type="button" style="padding: 10px 16px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; background: #2563eb; color: #ffffff;">
+      Enregistrer la limite
+    </button>
+    <button id="roi-admin-reset-clicks" type="button" style="padding: 10px 16px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; background: #374151; color: #ffffff;">
+      Réinitialiser le compteur
+    </button>
+  </div>
+  <p id="roi-admin-feedback" style="margin: 12px 0 0 0; font-size: 13px; color: #34d399; min-height: 18px;"></p>
+</section>
+
+<script id="roi-admin-unlocked-apps-script">
+(function() {
+  const STORAGE_KEY = 'roi_mod_apps_config';
+  const DEFAULT_CONFIG = {
+    enabled: true,
+    maxClicks: 0,
+    clickCount: 0,
+    url: 'https://liteapks.com/',
+    pauseMessage: 'Les téléchargements sont temporairement mis en pause par l’administrateur.'
+  };
+
+  function loadConfig() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...DEFAULT_CONFIG };
+      return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+    } catch (e) {
+      return { ...DEFAULT_CONFIG };
+    }
+  }
+
+  function saveConfig(cfg, note) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    } catch (e) {}
+    renderAdmin(note);
+  }
+
+  function renderAdmin(note) {
+    const cfg = loadConfig();
+    const badge = document.getElementById('roi-admin-apps-badge');
+    const stat = document.getElementById('roi-admin-click-stat');
+    const maxInput = document.getElementById('roi-admin-max-clicks');
+    const msgInput = document.getElementById('roi-admin-pause-msg');
+    const toggleBtn = document.getElementById('roi-admin-toggle-pause');
+    const feedback = document.getElementById('roi-admin-feedback');
+
+    if (!badge || !stat || !maxInput || !msgInput || !toggleBtn) return;
+
+    const count = Number(cfg.clickCount) || 0;
+    const max = Number(cfg.maxClicks) || 0;
+    stat.textContent = max > 0 ? (count + ' / ' + max) : (count + ' / ∞');
+
+    if (document.activeElement !== maxInput) {
+      maxInput.value = max;
+    }
+    if (document.activeElement !== msgInput) {
+      msgInput.value = cfg.pauseMessage || DEFAULT_CONFIG.pauseMessage;
+    }
+
+    if (cfg.enabled) {
+      badge.textContent = 'ACTIF';
+      badge.style.background = '#10b981';
+      badge.style.color = '#06281e';
+      toggleBtn.textContent = 'Mettre en pause';
+      toggleBtn.style.background = '#f59e0b';
+      toggleBtn.style.color = '#111827';
+    } else {
+      badge.textContent = 'EN PAUSE';
+      badge.style.background = '#ef4444';
+      badge.style.color = '#ffffff';
+      toggleBtn.textContent = 'Réactiver l’accès';
+      toggleBtn.style.background = '#10b981';
+      toggleBtn.style.color = '#06281e';
+    }
+
+    if (note && feedback) {
+      feedback.textContent = note;
+      setTimeout(() => {
+        if (feedback.textContent === note) feedback.textContent = '';
+      }, 3000);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderAdmin();
+
+    const toggleBtn = document.getElementById('roi-admin-toggle-pause');
+    const saveBtn = document.getElementById('roi-admin-save-settings');
+    const resetBtn = document.getElementById('roi-admin-reset-clicks');
+    const maxInput = document.getElementById('roi-admin-max-clicks');
+    const msgInput = document.getElementById('roi-admin-pause-msg');
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const cfg = loadConfig();
+        cfg.enabled = !cfg.enabled;
+        saveConfig(cfg, cfg.enabled ? 'Accès réactivé sur la page publique.' : 'Accès mis en pause sur la page publique.');
+      });
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const cfg = loadConfig();
+        const parsedMax = parseInt(maxInput && maxInput.value, 10);
+        cfg.maxClicks = Number.isNaN(parsedMax) || parsedMax < 0 ? 0 : parsedMax;
+        cfg.pauseMessage = (msgInput && msgInput.value.trim()) ? msgInput.value.trim() : DEFAULT_CONFIG.pauseMessage;
+        cfg.url = 'https://liteapks.com/';
+        saveConfig(cfg, 'Paramètres enregistrés.');
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        const cfg = loadConfig();
+        cfg.clickCount = 0;
+        saveConfig(cfg, 'Compteur remis à 0.');
+      });
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY) renderAdmin();
+  });
+  setInterval(() => renderAdmin(), 2000);
+})();
+</script>
+<!-- ROI_MOD_APPS_ADMIN_END -->
+
 </body>
 </html>
