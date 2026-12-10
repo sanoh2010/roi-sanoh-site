@@ -16,7 +16,8 @@
       align-items: center;
       justify-content: flex-start;
       text-align: center;
-      padding: 16px 12px 28px;
+      padding: 16px 12px 24px;
+      gap: 14px;
     }
     .site-header {
       display: inline-flex;
@@ -24,7 +25,6 @@
       gap: 8px;
       flex-wrap: wrap;
       justify-content: center;
-      margin-bottom: 16px;
     }
     .globe-btn {
       background: transparent;
@@ -35,9 +35,7 @@
       padding: 2px 4px;
       border-radius: 8px;
     }
-    .globe-btn:active {
-      transform: scale(0.95);
-    }
+    .globe-btn:active { transform: scale(0.95); }
     .site-title {
       font-size: clamp(1.15rem, 4.5vw, 2.2rem);
       font-weight: 900;
@@ -47,77 +45,25 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
-    /* Grande TV unique sur le site public */
-    .public-tv-wrap {
+    .tv-only-box {
       width: 100%;
       max-width: 860px;
-      background: #0b0e18;
-      border: 2px solid #232c46;
-      border-radius: 16px;
-      padding: 10px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
-    }
-    .public-tv-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 8px 10px;
-      font-size: 0.85rem;
-      flex-wrap: wrap;
-    }
-    .public-tv-title {
-      font-weight: 800;
-      color: #facc15;
-    }
-    .public-tv-live {
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7;
-    }
-    .public-tv-live.paused {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fcd34d;
-    }
-    .public-tv-live.off {
-      background: rgba(148, 163, 184, 0.2);
-      color: #cbd5e1;
-    }
-    .public-tv-screen {
-      position: relative;
-      width: 100%;
       aspect-ratio: 16 / 9;
       min-height: 230px;
-      border-radius: 12px;
+      background: #090d18;
+      border-radius: 14px;
       overflow: hidden;
-      background: #111827;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .public-tv-screen iframe,
-    .public-tv-screen video {
+    .tv-only-box iframe,
+    .tv-only-box video {
       width: 100%;
       height: 100%;
       border: 0;
       display: block;
       object-fit: cover;
-    }
-    .public-tv-card {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(135deg, #111827 0%, #1e1b4b 55%, #0f172a 100%);
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 16px;
     }
   </style>
 </head>
@@ -127,13 +73,7 @@
     <h1 class="site-title">SITE OFFICIEL 🖥️ ROI SANOH 🤖</h1>
   </div>
 
-  <main class="public-tv-wrap" aria-label="Écran de télé en direct">
-    <div class="public-tv-bar">
-      <span class="public-tv-title" id="pubTvTitle">DIRECT ROI SANOH</span>
-      <span class="public-tv-live" id="pubTvBadge">EN DIRECT</span>
-    </div>
-    <div class="public-tv-screen" id="pubTvScreen"></div>
-  </main>
+  <div class="tv-only-box" id="publicTvBox"></div>
 
   <script>
     const ADMIN_PASS = "Sanoh2010";
@@ -142,14 +82,12 @@
     const DEFAULT_TV_STATE = {
       status: "playing",
       activeIndex: 0,
+      startedAt: Date.now(),
+      pausedOffsetSec: 0,
       items: [
         {
-          title: "Programme YouTube #1 — Direct & Découverte",
+          title: "Direct ROI SANOH",
           url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
-        },
-        {
-          title: "Programme YouTube #2 — Studio & Rediffusion",
-          url: "https://www.youtube.com/watch?v=jNQXAC9IVRw"
         }
       ]
     };
@@ -179,6 +117,8 @@
         return {
           status: ["playing", "paused", "cancelled"].includes(parsed.status) ? parsed.status : "playing",
           activeIndex: Math.max(0, Math.min(Number(parsed.activeIndex || 0), parsed.items.length - 1)),
+          startedAt: Number(parsed.startedAt || Date.now()),
+          pausedOffsetSec: Math.max(0, Number(parsed.pausedOffsetSec || 0)),
           items: parsed.items
         };
       } catch (_) {
@@ -186,42 +126,71 @@
       }
     }
 
-    function afficherTvPublique() {
-      const state = lireEtatTv();
-      const current = state.items[state.activeIndex] || state.items[0];
-      const titleEl = document.getElementById("pubTvTitle");
-      const badgeEl = document.getElementById("pubTvBadge");
-      const screenEl = document.getElementById("pubTvScreen");
+    function positionActuelleSec(state) {
+      if (state.status === "paused") return Math.max(0, Math.floor(state.pausedOffsetSec || 0));
+      if (state.status === "cancelled") return 0;
+      return Math.max(0, Math.floor((Date.now() - Number(state.startedAt || Date.now())) / 1000));
+    }
 
-      titleEl.textContent = current.title || "DIRECT ROI SANOH";
+    function monterVideoSeulement() {
+      const state = lireEtatTv();
+      const box = document.getElementById("publicTvBox");
+      const current = state.items[state.activeIndex] || state.items[0];
 
       if (state.status === "cancelled") {
-        badgeEl.className = "public-tv-live off";
-        badgeEl.textContent = "DIFFUSION COUPÉE";
-        screenEl.innerHTML = `<div class="public-tv-card"><strong>Diffusion momentanément arrêtée</strong><span style="color:#cbd5e1;font-size:0.88rem;">Revenez bientôt pour le prochain direct.</span></div>`;
+        box.innerHTML = "";
         return;
       }
 
-      if (state.status === "paused") {
-        badgeEl.className = "public-tv-live paused";
-        badgeEl.textContent = "EN PAUSE";
-      } else {
-        badgeEl.className = "public-tv-live";
-        badgeEl.textContent = "EN DIRECT";
-      }
-
+      const sec = positionActuelleSec(state);
       const ytId = extraireIdYt(current.url);
+
       if (ytId) {
-        const autoPlay = state.status === "playing" ? "1" : "0";
-        screenEl.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=${autoPlay}&playsinline=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
+        const auto = state.status === "playing" ? "1" : "0";
+        box.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=${auto}&start=${sec}&playsinline=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
       } else {
-        screenEl.innerHTML = `<video src="${current.url}" playsinline ${state.status === "playing" ? "autoplay loop" : ""}></video>`;
+        box.innerHTML = `<video id="liveVid" src="${current.url}" playsinline ${state.status === "playing" ? "autoplay loop" : ""}></video>`;
+        const vid = document.getElementById("liveVid");
+        if (vid) {
+          let targetSec = sec;
+          vid.addEventListener("loadedmetadata", function () {
+            if (vid.duration > 0 && targetSec > 0) {
+              targetSec = targetSec % vid.duration;
+              vid.currentTime = targetSec;
+            }
+            if (state.status === "playing") {
+              vid.play().catch(function () {});
+            } else {
+              vid.pause();
+            }
+          }, { once: true });
+
+          // Empêche le visiteur de mettre en pause ou de faire reculer tant que l'admin n'a pas mis en pause
+          vid.addEventListener("pause", function () {
+            const latest = lireEtatTv();
+            if (latest.status === "playing") {
+              vid.play().catch(function () {});
+            }
+          });
+          vid.addEventListener("seeking", function () {
+            const latest = lireEtatTv();
+            if (latest.status === "playing") {
+              const expected = positionActuelleSec(latest);
+              if (vid.duration > 0) {
+                const modExp = expected % vid.duration;
+                if (vid.currentTime < modExp - 1) {
+                  vid.currentTime = modExp;
+                }
+              }
+            }
+          });
+        }
       }
     }
 
-    afficherTvPublique();
+    monterVideoSeulement();
     window.addEventListener("storage", function (e) {
-      if (e.key === TV_STATE_KEY) afficherTvPublique();
+      if (e.key === TV_STATE_KEY) monterVideoSeulement();
     });
   </script>
 </body>
