@@ -38,6 +38,11 @@
     .btn-primary { background: #00f5ff; color: #060608; }
     .btn-secondary { background: rgba(255, 255, 255, 0.06); color: #f3f4f6; border-color: rgba(255, 255, 255, 0.18); }
     .btn-danger { background: rgba(255, 77, 109, 0.12); color: #ff6b81; border-color: rgba(255, 77, 109, 0.35); }
+    .btn-qmark {
+      width: 36px; height: 36px; padding: 0; border-radius: 50%;
+      background: rgba(0, 245, 255, 0.12); color: #00f5ff;
+      border-color: rgba(0, 245, 255, 0.35); font-size: 1rem; font-weight: 800;
+    }
     .card {
       background: #13131c; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px;
       padding: 1.15rem; display: flex; flex-direction: column; gap: 0.75rem; min-width: 0;
@@ -68,6 +73,27 @@
       border: 1px solid rgba(255, 255, 255, 0.12); background: #08080c; display: none;
     }
     .preview-thumb.visible { display: block; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+      display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto;
+      background: #13131c; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 16px;
+      padding: 1.5rem; color: #ffffff; text-align: center;
+    }
+    .modal-box h2 { font-size: 1.15rem; color: #00f5ff; margin-bottom: 0.45rem; }
+    .modal-box p { font-size: 0.88rem; color: #9ca3af; margin-bottom: 1rem; }
+    .info-list {
+      text-align: left; background: #09090e; border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1rem;
+      display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.88rem;
+    }
+    .info-item { display: flex; flex-direction: column; gap: 0.2rem; word-break: break-word; }
+    .info-label { font-size: 0.74rem; text-transform: uppercase; color: #9ca3af; }
+    .info-value { color: #ffffff; font-weight: 600; }
+    .info-link { color: #00f5ff; text-decoration: none; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -78,6 +104,7 @@
         <div class="topbar-meta" id="sessionInfo">Session active • Durée : 00:00</div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn-qmark" id="openInfoModal" aria-label="Informations" title="Informations">?</button>
         <a href="index.html" class="btn-primary btn-link">Retour sur la page / Voir le site</a>
         <button type="button" class="btn-secondary" id="reloadBtn">Actualiser</button>
         <button type="button" class="btn-danger" id="logoutBtn">Déconnexion</button>
@@ -132,6 +159,50 @@
     </section>
   </div>
 
+  <div class="modal-backdrop" id="infoModal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-labelledby="infoModalTitle">
+      <h2 id="infoModalTitle">Informations &amp; Contact</h2>
+      <p>Coordonnées personnelles et officielles.</p>
+      <div class="info-list">
+        <div class="info-item">
+          <span class="info-label">Nom</span>
+          <span class="info-value">Mohamed sanoh</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Pays</span>
+          <span class="info-value">Guinée</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Ville</span>
+          <span class="info-value">Conakry</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Quartier</span>
+          <span class="info-value">Taouyah Petit Lac</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Email</span>
+          <a href="mailto:sanoh611954207@gmail.com" class="info-link">sanoh611954207@gmail.com</a>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Chaîne officielle</span>
+          <span class="info-value">🌐 SITE OFFICIEL💻 ROI SANOH 🤖</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Lien de la chaîne WhatsApp</span>
+          <a href="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" target="_blank" rel="noopener noreferrer" class="info-link">https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S</a>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Numéro WhatsApp</span>
+          <a href="https://wa.me/224627301956" target="_blank" rel="noopener noreferrer" class="info-link">+224 627301956</a>
+        </div>
+      </div>
+      <div class="row-actions" style="justify-content: center;">
+        <button type="button" class="btn-primary" id="closeInfoModal">Fermer</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const BG_KEY = 'roi_public_bg_config_v1';
     const DEFAULT_BG = {
@@ -150,6 +221,18 @@
       window.location.href = 'index.html';
     });
     document.getElementById('reloadBtn').addEventListener('click', () => window.location.reload());
+
+    const infoModal = document.getElementById('infoModal');
+    document.getElementById('openInfoModal').addEventListener('click', () => {
+      infoModal.classList.add('open');
+      infoModal.setAttribute('aria-hidden', 'false');
+    });
+    function closeInfoModal() {
+      infoModal.classList.remove('open');
+      infoModal.setAttribute('aria-hidden', 'true');
+    }
+    document.getElementById('closeInfoModal').addEventListener('click', closeInfoModal);
+    infoModal.addEventListener('click', (e) => { if (e.target === infoModal) closeInfoModal(); });
 
     const bgColor1 = document.getElementById('bgColor1'), bgColor2 = document.getElementById('bgColor2'), bgColor3 = document.getElementById('bgColor3');
     const publicTextColor = document.getElementById('publicTextColor');

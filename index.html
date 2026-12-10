@@ -38,6 +38,30 @@
       33% { background-color: var(--bg-c2); }
       66% { background-color: var(--bg-c3); }
     }
+    .btn-help {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(18, 18, 24, 0.85);
+      color: #00f5ff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 900;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    }
+    .btn-help:hover {
+      border-color: #00f5ff;
+      background: rgba(0, 245, 255, 0.16);
+      transform: scale(1.05);
+    }
     h1 {
       font-size: clamp(2.1rem, 8vw, 5.5rem);
       font-weight: 900;
@@ -104,17 +128,36 @@
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
-      max-width: 380px;
+      max-width: 420px;
+      max-height: 88vh;
+      overflow-y: auto;
       background: #121218;
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 16px;
-      padding: 1.75rem;
+      padding: 1.6rem;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
       text-align: center;
       color: #ffffff;
     }
-    .modal-box h2 { font-size: 1.25rem; margin-bottom: 0.5rem; color: #ffffff; }
-    .modal-box p { font-size: 0.9rem; color: #a0a0b0; margin-bottom: 1.25rem; }
+    .modal-box h2 { font-size: 1.2rem; margin-bottom: 0.45rem; color: #00f5ff; }
+    .modal-box p { font-size: 0.88rem; color: #b8bcc8; margin-bottom: 1rem; }
+    .info-list {
+      text-align: left;
+      background: #09090d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+    }
+    .info-item { display: flex; flex-direction: column; gap: 0.2rem; word-break: break-word; }
+    .info-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: #9ca3af; }
+    .info-value { color: #ffffff; font-weight: 600; }
+    .info-link { color: #00f5ff; text-decoration: none; font-weight: 600; }
+    .info-link:hover { text-decoration: underline; }
     .modal-box input[type="password"] {
       width: 100%;
       padding: 0.8rem 1rem;
@@ -147,6 +190,10 @@
       color: #cccccc;
       font-size: 0.95rem;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .error-msg {
       color: #ff4d6d;
@@ -157,10 +204,57 @@
   </style>
 </head>
 <body>
+  <button type="button" class="btn-help" id="openInfoModal" aria-label="Informations et contacts" title="Informations">?</button>
+
   <h1>roi_ sanoh_officiel</h1>
   <div class="connect-area">
     <button type="button" class="btn-connect" id="openAdminModal">Se connecter</button>
   </div>
+
+  <div class="modal-backdrop" id="infoModal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-labelledby="infoModalTitle">
+      <h2 id="infoModalTitle">Informations &amp; Contact</h2>
+      <p>Coordonnées personnelles et officielles.</p>
+      <div class="info-list">
+        <div class="info-item">
+          <span class="info-label">Nom</span>
+          <span class="info-value">Mohamed sanoh</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Pays</span>
+          <span class="info-value">Guinée</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Ville</span>
+          <span class="info-value">Conakry</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Quartier</span>
+          <span class="info-value">Taouyah Petit Lac</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Email</span>
+          <a href="mailto:sanoh611954207@gmail.com" class="info-link">sanoh611954207@gmail.com</a>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Chaîne officielle</span>
+          <span class="info-value">🌐 SITE OFFICIEL💻 ROI SANOH 🤖</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Lien de la chaîne WhatsApp</span>
+          <a href="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" target="_blank" rel="noopener noreferrer" class="info-link">https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S</a>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Numéro WhatsApp</span>
+          <a href="https://wa.me/224627301956" target="_blank" rel="noopener noreferrer" class="info-link">+224 627301956</a>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-valider" id="closeInfoModal">Fermer</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="adminModal" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-labelledby="adminModalTitle">
       <h2 id="adminModalTitle">Accès Administrateur</h2>
@@ -175,6 +269,7 @@
       </form>
     </div>
   </div>
+
   <script>
     function applyPublicBackground() {
       let cfg = {};
@@ -200,6 +295,21 @@
       } else document.body.style.backgroundColor = c1;
     }
     applyPublicBackground();
+
+    const openInfoBtn = document.getElementById('openInfoModal');
+    const closeInfoBtn = document.getElementById('closeInfoModal');
+    const infoModal = document.getElementById('infoModal');
+    openInfoBtn.addEventListener('click', () => {
+      infoModal.classList.add('open');
+      infoModal.setAttribute('aria-hidden', 'false');
+    });
+    function closeInfoModal() {
+      infoModal.classList.remove('open');
+      infoModal.setAttribute('aria-hidden', 'true');
+    }
+    closeInfoBtn.addEventListener('click', closeInfoModal);
+    infoModal.addEventListener('click', (e) => { if (e.target === infoModal) closeInfoModal(); });
+
     const openBtn = document.getElementById('openAdminModal'), closeBtn = document.getElementById('closeAdminModal');
     const modal = document.getElementById('adminModal'), form = document.getElementById('adminLoginForm');
     const passwordInput = document.getElementById('adminPasswordInput'), errorBox = document.getElementById('loginError');
