@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ROI_SANOH_OFFICIEL</title>
   <style>
+    :root {
+      --bg: #0a0d12;
+      --surface: #11161f;
+      --surface-2: #171e2b;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #eef2f7;
+      --muted: #8e9bb0;
+      --neon: #18ff6d;
+      --neon-glow: 0 0 14px rgba(24, 255, 109, 0.45);
+      --danger: #ff4d6d;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -12,83 +24,499 @@
     }
 
     body {
-      min-height: 100vh;
-      background-color: #060b14;
-      color: #ffffff;
+      background: var(--bg);
+      color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
     }
 
-    .top-header {
-      padding: 28px 14px;
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== VUE PUBLIQUE ==================== */
+    #public-view {
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+      position: relative;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 960px;
+      margin: 0 auto 24px;
+      min-height: 36px;
+    }
+
+    .brand-title {
+      flex: 1;
       text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--neon);
+      text-shadow: var(--neon-glow);
     }
 
-    .site-title {
-      font-size: clamp(1.85rem, 6.8vw, 3rem);
-      font-weight: 900;
-      line-height: 1.15;
+    .emoji-trigger {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      line-height: 1;
+      padding: 6px 8px;
+      cursor: pointer;
+      opacity: 0.75;
+      transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .emoji-trigger:hover {
+      opacity: 1;
+      transform: scale(1.08);
+      border-color: var(--border);
+    }
+
+    .public-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .public-banner {
+      background: rgba(24, 255, 109, 0.08);
+      border: 1px solid rgba(24, 255, 109, 0.28);
+      color: #c9ffd9;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    /* ==================== MODALE MOT DE PASSE ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.85);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .password-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--neon);
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 12px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ==================== BOUTONS ==================== */
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface-2);
+      color: var(--text);
+      transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-neon {
+      background: var(--neon);
+      color: #061109;
+      border-color: var(--neon);
+    }
+
+    .btn-danger {
+      background: rgba(255, 77, 109, 0.14);
+      border-color: rgba(255, 77, 109, 0.4);
+      color: #ff9eb0;
+    }
+
+    /* ==================== ESPACE ADMIN PLEIN ÉCRAN ==================== */
+    #admin-view {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--bg);
+      z-index: 2000;
+      padding: 20px 18px 60px;
+    }
+
+    .admin-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .admin-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+    }
+
+    .admin-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--neon);
       letter-spacing: 0.06em;
-      text-transform: uppercase;
-      animation: rainbowShift 8s linear infinite;
     }
 
-    @keyframes rainbowShift {
-      0% {
-        color: #ff1744;
-        text-shadow: 0 0 22px rgba(255, 23, 68, 0.85);
-      }
-      10% {
-        color: #ff9100;
-        text-shadow: 0 0 22px rgba(255, 145, 0, 0.85);
-      }
-      20% {
-        color: #ffea00;
-        text-shadow: 0 0 22px rgba(255, 234, 0, 0.85);
-      }
-      30% {
-        color: #76ff03;
-        text-shadow: 0 0 22px rgba(118, 255, 3, 0.85);
-      }
-      40% {
-        color: #00e676;
-        text-shadow: 0 0 22px rgba(0, 230, 118, 0.85);
-      }
-      50% {
-        color: #00e5ff;
-        text-shadow: 0 0 22px rgba(0, 229, 255, 0.85);
-      }
-      60% {
-        color: #2979ff;
-        text-shadow: 0 0 22px rgba(41, 121, 255, 0.85);
-      }
-      70% {
-        color: #651fff;
-        text-shadow: 0 0 22px rgba(101, 31, 255, 0.85);
-      }
-      80% {
-        color: #d500f9;
-        text-shadow: 0 0 22px rgba(213, 0, 249, 0.85);
-      }
-      90% {
-        color: #ff4081;
-        text-shadow: 0 0 22px rgba(255, 64, 129, 0.85);
-      }
-      100% {
-        color: #ff1744;
-        text-shadow: 0 0 22px rgba(255, 23, 68, 0.85);
-      }
+    .admin-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
-    .empty-workspace {
-      min-height: calc(100vh - 100px);
+    .admin-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .admin-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .admin-card h2 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .admin-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .status-note {
+      font-size: 0.85rem;
+      color: var(--neon);
+      min-height: 20px;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <header class="top-header">
-    <h1 class="site-title">ROI_SANOH_OFFICIEL</h1>
-  </header>
 
-  <main class="empty-workspace" id="app-content"></main>
+  <!-- ==================== VUE PUBLIQUE ==================== -->
+  <main id="public-view">
+    <header class="top-bar">
+      <button
+        type="button"
+        id="open-admin-btn"
+        class="emoji-trigger"
+        aria-label="Accès"
+        title="💻"
+      >💻</button>
+      <h1 class="brand-title">ROI_SANOH_OFFICIEL</h1>
+      <span style="width: 34px;"></span>
+    </header>
+
+    <section class="public-container">
+      <div id="public-banner" class="public-banner hidden"></div>
+      <!-- Contenu public à ajouter aux prochaines étapes -->
+    </section>
+  </main>
+
+  <!-- ==================== MODALE MOT DE PASSE ==================== -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-title">Accès administrateur</div>
+      <form id="auth-form">
+        <div class="password-row">
+          <input
+            type="password"
+            id="admin-password"
+            class="input-field"
+            placeholder="Mot de passe"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            id="toggle-password-btn"
+            class="icon-btn"
+            aria-label="Afficher ou masquer"
+          >👁️</button>
+        </div>
+        <div id="auth-error" class="error-msg"></div>
+        <div class="modal-actions">
+          <button type="button" id="cancel-auth-btn" class="btn">Annuler</button>
+          <button type="submit" class="btn btn-neon">Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ESPACE ADMIN PLEIN ÉCRAN ==================== -->
+  <section id="admin-view" class="hidden" aria-label="Espace administrateur">
+    <div class="admin-shell">
+      <header class="admin-header">
+        <div>
+          <div class="admin-title">ESPACE ADMINISTRATEUR — ROI_SANOH_OFFICIEL</div>
+          <div class="admin-sub">Centre de contrôle réservé aux administrateurs</div>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" id="back-to-public-btn" class="btn btn-neon">
+            Voir le site public
+          </button>
+          <button type="button" id="logout-btn" class="btn btn-danger">
+            Déconnexion
+          </button>
+        </div>
+      </header>
+
+      <div class="admin-grid">
+        <div class="admin-card">
+          <h2>Bannière du site public</h2>
+          <p>Active ou modifie le message affiché en haut de la page publique.</p>
+          <div class="field-group">
+            <input
+              type="text"
+              id="banner-input"
+              class="input-field"
+              placeholder="Écrire une annonce..."
+            />
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem;">
+              <input type="checkbox" id="banner-enabled" />
+              Afficher sur le site public
+            </label>
+            <button type="button" id="save-banner-btn" class="btn btn-neon">
+              Enregistrer
+            </button>
+          </div>
+          <div id="banner-status" class="status-note"></div>
+        </div>
+
+        <div class="admin-card">
+          <h2>Contrôles de la plateforme</h2>
+          <p>Les prochains réglages qui piloteront la page publique seront ajoutés ici.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Hash SHA-256 de "Sanoh2010"
+    const ADMIN_PASSWORD_HASH =
+      "454e5d388b71574077c6473d0586fb31d4154f1a0989a70a835a717f08e3a81e";
+
+    const STORAGE_KEYS = {
+      session: "roi_sanoh_admin_unlocked",
+      bannerText: "roi_sanoh_banner_text",
+      bannerEnabled: "roi_sanoh_banner_enabled"
+    };
+
+    const publicView = document.getElementById("public-view");
+    const adminView = document.getElementById("admin-view");
+    const authModal = document.getElementById("auth-modal");
+    const authForm = document.getElementById("auth-form");
+    const passwordInput = document.getElementById("admin-password");
+    const togglePasswordBtn = document.getElementById("toggle-password-btn");
+    const cancelAuthBtn = document.getElementById("cancel-auth-btn");
+    const authError = document.getElementById("auth-error");
+    const openAdminBtn = document.getElementById("open-admin-btn");
+    const backToPublicBtn = document.getElementById("back-to-public-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const publicBanner = document.getElementById("public-banner");
+    const bannerInput = document.getElementById("banner-input");
+    const bannerEnabled = document.getElementById("banner-enabled");
+    const saveBannerBtn = document.getElementById("save-banner-btn");
+    const bannerStatus = document.getElementById("banner-status");
+
+    async function sha256Hex(value) {
+      const data = new TextEncoder().encode(value);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function syncBannerUI() {
+      const text = localStorage.getItem(STORAGE_KEYS.bannerText) || "";
+      const enabled = localStorage.getItem(STORAGE_KEYS.bannerEnabled) === "true";
+
+      bannerInput.value = text;
+      bannerEnabled.checked = enabled;
+
+      if (enabled && text.trim() !== "") {
+        publicBanner.textContent = text;
+        publicBanner.classList.remove("hidden");
+      } else {
+        publicBanner.textContent = "";
+        publicBanner.classList.add("hidden");
+      }
+    }
+
+    function showAdminFullScreen() {
+      authModal.classList.add("hidden");
+      publicView.classList.add("hidden");
+      adminView.classList.remove("hidden");
+      syncBannerUI();
+    }
+
+    function showPublicOnly() {
+      adminView.classList.add("hidden");
+      publicView.classList.remove("hidden");
+      syncBannerUI();
+    }
+
+    function openPasswordModal() {
+      authError.textContent = "";
+      passwordInput.value = "";
+      passwordInput.type = "password";
+      togglePasswordBtn.textContent = "👁️";
+      authModal.classList.remove("hidden");
+      setTimeout(() => passwordInput.focus(), 50);
+    }
+
+    openAdminBtn.addEventListener("click", () => {
+      if (sessionStorage.getItem(STORAGE_KEYS.session) === "1") {
+        showAdminFullScreen();
+      } else {
+        openPasswordModal();
+      }
+    });
+
+    togglePasswordBtn.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePasswordBtn.textContent = isHidden ? "🙈" : "👁️";
+    });
+
+    cancelAuthBtn.addEventListener("click", () => {
+      authModal.classList.add("hidden");
+      passwordInput.value = "";
+      authError.textContent = "";
+    });
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.textContent = "";
+      const enteredHash = await sha256Hex(passwordInput.value);
+
+      if (enteredHash === ADMIN_PASSWORD_HASH) {
+        sessionStorage.setItem(STORAGE_KEYS.session, "1");
+        passwordInput.value = "";
+        showAdminFullScreen();
+      } else {
+        authError.textContent = "Mot de passe incorrect.";
+      }
+    });
+
+    backToPublicBtn.addEventListener("click", () => {
+      showPublicOnly();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      sessionStorage.removeItem(STORAGE_KEYS.session);
+      showPublicOnly();
+    });
+
+    saveBannerBtn.addEventListener("click", () => {
+      localStorage.setItem(STORAGE_KEYS.bannerText, bannerInput.value);
+      localStorage.setItem(STORAGE_KEYS.bannerEnabled, String(bannerEnabled.checked));
+      syncBannerUI();
+      bannerStatus.textContent = "Enregistré.";
+      setTimeout(() => {
+        bannerStatus.textContent = "";
+      }, 2000);
+    });
+
+    syncBannerUI();
+    if (sessionStorage.getItem(STORAGE_KEYS.session) === "1") {
+      showAdminFullScreen();
+    }
+  </script>
 </body>
 </html>
