@@ -697,5 +697,143 @@
 </script>
 <!-- ROI_VISITOR_LOGS_PUBLIC_END -->
 
+
+<!-- ROI_STAR_RATING_PUBLIC_START -->
+<div id="roi-star-rating-popup" style="position: fixed; bottom: 18px; right: 18px; left: 18px; max-width: 380px; margin: 0 auto; z-index: 9999; background: linear-gradient(135deg, #111827, #1f2937); color: #ffffff; border: 1px solid rgba(255,255,255,0.16); border-radius: 16px; padding: 16px 18px; box-shadow: 0 14px 32px rgba(0,0,0,0.45); font-family: system-ui, -apple-system, sans-serif; display: none;">
+  <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;">
+    <div>
+      <div style="font-size: 15px; font-weight: 800; margin-bottom: 4px;">Notez votre expérience</div>
+      <div id="roi-star-subtitle" style="font-size: 13px; color: #d1d5db;">Votre avis aide à améliorer la plateforme ROI SANOH.</div>
+    </div>
+    <button id="roi-star-dismiss" type="button" style="background: rgba(255,255,255,0.1); border: none; color: #d1d5db; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap;">
+      Ignorer
+    </button>
+  </div>
+
+  <div id="roi-star-buttons" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px;">
+    <button type="button" data-star="1" aria-label="1 étoile" style="background: none; border: none; font-size: 30px; cursor: pointer; color: #4b5563; transition: transform 0.12s ease;">★</button>
+    <button type="button" data-star="2" aria-label="2 étoiles" style="background: none; border: none; font-size: 30px; cursor: pointer; color: #4b5563; transition: transform 0.12s ease;">★</button>
+    <button type="button" data-star="3" aria-label="3 étoiles" style="background: none; border: none; font-size: 30px; cursor: pointer; color: #4b5563; transition: transform 0.12s ease;">★</button>
+    <button type="button" data-star="4" aria-label="4 étoiles" style="background: none; border: none; font-size: 30px; cursor: pointer; color: #4b5563; transition: transform 0.12s ease;">★</button>
+    <button type="button" data-star="5" aria-label="5 étoiles" style="background: none; border: none; font-size: 30px; cursor: pointer; color: #4b5563; transition: transform 0.12s ease;">★</button>
+  </div>
+</div>
+
+<script id="roi-star-rating-script">
+(function() {
+  const RATINGS_KEY = 'roi_visitor_star_ratings';
+  const SESSION_SEEN_KEY = 'roi_star_prompt_handled_session';
+
+  function getRatings() {
+    try {
+      const raw = localStorage.getItem(RATINGS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveRatings(list) {
+    try {
+      localStorage.setItem(RATINGS_KEY, JSON.stringify(list.slice(0, 500)));
+    } catch (e) {}
+  }
+
+  function detectBrowser(ua) {
+    if (!ua) return 'Inconnu';
+    if (/Edg//i.test(ua)) return 'Edge';
+    if (/OPR//i.test(ua) || /Opera/i.test(ua)) return 'Opera';
+    if (/SamsungBrowser/i.test(ua)) return 'Samsung Internet';
+    if (/Firefox//i.test(ua) || /FxiOS/i.test(ua)) return 'Firefox';
+    if (/CriOS/i.test(ua) || /Chrome//i.test(ua)) return 'Chrome';
+    if (/Safari//i.test(ua) && !/Chrome/i.test(ua)) return 'Safari';
+    return 'Autre';
+  }
+
+  function detectDevice(ua) {
+    if (!ua) return 'Inconnu';
+    if (/Android/i.test(ua)) return 'Android';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
+    if (/Windows/i.test(ua)) return 'Windows';
+    if (/Mac OS X/i.test(ua)) return 'macOS';
+    if (/Linux/i.test(ua)) return 'Linux';
+    return 'Autre';
+  }
+
+  function highlightStars(buttons, count) {
+    buttons.forEach((btn) => {
+      const val = Number(btn.getAttribute('data-star'));
+      btn.style.color = val <= count ? '#fbbf24' : '#4b5563';
+      btn.style.transform = val <= count ? 'scale(1.12)' : 'scale(1)';
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const popup = document.getElementById('roi-star-rating-popup');
+    const dismissBtn = document.getElementById('roi-star-dismiss');
+    const subtitle = document.getElementById('roi-star-subtitle');
+    const starBtns = Array.from(document.querySelectorAll('#roi-star-buttons button[data-star]'));
+
+    if (!popup || starBtns.length === 0) return;
+
+    try {
+      if (sessionStorage.getItem(SESSION_SEEN_KEY) === '1') return;
+    } catch (e) {}
+
+    setTimeout(() => {
+      popup.style.display = 'block';
+    }, 1200);
+
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        popup.style.display = 'none';
+        try {
+          sessionStorage.setItem(SESSION_SEEN_KEY, '1');
+        } catch (e) {}
+      });
+    }
+
+    starBtns.forEach((btn) => {
+      const val = Number(btn.getAttribute('data-star'));
+      btn.addEventListener('mouseenter', () => highlightStars(starBtns, val));
+      btn.addEventListener('mouseleave', () => highlightStars(starBtns, 0));
+
+      btn.addEventListener('click', () => {
+        highlightStars(starBtns, val);
+        const ua = navigator.userAgent || '';
+        const list = getRatings();
+        list.unshift({
+          id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          stars: val,
+          time: new Date().toLocaleString('fr-FR'),
+          browser: detectBrowser(ua),
+          device: detectDevice(ua)
+        });
+        saveRatings(list);
+
+        if (typeof window.ROI_RECORD_ACTIVITY === 'function') {
+          window.ROI_RECORD_ACTIVITY('Note attribuée : ' + val + ' / 5 étoiles', window.location.href);
+        }
+
+        if (subtitle) {
+          subtitle.textContent = 'Merci pour votre note de ' + val + '/5 étoiles !';
+          subtitle.style.color = '#34d399';
+        }
+
+        try {
+          sessionStorage.setItem(SESSION_SEEN_KEY, '1');
+        } catch (e) {}
+
+        setTimeout(() => {
+          popup.style.display = 'none';
+        }, 1200);
+      });
+    });
+  });
+})();
+</script>
+<!-- ROI_STAR_RATING_PUBLIC_END -->
+
 </body>
 </html>
