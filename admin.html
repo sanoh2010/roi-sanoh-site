@@ -14,7 +14,7 @@
       padding: 16px;
     }
     .container {
-      max-width: 780px;
+      max-width: 900px;
       margin: 0 auto;
     }
     .topbar {
@@ -57,9 +57,10 @@
     .btn:active { transform: scale(0.97); }
     .btn-back { background: #1e293b; border: 1px solid #334155; }
     .btn-success { background: #059669; }
+    .btn-warn { background: #d97706; }
+    .btn-danger { background: #dc2626; }
     .btn-muted { background: #374151; }
 
-    /* Bannière globale de succès */
     #toast-box {
       display: none;
       padding: 12px 14px;
@@ -99,23 +100,32 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
     .card-title {
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 800;
       color: #f1f5f9;
     }
     .status-badge {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
       border-radius: 999px;
       background: #172036;
       color: #93c5fd;
     }
-    .status-badge.done {
-      background: rgba(16, 185, 129, 0.2);
+    .status-badge.live {
+      background: rgba(16, 185, 129, 0.22);
       color: #6ee7b7;
+    }
+    .status-badge.paused {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+    }
+    .status-badge.off {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
     }
     p.desc {
       color: #94a3b8;
@@ -142,6 +152,102 @@
       font-family: inherit;
     }
     textarea { min-height: 76px; resize: vertical; }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .playlist-box {
+      margin-top: 10px;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      background: #080a12;
+      padding: 10px;
+    }
+    .playlist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #111626;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .playlist-item:last-child { margin-bottom: 0; }
+    .playlist-item.active {
+      border: 1px solid #10b981;
+      background: #0d1f1b;
+    }
+    .playlist-meta {
+      font-size: 0.84rem;
+      word-break: break-all;
+    }
+    .playlist-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tv-frame {
+      background: #040509;
+      border: 3px solid #27324a;
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+      margin-top: 12px;
+    }
+    .tv-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px 10px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      flex-wrap: wrap;
+    }
+    .tv-channel-name {
+      font-weight: 800;
+      color: #facc15;
+    }
+    .tv-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 240px;
+      background: #0b1020;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tv-screen iframe,
+    .tv-screen video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      object-fit: cover;
+    }
+    .tv-standby {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
+    }
     .feature-result {
       margin-top: 8px;
       font-size: 0.82rem;
@@ -174,29 +280,52 @@
     <div id="toast-box" role="status" aria-live="polite"></div>
 
     <div class="grid">
-      <!-- Fonctionnalité 1 : Préparer un lien YouTube -->
-      <section class="card" id="feat-yt">
+      <!-- Contrôle unique de la Grande TV -->
+      <section class="card" id="feat-tv">
         <div class="card-head">
-          <h2 class="card-title">🎬 Préparer un lien YouTube</h2>
-          <span class="status-badge" id="badge-yt">Prêt</span>
+          <h2 class="card-title">📺 Grande TV en Direct (Contrôle Admin Unique)</h2>
+          <span class="status-badge live" id="badge-tv">EN LECTURE</span>
         </div>
-        <p class="desc">Vérifie un lien YouTube et génère l'entrée propre à copier dans <code>tv-streams.json</code>.</p>
-        <label for="yt-title">Titre de la vidéo / du film</label>
-        <input id="yt-title" type="text" placeholder="Ex : Film / Direct du soir" />
-        <label for="yt-url">Lien YouTube (watch, youtu.be, shorts)</label>
-        <input id="yt-url" type="text" placeholder="https://www.youtube.com/watch?v=..." />
-        <button type="button" class="btn btn-success" onclick="genererEntreeYouTube()">✓ Valider et générer</button>
-        <textarea id="yt-output" readonly placeholder="Le bloc JSON prêt à coller apparaîtra ici..."></textarea>
-        <div class="feature-result" id="res-yt"></div>
+        <p class="desc">
+          Ajoute un ou plusieurs liens YouTube, publie pour le public, mets en pause ou annule uniquement depuis ici. Tant que tu ne mets pas en pause, la lecture continue.
+        </p>
+
+        <label for="tv-title">Titre du programme / de la chaîne</label>
+        <input id="tv-title" type="text" placeholder="Ex : Direct ROI SANOH — Émission Spéciale" />
+
+        <label for="tv-url">Lien vidéo YouTube (watch, youtu.be, shorts, live)</label>
+        <input id="tv-url" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+
+        <div class="controls-row">
+          <button type="button" class="btn btn-success" onclick="ajouterEtPublierLien()">+ Ajouter &amp; Publier</button>
+          <button type="button" class="btn" onclick="reprendreLectureAdmin()">▶ Jouer / Publier</button>
+          <button type="button" class="btn btn-warn" onclick="mettreEnPauseAdmin()">⏸ Mettre en pause</button>
+          <button type="button" class="btn btn-danger" onclick="annulerDiffusionAdmin()">✕ Annuler / Couper</button>
+        </div>
+
+        <div class="playlist-box">
+          <div style="font-size:0.82rem;font-weight:800;color:#93c5fd;margin-bottom:8px;">Liste des liens TV enregistrés :</div>
+          <div id="tv-playlist"></div>
+        </div>
+
+        <div class="tv-frame">
+          <div class="tv-top-bar">
+            <span class="tv-channel-name" id="tv-display-title">DIRECT ROI SANOH</span>
+            <span id="tv-display-state">ÉTAT : LECTURE ACTIVE</span>
+          </div>
+          <div class="tv-screen" id="tv-screen"></div>
+        </div>
+
+        <div class="feature-result" id="res-tv"></div>
       </section>
 
-      <!-- Fonctionnalité 2 : Note / Bloc-notes admin -->
+      <!-- Bloc-notes admin -->
       <section class="card" id="feat-note">
         <div class="card-head">
           <h2 class="card-title">📝 Bloc-notes Administrateur</h2>
           <span class="status-badge" id="badge-note">Prêt</span>
         </div>
-        <p class="desc">Enregistre tes idées, liens ou prochaines étapes directement dans ton navigateur.</p>
+        <p class="desc">Garde tes notes ou liens de secours dans ton navigateur.</p>
         <textarea id="admin-note" placeholder="Écris ta note ici..."></textarea>
         <button type="button" class="btn" onclick="sauvegarderNote()">✓ Enregistrer la note</button>
         <div class="feature-result" id="res-note"></div>
@@ -209,6 +338,62 @@
   </div>
 
   <script>
+    const TV_STATE_KEY = "roi_public_tv_state_v1";
+
+    const DEFAULT_TV_STATE = {
+      status: "playing", // "playing" | "paused" | "cancelled"
+      activeIndex: 0,
+      items: [
+        {
+          title: "Programme YouTube #1 — Direct & Découverte",
+          url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+        },
+        {
+          title: "Programme YouTube #2 — Studio & Rediffusion",
+          url: "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+        }
+      ]
+    };
+
+    function extraireIdYt(url) {
+      const m = (url || "").trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : null;
+    }
+
+    function normaliserUrlVideo(rawUrl) {
+      const clean = (rawUrl || "").trim();
+      const ytId = extraireIdYt(clean);
+      if (ytId) {
+        return { type: "youtube", id: ytId, url: "https://www.youtube.com/watch?v=" + ytId };
+      }
+      if (/^https?:\/\//i.test(clean)) {
+        return { type: "file", id: "", url: clean };
+      }
+      return null;
+    }
+
+    function chargerEtatTv() {
+      try {
+        const raw = localStorage.getItem(TV_STATE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_TV_STATE));
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.items) || !parsed.items.length) {
+          return JSON.parse(JSON.stringify(DEFAULT_TV_STATE));
+        }
+        return {
+          status: ["playing", "paused", "cancelled"].includes(parsed.status) ? parsed.status : "playing",
+          activeIndex: Math.max(0, Math.min(Number(parsed.activeIndex || 0), parsed.items.length - 1)),
+          items: parsed.items
+        };
+      } catch (_) {
+        return JSON.parse(JSON.stringify(DEFAULT_TV_STATE));
+      }
+    }
+
+    function enregistrerEtatTv(state) {
+      localStorage.setItem(TV_STATE_KEY, JSON.stringify(state));
+    }
+
     function notifierSucces(message, badgeId, resultId) {
       const toast = document.getElementById("toast-box");
       toast.className = "ok";
@@ -216,14 +401,14 @@
 
       if (badgeId) {
         const b = document.getElementById(badgeId);
-        if (b) {
-          b.textContent = "Succès ✓";
-          b.classList.add("done");
-        }
+        if (b) b.textContent = "Succès ✓";
       }
       if (resultId) {
         const r = document.getElementById(resultId);
-        if (r) r.textContent = "✓ " + message;
+        if (r) {
+          r.style.color = "#34d399";
+          r.textContent = "✓ " + message;
+        }
       }
     }
 
@@ -240,40 +425,151 @@
       }
     }
 
-    function extraireIdYt(url) {
-      const m = (url || "").trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/);
-      return m ? m[1] : null;
-    }
+    function renduEcranAdmin(state) {
+      const screen = document.getElementById("tv-screen");
+      const titleEl = document.getElementById("tv-display-title");
+      const stateEl = document.getElementById("tv-display-state");
+      const badge = document.getElementById("badge-tv");
+      const current = state.items[state.activeIndex] || state.items[0];
+      const media = normaliserUrlVideo(current.url);
 
-    function genererEntreeYouTube() {
-      const titre = (document.getElementById("yt-title").value || "").trim() || "Programme YouTube";
-      const url = (document.getElementById("yt-url").value || "").trim();
-      const id = extraireIdYt(url);
+      titleEl.textContent = current.title || "GRANDE TV ROI SANOH";
 
-      if (!id) {
-        notifierErreur("Lien YouTube invalide. Vérifie l'URL.", "res-yt");
+      if (state.status === "cancelled") {
+        badge.className = "status-badge off";
+        badge.textContent = "ANNULÉ / COUPÉ";
+        stateEl.textContent = "ÉTAT : DIFFUSION ANNULÉE";
+        screen.innerHTML = `<div class="tv-standby"><strong style="font-size:1.05rem;color:#fca5a5;">Diffusion annulée par l'administrateur</strong><span>Clique sur « Jouer / Publier » ou « + Ajouter &amp; Publier » pour relancer.</span></div>`;
         return;
       }
 
-      const item = {
-        cat: "series",
-        badge: "🎬 YOUTUBE",
-        title: titre,
-        info: "Lecture YouTube",
-        url: "https://www.youtube.com/watch?v=" + id
-      };
+      if (state.status === "paused") {
+        badge.className = "status-badge paused";
+        badge.textContent = "EN PAUSE (ADMIN)";
+        stateEl.textContent = "ÉTAT : EN PAUSE (PAR L'ADMIN)";
+      } else {
+        badge.className = "status-badge live";
+        badge.textContent = "EN LECTURE";
+        stateEl.textContent = "ÉTAT : LECTURE ACTIVE";
+      }
 
-      document.getElementById("yt-output").value = JSON.stringify(item, null, 2);
-      const resEl = document.getElementById("res-yt");
-      resEl.style.color = "#34d399";
-      notifierSucces("Lien YouTube validé (ID : " + id + ") et bloc généré.", "badge-yt", "res-yt");
+      if (media && media.type === "youtube") {
+        const autoPlay = state.status === "playing" ? "1" : "0";
+        screen.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(media.id)}?autoplay=${autoPlay}&playsinline=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
+      } else if (media && media.type === "file") {
+        screen.innerHTML = `<video src="${media.url}" controls playsinline ${state.status === "playing" ? "autoplay" : ""}></video>`;
+      } else {
+        screen.innerHTML = `<div class="tv-standby"><strong>Lien vidéo non reconnu</strong><span>Ajoute un lien YouTube valide.</span></div>`;
+      }
+    }
+
+    function renduListeAdmin(state) {
+      const listBox = document.getElementById("tv-playlist");
+      listBox.innerHTML = "";
+
+      state.items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "playlist-item" + (idx === state.activeIndex ? " active" : "");
+
+        const meta = document.createElement("div");
+        meta.className = "playlist-meta";
+        meta.innerHTML = `<strong>#${idx + 1} — ${item.title.replace(/</g, "&lt;")}</strong><br><span style="color:#94a3b8;font-size:0.78rem;">${item.url.replace(/</g, "&lt;")}</span>`;
+
+        const btns = document.createElement("div");
+        btns.className = "playlist-btns";
+
+        const btnPlay = document.createElement("button");
+        btnPlay.type = "button";
+        btnPlay.className = "btn btn-success";
+        btnPlay.textContent = "▶ Lire";
+        btnPlay.onclick = () => {
+          const next = chargerEtatTv();
+          next.activeIndex = idx;
+          next.status = "playing";
+          enregistrerEtatTv(next);
+          renduTout(next);
+          notifierSucces("Lecture lancée sur le lien #" + (idx + 1) + ".", "badge-tv", "res-tv");
+        };
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "btn btn-danger";
+        btnDel.textContent = "Suppr.";
+        btnDel.onclick = () => {
+          const next = chargerEtatTv();
+          if (next.items.length <= 1) {
+            notifierErreur("Garde au moins un lien dans la liste TV.", "res-tv");
+            return;
+          }
+          next.items.splice(idx, 1);
+          if (next.activeIndex >= next.items.length) next.activeIndex = 0;
+          enregistrerEtatTv(next);
+          renduTout(next);
+          notifierSucces("Lien #" + (idx + 1) + " supprimé de la liste TV.", "badge-tv", "res-tv");
+        };
+
+        btns.appendChild(btnPlay);
+        btns.appendChild(btnDel);
+        row.appendChild(meta);
+        row.appendChild(btns);
+        listBox.appendChild(row);
+      });
+    }
+
+    function renduTout(state) {
+      renduListeAdmin(state);
+      renduEcranAdmin(state);
+    }
+
+    function ajouterEtPublierLien() {
+      const titreInput = document.getElementById("tv-title");
+      const urlInput = document.getElementById("tv-url");
+      const titre = (titreInput.value || "").trim() || ("Programme YouTube #" + (chargerEtatTv().items.length + 1));
+      const media = normaliserUrlVideo(urlInput.value);
+
+      if (!media) {
+        notifierErreur("Entre un lien YouTube ou vidéo valide.", "res-tv");
+        return;
+      }
+
+      const state = chargerEtatTv();
+      state.items.push({ title: titre, url: media.url });
+      state.activeIndex = state.items.length - 1;
+      state.status = "playing";
+      enregistrerEtatTv(state);
+      renduTout(state);
+
+      urlInput.value = "";
+      notifierSucces("Lien ajouté et publié en direct sur la Grande TV.", "badge-tv", "res-tv");
+    }
+
+    function reprendreLectureAdmin() {
+      const state = chargerEtatTv();
+      state.status = "playing";
+      enregistrerEtatTv(state);
+      renduTout(state);
+      notifierSucces("Diffusion active : la vidéo joue tant que tu ne la mets pas en pause.", "badge-tv", "res-tv");
+    }
+
+    function mettreEnPauseAdmin() {
+      const state = chargerEtatTv();
+      state.status = "paused";
+      enregistrerEtatTv(state);
+      renduTout(state);
+      notifierSucces("Diffusion mise en pause par l'administrateur.", "badge-tv", "res-tv");
+    }
+
+    function annulerDiffusionAdmin() {
+      const state = chargerEtatTv();
+      state.status = "cancelled";
+      enregistrerEtatTv(state);
+      renduTout(state);
+      notifierSucces("Diffusion annulée. Tu peux relancer à tout moment depuis l'admin.", "badge-tv", "res-tv");
     }
 
     function sauvegarderNote() {
       const txt = document.getElementById("admin-note").value;
       localStorage.setItem("roi_admin_note", txt);
-      const resEl = document.getElementById("res-note");
-      resEl.style.color = "#34d399";
       notifierSucces("Note enregistrée avec succès.", "badge-note", "res-note");
     }
 
@@ -282,11 +578,13 @@
       window.location.href = "index.html";
     }
 
-    (function chargerEtatInitial() {
+    (function init() {
       const savedNote = localStorage.getItem("roi_admin_note");
       if (savedNote !== null) {
         document.getElementById("admin-note").value = savedNote;
       }
+      const state = chargerEtatTv();
+      renduTout(state);
     })();
   </script>
 </body>
