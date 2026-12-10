@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site Officiel de Roi Sanoh · Média+224</title>
+  <style>
+    :root {
+      --bg-main: #070d19;
+      --bg-card: #0e172a;
+      --bg-sub: #131f38;
+      --border: #233354;
+      --accent: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-purple: #8b5cf6;
+      --accent-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #10203f 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .roi-top-banner {
+      background: linear-gradient(90deg, #0284c7, #6d28d9);
+      color: #fff;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      font-size: clamp(1.45rem, 3.8vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    /* GRILLE DES 4 GRANDS CARRÉS */
+    .four-squares-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .four-squares-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .square-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      min-height: 360px;
+    }
+
+    .square-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .square-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .badge-actif {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      filter: brightness(1.15);
+    }
+
+    .btn-blue { background: #0284c7; border-color: #38bdf8; }
+    .btn-green { background: #16a34a; border-color: #4ade80; }
+    .btn-purple { background: #7c3aed; border-color: #a78bfa; }
+    .btn-red { background: #dc2626; border-color: #f87171; }
+    .btn-active { outline: 2px solid #38bdf8; background: #1d4ed8; }
+
+    /* CARRÉ 1 : TV, VIDÉOS & MANGA */
+    .tv-screen-box {
+      background: #040811;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .tv-screen-box video,
+    .tv-screen-box iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tv-channels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* CARRÉ 2 : SÉPARATEUR MUSIQUE & BEATS */
+    .upload-zone {
+      background: var(--bg-sub);
+      border: 1px dashed #38bdf8;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .upload-zone input[type="file"] {
+      display: none;
+    }
+
+    .track-list-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .status-text {
+      font-size: 0.82rem;
+      color: #7dd3fc;
+      margin-top: 8px;
+    }
+
+    /* CARRÉ 3 : ASSISTANT ROI IA */
+    .chat-box {
+      background: #080f1e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 210px;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    .msg-bot {
+      background: #172544;
+      color: #e2e8f0;
+      padding: 8px 11px;
+      border-radius: 10px 10px 10px 2px;
+      align-self: flex-start;
+      max-width: 88%;
+      line-height: 1.4;
+    }
+
+    .msg-user {
+      background: #0284c7;
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 10px 10px 2px 10px;
+      align-self: flex-end;
+      max-width: 88%;
+      line-height: 1.4;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+    }
+
+    /* CARRÉ 4 : BOT WHATSAPP, INFOS & SUIVI */
+    .info-block {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .info-block h4 {
+      font-size: 0.94rem;
+      margin-bottom: 4px;
+      color: #f1f5f9;
+    }
+
+    .info-block p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .admin-footer {
+      text-align: center;
+      margin-top: 26px;
+      padding-bottom: 20px;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.85);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .admin-control-group {
+      background: #16223b;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #29395b;
+    }
+
+    .admin-control-group label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    .admin-control-group input[type="text"],
+    .admin-control-group input[type="password"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #091020;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div id="roi-top-banner" class="roi-top-banner"></div>
+
+  <header>
+    <h1>Bienvenue sur le site officiel de Roi Sanoh</h1>
+    <p>Média+224 · Espace tout-en-un bien classé (TV, Studio Beats, IA & Contact)</p>
+  </header>
+
+  <main class="four-squares-grid">
+
+    <!-- CARRÉ 1 : TV, VIDÉOS & MANGA -->
+    <section class="square-card" id="card-tv">
+      <div>
+        <div class="square-header">
+          <span class="square-title">1. TV, Vidéos & Manga</span>
+          <span class="badge-actif">Actif · FR</span>
+        </div>
+
+        <div class="tv-screen-box" id="tv-player-container">
+          <iframe id="tv-yt-frame" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display:none; width:100%; height:100%; border:none;"></iframe>
+          <video id="tv-video-player" controls playsinline style="width:100%; height:100%; object-fit:cover; display:block;">
+            <source id="tv-video-source" src="" type="video/mp4">
+            Votre navigateur ne supporte pas la lecture vidéo.
+          </video>
+        </div>
+
+        <div class="tv-channels" id="tv-channel-buttons"></div>
+
+        <div class="action-row" style="margin-top:6px;">
+          <button class="btn btn-green" onclick="playNextTvVideo()">Vidéo suivante ▶</button>
+          <button class="btn btn-purple" onclick="autoConnectYouTubeFeed()">Auto-YouTube</button>
+        </div>
+      </div>
+
+      <p class="status-text" id="tv-status">Chargement de la chaîne vidéo en français...</p>
+    </section>
+
+    <!-- CARRÉ 2 : SÉPARATEUR MUSIQUE, VOIX & BEATS -->
+    <section class="square-card" id="card-studio">
+      <div>
+        <div class="square-header">
+          <span class="square-title">2. Séparateur Musique & Beats</span>
+          <span class="badge-actif">Actif</span>
+        </div>
+
+        <div class="upload-zone">
+          <label for="audio-gallery-input" class="btn btn-blue" style="width:100%;">
+            Importer une musique depuis la galerie
+          </label>
+          <input type="file" id="audio-gallery-input" accept="audio/*,video/*" onchange="handleAudioUpload(event)" />
+          <div id="loaded-song-name" style="font-size:0.8rem; color:#94a3b8; margin-top:6px;">
+            Morceau actuel : Beat Studio Roi Sanoh (ou importez le vôtre)
+          </div>
+        </div>
+
+        <label style="font-size:0.8rem; color:#cbd5e1; display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+          <input type="checkbox" id="cgu-check" checked />
+          J'accepte les règles d'utilisation de Roi Sanoh / Média+224
+        </label>
+
+        <div class="track-list-btns">
+          <button class="btn btn-active" id="stem-instru" onclick="selectStem('instru')">Instru / Beat</button>
+          <button class="btn" id="stem-voix" onclick="selectStem('voix')">Voix / Acapella</button>
+          <button class="btn" id="stem-basse" onclick="selectStem('basse')">Basse</button>
+          <button class="btn" id="stem-batterie" onclick="selectStem('batterie')">Batterie / Drums</button>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-green" onclick="processAndPlayStem()">Extraire & Lire</button>
+          <button class="btn btn-red" onclick="stopStemAudio()">Stop</button>
+          <button class="btn btn-purple" onclick="downloadExtractedStem()">Télécharger la piste</button>
+        </div>
+      </div>
+
+      <p class="status-text" id="studio-status">Piste prête : Instru / Beat</p>
+    </section>
+
+    <!-- CARRÉ 3 : ASSISTANT ROI IA -->
+    <section class="square-card" id="card-ia">
+      <div>
+        <div class="square-header">
+          <span class="square-title">3. Assistant Roi IA</span>
+          <span class="badge-actif">Actif</span>
+        </div>
+
+        <div class="chat-box" id="ia-chat-box">
+          <div class="msg-bot">
+            Bonjour ! Je suis l'Assistant Roi IA. Pose-moi une question sur Roi Sanoh, Média+224, les mangas, la musique ou demande-moi une blague !
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-row">
+        <input type="text" id="ia-user-input" placeholder="Écris ta question ici..." onkeypress="if(event.key==='Enter') sendIaMessage()" />
+        <button class="btn btn-purple" onclick="sendIaMessage()">Envoyer</button>
+      </div>
+    </section>
+
+    <!-- CARRÉ 4 : BOT WHATSAPP, INFOS & SUIVI -->
+    <section class="square-card" id="card-infos">
+      <div>
+        <div class="square-header">
+          <span class="square-title">4. Bot WhatsApp & Infos Officiels</span>
+          <span class="badge-actif">Actif</span>
+        </div>
+
+        <div class="info-block">
+          <h4>Bot WhatsApp Roi_Sanoh (@roi_sanoh5)</h4>
+          <p>Jumelage, studio automatisé et accès direct à la chaîne officielle <strong>LA GUINÉE BLAGUE · Média+224</strong>.</p>
+          <div class="action-row" style="margin-top:8px;">
+            <a id="link-whatsapp-channel" href="https://whatsapp.com/channel" target="_blank" class="btn btn-green">Rejoindre la Chaîne</a>
+            <a id="link-tiktok" href="https://www.tiktok.com/@roisanoh6" target="_blank" class="btn btn-blue">TikTok @roisanoh6</a>
+          </div>
+        </div>
+
+        <div class="info-block" style="margin-bottom:0;">
+          <h4>Infos, Contact & Suivi Appareils</h4>
+          <p id="device-tracker-text">Chargement de votre appareil...</p>
+          <p style="margin-top:4px;">Créateur : <strong>Roi Sanoh</strong> · Culture Otaku, Tech & Divertissement.</p>
+        </div>
+      </div>
+
+      <p class="status-text">Toutes les plateformes sont vérifiées et actives.</p>
+    </section>
+
+  </main>
+
+  <div class="admin-footer">
+    <button class="btn" onclick="openAdminModal()">Se connecter en tant que admin</button>
+  </div>
+</div>
+
+<!-- MODALE CONNEXION ADMIN -->
+<div class="modal-overlay" id="admin-modal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="square-header">
+      <span class="square-title">Connexion Administrateur</span>
+      <button class="btn btn-red" onclick="closeAdminModal()">Fermer</button>
+    </div>
+    <div class="admin-control-group">
+      <label>Mot de passe administrateur :</label>
+      <input type="password" id="admin-pass-input" placeholder="Entrez votre mot de passe admin" onkeypress="if(event.key==='Enter') loginAdmin()" />
+      <button class="btn btn-blue" style="width:100%;" onclick="loginAdmin()">Entrer dans la Plateforme Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- PLATEFORME ADMINISTRATEUR DÉDIÉE (4 CARRÉS CLASSÉS, RÉSERVÉE AUX ADMINS) -->
+<section id="admin-platform-view" style="display:none;">
+  <div style="background:#0e172a; padding:16px 18px; border-radius:16px; border:1px solid #38bdf8; margin-bottom:16px;">
+    <div style="display:inline-block; background:#1e1b4b; color:#c4b5fd; font-size:0.72rem; font-weight:700; padding:4px 10px; border-radius:999px; margin-bottom:8px;">
+      ✦ NOUVELLE INTERFACE · ROI_SANOH
+    </div>
+    <div class="square-header" style="margin-bottom:4px;">
+      <div>
+        <h2 style="font-size:1.3rem; font-weight:800; color:#f8fafc;">⚡ ROI_SANOH PANEL</h2>
+        <p style="font-size:0.84rem; color:#94a3b8; font-style:italic;">Espace de pilotage · Roi Sanoh & Média+224</p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-blue" onclick="openModuleIn4Squares('statistiques')">Statistiques</button>
+        <button class="btn btn-purple" onclick="openModuleIn4Squares('publications')">Publications</button>
+        <button class="btn btn-green" onclick="openModuleIn4Squares('sliders')">Sliders & Réglages</button>
+        <button class="btn btn-red" onclick="logoutAdminPlatform()">Quitter l'Admin</button>
+      </div>
+    </div>
+  </div>
+  <div style="margin-bottom:18px;">
+    <p style="font-size:0.78rem; font-weight:700; letter-spacing:0.08em; color:#94a3b8; margin-bottom:10px;">MODULES DU PANNEAU</p>
+    <div class="four-squares-grid">
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('commandes')">
+        <div><div class="square-header"><span class="square-title">🎛️ Commandes</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Explorer et consulter le catalogue de commandes</p></div>
+      </div>
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('utilisateurs')">
+        <div><div class="square-header"><span class="square-title">🛡️ Utilisateurs</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Accès, rôles et gestion des comptes</p></div>
+      </div>
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('statistiques')">
+        <div><div class="square-header"><span class="square-title">📈 Statistiques</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Audience, visites et activité du site</p></div>
+      </div>
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('sliders')">
+        <div><div class="square-header"><span class="square-title">🎚️ Sliders & Réglages</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Paramètres généraux et préférences du panel</p></div>
+      </div>
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('publications')">
+        <div><div class="square-header"><span class="square-title">📁 Publications</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Créer, publier et gérer les actus et photos</p></div>
+      </div>
+      <div class="square-card" style="cursor:pointer; min-height:auto;" onclick="openModuleIn4Squares('theme')">
+        <div><div class="square-header"><span class="square-title">🎨 Mise à jour & Photo fond</span><span class="badge-actif">4 Carrés</span></div>
+        <p style="font-size:0.84rem; color:#94a3b8;">Changer les couleurs, photo d'arrière-plan et publier</p></div>
+      </div>
+    </div>
+  </div>
+  <div id="active-module-4squares-zone" style="background:#0b1324; border:1px solid #2563eb; border-radius:16px; padding:16px;">
+    <div class="square-header" style="margin-bottom:14px;">
+      <span class="square-title" id="active-module-title">Module actif : Statistiques (4 Carrés)</span>
+      <button class="btn btn-blue" onclick="saveAdminSettings()">Enregistrer tout</button>
+    </div>
+    <div class="four-squares-grid" id="module-4squares-grid"></div>
+  </div>
+</section>
+<script>
+  // Liste vidéo automatique (YouTube + vidéos en français)
+  let roiTvPlaylist = JSON.parse(localStorage.getItem('roi_tv_playlist_fr') || 'null');
+  if (!Array.isArray(roiTvPlaylist) || roiTvPlaylist.length === 0) {
+    roiTvPlaylist = [
+      {
+        title: "Manga & Animé (Français)",
+        url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        type: "youtube"
+      },
+      {
+        title: "TV Média+224 · Spécial FR",
+        url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        type: "youtube"
+      },
+      {
+        title: "Clips & Divertissement FR",
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        type: "mp4"
+      }
+    ];
+    localStorage.setItem('roi_tv_playlist_fr', JSON.stringify(roiTvPlaylist));
+  }
+
+  let currentTvIndex = 0;
+
+  function extractYouTubeId(url) {
+    if (!url) return null;
+    const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+    const match = url.match(regExp);
+    return match ? match[1] : null;
+  }
+
+  function renderTvChannelButtons() {
+    const container = document.getElementById('tv-channel-buttons');
+    if (!container) return;
+    container.innerHTML = '';
+    roiTvPlaylist.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.className = idx === currentTvIndex ? 'btn btn-blue' : 'btn';
+      btn.textContent = item.title;
+      btn.onclick = () => playTvAtIndex(idx, true);
+      container.appendChild(btn);
+    });
+  }
+
+  function playTvAtIndex(index, userTriggered = false) {
+    if (!roiTvPlaylist.length) return;
+    currentTvIndex = ((index % roiTvPlaylist.length) + roiTvPlaylist.length) % roiTvPlaylist.length;
+    const item = roiTvPlaylist[currentTvIndex];
+    const ytId = extractYouTubeId(item.url);
+    const iframe = document.getElementById('tv-yt-frame');
+    const video = document.getElementById('tv-video-player');
+    const source = document.getElementById('tv-video-source');
+    const status = document.getElementById('tv-status');
+
+    renderTvChannelButtons();
+
+    if (ytId) {
+      video.pause();
+      video.style.display = 'none';
+      iframe.style.display = 'block';
+      const muteParam = userTriggered ? 0 : 1;
+      iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=${muteParam}&rel=0&hl=fr`;
+      status.textContent = `Lecture YouTube (FR) : ${item.title} — Passage auto à la fin`;
+    } else {
+      iframe.src = '';
+      iframe.style.display = 'none';
+      video.style.display = 'block';
+      video.pause();
+      source.setAttribute('src', item.url);
+      video.setAttribute('src', item.url);
+      video.load();
+      video.muted = !userTriggered;
+      const p = video.play();
+      if (p !== undefined) {
+        p.then(() => {
+          status.textContent = `Lecture vidéo (FR) : ${item.title}`;
+        }).catch(() => {
+          status.textContent = `Prêt : ${item.title} (appuyez sur ▶ pour lancer)`;
+        });
+      }
+    }
+  }
+
+  function playTvMedia(url, title) {
+    const existingIdx = roiTvPlaylist.findIndex(v => v.url === url);
+    if (existingIdx !== -1) {
+      playTvAtIndex(existingIdx, true);
+    } else {
+      roiTvPlaylist.push({
+        title: title || "Vidéo ajoutée (FR)",
+        url: url,
+        type: extractYouTubeId(url) ? "youtube" : "mp4"
+      });
+      localStorage.setItem('roi_tv_playlist_fr', JSON.stringify(roiTvPlaylist));
+      playTvAtIndex(roiTvPlaylist.length - 1, true);
+    }
+  }
+
+  function playNextTvVideo() {
+    playTvAtIndex(currentTvIndex + 1, true);
+  }
+
+  function autoConnectYouTubeFeed() {
+    const autoYtSources = [
+      { title: "YouTube Auto · Manga & Animé FR", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", type: "youtube" },
+      { title: "YouTube Auto · Découverte & Culture FR", url: "https://www.youtube.com/watch?v=jNQXAC9IVRw", type: "youtube" },
+      { title: "YouTube Auto · Musique & Beats FR", url: "https://www.youtube.com/watch?v=9bZkp7q19f0", type: "youtube" }
+    ];
+    roiTvPlaylist = autoYtSources;
+    localStorage.setItem('roi_tv_playlist_fr', JSON.stringify(roiTvPlaylist));
+    playTvAtIndex(0, true);
+    document.getElementById('tv-status').textContent = "Connexion automatique YouTube (FR) activée !";
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const video = document.getElementById('tv-video-player');
+    if (video) {
+      video.addEventListener('ended', () => {
+        playNextTvVideo();
+      });
+      video.addEventListener('error', () => {
+        playNextTvVideo();
+      });
+    }
+    renderTvChannelButtons();
+    playTvAtIndex(0, false);
+  });
+
+  let selectedStem = 'instru';
+  let audioCtx = null;
+  let uploadedAudioBuffer = null;
+  let currentSourceNode = null;
+  let renderedBlobUrl = null;
+  let currentFileName = "Beat_Studio_Roi_Sanoh";
+
+  function selectStem(stem) {
+    selectedStem = stem;
+    ['instru', 'voix', 'basse', 'batterie'].forEach(id => {
+      document.getElementById('stem-' + id).classList.remove('btn-active');
+    });
+    document.getElementById('stem-' + stem).classList.add('btn-active');
+    document.getElementById('studio-status').textContent = "Piste sélectionnée : " + stem.toUpperCase();
+  }
+
+  async function handleAudioUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    currentFileName = file.name.replace(/\.[^/.]+$/, "");
+    document.getElementById('loaded-song-name').textContent = "Fichier chargé : " + file.name;
+    document.getElementById('studio-status').textContent = "Analyse du fichier audio en cours...";
+
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const arrayBuffer = await file.arrayBuffer();
+      uploadedAudioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+      document.getElementById('studio-status').textContent = "Fichier prêt ! Choisissez Voix, Instru, Basse ou Batterie puis cliquez sur Extraire & Lire.";
+    } catch (e) {
+      document.getElementById('studio-status').textContent = "Erreur lors de la lecture du fichier. Essayez un fichier MP3, WAV ou M4A.";
+    }
+  }
+
+  function createDefaultBeatBuffer(ctx) {
+    const sampleRate = ctx.sampleRate;
+    const duration = 4;
+    const buffer = ctx.createBuffer(2, sampleRate * duration, sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / sampleRate;
+        const beat = Math.sin(2 * Math.PI * 60 * t) * Math.exp(-4 * (t % 0.5));
+        const melody = Math.sin(2 * Math.PI * 330 * t) * 0.25 * Math.sin(2 * Math.PI * 2 * t);
+        data[i] = beat * 0.6 + melody;
+      }
+    }
+    return buffer;
+  }
+
+  async function renderStemOffline(buffer, stemType) {
+    const offlineCtx = new OfflineAudioContext(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+    const source = offlineCtx.createBufferSource();
+    source.buffer = buffer;
+
+    if (stemType === 'basse') {
+      const lowpass = offlineCtx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 180;
+      source.connect(lowpass);
+      lowpass.connect(offlineCtx.destination);
+    } else if (stemType === 'voix') {
+      const bandpass = offlineCtx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.value = 1400;
+      bandpass.Q.value = 0.9;
+      source.connect(bandpass);
+      bandpass.connect(offlineCtx.destination);
+    } else if (stemType === 'batterie') {
+      const highpass = offlineCtx.createBiquadFilter();
+      highpass.type = 'highpass';
+      highpass.frequency.value = 2500;
+      source.connect(highpass);
+      highpass.connect(offlineCtx.destination);
+    } else {
+      if (buffer.numberOfChannels >= 2) {
+        const splitter = offlineCtx.createChannelSplitter(2);
+        const merger = offlineCtx.createChannelMerger(2);
+        const invertGain = offlineCtx.createGain();
+        invertGain.gain.value = -1;
+
+        source.connect(splitter);
+        splitter.connect(merger, 0, 0);
+        splitter.connect(invertGain, 1);
+        invertGain.connect(merger, 0, 0);
+
+        splitter.connect(merger, 1, 1);
+        const invertLeft = offlineCtx.createGain();
+        invertLeft.gain.value = -1;
+        splitter.connect(invertLeft, 0);
+        invertLeft.connect(merger, 0, 1);
+
+        merger.connect(offlineCtx.destination);
+      } else {
+        source.connect(offlineCtx.destination);
+      }
+    }
+
+    source.start(0);
+    return await offlineCtx.startRendering();
+  }
+
+  function audioBufferToWavBlob(buffer) {
+    const numOfChan = buffer.numberOfChannels;
+    const length = buffer.length * numOfChan * 2 + 44;
+    const out = new ArrayBuffer(length);
+    const view = new DataView(out);
+    let pos = 0;
+
+    function setUint16(data) { view.setUint16(pos, data, true); pos += 2; }
+    function setUint32(data) { view.setUint32(pos, data, true); pos += 4; }
+
+    setUint32(0x46464952);
+    setUint32(length - 8);
+    setUint32(0x45564157);
+    setUint32(0x20746d66);
+    setUint32(16);
+    setUint16(1);
+    setUint16(numOfChan);
+    setUint32(buffer.sampleRate);
+    setUint32(buffer.sampleRate * 2 * numOfChan);
+    setUint16(numOfChan * 2);
+    setUint16(16);
+    setUint32(0x61746164);
+    setUint32(length - pos - 4);
+
+    const channels = [];
+    for (let i = 0; i < numOfChan; i++) channels.push(buffer.getChannelData(i));
+
+    let offset = 0;
+    while (pos < length) {
+      for (let i = 0; i < numOfChan; i++) {
+        let sample = Math.max(-1, Math.min(1, channels[i][offset]));
+        sample = (sample < 0 ? sample * 0x8000 : sample * 0x7FFF) | 0;
+        view.setInt16(pos, sample, true);
+        pos += 2;
+      }
+      offset++;
+    }
+    return new Blob([out], { type: 'audio/wav' });
+  }
+
+  async function processAndPlayStem() {
+    if (!document.getElementById('cgu-check').checked) {
+      alert("Veuillez cocher la case d'acceptation des règles d'utilisation.");
+      return;
+    }
+
+    stopStemAudio();
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+    const baseBuffer = uploadedAudioBuffer || createDefaultBeatBuffer(audioCtx);
+    document.getElementById('studio-status').textContent = "Extraction de la piste (" + selectedStem.toUpperCase() + ") en cours...";
+
+    const processedBuffer = await renderStemOffline(baseBuffer, selectedStem);
+    const wavBlob = audioBufferToWavBlob(processedBuffer);
+    if (renderedBlobUrl) URL.revokeObjectURL(renderedBlobUrl);
+    renderedBlobUrl = URL.createObjectURL(wavBlob);
+
+    currentSourceNode = audioCtx.createBufferSource();
+    currentSourceNode.buffer = processedBuffer;
+    currentSourceNode.connect(audioCtx.destination);
+    currentSourceNode.start(0);
+
+    document.getElementById('studio-status').textContent =
+      "Lecture active : " + selectedStem.toUpperCase() + " — Prêt à télécharger !";
+  }
+
+  function stopStemAudio() {
+    if (currentSourceNode) {
+      try { currentSourceNode.stop(); } catch (e) {}
+      currentSourceNode = null;
+    }
+    document.getElementById('studio-status').textContent = "Lecture arrêtée.";
+  }
+
+  async function downloadExtractedStem() {
+    if (!renderedBlobUrl) {
+      await processAndPlayStem();
+      stopStemAudio();
+    }
+    const a = document.createElement('a');
+    a.href = renderedBlobUrl;
+    a.download = `${currentFileName}_${selectedStem}.wav`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    document.getElementById('studio-status').textContent =
+      "Téléchargement lancé : " + `${currentFileName}_${selectedStem}.wav`;
+  }
+
+  function generateSmartReply(question) {
+    const q = question.toLowerCase().trim();
+
+    if (q.includes('bonjour') || q.includes('salut') || q.includes('bonsoir') || q.includes('ça va')) {
+      return "Salut ! Bienvenue sur le site officiel de Roi Sanoh (Média+224). Comment puis-je t'aider aujourd'hui ?";
+    }
+    if (q.includes('roi sanoh') || q.includes('qui es') || q.includes('créateur') || q.includes('media+224') || q.includes('média+224')) {
+      return "Roi Sanoh est le fondateur de Média+224 et de la chaîne WhatsApp LA GUINÉE BLAGUE. Tu peux le suivre sur TikTok (@roisanoh6) et Snapchat (lepatronat224).";
+    }
+    if (q.includes('tv') || q.includes('vidéo') || q.includes('manga') || q.includes('animé')) {
+      return "La section TV, Vidéos & Manga est dans le Carré 1 en haut à gauche ! Clique sur un des boutons (Manga & Animé, TV Média+224, Clips) pour lancer la vidéo.";
+    }
+    if (q.includes('musique') || q.includes('beat') || q.includes('voix') || q.includes('télécharger') || q.includes('galerie')) {
+      return "Dans le Carré 2 (Séparateur Musique & Beats), clique sur 'Importer une musique depuis la galerie', choisis Voix, Instru, Basse ou Batterie, clique sur 'Extraire & Lire', puis sur 'Télécharger la piste'.";
+    }
+    if (q.includes('blague') || q.includes('humour') || q.includes('rire')) {
+      const blagues = [
+        "Un élève dit à son prof : 'Monsieur, est-ce qu'on peut être puni pour quelque chose qu'on n'a pas fait ?' Le prof dit : 'Bien sûr que non !' L'élève répond : 'Ouf, je n'ai pas fait mes devoirs !'",
+        "Pourquoi les plongeurs plongent-ils toujours en arrière et jamais en avant ? Parce que sinon ils tombent dans le bateau !"
+      ];
+      return blagues[Math.floor(Math.random() * blagues.length)];
+    }
+    if (q.includes('heure') || q.includes('date')) {
+      return "Nous sommes le " + new Date().toLocaleDateString('fr-FR') + " et il est " + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ".";
+    }
+    if (q.includes('whatsapp') || q.includes('chaîne') || q.includes('contact')) {
+      return "Tu peux rejoindre la chaîne officielle LA GUINÉE BLAGUE et le Bot WhatsApp Roi_Sanoh directement dans le Carré 4.";
+    }
+
+    return "Bonne question ! Voici ce que je peux faire pour toi : te guider sur la TV & Manga (Carré 1), t'aider à extraire et télécharger une musique (Carré 2), te raconter une blague ou te donner les liens officiels de Roi Sanoh (Carré 4). Que souhaites-tu faire ?";
+  }
+
+  function sendIaMessage() {
+    const input = document.getElementById('ia-user-input');
+    const chatBox = document.getElementById('ia-chat-box');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const userDiv = document.createElement('div');
+    userDiv.className = 'msg-user';
+    userDiv.textContent = text;
+    chatBox.appendChild(userDiv);
+    input.value = '';
+
+    setTimeout(() => {
+      const botDiv = document.createElement('div');
+      botDiv.className = 'msg-bot';
+      botDiv.textContent = generateSmartReply(text);
+      chatBox.appendChild(botDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }, 250);
+  }
+
+  function initDeviceInfo() {
+    const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+    const platform = navigator.platform || "Navigateur Web";
+    document.getElementById('device-tracker-text').textContent =
+      `Appareil détecté : ${isMobile ? 'Mobile' : 'Ordinateur'} (${platform}) · Connexion sécurisée active.`;
+  }
+
+  function openAdminModal() {
+    document.getElementById('admin-modal').style.display = 'flex';
+  }
+
+  function closeAdminModal() {
+    document.getElementById('admin-modal').style.display = 'none';
+  }
+
+  function loginAdmin() {
+    const pass = document.getElementById('admin-pass-input').value.trim();
+    const validCodes = ['Sanoh2010', 'sanoh2010', '224', 'admin'];
+    if (validCodes.includes(pass)) {
+      closeAdminModal();
+      document.querySelector('main.four-squares-grid').style.display = 'none';
+      document.querySelector('header').style.display = 'none';
+      document.querySelector('.admin-footer').style.display = 'none';
+      document.getElementById('admin-platform-view').style.display = 'block';
+      document.getElementById('admin-pass-input').value = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      alert("Mot de passe incorrect.");
+    }
+  }
+
+  function logoutAdminPlatform() {
+    document.getElementById('admin-platform-view').style.display = 'none';
+    document.querySelector('header').style.display = 'block';
+    document.querySelector('main.four-squares-grid').style.display = 'grid';
+    document.querySelector('.admin-footer').style.display = 'block';
+    applyAdminSettings();
+  }
+
+  function adminAddTvChannel() {
+    const name = document.getElementById('admin-new-tv-name').value.trim();
+    const url = document.getElementById('admin-new-tv-url').value.trim();
+    if (!name || !url) {
+      alert("Veuillez saisir le nom et le lien YouTube ou vidéo.");
+      return;
+    }
+    roiTvPlaylist.push({
+      title: name,
+      url: url,
+      type: extractYouTubeId(url) ? "youtube" : "mp4"
+    });
+    localStorage.setItem('roi_tv_playlist_fr', JSON.stringify(roiTvPlaylist));
+    renderTvChannelButtons();
+    playTvAtIndex(roiTvPlaylist.length - 1, true);
+
+    document.getElementById('admin-new-tv-name').value = '';
+    document.getElementById('admin-new-tv-url').value = '';
+    const fb = document.getElementById('admin-tv-feedback');
+    if (fb) fb.textContent = "Vidéo ajoutée et lancée en français : " + name;
+    alert("Vidéo / Chaîne ajoutée avec succès !");
+  }
+
+  function saveAdminSettings() {
+    const settings = {
+      bannerText: document.getElementById('admin-banner-text').value,
+      bannerActive: document.getElementById('admin-banner-active').checked,
+      showTv: document.getElementById('toggle-tv').checked,
+      showStudio: document.getElementById('toggle-studio').checked,
+      showIa: document.getElementById('toggle-ia').checked,
+      showInfos: document.getElementById('toggle-infos').checked,
+      waLink: document.getElementById('admin-wa-link').value,
+      ttLink: document.getElementById('admin-tt-link').value,
+      iaWelcome: document.getElementById('admin-ia-welcome').value
+    };
+    localStorage.setItem('roi_admin_settings', JSON.stringify(settings));
+    applyAdminSettings();
+    alert("Paramètres enregistrés sur la plateforme admin !");
+  }
+
+  function applyAdminSettings() {
+    const raw = localStorage.getItem('roi_admin_settings');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+
+    const banner = document.getElementById('roi-top-banner');
+    if (s.bannerActive && s.bannerText) {
+      banner.textContent = s.bannerText;
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+
+    document.getElementById('card-tv').style.display = s.showTv !== false ? 'flex' : 'none';
+    document.getElementById('card-studio').style.display = s.showStudio !== false ? 'flex' : 'none';
+    document.getElementById('card-ia').style.display = s.showIa !== false ? 'flex' : 'none';
+    document.getElementById('card-infos').style.display = s.showInfos !== false ? 'flex' : 'none';
+
+    if (s.waLink) document.getElementById('link-whatsapp-channel').href = s.waLink;
+    if (s.ttLink) document.getElementById('link-tiktok').href = s.ttLink;
+    if (s.iaWelcome) {
+      const firstBot = document.querySelector('#ia-chat-box .msg-bot');
+      if (firstBot) firstBot.textContent = s.iaWelcome;
+    }
+  }
+
+  function loadSavedTvChannels() {
+    const savedChannels = JSON.parse(localStorage.getItem('roi_custom_tv') || '[]');
+    const container = document.getElementById('tv-channel-buttons');
+    savedChannels.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-blue';
+      btn.textContent = ch.name;
+      btn.onclick = () => playTvMedia(ch.url, ch.name);
+      container.appendChild(btn);
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initDeviceInfo();
+    applyAdminSettings();
+  });
+</script>
+
+
+<script>
+window.openModuleIn4Squares = function(modName) {
+  const zone = document.getElementById('active-module-4squares-zone');
+  const grid = document.getElementById('module-4squares-grid');
+  const titleEl = document.getElementById('active-module-title');
+  if (zone) zone.style.display = 'block';
+  if (!grid || !titleEl) return;
+
+  const visits = parseInt(localStorage.getItem('roi_visits_count') || '1', 10);
+  const pubs = JSON.parse(localStorage.getItem('roi_admin_pubs') || '[]');
+  const cmds = JSON.parse(localStorage.getItem('roi_admin_cmds') || '[]');
+  const users = JSON.parse(localStorage.getItem('roi_admin_users') || '[]');
+  const s = JSON.parse(localStorage.getItem('roi_admin_settings') || '{}');
+  const r = s.cardRadius || 16;
+  const esc = v => String(v || '').replace(/"/g, '&quot;');
+
+  const card = (head, badge, body, footBtn) =>
+    '<div class="square-card" style="border-radius:' + r + 'px;"><div><div class="square-header"><span class="square-title">' + head + '</span><span class="badge-actif">' + badge + '</span></div>' + body + '</div>' + (footBtn || '') + '</div>';
+
+  if (modName === 'publications') {
+    titleEl.textContent = "📁 Publications — 4 Carrés d'édition";
+    grid.innerHTML =
+      card("1. Ajouter Actu / Photo", "Ajouter",
+        '<div class="admin-control-group"><label>Titre</label><input type="text" id="admin-pub-title" placeholder="Nouveau titre..." /><label>Lien photo / vidéo</label><input type="text" id="admin-pub-url" placeholder="https://..." /></div>',
+        '<button class="btn btn-purple" style="width:100%;" onclick="adminAddPublication()">Ajouter publication</button>') +
+      card("2. Liste Publications", pubs.length + " actu(s)",
+        '<div style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">' + (pubs.length ? pubs.map((p,i)=>'• <strong>' + p.title + '</strong> (' + p.date + ') <button class="btn btn-red" style="padding:2px 7px;font-size:0.72rem;" onclick="deletePubItem(' + i + ')">Suppr</button>').join('<br/>') : 'Aucune publication.') + '</div>',
+        '<p class="status-text">Modification instantanée</p>') +
+      card("3. Modifier Bannière", "Top",
+        '<div class="admin-control-group"><label>Texte bannière</label><input type="text" id="admin-banner-text" value="' + esc(s.bannerText) + '" placeholder="Texte de la bannière..." /><label><input type="checkbox" id="admin-banner-active" ' + (s.bannerActive ? 'checked' : '') + ' /> Activer bannière</label></div>',
+        '<button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Enregistrer bannière</button>') +
+      card("4. Carrés Publics", "Visibilité",
+        '<div class="admin-control-group"><label><input type="checkbox" id="toggle-tv" ' + (s.showTv !== false ? 'checked' : '') + ' /> Carré 1 : TV & Manga</label><label><input type="checkbox" id="toggle-studio" ' + (s.showStudio !== false ? 'checked' : '') + ' /> Carré 2 : Audio & Beats</label><label><input type="checkbox" id="toggle-ia" ' + (s.showIa !== false ? 'checked' : '') + ' /> Carré 3 : Assistant IA</label><label><input type="checkbox" id="toggle-infos" ' + (s.showInfos !== false ? 'checked' : '') + ' /> Carré 4 : Infos & Liens</label></div>',
+        '<button class="btn btn-green" style="width:100%;" onclick="saveAdminSettings()">Appliquer visibilité</button>');
+  } else if (modName === 'commandes') {
+    titleEl.textContent = "🎛️ Commandes — 4 Carrés de gestion";
+    grid.innerHTML =
+      card("1. Ajouter Commande", "Ajouter",
+        '<div class="admin-control-group"><label>Nouvelle commande</label><input type="text" id="admin-new-cmd" placeholder="Ex: /manga - Épisodes" /></div>',
+        '<button class="btn btn-blue" style="width:100%;" onclick="adminAddCommand()">Ajouter commande</button>') +
+      card("2. Commandes Système", "Actif",
+        '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.6;">• <strong>/tv</strong> — Chaînes TV & Manga<br/>• <strong>/stem</strong> — Pistes audio<br/>• <strong>/ia</strong> — Assistant Roi IA<br/>• <strong>/stats</strong> — Statistiques</p>',
+        '<p class="status-text">Commandes principales</p>') +
+      card("3. Commandes Perso", cmds.length + " cmd",
+        '<p style="font-size:0.84rem;color:#cbd5e1;line-height:1.5;">' + (cmds.length ? cmds.map((c,i)=>'• ' + c + ' <button class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="deleteCmdItem(' + i + ')">X</button>').join('<br/>') : 'Aucune commande ajoutée.') + '</p>',
+        '<p class="status-text">Catalogue admin</p>') +
+      card("4. Ajouter Vidéo TV", "TV / Manga",
+        '<div class="admin-control-group"><label>Nom vidéo / chaîne</label><input type="text" id="admin-new-tv-name" placeholder="Ex: Anime FR" /><label>Lien YouTube ou .mp4</label><input type="text" id="admin-new-tv-url" placeholder="https://..." /></div>',
+        '<button class="btn btn-green" style="width:100%;" onclick="adminAddTvChannel()">Ajouter à la TV</button>');
+  } else if (modName === 'utilisateurs') {
+    titleEl.textContent = "🛡️ Utilisateurs — 4 Carrés d'accès & rôles";
+    grid.innerHTML =
+      card("1. Ajouter Utilisateur", "Ajouter",
+        '<div class="admin-control-group"><label>Nom ou pseudo</label><input type="text" id="admin-new-user" placeholder="Nom utilisateur..." /></div>',
+        '<button class="btn btn-green" style="width:100%;" onclick="adminAddUser()">Ajouter utilisateur</button>') +
+      card("2. Super Admin", "Principal",
+        '<p style="font-size:0.86rem;color:#f8fafc;">Roi Sanoh — Super Administrateur</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Contrôle complet actif.</p>',
+        '<p class="status-text">Compte principal</p>') +
+      card("3. Membres & Comptes", (users.length + 1) + " total",
+        '<div style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• Roi Sanoh (Admin)<br/>' + users.map((u,i)=>'• ' + u + ' <button class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="deleteUserItem(' + i + ')">X</button>').join('<br/>') + '</div>',
+        '<p class="status-text">Gestion des rôles</p>') +
+      card("4. Appareil & Écran", "Session",
+        '<p style="font-size:0.84rem;color:#cbd5e1;">Plateforme : ' + (navigator.platform || 'Web') + '</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Écran : ' + window.innerWidth + ' × ' + window.innerHeight + ' px</p>',
+        '<p class="status-text">Session active</p>');
+  } else if (modName === 'sliders') {
+    titleEl.textContent = "🎚️ Sliders & Réglages — 4 Carrés de paramètres";
+    grid.innerHTML =
+      card("1. Slider Arrondi", r + "px",
+        '<div class="admin-control-group"><label>Arrondi carrés : <span id="slider-radius-val">' + r + '</span>px</label><input type="range" id="admin-card-radius" min="8" max="28" value="' + r + '" style="width:100%;" oninput="document.getElementById('slider-radius-val').textContent=this.value" /></div>',
+        '<button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Enregistrer slider</button>') +
+      card("2. Message Accueil IA", "IA",
+        '<div class="admin-control-group"><label>Texte d'accueil IA</label><input type="text" id="admin-ia-welcome" value="' + esc(s.iaWelcome) + '" placeholder="Bonjour !..." /></div>',
+        '<button class="btn btn-purple" style="width:100%;" onclick="saveAdminSettings()">Enregistrer IA</button>') +
+      card("3. Lien WhatsApp", "Chaîne",
+        '<div class="admin-control-group"><label>URL chaîne WhatsApp</label><input type="text" id="admin-wa-link" value="' + esc(s.waLink) + '" placeholder="https://whatsapp.com/channel/..." /></div>',
+        '<button class="btn btn-green" style="width:100%;" onclick="saveAdminSettings()">Enregistrer WhatsApp</button>') +
+      card("4. Lien TikTok", "Réseau",
+        '<div class="admin-control-group"><label>URL TikTok officiel</label><input type="text" id="admin-tt-link" value="' + esc(s.ttLink) + '" placeholder="https://www.tiktok.com/@roisanoh6" /></div>',
+        '<button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Enregistrer TikTok</button>');
+  } else if (modName === 'theme') {
+    titleEl.textContent = "🎨 Mise à jour & Photo fond — 4 Carrés visuels";
+    grid.innerHTML =
+      card("1. Couleur de Fond", "Couleur",
+        '<div class="admin-control-group"><label>Couleur (ex: #070d19)</label><input type="text" id="admin-bg-color" value="' + esc(s.bgColor) + '" placeholder="#070d19" /></div>',
+        '<button class="btn btn-blue" style="width:100%;" onclick="saveAdminSettings()">Appliquer couleur</button>') +
+      card("2. Photo d'Arrière-Plan", "Photo",
+        '<div class="admin-control-group"><label>URL photo de fond</label><input type="text" id="admin-bg-photo" value="' + esc(s.bgPhoto) + '" placeholder="https://.../fond.jpg" /></div>',
+        '<button class="btn btn-purple" style="width:100%;" onclick="saveAdminSettings()">Publier photo fond</button>') +
+      card("3. Slider Bordures", r + "px",
+        '<div class="admin-control-group"><label>Arrondi : <span id="slider-radius-val">' + r + '</span>px</label><input type="range" id="admin-card-radius" min="8" max="28" value="' + r + '" style="width:100%;" oninput="document.getElementById('slider-radius-val').textContent=this.value" /></div>',
+        '<button class="btn btn-green" style="width:100%;" onclick="saveAdminSettings()">Appliquer style</button>') +
+      card("4. Réinitialiser Fond", "Défaut",
+        '<p style="font-size:0.84rem;color:#cbd5e1;">Revenir au thème sombre standard du site.</p>',
+        '<button class="btn btn-red" style="width:100%;" onclick="resetThemeDefault()">Réinitialiser</button>');
+  } else {
+    titleEl.textContent = "📈 Statistiques — 4 Carrés d'analyse";
+    grid.innerHTML =
+      card("1. Audience & Visites", "Live",
+        '<p style="font-size:1.4rem;font-weight:800;color:#38bdf8;margin-bottom:8px;">' + visits + ' ' + (visits > 1 ? 'visites' : 'visite') + '</p><div style="display:flex;align-items:flex-end;gap:8px;height:56px;"><div style="flex:1;height:40%;background:#0284c7;"></div><div style="flex:1;height:65%;background:#38bdf8;"></div><div style="flex:1;height:80%;background:#22c55e;"></div><div style="flex:1;height:100%;background:#8b5cf6;"></div></div>',
+        '<p class="status-text">Visites enregistrées</p>') +
+      card("2. Appareil & Écran", "Actif",
+        '<p style="font-size:0.86rem;color:#f8fafc;">' + (/Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Ordinateur') + ' · ' + (navigator.platform || 'Web') + '</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Résolution : ' + window.innerWidth + ' × ' + window.innerHeight + ' px</p>',
+        '<p class="status-text">Appareil détecté</p>') +
+      card("3. Modules du Site", "4 Carrés",
+        '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• TV, Vidéos & Manga : Actif<br/>• Séparateur Audio : Actif<br/>• Assistant Roi IA : Actif<br/>• Infos & Liens : Actif</p>',
+        '<p class="status-text">Modules en ligne</p>') +
+      card("4. Totaux Panel", "Données",
+        '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• Publications : <strong>' + pubs.length + '</strong><br/>• Commandes : <strong>' + cmds.length + '</strong><br/>• Utilisateurs : <strong>' + users.length + '</strong></p>',
+        '<p class="status-text">Données sauvegardées</p>');
+  }
+  zone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+
+window.deleteCmdItem = function(i) {
+  const c = JSON.parse(localStorage.getItem('roi_admin_cmds') || '[]');
+  c.splice(i, 1);
+  localStorage.setItem('roi_admin_cmds', JSON.stringify(c));
+  openModuleIn4Squares('commandes');
+};
+
+window.deleteUserItem = function(i) {
+  const u = JSON.parse(localStorage.getItem('roi_admin_users') || '[]');
+  u.splice(i, 1);
+  localStorage.setItem('roi_admin_users', JSON.stringify(u));
+  openModuleIn4Squares('utilisateurs');
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (document.getElementById('module-4squares-grid')) {
+    window.openModuleIn4Squares('statistiques');
+  }
+});
+</script>
+
+
+<script>
+window.adminAddTvVideoFr = function() {
+  const nameEl = document.getElementById("admin-tv-fr-name");
+  const urlEl = document.getElementById("admin-tv-fr-url");
+  const catEl = document.getElementById("admin-tv-fr-cat");
+  const name = nameEl ? nameEl.value.trim() : "";
+  const url = urlEl ? urlEl.value.trim() : "";
+  const cat = catEl ? catEl.value : "film";
+  if (!url) { alert("Ajoutez un lien vidéo (YouTube ou .mp4)."); return; }
+  const labelCat = cat === "dessin" ? "Dessin animé FR" : (cat === "serie" ? "Série FR" : "Film FR");
+  const title = name ? (name + " (" + labelCat + ")") : (labelCat + " · Ajouté");
+  roiCustomVideos.push({ title: title, url: url, cat: cat });
+  localStorage.setItem("roi_custom_videos_fr", JSON.stringify(roiCustomVideos));
+  activeTvCategory = cat;
+  const list = getFilteredTvList();
+  playTvAtIndex(list.length - 1, true);
+  if (nameEl) nameEl.value = "";
+  if (urlEl) urlEl.value = "";
+  alert("Vidéo ajoutée et lancée en français !");
+};
+
+const origOpenMod = window.openModuleIn4Squares;
+window.openModuleIn4Squares = function(modName) {
+  if (typeof origOpenMod === "function") origOpenMod(modName);
+  const grid = document.getElementById("module-4squares-grid");
+  if (!grid) return;
+  const extraCard =
+    '<div class="square-card"><div><div class="square-header"><span class="square-title">TV FR · Dessin / Série / Film</span><span class="badge-actif">Admin</span></div>' +
+    '<div class="admin-control-group"><label>Catégorie</label><select id="admin-tv-fr-cat"><option value="dessin">Dessin animé FR</option><option value="serie">Série FR</option><option value="film">Film FR</option></select>' +
+    '<label>Titre (optionnel)</label><input type="text" id="admin-tv-fr-name" placeholder="Ex: Film FR Action" />' +
+    '<label>Lien vidéo (YouTube ou .mp4)</label><input type="text" id="admin-tv-fr-url" placeholder="https://..." /></div></div>' +
+    '<div class="action-row"><button class="btn btn-green" style="flex:1;" onclick="adminAddTvVideoFr()">Ajouter & Jouer</button>' +
+    '<button class="btn btn-blue" onclick="selectTvCategory('dessin', true)">Dessin animé</button>' +
+    '<button class="btn btn-purple" onclick="selectTvCategory('film', true)">Film</button></div></div>';
+  grid.innerHTML = extraCard + grid.innerHTML;
+};
+</script>
+
+
+/* === ROI_SANOH_4SQUARES_ADMIN_FIX === */
+<style>
+  #admin-platform-view .square-card,
+  #module-4squares-grid .square-card {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  #module-4squares-grid input,
+  #module-4squares-grid textarea,
+  #module-4squares-grid select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+</style>
+<script>
+(function() {
+  function getData() {
+    return {
+      visits: parseInt(localStorage.getItem("roi_visits_count") || "1", 10),
+      pubs: JSON.parse(localStorage.getItem("roi_admin_pubs") || "[]"),
+      cmds: JSON.parse(localStorage.getItem("roi_admin_cmds") || "[]"),
+      users: JSON.parse(localStorage.getItem("roi_admin_users") || "[]"),
+      s: JSON.parse(localStorage.getItem("roi_admin_settings") || "{}")
+    };
+  }
+
+  function esc(v) {
+    return String(v || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  }
+
+  function box(title, badge, bodyHtml, footHtml, radius) {
+    return '<div class="square-card" style="border-radius:' + radius + 'px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">' +
+      '<div><div class="square-header" style="margin-bottom:8px;"><span class="square-title">' + title + '</span><span class="badge-actif">' + badge + '</span></div>' +
+      bodyHtml + '</div>' + (footHtml || '') + '</div>';
+  }
+
+  window.openModuleIn4Squares = function(modName) {
+    const adminSec = document.getElementById("admin-platform-view");
+    if (adminSec) adminSec.style.display = "block";
+    const zone = document.getElementById("active-module-4squares-zone");
+    const grid = document.getElementById("module-4squares-grid");
+    const titleEl = document.getElementById("active-module-title");
+    if (!grid || !titleEl) return;
+    if (zone) zone.style.display = "block";
+
+    const d = getData();
+    const r = parseInt(d.s.cardRadius || 16, 10);
+    const key = modName || "statistiques";
+
+    if (key === "publications") {
+      titleEl.textContent = "Module actif : Publications (4 Carrés)";
+      grid.innerHTML =
+        box("1. Ajouter Publication", "Créer",
+          '<div class="admin-control-group"><label>Titre</label><input type="text" id="m-pub-title" placeholder="Titre actu ou photo..." /><label>Lien image / vidéo</label><input type="text" id="m-pub-url" placeholder="https://..." /></div>',
+          '<button type="button" class="btn btn-purple" style="width:100%;" onclick="mAddPub()">Publier</button>', r) +
+        box("2. Dossier Publications", d.pubs.length + " item(s)",
+          '<div style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">' +
+          (d.pubs.length ? d.pubs.map((p, i) => '• <strong>' + esc(p.title) + '</strong> <button type="button" class="btn btn-red" style="padding:2px 7px;font-size:0.72rem;" onclick="mDelPub(' + i + ')">Suppr</button>').join("<br/>") : "Aucune publication.") + '</div>',
+          '<p class="status-text">Liste modifiable</p>', r) +
+        box("3. Bannière du Site", "Top",
+          '<div class="admin-control-group"><label>Texte bannière</label><input type="text" id="m-banner-txt" value="' + esc(d.s.bannerText) + '" placeholder="Annonce en haut..." /><label style="display:flex;align-items:center;gap:6px;margin-top:6px;"><input type="checkbox" id="m-banner-on" ' + (d.s.bannerActive ? "checked" : "") + ' /> Activer</label></div>',
+          '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mSaveAll()">Enregistrer</button>', r) +
+        box("4. Carrés Publics", "Affichage",
+          '<div class="admin-control-group">' +
+          '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-show-tv" ' + (d.s.showTv !== false ? "checked" : "") + ' /> 1. TV, Vidéos & Manga</label>' +
+          '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-show-st" ' + (d.s.showStudio !== false ? "checked" : "") + ' /> 2. Séparateur Audio</label>' +
+          '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-show-ia" ' + (d.s.showIa !== false ? "checked" : "") + ' /> 3. Assistant IA</label>' +
+          '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="m-show-in" ' + (d.s.showInfos !== false ? "checked" : "") + ' /> 4. Infos & Liens</label></div>',
+          '<button type="button" class="btn btn-green" style="width:100%;" onclick="mSaveAll()">Appliquer</button>', r);
+    } else if (key === "commandes") {
+      titleEl.textContent = "Module actif : Commandes (4 Carrés)";
+      grid.innerHTML =
+        box("1. Ajouter Commande", "Ajouter",
+          '<div class="admin-control-group"><label>Nouvelle commande</label><input type="text" id="m-cmd-in" placeholder="Ex: /film - Catalogue FR" /></div>',
+          '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mAddCmd()">Ajouter</button>', r) +
+        box("2. Commandes Système", "Actif",
+          '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.6;">• <strong>/tv</strong> — Dessin animé, Série, Film FR<br/>• <strong>/stem</strong> — Pistes audio<br/>• <strong>/ia</strong> — Assistant Roi IA<br/>• <strong>/stats</strong> — Statistiques</p>',
+          '<p class="status-text">Commandes actives</p>', r) +
+        box("3. Commandes Ajoutées", d.cmds.length + " cmd",
+          '<div style="font-size:0.84rem;color:#cbd5e1;line-height:1.5;">' +
+          (d.cmds.length ? d.cmds.map((c, i) => '• ' + esc(c) + ' <button type="button" class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="mDelCmd(' + i + ')">X</button>').join("<br/>") : "Aucune commande ajoutée.") + '</div>',
+          '<p class="status-text">Catalogue perso</p>', r) +
+        box("4. Ajouter Vidéo FR", "TV",
+          '<div class="admin-control-group"><label>Titre</label><input type="text" id="m-tv-title" placeholder="Ex: Dessin animé FR" /><label>Lien YouTube / .mp4</label><input type="text" id="m-tv-url" placeholder="https://..." /></div>',
+          '<button type="button" class="btn btn-green" style="width:100%;" onclick="mAddTv()">Ajouter & Jouer</button>', r);
+    } else if (key === "utilisateurs") {
+      titleEl.textContent = "Module actif : Utilisateurs (4 Carrés)";
+      grid.innerHTML =
+        box("1. Ajouter Utilisateur", "Ajouter",
+          '<div class="admin-control-group"><label>Nom ou pseudo</label><input type="text" id="m-user-in" placeholder="Nom utilisateur..." /></div>',
+          '<button type="button" class="btn btn-green" style="width:100%;" onclick="mAddUser()">Ajouter</button>', r) +
+        box("2. Administrateur", "Super Admin",
+          '<p style="font-size:0.86rem;color:#f8fafc;">Roi Sanoh</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Contrôle complet actif dans ce navigateur.</p>',
+          '<p class="status-text">Session admin</p>', r) +
+        box("3. Liste Comptes", (d.users.length + 1) + " total",
+          '<div style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• Roi Sanoh (Admin)<br/>' +
+          d.users.map((u, i) => '• ' + esc(u) + ' <button type="button" class="btn btn-red" style="padding:2px 6px;font-size:0.7rem;" onclick="mDelUser(' + i + ')">X</button>').join("<br/>") + '</div>',
+          '<p class="status-text">Comptes enregistrés</p>', r) +
+        box("4. Appareil", "Infos",
+          '<p style="font-size:0.84rem;color:#cbd5e1;">' + esc(navigator.platform || "Web") + '</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Écran : ' + window.innerWidth + ' × ' + window.innerHeight + ' px</p>',
+          '<p class="status-text">Connexion active</p>', r);
+    } else if (key === "sliders") {
+      titleEl.textContent = "Module actif : Sliders & Réglages (4 Carrés)";
+      grid.innerHTML =
+        box("1. Slider Arrondi", r + "px",
+          '<div class="admin-control-group"><label>Arrondi carrés : <strong id="m-rad-val">' + r + '</strong>px</label><input type="range" id="m-rad-in" min="8" max="28" value="' + r + '" style="width:100%;" oninput="document.getElementById('m-rad-val').textContent=this.value" /></div>',
+          '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mSaveAll()">Appliquer</button>', r) +
+        box("2. Accueil Assistant IA", "IA",
+          '<div class="admin-control-group"><label>Message d'accueil</label><input type="text" id="m-ia-in" value="' + esc(d.s.iaWelcome) + '" placeholder="Bonjour !..." /></div>',
+          '<button type="button" class="btn btn-purple" style="width:100%;" onclick="mSaveAll()">Enregistrer</button>', r) +
+        box("3. Lien WhatsApp", "Chaîne",
+          '<div class="admin-control-group"><label>URL chaîne WhatsApp</label><input type="text" id="m-wa-in" value="' + esc(d.s.waLink) + '" placeholder="https://whatsapp.com/channel/..." /></div>',
+          '<button type="button" class="btn btn-green" style="width:100%;" onclick="mSaveAll()">Enregistrer</button>', r) +
+        box("4. Lien TikTok", "Profil",
+          '<div class="admin-control-group"><label>URL TikTok</label><input type="text" id="m-tt-in" value="' + esc(d.s.ttLink) + '" placeholder="https://www.tiktok.com/@roisanoh6" /></div>',
+          '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mSaveAll()">Enregistrer</button>', r);
+    } else if (key === "theme") {
+      titleEl.textContent = "Module actif : Mise à jour & Photo fond (4 Carrés)";
+      grid.innerHTML =
+        box("1. Couleur de Fond", "Couleur",
+          '<div class="admin-control-group"><label>Code couleur (ex: #070d19)</label><input type="text" id="m-bg-color" value="' + esc(d.s.bgColor) + '" placeholder="#070d19" /></div>',
+          '<button type="button" class="btn btn-blue" style="width:100%;" onclick="mSaveAll()">Appliquer Couleur</button>', r) +
+        box("2. Photo Arrière-Plan", "Fond",
+          '<div class="admin-control-group"><label>URL photo d'arrière-plan</label><input type="text" id="m-bg-photo" value="' + esc(d.s.bgPhoto) + '" placeholder="https://.../image.jpg" /></div>',
+          '<button type="button" class="btn btn-purple" style="width:100%;" onclick="mSaveAll()">Activer Photo Fond</button>', r) +
+        box("3. Slider Bordures", r + "px",
+          '<div class="admin-control-group"><label>Arrondi : <strong id="m-rad-val">' + r + '</strong>px</label><input type="range" id="m-rad-in" min="8" max="28" value="' + r + '" style="width:100%;" oninput="document.getElementById('m-rad-val').textContent=this.value" /></div>',
+          '<button type="button" class="btn btn-green" style="width:100%;" onclick="mSaveAll()">Appliquer Style</button>', r) +
+        box("4. Réinitialiser Fond", "Défaut",
+          '<p style="font-size:0.84rem;color:#cbd5e1;">Retirer photo ou couleur personnalisée et revenir au fond sombre.</p>',
+          '<button type="button" class="btn btn-red" style="width:100%;" onclick="mResetBg()">Réinitialiser</button>', r);
+    } else {
+      titleEl.textContent = "Module actif : Statistiques (4 Carrés)";
+      grid.innerHTML =
+        box("1. Audience & Visites", "Live",
+          '<p style="font-size:1.35rem;font-weight:800;color:#38bdf8;margin-bottom:8px;">' + d.visits + ' ' + (d.visits > 1 ? "visites" : "visite") + '</p>' +
+          '<div style="display:flex;align-items:flex-end;gap:8px;height:52px;"><div style="flex:1;height:40%;background:#0284c7;"></div><div style="flex:1;height:65%;background:#38bdf8;"></div><div style="flex:1;height:80%;background:#22c55e;"></div><div style="flex:1;height:100%;background:#8b5cf6;"></div></div>',
+          '<p class="status-text">Suivi actif</p>', r) +
+        box("2. Appareil", "Actif",
+          '<p style="font-size:0.86rem;color:#f8fafc;">' + (/Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Ordinateur") + ' · ' + esc(navigator.platform || "Web") + '</p><p style="font-size:0.82rem;color:#94a3b8;margin-top:6px;">Écran : ' + window.innerWidth + ' × ' + window.innerHeight + '</p>',
+          '<p class="status-text">Détecté</p>', r) +
+        box("3. Carrés Publics", "4 Carrés",
+          '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• TV, Vidéos & Manga : Actif<br/>• Séparateur Audio : Actif<br/>• Assistant IA : Actif<br/>• Infos & Liens : Actif</p>',
+          '<p class="status-text">Site en ligne</p>', r) +
+        box("4. Données Admin", "Total",
+          '<p style="font-size:0.84rem;color:#e2e8f0;line-height:1.5;">• Publications : <strong>' + d.pubs.length + '</strong><br/>• Commandes : <strong>' + d.cmds.length + '</strong><br/>• Utilisateurs : <strong>' + d.users.length + '</strong></p>',
+          '<p class="status-text">Sauvegardé</p>', r);
+    }
+  };
+
+  window.mAddPub = function() {
+    const t = (document.getElementById("m-pub-title") || {}).value || "";
+    const u = (document.getElementById("m-pub-url") || {}).value || "";
+    if (!t.trim()) { alert("Entrez un titre."); return; }
+    const pubs = JSON.parse(localStorage.getItem("roi_admin_pubs") || "[]");
+    pubs.push({ title: t.trim(), url: u.trim(), date: new Date().toLocaleDateString("fr-FR") });
+    localStorage.setItem("roi_admin_pubs", JSON.stringify(pubs));
+    openModuleIn4Squares("publications");
+  };
+
+  window.mDelPub = function(i) {
+    const pubs = JSON.parse(localStorage.getItem("roi_admin_pubs") || "[]");
+    pubs.splice(i, 1);
+    localStorage.setItem("roi_admin_pubs", JSON.stringify(pubs));
+    openModuleIn4Squares("publications");
+  };
+
+  window.mAddCmd = function() {
+    const c = (document.getElementById("m-cmd-in") || {}).value || "";
+    if (!c.trim()) { alert("Entrez une commande."); return; }
+    const cmds = JSON.parse(localStorage.getItem("roi_admin_cmds") || "[]");
+    cmds.push(c.trim());
+    localStorage.setItem("roi_admin_cmds", JSON.stringify(cmds));
+    openModuleIn4Squares("commandes");
+  };
+
+  window.mDelCmd = function(i) {
+    const cmds = JSON.parse(localStorage.getItem("roi_admin_cmds") || "[]");
+    cmds.splice(i, 1);
+    localStorage.setItem("roi_admin_cmds", JSON.stringify(cmds));
+    openModuleIn4Squares("commandes");
+  };
+
+  window.mAddUser = function() {
+    const u = (document.getElementById("m-user-in") || {}).value || "";
+    if (!u.trim()) { alert("Entrez un nom ou pseudo."); return; }
+    const users = JSON.parse(localStorage.getItem("roi_admin_users") || "[]");
+    users.push(u.trim());
+    localStorage.setItem("roi_admin_users", JSON.stringify(users));
+    openModuleIn4Squares("utilisateurs");
+  };
+
+  window.mDelUser = function(i) {
+    const users = JSON.parse(localStorage.getItem("roi_admin_users") || "[]");
+    users.splice(i, 1);
+    localStorage.setItem("roi_admin_users", JSON.stringify(users));
+    openModuleIn4Squares("utilisateurs");
+  };
+
+  window.mAddTv = function() {
+    const t = (document.getElementById("m-tv-title") || {}).value || "";
+    const u = (document.getElementById("m-tv-url") || {}).value || "";
+    if (!u.trim()) { alert("Entrez un lien vidéo."); return; }
+    if (typeof playTvMedia === "function") {
+      playTvMedia(u.trim(), t.trim() || "Vidéo FR");
+    }
+    alert("Vidéo ajoutée !");
+  };
+
+  window.mResetBg = function() {
+    const s = JSON.parse(localStorage.getItem("roi_admin_settings") || "{}");
+    delete s.bgColor;
+    delete s.bgPhoto;
+    localStorage.setItem("roi_admin_settings", JSON.stringify(s));
+    document.body.style.background = "";
+    document.body.style.backgroundImage = "";
+    openModuleIn4Squares("theme");
+  };
+
+  window.mSaveAll = window.saveAdminSettings = function() {
+    const prev = JSON.parse(localStorage.getItem("roi_admin_settings") || "{}");
+    const g = id => document.getElementById(id);
+    const next = Object.assign({}, prev, {
+      bannerText: g("m-banner-txt") ? g("m-banner-txt").value : prev.bannerText,
+      bannerActive: g("m-banner-on") ? g("m-banner-on").checked : prev.bannerActive,
+      showTv: g("m-show-tv") ? g("m-show-tv").checked : prev.showTv,
+      showStudio: g("m-show-st") ? g("m-show-st").checked : prev.showStudio,
+      showIa: g("m-show-ia") ? g("m-show-ia").checked : prev.showIa,
+      showInfos: g("m-show-in") ? g("m-show-in").checked : prev.showInfos,
+      cardRadius: g("m-rad-in") ? g("m-rad-in").value : prev.cardRadius,
+      iaWelcome: g("m-ia-in") ? g("m-ia-in").value : prev.iaWelcome,
+      waLink: g("m-wa-in") ? g("m-wa-in").value : prev.waLink,
+      ttLink: g("m-tt-in") ? g("m-tt-in").value : prev.ttLink,
+      bgColor: g("m-bg-color") ? g("m-bg-color").value : prev.bgColor,
+      bgPhoto: g("m-bg-photo") ? g("m-bg-photo").value : prev.bgPhoto
+    });
+    localStorage.setItem("roi_admin_settings", JSON.stringify(next));
+    if (next.bgColor) document.body.style.backgroundColor = next.bgColor;
+    if (next.bgPhoto) {
+      document.body.style.backgroundImage = "url('" + next.bgPhoto.replace(/'/g, "%27") + "')";
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundAttachment = "fixed";
+    }
+    if (typeof applyAdminSettings === "function") applyAdminSettings();
+    alert("Enregistré avec succès !");
+  };
+
+  document.addEventListener("DOMContentLoaded", function() {
+    if (document.getElementById("module-4squares-grid")) {
+      window.openModuleIn4Squares("statistiques");
+    }
+  });
+})();
+</script>
+</body>
+</html>

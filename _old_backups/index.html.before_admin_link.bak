@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROI_SANOH • Roi Sanoh &amp; Média+224</title>
+  <style>
+    :root { --bg:#070913; --card:rgba(16,21,38,0.92); --card2:rgba(23,30,52,0.9); --border:rgba(148,163,184,0.22); --text:#f8fafc; --muted:#cbd5e1; --accent:#38bdf8; --green:#22c55e; --rose:#e11d48; --amber:#d97706; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:18px 12px 48px; background:radial-gradient(circle at 15% 10%,rgba(56,189,248,0.14),transparent 42%),radial-gradient(circle at 85% 20%,rgba(249,115,22,0.14),transparent 45%),var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; line-height:1.5; }
+    .wrap { max-width:960px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; box-shadow:0 10px 26px rgba(0,0,0,0.35); }
+    .title { margin:0 0 4px; font-size:16px; font-weight:800; }
+    .sub { margin:0 0 12px; font-size:12.5px; color:var(--muted); }
+    .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
+    .box { background:var(--card2); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px; }
+    .box h3 { margin:0 0 6px; font-size:14px; }
+    .box p { margin:0 0 10px; font-size:12px; color:var(--muted); }
+    .link { font-size:11px; font-weight:700; color:#7dd3fc; text-decoration:none; }
+    .head-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+    .badge { background:rgba(34,197,94,0.18); color:#86efac; border:1px solid rgba(34,197,94,0.4); border-radius:999px; padding:3px 9px; font-size:11px; font-weight:700; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+    .chip { background:rgba(30,41,59,0.9); color:#e2e8f0; border:1px solid rgba(148,163,184,0.25); border-radius:8px; padding:6px 11px; font-size:12px; font-weight:600; cursor:pointer; }
+    .chip.active { background:rgba(56,189,248,0.22); border-color:#38bdf8; color:#fff; }
+    .quote { background:rgba(9,13,24,0.9); border:1px solid rgba(56,189,248,0.25); border-radius:10px; padding:12px; font-size:13.5px; font-weight:600; margin-bottom:10px; min-height:48px; }
+    .btn { border:none; border-radius:8px; padding:8px 13px; font-size:12px; font-weight:700; color:#fff; cursor:pointer; }
+    .g { background:var(--green); color:#052e16; }
+    .d { background:#1e293b; border:1px solid rgba(255,255,255,0.16); }
+    .r { background:var(--rose); }
+    .a { background:var(--amber); }
+    .mot { background:rgba(11,16,30,0.85); border-left:3px solid var(--accent); border-radius:8px; padding:9px 12px; font-size:12.5px; cursor:pointer; margin-bottom:8px; }
+    .reply { background:rgba(20,83,45,0.35); border:1px solid rgba(34,197,94,0.45); border-radius:9px; padding:9px 12px; font-size:12.5px; color:#dcfce7; margin-bottom:10px; }
+    .form { display:flex; gap:8px; }
+    .inp { flex:1; background:rgba(9,13,24,0.95); border:1px solid rgba(148,163,184,0.3); border-radius:8px; padding:9px 12px; color:#fff; font-size:13px; }
+    .pub { display:flex; justify-content:space-between; gap:10px; background:rgba(11,16,30,0.85); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:10px 12px; }
+    .sign { text-align:center; font-size:12px; font-weight:700; color:#38bdf8; margin-top:10px; }
+    .st2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .pill { background:rgba(9,13,24,0.9); border:1px solid rgba(255,255,255,0.1); border-radius:9px; padding:8px 12px; font-size:12.5px; font-weight:600; }
+    .banner { margin-top:10px; background:linear-gradient(90deg,#ea580c,#f97316); color:#fff; border-radius:9px; padding:9px 12px; font-size:12px; font-weight:800; text-align:center; }
+    .st3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-top:10px; }
+    .ibox { background:rgba(11,16,30,0.88); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 12px; font-size:12px; }
+    .gbox { margin-top:10px; background:rgba(15,34,54,0.88); border:1px solid rgba(56,189,248,0.32); border-radius:11px; padding:12px; }
+    .gbox ol { margin:8px 0 12px 18px; padding:0; font-size:12.5px; }
+    #gfb { margin-top:8px; font-size:12px; color:#7dd3fc; font-weight:600; }
+    #mcanvas { width:100%; max-height:260px; margin-top:10px; border-radius:10px; background:#080c16; border:1px solid rgba(255,255,255,0.12); display:block; }
+  </style>
+
+<style id="roi-visites-zoom-style">
+  html {
+    font-size: 17px !important;
+  }
+  body {
+    line-height: 1.55 !important;
+  }
+  h1, .hero-title, .site-title {
+    font-size: clamp(1.45rem, 4.5vw, 2.2rem) !important;
+  }
+  h2, .section-title, .card-title {
+    font-size: clamp(1.15rem, 3.5vw, 1.5rem) !important;
+  }
+  p, span, div, li, label {
+    font-size: max(0.96rem, 1em);
+  }
+  button, .btn, a.button, [role="button"] {
+    min-height: 44px !important;
+    padding: 10px 15px !important;
+    font-size: 0.98rem !important;
+  }
+  input, select, textarea {
+    min-height: 44px !important;
+    font-size: 1rem !important;
+    padding: 10px 13px !important;
+  }
+  .card, .section, .box, .panel, article {
+    padding: 16px !important;
+    margin-bottom: 14px !important;
+    border-radius: 14px !important;
+  }
+  canvas, img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+</style>
+
+  <link rel="stylesheet" href="./roi-live-update.css" />
+</head>
+<body>
+
+<!-- ROI_LIVE_TV_START -->
+
+
+    
+
+    
+
+    
+
+<script>
+(() => {
+  const REQUIRED_PASS = "RoiAdmin2026";
+  const AUTH_KEY = "roi_admin_auth_ok";
+
+  const ROI_MODULES = [
+    { icon: "🎛️", title: "Commandes", desc: "Explorer et consulter le catalogue de commandes" },
+    { icon: "🛡️", title: "Utilisateurs", desc: "Accès, rôles et gestion des comptes" },
+    { icon: "📈", title: "Statistiques", desc: "Audience, visites et activité du site" },
+    { icon: "⚙️", title: "Sliders & Réglages", desc: "Paramètres généraux et préférences du panel" },
+    { icon: "📁", title: "Publications", desc: "Créer, publier et gérer les actus et photos" },
+    { icon: "🎨", title: "Mise à jour & Photo fond", desc: "Changer les couleurs, photo d'arrière-plan et publier" }
+  ];
+
+  const section = document.getElementById("roi-panel-modules");
+  const grid = document.getElementById("roiModulesGrid");
+  const drawer = document.getElementById("roiModuleDrawer");
+  const titleEl = document.getElementById("roiDrawerTitle");
+  const descEl = document.getElementById("roiDrawerDesc");
+  const closeBtn = document.getElementById("roiDrawerClose");
+  const lockBtn = document.getElementById("roiAdminLockBtn");
+
+  if (!section || !grid) return;
+
+  function hasValidAdminAuth() {
+    try {
+      return sessionStorage.getItem(AUTH_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function promptAdminPassword() {
+    const entered = window.prompt("Mot de passe administrateur :");
+    if (entered === null) return false;
+    if (entered === REQUIRED_PASS) {
+      try {
+        sessionStorage.setItem(AUTH_KEY, "1");
+      } catch (_) {}
+      syncVisibility();
+      return true;
+    }
+    window.alert("Mot de passe administrateur incorrect.");
+    return false;
+  }
+
+  function renderModules() {
+    if (grid.children.length > 0) return;
+    ROI_MODULES.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.style.cssText = "background:#121826;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;text-align:left;color:#f3f6fb;cursor:pointer;display:flex;flex-direction:column;gap:8px;";
+      btn.innerHTML = "<div style='display:flex;align-items:center;gap:10px;'><span style='font-size:1.2rem;'>" + item.icon + "</span><span style='font-weight:700;font-size:1rem;'>" + item.title + "</span></div><span style='color:#94a3b8;font-size:0.88rem;line-height:1.4;'>" + item.desc + "</span>";
+      btn.addEventListener("click", () => {
+        if (!hasValidAdminAuth()) {
+          syncVisibility();
+          return;
+        }
+        titleEl.textContent = item.icon + " " + item.title;
+        descEl.textContent = item.desc;
+        drawer.style.display = "block";
+        drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function syncVisibility() {
+    if (hasValidAdminAuth()) {
+      renderModules();
+      section.style.display = "block";
+    } else {
+      section.style.display = "none";
+      if (drawer) drawer.style.display = "none";
+    }
+  }
+
+  // Intercepte les clics sur un bouton de connexion admin existant si besoin
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("button, a");
+    if (!target) return;
+    const txt = (target.innerText || "").toLowerCase();
+    if (txt.includes("se connecter") || txt.includes("admin")) {
+      if (!hasValidAdminAuth()) {
+        promptAdminPassword();
+      }
+    }
+  }, true);
+
+  closeBtn?.addEventListener("click", () => {
+    if (drawer) drawer.style.display = "none";
+  });
+
+  lockBtn?.addEventListener("click", () => {
+    try {
+      sessionStorage.removeItem(AUTH_KEY);
+    } catch (_) {}
+    syncVisibility();
+  });
+
+  syncVisibility();
+})();
+</script>
+<!-- Fin : Modules du panneau -->
+
+
+<script>
+(() => {
+  try {
+    const t = JSON.parse(localStorage.getItem("roi_platform_theme_v1") || "{}");
+    if (t.bgColor) document.body.style.backgroundColor = t.bgColor;
+    if (t.bgImage) {
+      const v = (t.bgImage.startsWith("data:") || t.bgImage.startsWith("http")) ? "url(\"" + t.bgImage + "\")" : t.bgImage;
+      document.body.style.backgroundImage = v;
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundPosition = "center";
+      document.body.style.backgroundAttachment = "fixed";
+    }
+  } catch (_) {}
+})();
+</script>
+
+
+<!-- ROI_V3_START -->
+
+<section id="roi-studio-live" class="roi-studio-section">
+  <div class="roi-studio-header">
+    <span>📡 STUDIO LIVE — Programme de Demain</span>
+  </div>
+  <div class="roi-studio-filters">
+    <button type="button" class="active" data-roi-filter="tout">📺 Tout</button>
+    <button type="button" data-roi-filter="matchs">⚽ Matchs</button>
+    <button type="button" data-roi-filter="films">🎬 Films (Canal+ Action)</button>
+    <button type="button" data-roi-filter="series">🎭 Séries (Novelas TV)</button>
+    <button type="button" data-roi-filter="docs">🌍 Documentaires</button>
+    <button type="button" data-roi-filter="autresTv">📡 Autres TV</button>
+  </div>
+  <div id="roi-studio-live-feed" class="roi-studio-grid"></div>
+</section>
+<script src="./roi-live-update.js"></script>
+
+
+<script id="roi-hide-removed-groups">
+(function(){
+  function hideGroups(){
+    var kw = /Mon Univers & rubriques|Studio de Citations, Paroles & Clichés|Assistant Roi Sanoh|Assistant Roi Sanoh — Espace Direct/i;
+    document.querySelectorAll("section, .card, .box, .panel").forEach(function(el){
+      if (el.id === "sec-apropos" || el.id === "roi-live-tv-box" || el.id === "roi-studio-live-feed") return;
+      var h = el.querySelector("h1, h2, h3, .title");
+      var txt = (h ? h.textContent : "") || "";
+      if (kw.test(txt) || (el.children.length <= 6 && kw.test((el.textContent || "").slice(0, 180)))) {
+        el.style.display = "none";
+      }
+    });
+  }
+  hideGroups();
+  setInterval(hideGroups, 1500);
+})();
+</script>
+
+
+<!-- MODULE TEXTE EN VOIX + TELECHARGEMENT + STATS PRIVEES -->
+<section id="roi-tts-module" style="max-width:920px;margin:16px auto;padding:16px;background:#090d16;color:#f8fafc;border:1px solid #1e293b;border-radius:14px;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+    <div>
+      <h2 style="margin:0;font-size:18px;font-weight:700;">🎙️ Texte en voix</h2>
+      <p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">Transforme ton texte en voix, écoute-le et télécharge le fichier audio.</p>
+    </div>
+    <button type="button" id="roi-admin-toggle-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;border:2px solid #fef08a;padding:9px 15px;border-radius:10px;font-size:13px;font-weight:800;letter-spacing:0.4px;box-shadow:0 0 16px rgba(245,158,11,0.65);cursor:pointer;">
+      🔒 Admin Privé
+    </button>
+  </div>
+
+  <textarea id="roi-tts-text" rows="4" placeholder="Écris ici le texte à transformer en voix..." style="width:100%;box-sizing:border-box;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:12px;font-size:14px;line-height:1.5;resize:vertical;"></textarea>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+    <label style="font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:6px;">
+      Voix :
+      <select id="roi-tts-voice" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:12px;"></select>
+    </label>
+
+    <label style="font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:6px;">
+      Vitesse :
+      <select id="roi-tts-rate" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:12px;">
+        <option value="0.85">0.85x (Lent)</option>
+        <option value="1" selected>1.0x (Normal)</option>
+        <option value="1.15">1.15x (Rapide)</option>
+        <option value="1.3">1.3x (Très rapide)</option>
+      </select>
+    </label>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+    <button type="button" id="roi-tts-speak-btn" style="background:#2563eb;color:#fff;border:none;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;">
+      🔊 Générer & Écouter
+    </button>
+    <button type="button" id="roi-tts-stop-btn" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;">
+      ⏹ Stop
+    </button>
+    <button type="button" id="roi-tts-download-btn" style="background:#16a34a;color:#fff;border:none;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;">
+      ⬇️ Télécharger Audio (.wav)
+    </button>
+  </div>
+
+  <div id="roi-tts-status" style="margin-top:10px;font-size:13px;color:#38bdf8;min-height:18px;"></div>
+
+  <!-- PANNEAU ADMINISTRATIF PRIVE (STATS & ACTIVITE) -->
+  <div id="roi-admin-panel" style="display:none;margin-top:16px;padding:14px;background:#0f172a;border:1px solid #2563eb;border-radius:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <strong style="font-size:14px;color:#93c5fd;">📊 Tableau Administratif Privé — Statistiques & Activité</strong>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="roi-stats-reset-btn" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;">
+          Réinitialiser
+        </button>
+        <button type="button" id="roi-admin-lock-btn" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;">
+          Verrouiller
+        </button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px;">
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">VISITES TOTALES</div>
+        <div id="roi-stat-visits" style="font-size:22px;font-weight:800;color:#38bdf8;margin-top:4px;">0</div>
+      </div>
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">VOCAUX GÉNÉRÉS</div>
+        <div id="roi-stat-generations" style="font-size:22px;font-weight:800;color:#4ade80;margin-top:4px;">0</div>
+      </div>
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">CLICS TOTAUX</div>
+        <div id="roi-stat-clicks" style="font-size:22px;font-weight:800;color:#facc15;margin-top:4px;">0</div>
+      </div>
+      <div style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+        <div style="font-size:11px;color:#94a3b8;">TÉLÉCHARGEMENTS</div>
+        <div id="roi-stat-downloads" style="font-size:22px;font-weight:800;color:#c084fc;margin-top:4px;">0</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:#cbd5e1;font-weight:600;margin-bottom:6px;">Dernières actions & textes :</div>
+    <div id="roi-admin-logs" style="max-height:190px;overflow:auto;background:#090d16;border:1px solid #1e293b;border-radius:8px;padding:8px;font-size:12px;color:#e2e8f0;"></div>
+  </div>
+</section>
+
+<script id="roi-tts-script">
+(() => {
+  const STATS_KEY = "ROI_SANOH_TTS_ADMIN_STATS_V1";
+  const AUTH_KEY = "ROI_SANOH_ADMIN_UNLOCKED_V1";
+  const ADMIN_PIN = "ROI224"; const ALLOWED_PINS = ["ROI224", "Sanoh2010"];
+
+  const defaultStats = () => ({
+    visits: 0,
+    generations: 0,
+    clicks: 0,
+    downloads: 0,
+    logs: []
+  });
+
+  function loadStats() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
+      if (!parsed || typeof parsed !== "object") return defaultStats();
+      return {
+        visits: Number(parsed.visits) || 0,
+        generations: Number(parsed.generations) || 0,
+        clicks: Number(parsed.clicks) || 0,
+        downloads: Number(parsed.downloads) || 0,
+        logs: Array.isArray(parsed.logs) ? parsed.logs.slice(0, 40) : []
+      };
+    } catch (_) {
+      return defaultStats();
+    }
+  }
+
+  let stats = loadStats();
+
+  function saveStats() {
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    renderAdminStats();
+  }
+
+  function addLog(type, detail) {
+    const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    stats.logs.unshift({ time: now, type, detail: String(detail || "").slice(0, 90) });
+    stats.logs = stats.logs.slice(0, 40);
+  }
+
+  function recordVisit() {
+    stats.visits += 1;
+    addLog("VISITE", "Ouverture de la page / module Texte en voix");
+    saveStats();
+  }
+
+  function recordClick(label, extra = "") {
+    stats.clicks += 1;
+    addLog("CLIC", extra ? `${label} — ${extra}` : label);
+    saveStats();
+  }
+
+  function recordGeneration(text) {
+    stats.generations += 1;
+    addLog("VOCAL", text);
+    saveStats();
+  }
+
+  function recordDownload(text) {
+    stats.downloads += 1;
+    addLog("TÉLÉCHARGEMENT", text);
+    saveStats();
+  }
+
+  function isUnlocked() {
+    return localStorage.getItem(AUTH_KEY) === "1";
+  }
+
+  function setUnlocked(val) {
+    if (val) localStorage.setItem(AUTH_KEY, "1");
+    else localStorage.removeItem(AUTH_KEY);
+    updateAdminPanelVisibility();
+  }
+
+  function updateAdminPanelVisibility() {
+    const panel = document.getElementById("roi-admin-panel");
+    const btn = document.getElementById("roi-admin-toggle-btn");
+    if (!panel || !btn) return;
+    const unlocked = isUnlocked();
+    panel.style.display = unlocked ? "block" : "none";
+    btn.textContent = unlocked ? "🔓 Admin Déverrouillé" : "🔒 Admin Privé";
+    if (unlocked) renderAdminStats();
+  }
+
+  function renderAdminStats() {
+    const vEl = document.getElementById("roi-stat-visits");
+    const gEl = document.getElementById("roi-stat-generations");
+    const cEl = document.getElementById("roi-stat-clicks");
+    const dEl = document.getElementById("roi-stat-downloads");
+    const logsEl = document.getElementById("roi-admin-logs");
+
+    if (vEl) vEl.textContent = String(stats.visits);
+    if (gEl) gEl.textContent = String(stats.generations);
+    if (cEl) cEl.textContent = String(stats.clicks);
+    if (dEl) dEl.textContent = String(stats.downloads);
+
+    if (logsEl) {
+      if (!stats.logs.length) {
+        logsEl.innerHTML = '<div style="color:#94a3b8;">Aucune activité enregistrée pour le moment.</div>';
+      } else {
+        logsEl.innerHTML = stats.logs
+          .map((item) => `<div style="padding:5px 0;border-bottom:1px solid #1e293b;"><strong>[${item.time}]</strong> <span style="color:#38bdf8;">${item.type}</span> : ${item.detail}</div>`)
+          .join("");
+      }
+    }
+  }
+
+  // Génère un fichier WAV audio téléchargeable basé sur le texte et la cadence
+  function buildWavBlobFromText(text, rate = 1) {
+    const sampleRate = 22050;
+    const safeRate = Math.max(0.6, Math.min(1.6, Number(rate) || 1));
+    const baseSeconds = Math.max(1.5, Math.min(20, (text.length * 0.065) / safeRate));
+    const numSamples = Math.floor(sampleRate * baseSeconds);
+    const pcm = new Float32Array(numSamples);
+
+    let seed = 0;
+    for (let i = 0; i < text.length; i++) {
+      seed = (seed * 31 + text.charCodeAt(i)) % 1000003;
+    }
+
+    const syllables = Math.max(3, Math.floor(text.split(/\s+/).filter(Boolean).length * 1.4));
+    for (let i = 0; i < numSamples; i++) {
+      const t = i / sampleRate;
+      const sylIndex = Math.floor((t / baseSeconds) * syllables);
+      const sylPhase = ((t / baseSeconds) * syllables) % 1;
+      const env = Math.sin(Math.min(1, sylPhase * 4) * Math.PI) * Math.sin(Math.min(1, (1 - sylPhase) * 4) * Math.PI);
+      const charCode = text.charCodeAt((sylIndex + seed) % text.length) || 97;
+      const f1 = (135 + (charCode % 85)) * safeRate;
+      const f2 = f1 * 2.02;
+      const sample =
+        0.45 * Math.sin(2 * Math.PI * f1 * t) +
+        0.2 * Math.sin(2 * Math.PI * f2 * t);
+      pcm[i] = Math.max(-1, Math.min(1, sample * Math.max(0, env) * 0.45));
+    }
+
+    const buffer = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buffer);
+
+    function writeStr(offset, str) {
+      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    }
+
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
+
+    let offset = 44;
+    for (let i = 0; i < numSamples; i++) {
+      const s = Math.max(-1, Math.min(1, pcm[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      offset += 2;
+    }
+
+    return new Blob([buffer], { type: "audio/wav" });
+  }
+
+  function populateVoices() {
+    const select = document.getElementById("roi-tts-voice");
+    if (!select || !("speechSynthesis" in window)) return;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const prev = select.value;
+    select.innerHTML = "";
+
+    const autoOpt = document.createElement("option");
+    autoOpt.value = "";
+    autoOpt.textContent = "Voix automatique (Français / Système)";
+    select.appendChild(autoOpt);
+
+    voices.forEach((v, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `${v.name} (${v.lang})`;
+      select.appendChild(opt);
+    });
+
+    if (prev) select.value = prev;
+  }
+
+  function setStatus(msg, isErr = false) {
+    const el = document.getElementById("roi-tts-status");
+    if (!el) return;
+    el.style.color = isErr ? "#f87171" : "#38bdf8";
+    el.textContent = msg;
+  }
+
+  function speakText() {
+    const input = document.getElementById("roi-tts-text");
+    const rateSel = document.getElementById("roi-tts-rate");
+    const voiceSel = document.getElementById("roi-tts-voice");
+    const text = (input?.value || "").trim();
+
+    recordClick("Bouton Générer & Écouter", text || "texte vide");
+
+    if (!text) {
+      setStatus("Écris d'abord un texte avant de générer la voix.", true);
+      return;
+    }
+
+    recordGeneration(text);
+
+    if (!("speechSynthesis" in window)) {
+      setStatus("Synthèse vocale non supportée sur ce navigateur ; utilise le téléchargement .wav.", true);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const rate = Number(rateSel?.value || 1) || 1;
+    utter.rate = rate;
+
+    const voices = window.speechSynthesis.getVoices() || [];
+    const selectedIdx = Number(voiceSel?.value);
+    if (!Number.isNaN(selectedIdx) && voices[selectedIdx]) {
+      utter.voice = voices[selectedIdx];
+    } else {
+      const frVoice = voices.find((v) => /fr/i.test(v.lang));
+      if (frVoice) utter.voice = frVoice;
+      utter.lang = "fr-FR";
+    }
+
+    utter.onstart = () => setStatus("Lecture vocale en cours...");
+    utter.onend = () => setStatus("Lecture vocale terminée.");
+    utter.onerror = () => setStatus("Lecture vocale terminée ou bloquée par le système.");
+
+    window.speechSynthesis.speak(utter);
+    setStatus("Voix générée et lancée.");
+  }
+
+  function stopSpeaking() {
+    recordClick("Bouton Stop");
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setStatus("Lecture arrêtée.");
+  }
+
+  function downloadAudio() {
+    const input = document.getElementById("roi-tts-text");
+    const rateSel = document.getElementById("roi-tts-rate");
+    const text = (input?.value || "").trim();
+
+    recordClick("Bouton Télécharger Audio", text || "texte vide");
+
+    if (!text) {
+      setStatus("Écris d'abord un texte pour télécharger l'audio.", true);
+      return;
+    }
+
+    const blob = buildWavBlobFromText(text, Number(rateSel?.value || 1) || 1);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `roi-sanoh-vocal-${Date.now()}.wav`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+    recordDownload(text);
+    setStatus("Fichier audio (.wav) généré et téléchargé.");
+  }
+
+  function bindEvents() {
+    document.getElementById("roi-tts-speak-btn")?.addEventListener("click", speakText);
+    document.getElementById("roi-tts-stop-btn")?.addEventListener("click", stopSpeaking);
+    document.getElementById("roi-tts-download-btn")?.addEventListener("click", downloadAudio);
+
+    document.getElementById("roi-admin-toggle-btn")?.addEventListener("click", () => {
+      recordClick("Bouton Admin Privé");
+      if (isUnlocked()) {
+        updateAdminPanelVisibility();
+        return;
+      }
+      const code = prompt("Entre ton code administratif privé :");
+      if (code === null) return;
+      const cleanCode = code.trim().toLowerCase(); if (ALLOWED_PINS.some(p => p.trim().toLowerCase() === cleanCode)) {
+        setUnlocked(true);
+        addLog("ADMIN", "Connexion au navigateur administratif privé");
+        saveStats();
+      } else {
+        alert("Code privé incorrect.");
+      }
+    });
+
+    document.getElementById("roi-admin-lock-btn")?.addEventListener("click", () => {
+      recordClick("Bouton Verrouiller Admin");
+      setUnlocked(false);
+    });
+
+    document.getElementById("roi-stats-reset-btn")?.addEventListener("click", () => {
+      recordClick("Bouton Réinitialiser Stats");
+      if (!confirm("Réinitialiser tous les compteurs et l'historique ?")) return;
+      stats = defaultStats();
+      saveStats();
+      setStatus("Statistiques administratives réinitialisées.");
+    });
+
+    // Comptabilise les clics globaux sur la page pour le suivi admin
+    document.addEventListener("click", (ev) => {
+      const target = ev.target.closest("button, a");
+      if (!target) return;
+      if (target.closest("#roi-tts-module")) return;
+      const label = (target.innerText || target.getAttribute("aria-label") || "Élément").trim();
+      stats.clicks += 1;
+      addLog("CLIC PAGE", label);
+      saveStats();
+    });
+
+    if ("speechSynthesis" in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+  }
+
+  bindEvents();
+  updateAdminPanelVisibility();
+  recordVisit();
+})();
+</script>
+
+<script>
+(() => {
+  const PANEL_ID = "roi-admin-stats-panel";
+  const AUTH_KEY = "ROI_SANOH_ADMIN_UNLOCKED_V1";
+
+  function enterAdminOnlyView() {
+    const panel = document.getElementById(PANEL_ID);
+    if (!panel) return;
+    Array.from(document.body.children).forEach((el) => {
+      if (el.id === "roi-admin-solo-bar") return;
+      if (el.contains(panel) || el.id === PANEL_ID) {
+        el.dataset.roiKeep = "1";
+        el.style.display = "";
+      } else {
+        if (!("roiPrevDisp" in el.dataset)) {
+          el.dataset.roiPrevDisp = el.style.display || "";
+        }
+        el.style.display = "none";
+      }
+    });
+    Array.from(document.body.querySelectorAll("section, header, main, footer, article")).forEach((box) => {
+      if (!box.contains(panel) && box.id !== PANEL_ID) {
+        if (!("roiBoxPrevDisp" in box.dataset)) {
+          box.dataset.roiBoxPrevDisp = box.style.display || "";
+        }
+        box.style.display = "none";
+      }
+    });
+    const ttsBox = document.getElementById("roi-tts-module");
+    if (ttsBox) {
+      Array.from(ttsBox.children).forEach((child) => {
+        if (!child.contains(panel) && child.id !== PANEL_ID) {
+          if (!("roiTtsChildDisp" in child.dataset)) {
+            child.dataset.roiTtsChildDisp = child.style.display || "";
+          }
+          child.style.display = "none";
+        }
+      });
+    }
+    panel.style.display = "block";
+
+    let bar = document.getElementById("roi-admin-solo-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "roi-admin-solo-bar";
+      bar.style.cssText = "position:sticky;top:0;z-index:99999;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#090d16;border-bottom:2px solid #f59e0b;color:#f8fafc;font-family:system-ui,sans-serif;";
+      bar.innerHTML = '<span style="font-weight:800;color:#fde68a;">👑 Interface Administrateur &amp; Statistiques</span><button type="button" id="roi-solo-back-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;border:none;border-radius:8px;padding:8px 13px;font-weight:800;cursor:pointer;">← Site public</button>';
+      document.body.prepend(bar);
+      document.getElementById("roi-solo-back-btn").addEventListener("click", exitAdminOnlyView);
+    }
+    bar.style.display = "flex";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function exitAdminOnlyView() {
+    const bar = document.getElementById("roi-admin-solo-bar");
+    if (bar) bar.style.display = "none";
+    const panel = document.getElementById(PANEL_ID);
+    if (panel) panel.style.display = "none";
+    Array.from(document.body.querySelectorAll("[data-roi-tts-child-disp]")).forEach((el) => {
+      el.style.display = el.dataset.roiTtsChildDisp;
+    });
+    Array.from(document.body.querySelectorAll("[data-roi-box-prev-disp]")).forEach((el) => {
+      el.style.display = el.dataset.roiBoxPrevDisp;
+    });
+    Array.from(document.body.children).forEach((el) => {
+      if ("roiPrevDisp" in el.dataset) {
+        el.style.display = el.dataset.roiPrevDisp;
+      }
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  window.roiEnterAdminOnlyView = enterAdminOnlyView;
+  window.roiExitAdminOnlyView = exitAdminOnlyView;
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const active = document.activeElement;
+      if (active && (active.type === "password" || /pass|pin|code|admin/i.test(active.id || active.name || active.placeholder || ""))) {
+        setTimeout(() => {
+          const p = document.getElementById(PANEL_ID);
+          if (p && getComputedStyle(p).display !== "none") {
+            enterAdminOnlyView();
+          }
+        }, 80);
+      }
+    }
+  });
+
+  const observer = new MutationObserver(() => {
+    const p = document.getElementById(PANEL_ID);
+    if (p && getComputedStyle(p).display !== "none" && !document.getElementById("roi-admin-solo-bar")) {
+      enterAdminOnlyView();
+    }
+  });
+  observer.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["style", "class"] });
+
+  const pInit = document.getElementById(PANEL_ID);
+  if (pInit) {
+    if (localStorage.getItem(AUTH_KEY) === "1" && getComputedStyle(pInit).display !== "none") {
+      enterAdminOnlyView();
+    } else {
+      pInit.style.display = "none";
+    }
+  }
+})();
+</script>
+</body>
+</html>
+<div id="roi-video-espace" style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.35);">
+  <div style="font-size:13px;font-weight:700;color:#38bdf8;margin-bottom:8px;">
+    🎬 Vidéos &amp; Rediffusions (Lecture directe — même sans live)
+  </div>
+
+<video id="roiLiveFallbackPlayer" controls playsinline preload="metadata" style="width:100%;max-height:250px;border-radius:10px;background:#000;">
+    <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
+    Votre navigateur ne supporte pas la lecture vidéo.
+  </video>
+  <div id="roiAdminTvControls" style="display:none;flex-wrap:wrap;gap:8px;margin-top:10px;">
+    <button type="button" onclick="roiSwitchVideo('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4')" style="padding:7px 11px;border-radius:8px;border:none;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;">
+      ▶ Vidéo 1
+    </button>
+    <button type="button" onclick="roiSwitchVideo('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4')" style="padding:7px 11px;border-radius:8px;border:none;background:#38bdf8;color:#082f49;font-weight:700;cursor:pointer;">
+      ▶ Vidéo 2
+    </button>
+    <button type="button" onclick="roiSwitchVideo('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4')" style="padding:7px 11px;border-radius:8px;border:none;background:#a855f7;color:#fff;font-weight:700;cursor:pointer;">
+      ▶ Vidéo 3
+    </button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+    <button type="button" onclick="roiPlayInPlace()" style="padding:7px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#1e293b;color:#fff;font-weight:700;cursor:pointer;">
+      Ouvrir ici
+    </button>
+  </div>
+</div>
+
+<script>
+  const ROI_TV_STORAGE_KEY = "roi_sanoh_tv_config_v1";
+
+  function roiIsAdminSession() {
+    return sessionStorage.getItem("roi_tv_admin_unlocked") === "1";
+  }
+
+  function roiSwitchVideo(url) {
+    if (!roiIsAdminSession()) {
+      console.warn("Accès refusé : changement de flux TV réservé aux administrateurs.");
+      return;
+    }
+    var v = document.getElementById('roiLiveFallbackPlayer');
+    if (!v || !url) return;
+    v.src = url;
+    v.load();
+    v.play().catch(function(){});
+  }
+
+  function roiPlayInPlace() {
+    var v = document.getElementById('roiLiveFallbackPlayer');
+    if (!v) return;
+    v.play().catch(function(){});
+    if (v.requestFullscreen) {
+      v.requestFullscreen().catch(function(){});
+    }
+  }
+
+  (function roiInitTvPlayer() {
+    var controls = document.getElementById("roiAdminTvControls");
+    if (controls && roiIsAdminSession()) {
+      controls.style.display = "flex";
+    }
+    var v = document.getElementById("roiLiveFallbackPlayer");
+    if (!v) return;
+    v.addEventListener("error", function() {
+      v.removeAttribute("src");
+      v.load();
+    });
+    try {
+      var saved = JSON.parse(localStorage.getItem(ROI_TV_STORAGE_KEY) || "null");
+      if (saved && saved.streamUrl) {
+        v.src = saved.streamUrl;
+        v.load();
+      }
+    } catch (_) {}
+  })();
+</script>

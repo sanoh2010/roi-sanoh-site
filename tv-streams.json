@@ -1,0 +1,30 @@
+[
+  {
+    "cat": "pubs",
+    "badge": "📣 PUB MATCH",
+    "title": "Affiches & Direct du Jour",
+    "info": "Publicité Match",
+    "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+  },
+  {
+    "cat": "matchs",
+    "badge": "⚽ VIDÉO MATCH",
+    "title": "Temps forts & Direct",
+    "info": "Football / Match",
+    "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+  },
+  {
+    "cat": "series",
+    "badge": "📺 SÉRIE",
+    "title": "Épisode à l'affiche",
+    "info": "Lecture Série",
+    "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
+  },
+  {
+    "cat": "pubs",
+    "badge": "📣 PUB SPONSOR",
+    "title": "Promo Spéciale Matchs",
+    "info": "Publicité",
+    "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4"
+  }
+]

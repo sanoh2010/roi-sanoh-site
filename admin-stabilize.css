@@ -1,0 +1,26 @@
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-anchor: none;
+}
+
+.admin-panel-box,
+.carre-container,
+[class*="carre"],
+[id*="carre"] {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-anchor: none;
+}
+
+.live-feed,
+.events-feed,
+[class*="flux"],
+[id*="flux"],
+[class*="stats"],
+[id*="stats"] {
+  max-height: 360px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-anchor: none;
+}
