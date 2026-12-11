@@ -707,5 +707,124 @@
       }, 1000);
     })();
   </script>
+
+<section id="roi-admin-channel-control" style="max-width:920px;margin:24px auto;padding:22px;border-radius:16px;background:#111827;color:#f9fafb;border:1px solid rgba(255,255,255,0.14);font-family:system-ui,-apple-system,sans-serif;">
+  <h2 style="margin:0 0 12px 0;font-size:19px;">🎛️ Contrôle Analyseur Chaînes & Liens Publics</h2>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+    <label style="display:flex;align-items:center;gap:6px;font-size:14px;">
+      <input id="roi-adm-ca-enabled" type="checkbox" checked />
+      Activer sur la page publique
+    </label>
+    <label style="display:flex;align-items:center;gap:6px;font-size:14px;">
+      Limite d'analyses par visiteur (0 = illimité) :
+      <input id="roi-adm-ca-limit" type="number" min="0" step="1" value="5" style="width:80px;padding:6px 8px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#fff;" />
+    </label>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+    <input id="roi-adm-ca-apikey" type="password" placeholder="Clé API" style="flex:1;min-width:200px;padding:8px 10px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:13px;" />
+    <input id="roi-adm-ca-endpoint" type="url" placeholder="URL endpoint API (optionnel)" style="flex:1;min-width:220px;padding:8px 10px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:13px;" />
+    <button id="roi-adm-ca-save" type="button" style="padding:8px 14px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">Enregistrer</button>
+    <button id="roi-adm-ca-clear" type="button" style="padding:8px 14px;border:none;border-radius:8px;background:#dc2626;color:#fff;font-weight:700;cursor:pointer;">Vider la liste</button>
+  </div>
+  <p id="roi-adm-ca-msg" style="margin:0 0 12px 0;font-size:13px;color:#34d399;min-height:18px;"></p>
+  <div id="roi-adm-ca-links" style="display:flex;flex-direction:column;gap:8px;"></div>
+</section>
+<script id="roi-admin-channel-control-script">
+(function () {
+  const CFG_KEY = "roi_channel_analyzer_config_v1";
+  const SUB_KEY = "roi_channel_submissions_v1";
+
+  function readCfg() {
+    try {
+      const r = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+      return {
+        enabled: r.enabled !== false,
+        maxAnalyses: Math.max(0, Number(r.maxAnalyses ?? 5)),
+        apiKey: String(r.apiKey || "").trim(),
+        apiEndpoint: String(r.apiEndpoint || "").trim()
+      };
+    } catch (_) {
+      return { enabled: true, maxAnalyses: 5, apiKey: "", apiEndpoint: "" };
+    }
+  }
+
+  function renderLinks() {
+    const box = document.getElementById("roi-adm-ca-links");
+    if (!box) return;
+    let list = [];
+    try {
+      const p = JSON.parse(localStorage.getItem(SUB_KEY) || "[]");
+      if (Array.isArray(p)) list = p;
+    } catch (_) {}
+    if (!list.length) {
+      box.innerHTML = '<div style="color:#9ca3af;font-size:13px;">Aucun lien soumis par le public pour le moment.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (it) {
+      const u = String(it.url || "").replace(/"/g, "&quot;");
+      const nm = String(it.name || "Chaîne").replace(/</g, "&lt;");
+      const dt = String(it.date || "").replace(/</g, "&lt;");
+      return '<div style="padding:10px 12px;border-radius:10px;background:#0b1220;border:1px solid #1f2937;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        "<div>" +
+          '<div style="font-weight:700;">' + nm + "</div>" +
+          '<div style="font-size:12px;color:#9ca3af;">' + dt + "</div>" +
+        "</div>" +
+        '<a href="' + u + '" target="_blank" rel="noopener noreferrer" style="padding:8px 12px;border-radius:8px;background:#16a34a;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">Ouvrir dans WhatsApp</a>' +
+      "</div>";
+    }).join("");
+  }
+
+  function initAdmin() {
+    const en = document.getElementById("roi-adm-ca-enabled");
+    const lim = document.getElementById("roi-adm-ca-limit");
+    const key = document.getElementById("roi-adm-ca-apikey");
+    const end = document.getElementById("roi-adm-ca-endpoint");
+    const save = document.getElementById("roi-adm-ca-save");
+    const clr = document.getElementById("roi-adm-ca-clear");
+    const msg = document.getElementById("roi-adm-ca-msg");
+
+    const cfg = readCfg();
+    if (en) en.checked = cfg.enabled;
+    if (lim) lim.value = String(cfg.maxAnalyses);
+    if (key) key.value = cfg.apiKey;
+    if (end) end.value = cfg.apiEndpoint;
+    renderLinks();
+
+    if (save && save.dataset.bound !== "1") {
+      save.dataset.bound = "1";
+      save.addEventListener("click", function () {
+        const next = {
+          enabled: en ? en.checked : true,
+          maxAnalyses: lim ? Math.max(0, Number(lim.value || 0)) : 0,
+          apiKey: key ? key.value.trim() : "",
+          apiEndpoint: end ? end.value.trim() : ""
+        };
+        try {
+          localStorage.setItem(CFG_KEY, JSON.stringify(next));
+          if (msg) msg.textContent = "Configuration enregistrée avec succès.";
+        } catch (err) {
+          if (msg) msg.textContent = "Erreur d'enregistrement : " + err.message;
+        }
+      });
+    }
+
+    if (clr && clr.dataset.bound !== "1") {
+      clr.dataset.bound = "1";
+      clr.addEventListener("click", function () {
+        localStorage.setItem(SUB_KEY, "[]");
+        renderLinks();
+        if (msg) msg.textContent = "Liste des liens vidée.";
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAdmin);
+  } else {
+    initAdmin();
+  }
+})();
+</script>
+
 </body>
 </html>
