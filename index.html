@@ -316,17 +316,30 @@
       const vid = document.getElementById("liveVid");
       if (!vid) return;
 
-      vid.addEventListener("loadedmetadata", function () {
-        if (vid.duration && isFinite(vid.duration) && vid.duration > 0 && sec > 0) {
-          vid.currentTime = sec % vid.duration;
-        } else if (sec > 0) {
-          try { vid.currentTime = sec; } catch (_) {}
-        }
-        if (lireEtatTv().status === "playing") {
-          vid.play().catch(function () {});
-        } else {
+      function lancerLectureSecurisee() {
+        const latest = lireEtatTv();
+        if (latest.status !== "playing") {
           vid.pause();
+          return;
         }
+        vid.play().catch(function () {
+          vid.muted = true;
+          vid.play().catch(function () {});
+        });
+      }
+
+      vid.addEventListener("loadedmetadata", function () {
+        const curSec = obtenirPositionCourante(lireEtatTv());
+        if (vid.duration && isFinite(vid.duration) && vid.duration > 0 && curSec > 0) {
+          vid.currentTime = curSec % vid.duration;
+        } else if (curSec > 0) {
+          try { vid.currentTime = curSec; } catch (_) {}
+        }
+        lancerLectureSecurisee();
+      }, { once: true });
+
+      vid.addEventListener("canplay", function () {
+        lancerLectureSecurisee();
       }, { once: true });
 
       vid.addEventListener("pause", function () {
@@ -542,6 +555,13 @@
       <span class="roi-wa-icon" aria-hidden="true">💬</span>
       <span>WhatsApp : +224 627301956</span>
     </a>
+  
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+      <a href="https://www.facebook.com/share/1HdFiC1RZi/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#1877f2;color:#ffffff;font-weight:700;font-size:13px;text-decoration:none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg>
+        <span>Facebook</span>
+      </a>
+    </div>
   </div>
 </aside>
 
