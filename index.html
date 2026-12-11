@@ -52,6 +52,8 @@
     }
     .emoji-prefix {
       margin-right: 8px;
+      cursor: pointer;
+      user-select: none;
     }
     .emoji-suffix {
       margin-left: 8px;
@@ -61,24 +63,192 @@
       transform: scale(1);
       filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.45));
     }
+
+    /* Modale mot de passe (cachée par défaut) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #0d1017;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: left;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    .modal-card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #05070b;
+      color: #ffffff;
+      font-size: 1rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .modal-error {
+      color: #f87171;
+      font-size: 0.85rem;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-cancel {
+      background: #1f2937;
+      color: #e5e7eb;
+    }
+    .btn-submit {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    /* Panel admin (caché tant que non authentifié) */
+    #admin-panel {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #020205;
+      color: #ffffff;
+      padding: 28px 18px;
+      overflow-y: auto;
+      z-index: 1000;
+      text-align: left;
+    }
+    #admin-panel.active {
+      display: block;
+    }
+    .admin-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .admin-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    .admin-top h2 {
+      font-size: 1.15rem;
+    }
+    .btn-lock {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .admin-box {
+      background: #0c0f16;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 18px;
+      color: #d1d5db;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
   <h1 class="site-title" id="animated-title" aria-label="🖥️ ROI_SANOH_OFFICIEL 💻☪️"></h1>
+
+  <div class="modal-backdrop" id="pw-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+      <h2 id="pw-title">Accès administrateur</h2>
+      <form id="pw-form">
+        <input
+          type="password"
+          id="pw-input"
+          class="modal-input"
+          placeholder="Mot de passe"
+          autocomplete="current-password"
+          required
+        />
+        <div class="modal-error" id="pw-error"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-cancel" id="pw-cancel">Annuler</button>
+          <button type="submit" class="btn btn-submit">Valider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <section id="admin-panel" aria-label="Panel administrateur">
+    <div class="admin-wrap">
+      <div class="admin-top">
+        <h2>Panel Administrateur</h2>
+        <button type="button" class="btn btn-lock" id="btn-lock-panel">Verrouiller</button>
+      </div>
+      <div class="admin-box" id="admin-content">
+        Espace administrateur déverrouillé. Dis-moi quelles fonctions ou outils tu veux ajouter ici.
+      </div>
+    </div>
+  </section>
 
   <script>
     (function () {
       const prefixText = '🖥️';
       const titleText = 'ROI_SANOH_OFFICIEL';
       const suffixText = '💻☪️';
+      const ADMIN_PASS = 'Sanoh2010';
       const container = document.getElementById("animated-title");
+      const modal = document.getElementById("pw-modal");
+      const pwForm = document.getElementById("pw-form");
+      const pwInput = document.getElementById("pw-input");
+      const pwError = document.getElementById("pw-error");
+      const pwCancel = document.getElementById("pw-cancel");
+      const adminPanel = document.getElementById("admin-panel");
+      const btnLock = document.getElementById("btn-lock-panel");
+
       if (!container) return;
 
       let prefixEl = null;
       if (prefixText) {
-        prefixEl = document.createElement("span");
+        prefixEl = document.createElement("button");
+        prefixEl.type = "button";
         prefixEl.className = "emoji-badge emoji-prefix";
+        prefixEl.setAttribute("aria-label", "Accès administrateur");
+        prefixEl.style.background = "none";
+        prefixEl.style.border = "none";
+        prefixEl.style.fontSize = "inherit";
+        prefixEl.style.lineHeight = "inherit";
         prefixEl.textContent = prefixText;
+        prefixEl.addEventListener("click", function () {
+          pwError.textContent = "";
+          pwInput.value = "";
+          modal.classList.add("open");
+          modal.setAttribute("aria-hidden", "false");
+          setTimeout(() => pwInput.focus(), 50);
+        });
         container.appendChild(prefixEl);
       }
 
@@ -124,6 +294,32 @@
           suffixEl.classList.add("show");
         }, step * 90 + 120);
       }
+
+      function closeModal() {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+        pwError.textContent = "";
+        pwInput.value = "";
+      }
+
+      pwCancel.addEventListener("click", closeModal);
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+      });
+
+      pwForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (pwInput.value === ADMIN_PASS) {
+          closeModal();
+          adminPanel.classList.add("active");
+        } else {
+          pwError.textContent = "Mot de passe incorrect.";
+        }
+      });
+
+      btnLock.addEventListener("click", function () {
+        adminPanel.classList.remove("active");
+      });
     })();
   </script>
 </body>
