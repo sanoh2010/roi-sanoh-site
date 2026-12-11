@@ -6,17 +6,17 @@ s = p.read_text(encoding="utf-8")
 s = re.sub(r"<!-- WA_CHANNEL_ANALYZER_START -->[\s\S]*?<!-- WA_CHANNEL_ANALYZER_END -->", "", s)
 
 html_block = """<!-- WA_CHANNEL_ANALYZER_START -->
-<section id="wa-analyzer-public" style="max-width:680px;margin:20px auto;padding:16px;border-radius:14px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.45);color:#ffffff;position:relative;z-index:40;font-family:system-ui,-apple-system,sans-serif;">
-  <div style="font-size:18px;font-weight:800;color:#38bdf8;margin-bottom:6px;">Analyse de chaîne WhatsApp</div>
-  <div style="font-size:13px;color:#cbd5e1;margin-bottom:12px;">Collez le lien d'une chaîne WhatsApp pour consulter les informations accessibles.</div>
+<section id="wa-analyzer-public" style="width:92%;max-width:540px;margin:18px auto 28px auto;padding:14px;border-radius:14px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.5);color:#ffffff;position:relative;z-index:45;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="font-size:17px;font-weight:800;color:#38bdf8;margin-bottom:4px;text-align:center;">Analyse de chaîne WhatsApp</div>
+  <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;text-align:center;">Collez le lien de la chaîne WhatsApp pour analyser les informations publiques accessibles.</div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;">
-    <input id="wa-channel-url-input" type="url" placeholder="https://whatsapp.com/channel/..." style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#ffffff;font-size:14px;" />
+    <input id="wa-channel-url-input" type="url" placeholder="https://whatsapp.com/channel/..." style="flex:1;min-width:190px;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#ffffff;font-size:13px;box-sizing:border-box;" />
     <button id="wa-analyze-btn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#16a34a;color:#ffffff;font-weight:800;cursor:pointer;">Analyser</button>
   </div>
-  <div id="wa-public-status" style="margin-top:10px;font-size:13px;font-weight:700;color:#fbbf24;min-height:18px;"></div>
-  <div id="wa-public-result" style="margin-top:10px;display:none;padding:12px;border-radius:10px;background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.25);"></div>
+  <div id="wa-public-status" style="margin-top:8px;font-size:12px;font-weight:700;color:#fbbf24;min-height:16px;"></div>
+  <div id="wa-public-result" style="margin-top:10px;display:none;padding:12px;border-radius:10px;background:rgba(2,6,23,0.82);border:1px solid rgba(148,163,184,0.28);"></div>
   <div style="margin-top:12px;">
-    <div style="font-size:13px;font-weight:700;color:#94a3b8;margin-bottom:6px;">Résultats récents</div>
+    <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:6px;">Résultats récents</div>
     <div id="wa-public-history" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
   </div>
 </section>
@@ -53,36 +53,86 @@ html_block = """<!-- WA_CHANNEL_ANALYZER_START -->
     return { ok: true, id: m[1], url: "https://whatsapp.com/channel/" + m[1] };
   }
 
+  function parseHtmlMeta(htmlText, id, url){
+    const doc = new DOMParser().parseFromString(htmlText, "text/html");
+    const ogTitle = ((doc.querySelector("meta[property='og:title']") || {}).content || "").trim();
+    const ogDesc = ((doc.querySelector("meta[property='og:description']") || {}).content || "").trim();
+    const ogImg = ((doc.querySelector("meta[property='og:image']") || {}).content || "").trim();
+    const titleTag = ((doc.querySelector("title") || {}).textContent || "").trim();
+    const bodyTxt = (doc.body && doc.body.innerText) ? doc.body.innerText : "";
+    const subM = bodyTxt.match(/(\\d[\\d\\s\\u00a0.,]*)\\s*(abonn[ée]s|followers|subscribers)/i);
+
+    const name = ogTitle || titleTag || "";
+    const cleanName = name.replace(/\\s*-\\s*WhatsApp.*$/i, "").trim();
+    if (!cleanName && !ogDesc && !ogImg) return null;
+
+    return {
+      ok: true,
+      id: id,
+      url: url,
+      name: cleanName || ("Chaîne WhatsApp (" + id + ")"),
+      desc: ogDesc || "Aucune description publique exposée.",
+      ava: ogImg,
+      subs: subM ? subM[0].trim() : "Non exposé publiquement",
+      note: "Informations publiques récupérées avec succès."
+    };
+  }
+
   async function inspectWa(url, id){
+    // 1. Essai direct
     try{
       const r = await fetch(url, { mode: "cors" });
       if (r.ok){
-        const txt = await r.text();
-        const doc = new DOMParser().parseFromString(txt, "text/html");
-        const name = ((doc.querySelector("meta[property='og:title']") || {}).content || (doc.querySelector("title") || {}).textContent || "").trim();
-        const desc = ((doc.querySelector("meta[property='og:description']") || {}).content || "").trim();
-        const ava = ((doc.querySelector("meta[property='og:image']") || {}).content || "").trim();
-        const bodyTxt = (doc.body && doc.body.innerText) ? doc.body.innerText : "";
-        const subM = bodyTxt.match(/(\\d[\\d\\s\\u00a0.,]*)\\s*(abonn[ée]s|followers|subscribers)/i);
-        if (name || desc || ava){
+        const parsed = parseHtmlMeta(await r.text(), id, url);
+        if (parsed) return parsed;
+      }
+    }catch(e){}
+
+    // 2. Essai via lecteur texte public Jina AI (r.jina.ai)
+    try{
+      const r2 = await fetch("https://r.jina.ai/http://" + url.replace(/^https?:\\/\\//i, ""));
+      if (r2.ok){
+        const rawTxt = await r2.text();
+        const titleM = rawTxt.match(/^Title:\\s*(.+)$/im);
+        const descM = rawTxt.match(/^(?:Description|Markdown Content):\\s*(.+)$/im);
+        const subM = rawTxt.match(/(\\d[\\d\\s\\u00a0.,]*)\\s*(abonn[ée]s|followers|subscribers)/i);
+        const tVal = (titleM ? titleM[1] : "").replace(/\\s*-\\s*WhatsApp.*$/i, "").trim();
+        if (tVal && !/just a moment|log in|sign up/i.test(tVal)){
           return {
             ok: true,
-            name: name || ("Chaîne " + id),
-            desc: desc || "Aucune description publique exposée.",
-            ava: ava,
+            id: id,
+            url: url,
+            name: tVal,
+            desc: descM ? descM[1].trim().slice(0, 220) : "Description publique non affichée.",
+            ava: "",
             subs: subM ? subM[0].trim() : "Non exposé publiquement",
-            note: "Métadonnées publiques récupérées."
+            note: "Informations publiques récupérées via passerelle."
           };
         }
       }
     }catch(e){}
+
+    // 3. Essai via AllOrigins JSON
+    try{
+      const r3 = await fetch("https://api.allorigins.win/get?url=" + encodeURIComponent(url));
+      if (r3.ok){
+        const j = await r3.json();
+        if (j && j.contents){
+          const parsed3 = parseHtmlMeta(j.contents, id, url);
+          if (parsed3) return parsed3;
+        }
+      }
+    }catch(e){}
+
     return {
       ok: false,
+      id: id,
+      url: url,
       name: "Chaîne WhatsApp (" + id + ")",
-      desc: "Accès direct bloqué par le navigateur (CORS / restriction WhatsApp).",
+      desc: "WhatsApp limite ou bloque la lecture automatique des détails publics pour ce lien.",
       ava: "",
-      subs: "Non accessible sans backend/proxy",
-      note: "Lien vérifié ; lecture directe bloquée côté navigateur."
+      subs: "Non accessible publiquement",
+      note: "Lien valide ; détails bloqués par WhatsApp ou le réseau."
     };
   }
 
@@ -91,17 +141,17 @@ html_block = """<!-- WA_CHANNEL_ANALYZER_START -->
     if (!box) return;
     box.style.display = "block";
     const avatar = entry.data.ava
-      ? "<img src='" + esc(entry.data.ava) + "' alt='Profil' style='width:54px;height:54px;border-radius:50%;object-fit:cover;border:1px solid #38bdf8;' />"
-      : "<div style='width:54px;height:54px;border-radius:50%;background:#1e293b;display:flex;align-items:center;justify-content:center;font-weight:800;color:#38bdf8;border:1px solid #38bdf8;'>WA</div>";
+      ? "<img src='" + esc(entry.data.ava) + "' alt='Profil' style='width:52px;height:52px;border-radius:50%;object-fit:cover;border:1px solid #38bdf8;' />"
+      : "<div style='width:52px;height:52px;border-radius:50%;background:#1e293b;display:flex;align-items:center;justify-content:center;font-weight:800;color:#38bdf8;border:1px solid #38bdf8;'>WA</div>";
     box.innerHTML =
-      "<div style='display:flex;gap:12px;align-items:center;'>" + avatar +
-      "<div><div style='font-weight:800;font-size:15px;'>" + esc(entry.data.name) + "</div>" +
-      "<div style='font-size:12px;color:#94a3b8;word-break:break-all;'>" + esc(entry.url) + "</div>" +
+      "<div style='display:flex;gap:10px;align-items:center;'>" + avatar +
+      "<div style='min-width:0;flex:1;'><div style='font-weight:800;font-size:14px;'>" + esc(entry.data.name) + "</div>" +
+      "<div style='font-size:11px;color:#94a3b8;word-break:break-all;'>" + esc(entry.url) + "</div>" +
       "<div style='font-size:12px;font-weight:700;color:" + (entry.status === "succes" ? "#86efac" : "#fca5a5") + ";'>Statut : " + (entry.status === "succes" ? "Réussie" : "Échouée") + "</div></div></div>" +
-      "<div style='margin-top:8px;font-size:13px;'>" +
+      "<div style='margin-top:8px;font-size:12px;line-height:1.4;'>" +
       "<div><strong>Description :</strong> " + esc(entry.data.desc) + "</div>" +
       "<div><strong>Abonnés :</strong> " + esc(entry.data.subs) + "</div>" +
-      "<div style='color:#94a3b8;font-size:12px;margin-top:4px;'>" + esc(entry.data.note) + "</div></div>";
+      "<div style='color:#94a3b8;font-size:11px;margin-top:4px;'>" + esc(entry.data.note) + "</div></div>";
   }
 
   function renderPub(){
@@ -117,9 +167,9 @@ html_block = """<!-- WA_CHANNEL_ANALYZER_START -->
     if (hist){
       hist.innerHTML = logs.length
         ? logs.slice(0, 8).map(function(x){
-            return "<div style='padding:7px 10px;border-radius:8px;background:rgba(30,41,59,0.7);'>" +
+            return "<div style='padding:7px 9px;border-radius:8px;background:rgba(30,41,59,0.72);'>" +
               "<strong>" + esc(x.data.name) + "</strong> — <span style='color:" + (x.status === "succes" ? "#86efac" : "#fca5a5") + ";'>" + (x.status === "succes" ? "Succès" : "Échec") + "</span>" +
-              "<div style='color:#94a3b8;'>" + esc(x.url) + " • " + esc(x.time) + "</div></div>";
+              "<div style='color:#94a3b8;word-break:break-all;'>" + esc(x.url) + " • " + esc(x.time) + "</div></div>";
           }).join("")
         : "<div style='color:#64748b;'>Aucune analyse enregistrée.</div>";
     }
@@ -285,4 +335,4 @@ else:
     s = s + "\n" + html_block
 
 p.write_text(s, encoding="utf-8")
-print("WA_SCRIPT_OK")
+print("WA_UPDATED_OK")
