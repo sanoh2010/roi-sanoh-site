@@ -279,8 +279,7 @@
   <p id="roi-ca-status" style="margin:0 0 12px 0;font-size:13px;color:#fbbf24;min-height:18px;"></p>
   <div id="roi-ca-result" style="display:none;background:#0b1220;border:1px solid #1f2937;border-radius:10px;padding:14px;font-size:14px;line-height:1.6;">
     <div><strong>1. Nom de la chaîne :</strong> <span id="roi-ca-name">-</span></div>
-    <div><strong>2. Nombre d'abonnés :</strong> <span id="roi-ca-subs">-</span></div>
-    <div><strong>3. Description :</strong> <span id="roi-ca-desc">-</span></div>
+<div><strong>3. Description :</strong> <span id="roi-ca-desc">-</span></div>
     <div><strong>4. Propriété de la chaîne :</strong> <span id="roi-ca-owner">-</span></div>
     <div><strong>5. Nombre d'admins :</strong> <span id="roi-ca-admins">-</span></div>
   </div>
@@ -340,8 +339,7 @@
 
   async function runCheck(link, cfg) {
     let name = guessTitle(link);
-    let subs = "Non exposé publiquement";
-    let desc = "Non exposée publiquement sur ce lien";
+let desc = "Non exposée publiquement sur ce lien";
     let owner = "Non exposée publiquement";
     let admins = "Non exposée publiquement";
 
@@ -360,12 +358,11 @@
       const body = await res.json();
       const d = (body && typeof body.data === "object") ? body.data : body;
       name = pickVal(d, ["name", "channelName", "title", "nom"], name);
-      subs = pickVal(d, ["subscribers", "followers", "members", "abonnes", "abonnés"], subs);
-      desc = pickVal(d, ["description", "desc", "about"], desc);
+desc = pickVal(d, ["description", "desc", "about"], desc);
       owner = pickVal(d, ["owner", "ownership", "propriete", "propriété", "creator"], owner);
       admins = pickVal(d, ["adminsCount", "admins", "adminCount", "nombreAdmins", "nombre_admins"], admins);
     }
-    return { name, subs, desc, owner, admins };
+    return { name,desc, owner, admins };
   }
 
   function pushLog(entry) {
@@ -437,20 +434,17 @@
         id: Date.now(),
         url: link,
         name: info.name,
-        subs: info.subs,
-        desc: info.desc,
+        subs: info.desc: info.desc,
         owner: info.owner,
         admins: info.admins,
         date: new Date().toLocaleString("fr-FR")
       });
       const elName = document.getElementById("roi-ca-name");
-      const elSubs = document.getElementById("roi-ca-subs");
-      const elDesc = document.getElementById("roi-ca-desc");
+const elDesc = document.getElementById("roi-ca-desc");
       const elOwner = document.getElementById("roi-ca-owner");
       const elAdmins = document.getElementById("roi-ca-admins");
       if (elName) elName.textContent = info.name;
-      if (elSubs) elSubs.textContent = info.subs;
-      if (elDesc) elDesc.textContent = info.desc;
+if (elDesc) elDesc.textContent = info.desc;
       if (elOwner) elOwner.textContent = info.owner;
       if (elAdmins) elAdmins.textContent = info.admins;
       if (box) box.style.display = "block";
