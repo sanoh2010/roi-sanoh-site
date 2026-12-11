@@ -286,6 +286,13 @@
         <span class="status-badge" id="badge-tv">EN DIRECT</span>
       </div>
 
+      <div style="margin-top:10px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <label for="tv-multi-files" style="display:inline-block;padding:8px 12px;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;font-size:13px;cursor:pointer;">
+          📁 Ajouter plusieurs films (téléphone)
+        </label>
+        <input type="file" id="tv-multi-files" accept="video/*" multiple style="display:none;" />
+        <span id="tv-multi-files-info" style="font-size:12px;color:#94a3b8;"></span>
+      </div>
       <label for="tv-title">Titre du programme</label>
       <input id="tv-title" type="text" placeholder="Titre de la vidéo ou du direct" />
 
@@ -707,28 +714,6 @@
       }, 1000);
     })();
   </script>
-
-<section id="roi-admin-channel-control" style="max-width:920px;margin:24px auto;padding:22px;border-radius:16px;background:#111827;color:#f9fafb;border:1px solid rgba(255,255,255,0.14);font-family:system-ui,-apple-system,sans-serif;">
-  <h2 style="margin:0 0 12px 0;font-size:19px;">🎛️ Contrôle Analyseur Chaînes & Liens Publics</h2>
-  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-    <label style="display:flex;align-items:center;gap:6px;font-size:14px;">
-      <input id="roi-adm-ca-enabled" type="checkbox" checked />
-      Activer sur la page publique
-    </label>
-    <label style="display:flex;align-items:center;gap:6px;font-size:14px;">
-      Limite d'analyses par visiteur (0 = illimité) :
-      <input id="roi-adm-ca-limit" type="number" min="0" step="1" value="5" style="width:80px;padding:6px 8px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#fff;" />
-    </label>
-  </div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
-    <input id="roi-adm-ca-apikey" type="password" placeholder="Clé API" style="flex:1;min-width:200px;padding:8px 10px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:13px;" />
-    <input id="roi-adm-ca-endpoint" type="url" placeholder="URL endpoint API (optionnel)" style="flex:1;min-width:220px;padding:8px 10px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:13px;" />
-    <button id="roi-adm-ca-save" type="button" style="padding:8px 14px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">Enregistrer</button>
-    <button id="roi-adm-ca-clear" type="button" style="padding:8px 14px;border:none;border-radius:8px;background:#dc2626;color:#fff;font-weight:700;cursor:pointer;">Vider la liste</button>
-  </div>
-  <p id="roi-adm-ca-msg" style="margin:0 0 12px 0;font-size:13px;color:#34d399;min-height:18px;"></p>
-  <div id="roi-adm-ca-links" style="display:flex;flex-direction:column;gap:8px;"></div>
-</section>
 <script id="roi-admin-channel-control-script">
 (function () {
   const CFG_KEY = "roi_channel_analyzer_config_v1";
@@ -826,5 +811,58 @@
 })();
 </script>
 
+<script>
+
+(function initAdminMultiVideos() {
+  const input = document.getElementById("tv-multi-files");
+  const info = document.getElementById("tv-multi-files-info");
+  if (!input) return;
+
+  input.addEventListener("change", function (e) {
+    const files = Array.from((e.target && e.target.files) || []);
+    if (!files.length) return;
+
+    const TV_KEY = "roi_public_tv_state_v1";
+    let state;
+    try {
+      state = JSON.parse(localStorage.getItem(TV_KEY) || "null");
+    } catch (_) {
+      state = null;
+    }
+    if (!state || !Array.isArray(state.items) || !state.items.length) {
+      state = {
+        status: "playing",
+        activeIndex: 0,
+        startedAt: Date.now(),
+        pausedOffsetSec: 0,
+        items: [{ title: "Direct ROI SANOH", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ" }]
+      };
+    }
+
+    const added = files.map(function (f, idx) {
+      return {
+        title: f.name || ("Film " + (idx + 1)),
+        url: URL.createObjectURL(f),
+        isLocal: true
+      };
+    });
+
+    const firstNewIdx = state.items.length;
+    state.items = state.items.concat(added);
+    state.activeIndex = firstNewIdx;
+    state.status = "playing";
+    state.startedAt = Date.now();
+    state.pausedOffsetSec = 0;
+
+    localStorage.setItem(TV_KEY, JSON.stringify(state));
+    window.dispatchEvent(new StorageEvent("storage", { key: TV_KEY }));
+    if (info) {
+      info.textContent = added.length + " film(s) ajouté(s) à la TV.";
+    }
+    input.value = "";
+  });
+})();
+
+</script>
 </body>
 </html>

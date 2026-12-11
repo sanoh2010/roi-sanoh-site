@@ -70,58 +70,12 @@
       display: block;
       object-fit: cover;
     }
-  
-    .tv-admin-panel {
-      display: none;
-      width: 100%;
-      max-width: 860px;
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 12px;
-      background: rgba(9, 13, 24, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
-      box-sizing: border-box;
-    }
-    .tv-admin-panel.open {
-      display: block;
-    }
-    .tv-admin-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .tv-admin-input {
-      flex: 1 1 200px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: #111827;
-      color: #fff;
-      font-size: 14px;
-    }
-    .tv-admin-btn {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 0;
-      background: #2563eb;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 13px;
-    }
-    .tv-admin-btn.warn {
-      background: #d97706;
-    }
-    .tv-admin-btn.stop {
-      background: #dc2626;
-    }
-    .tv-admin-btn.sec {
-      background: #334155;
-    }
-    .tv-playlist {
+
+
+
+
+
+.tv-playlist {
       margin-top: 8px;
       font-size: 13px;
       display: flex;
@@ -168,28 +122,7 @@
   </div>
 
   <div class="tv-only-box" id="publicTvBox"></div>
-  <div class="tv-admin-panel" id="tvAdminPanel">
-    <div class="tv-admin-row">
-      <button type="button" class="tv-admin-btn" id="tvPlayLiveBtn">▶ Direct / Lecture</button>
-      <button type="button" class="tv-admin-btn warn" id="tvPauseAdminBtn">⏸ Pause (Admin)</button>
-      <button type="button" class="tv-admin-btn stop" id="tvStopBtn">⏹ Arrêter</button>
-      <button type="button" class="tv-admin-btn sec" id="tvNextBtn">⏭ Film suivant</button>
-      <button type="button" class="tv-admin-btn sec" id="tvLockAdminBtn">🔒 Verrouiller</button>
-    </div>
-    <div class="tv-admin-row">
-      <input type="text" class="tv-admin-input" id="tvTitleInput" placeholder="Titre du film ou de la chaîne (optionnel)">
-      <input type="url" class="tv-admin-input" id="tvUrlInput" placeholder="Coller un lien vidéo (.mp4, .m3u8, YouTube, autre lien...)">
-      <button type="button" class="tv-admin-btn" id="tvAddUrlBtn">➕ Ajouter lien</button>
-    </div>
-    <div class="tv-admin-row">
-      <label class="tv-admin-btn sec" for="tvFilesInput">📁 Choisir des films (téléphone)</label>
-      <input type="file" id="tvFilesInput" accept="video/*" multiple style="display:none;">
-      <span id="tvAdminStatus" style="font-size:12px;color:#94a3b8;align-self:center;">Mode Admin actif</span>
-    </div>
-    <div class="tv-playlist" id="tvPlaylistBox"></div>
-  </div>
-
-  <script>
+<script>
     const ADMIN_PASS = "Sanoh2010";
     const TV_STATE_KEY = "roi_public_tv_state_v1";
     const BG_STATE_KEY = "roi_public_bg_state_v1";
