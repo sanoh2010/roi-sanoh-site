@@ -812,7 +812,6 @@
 </script>
 
 <script>
-
 (function initAdminMultiVideos() {
   const input = document.getElementById("tv-multi-files");
   const info = document.getElementById("tv-multi-files-info");
@@ -822,47 +821,46 @@
     const files = Array.from((e.target && e.target.files) || []);
     if (!files.length) return;
 
-    const TV_KEY = "roi_public_tv_state_v1";
-    let state;
-    try {
-      state = JSON.parse(localStorage.getItem(TV_KEY) || "null");
-    } catch (_) {
-      state = null;
-    }
-    if (!state || !Array.isArray(state.items) || !state.items.length) {
-      state = {
-        status: "playing",
-        activeIndex: 0,
-        startedAt: Date.now(),
-        pausedOffsetSec: 0,
-        items: [{ title: "Direct ROI SANOH", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ" }]
-      };
-    }
-
     const added = files.map(function (f, idx) {
       return {
-        title: f.name || ("Film " + (idx + 1)),
+        title: (f.name || ("Film " + (idx + 1))).replace(/\.[^/.]+$/, ""),
         url: URL.createObjectURL(f),
         isLocal: true
       };
     });
 
-    const firstNewIdx = state.items.length;
-    state.items = state.items.concat(added);
-    state.activeIndex = firstNewIdx;
-    state.status = "playing";
-    state.startedAt = Date.now();
-    state.pausedOffsetSec = 0;
+    if (typeof chargerEtat === "function" && typeof enregistrerEtat === "function" && typeof renduTout === "function") {
+      const next = chargerEtat();
+      if (!Array.isArray(next.items)) next.items = [];
+      const firstNewIdx = next.items.length;
+      next.items = next.items.concat(added);
+      next.activeIndex = firstNewIdx;
+      next.status = "playing";
+      next.startedAt = Date.now();
+      next.pausedOffsetSec = 0;
+      enregistrerEtat(next);
+      renduTout(next);
+    } else {
+      const TV_KEY = "roi_public_tv_state_v1";
+      let state;
+      try { state = JSON.parse(localStorage.getItem(TV_KEY) || "null"); } catch (_) { state = null; }
+      if (!state || !Array.isArray(state.items)) state = { items: [] };
+      const firstNewIdx = state.items.length;
+      state.items = state.items.concat(added);
+      state.activeIndex = firstNewIdx;
+      state.status = "playing";
+      state.startedAt = Date.now();
+      state.pausedOffsetSec = 0;
+      localStorage.setItem(TV_KEY, JSON.stringify(state));
+      window.dispatchEvent(new StorageEvent("storage", { key: TV_KEY }));
+    }
 
-    localStorage.setItem(TV_KEY, JSON.stringify(state));
-    window.dispatchEvent(new StorageEvent("storage", { key: TV_KEY }));
     if (info) {
       info.textContent = added.length + " film(s) ajouté(s) à la TV.";
     }
     input.value = "";
   });
 })();
-
 </script>
 </body>
 </html>
