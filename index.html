@@ -70,6 +70,94 @@
       display: block;
       object-fit: cover;
     }
+  
+    .tv-admin-panel {
+      display: none;
+      width: 100%;
+      max-width: 860px;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(9, 13, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      box-sizing: border-box;
+    }
+    .tv-admin-panel.open {
+      display: block;
+    }
+    .tv-admin-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tv-admin-input {
+      flex: 1 1 200px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #111827;
+      color: #fff;
+      font-size: 14px;
+    }
+    .tv-admin-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 0;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .tv-admin-btn.warn {
+      background: #d97706;
+    }
+    .tv-admin-btn.stop {
+      background: #dc2626;
+    }
+    .tv-admin-btn.sec {
+      background: #334155;
+    }
+    .tv-playlist {
+      margin-top: 8px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tv-playlist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .tv-playlist-item.active {
+      outline: 1px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .tv-fallback-box {
+      padding: 16px;
+      text-align: center;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .tv-fallback-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
   </style>
   <link rel="stylesheet" href="roi-widget.css">
 </head>
@@ -80,6 +168,26 @@
   </div>
 
   <div class="tv-only-box" id="publicTvBox"></div>
+  <div class="tv-admin-panel" id="tvAdminPanel">
+    <div class="tv-admin-row">
+      <button type="button" class="tv-admin-btn" id="tvPlayLiveBtn">▶ Direct / Lecture</button>
+      <button type="button" class="tv-admin-btn warn" id="tvPauseAdminBtn">⏸ Pause (Admin)</button>
+      <button type="button" class="tv-admin-btn stop" id="tvStopBtn">⏹ Arrêter</button>
+      <button type="button" class="tv-admin-btn sec" id="tvNextBtn">⏭ Film suivant</button>
+      <button type="button" class="tv-admin-btn sec" id="tvLockAdminBtn">🔒 Verrouiller</button>
+    </div>
+    <div class="tv-admin-row">
+      <input type="text" class="tv-admin-input" id="tvTitleInput" placeholder="Titre du film ou de la chaîne (optionnel)">
+      <input type="url" class="tv-admin-input" id="tvUrlInput" placeholder="Coller un lien vidéo (.mp4, .m3u8, YouTube, autre lien...)">
+      <button type="button" class="tv-admin-btn" id="tvAddUrlBtn">➕ Ajouter lien</button>
+    </div>
+    <div class="tv-admin-row">
+      <label class="tv-admin-btn sec" for="tvFilesInput">📁 Choisir des films (téléphone)</label>
+      <input type="file" id="tvFilesInput" accept="video/*" multiple style="display:none;">
+      <span id="tvAdminStatus" style="font-size:12px;color:#94a3b8;align-self:center;">Mode Admin actif</span>
+    </div>
+    <div class="tv-playlist" id="tvPlaylistBox"></div>
+  </div>
 
   <script>
     const ADMIN_PASS = "Sanoh2010";
@@ -147,72 +255,310 @@
       return m ? m[1] : null;
     }
 
-    function lireEtatTv() {
-      try {
-        const raw = localStorage.getItem(TV_STATE_KEY);
-        if (!raw) return DEFAULT_TV_STATE;
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.items) || !parsed.items.length) return DEFAULT_TV_STATE;
-        return {
-          status: ["playing", "paused", "cancelled"].includes(parsed.status) ? parsed.status : "playing",
-          activeIndex: Math.max(0, Math.min(Number(parsed.activeIndex || 0), parsed.items.length - 1)),
-          startedAt: Number(parsed.startedAt || Date.now()),
-          pausedOffsetSec: Math.max(0, Number(parsed.pausedOffsetSec || 0)),
-          items: parsed.items
-        };
-      } catch (_) {
-        return DEFAULT_TV_STATE;
-      }
+    let isAdminUnlocked = false;
+    const localObjectUrls = new Map();
+
+    function sauvegarderEtatTv(nextState) {
+      localStorage.setItem(TV_STATE_KEY, JSON.stringify(nextState));
+      monterVideoSeulement();
+      rendrePlaylistAdmin();
     }
 
-    function positionActuelleSec(state) {
-      if (state.status === "paused") return Math.max(0, Math.floor(state.pausedOffsetSec || 0));
+    function obtenirPositionCourante(state) {
+      if (state.status === "paused") {
+        return Math.max(0, Math.floor(Number(state.pausedOffsetSec || 0)));
+      }
       if (state.status === "cancelled") return 0;
-      return Math.max(0, Math.floor((Date.now() - Number(state.startedAt || Date.now())) / 1000));
+      const elapsed = Math.floor((Date.now() - Number(state.startedAt || Date.now())) / 1000);
+      return Math.max(0, elapsed);
+    }
+
+    function ouvrirPanneauAdminTv() {
+      isAdminUnlocked = true;
+      const panel = document.getElementById("tvAdminPanel");
+      if (panel) panel.classList.add("open");
+      rendrePlaylistAdmin();
+      monterVideoSeulement();
+    }
+
+    function fermerPanneauAdminTv() {
+      isAdminUnlocked = false;
+      const panel = document.getElementById("tvAdminPanel");
+      if (panel) panel.classList.remove("open");
+      monterVideoSeulement();
+    }
+
+    function rendrePlaylistAdmin() {
+      const box = document.getElementById("tvPlaylistBox");
+      if (!box) return;
+      const state = lireEtatTv();
+      box.innerHTML = "";
+      state.items.forEach(function (item, idx) {
+        const row = document.createElement("div");
+        row.className = "tv-playlist-item" + (idx === state.activeIndex ? " active" : "");
+        const label = document.createElement("span");
+        label.textContent = (idx + 1) + ". " + (item.title || "Vidéo") + (item.isLocal ? " [Téléphone]" : "");
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.gap = "6px";
+
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "tv-admin-btn";
+        playBtn.textContent = "Lire";
+        playBtn.addEventListener("click", function () {
+          if (!isAdminUnlocked) return;
+          sauvegarderEtatTv({
+            ...state,
+            activeIndex: idx,
+            status: "playing",
+            startedAt: Date.now(),
+            pausedOffsetSec: 0
+          });
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "tv-admin-btn stop";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", function () {
+          if (!isAdminUnlocked) return;
+          if (state.items.length <= 1) return;
+          const removed = state.items[idx];
+          if (removed && removed.id && localObjectUrls.has(removed.id)) {
+            URL.revokeObjectURL(localObjectUrls.get(removed.id));
+            localObjectUrls.delete(removed.id);
+          }
+          const nextItems = state.items.filter(function (_, i) { return i !== idx; });
+          const nextActive = Math.max(0, Math.min(state.activeIndex, nextItems.length - 1));
+          sauvegarderEtatTv({
+            ...state,
+            items: nextItems,
+            activeIndex: nextActive,
+            startedAt: Date.now(),
+            pausedOffsetSec: 0
+          });
+        });
+
+        actions.appendChild(playBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(label);
+        row.appendChild(actions);
+        box.appendChild(row);
+      });
+    }
+
+    function resoudreUrlLecture(item) {
+      if (item && item.id && localObjectUrls.has(item.id)) {
+        return localObjectUrls.get(item.id);
+      }
+      return (item && item.url) ? item.url.trim() : "";
     }
 
     function monterVideoSeulement() {
       const state = lireEtatTv();
       const box = document.getElementById("publicTvBox");
+      if (!box) return;
       const current = state.items[state.activeIndex] || state.items[0];
-      if (state.status === "cancelled") {
+      if (!current || state.status === "cancelled") {
         box.innerHTML = "";
         return;
       }
-      const sec = positionActuelleSec(state);
-      const ytId = extraireIdYt(current.url);
+
+      const sec = obtenirPositionCourante(state);
+      const rawUrl = resoudreUrlLecture(current);
+      const ytId = extraireIdYt(rawUrl);
+
       if (ytId) {
         const auto = state.status === "playing" ? "1" : "0";
         box.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=${auto}&start=${sec}&playsinline=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
-      } else {
-        box.innerHTML = `<video id="liveVid" src="${current.url}" playsinline ${state.status === "playing" ? "autoplay loop" : ""}></video>`;
-        const vid = document.getElementById("liveVid");
-        if (vid) {
-          let targetSec = sec;
-          vid.addEventListener("loadedmetadata", function () {
-            if (vid.duration > 0 && targetSec > 0) {
-              targetSec = targetSec % vid.duration;
-              vid.currentTime = targetSec;
-            }
-            if (state.status === "playing") vid.play().catch(function () {});
-            else vid.pause();
-          }, { once: true });
-          vid.addEventListener("pause", function () {
-            if (lireEtatTv().status === "playing") vid.play().catch(function () {});
-          });
-          vid.addEventListener("seeking", function () {
-            const latest = lireEtatTv();
-            if (latest.status === "playing") {
-              const expected = positionActuelleSec(latest);
-              if (vid.duration > 0) {
-                const modExp = expected % vid.duration;
-                if (vid.currentTime < modExp - 1) vid.currentTime = modExp;
-              }
-            }
-          });
-        }
+        return;
       }
+
+      const safeUrl = rawUrl.replace(/"/g, "&quot;");
+      const shouldPlay = state.status === "playing";
+      const showControls = isAdminUnlocked ? "controls" : "";
+
+      box.innerHTML = `<video id="liveVid" src="${safeUrl}" playsinline ${showControls} ${shouldPlay ? "autoplay loop" : ""}></video>`;
+      const vid = document.getElementById("liveVid");
+      if (!vid) return;
+
+      vid.addEventListener("loadedmetadata", function () {
+        if (vid.duration && isFinite(vid.duration) && vid.duration > 0 && sec > 0) {
+          vid.currentTime = sec % vid.duration;
+        } else if (sec > 0) {
+          try { vid.currentTime = sec; } catch (_) {}
+        }
+        if (lireEtatTv().status === "playing") {
+          vid.play().catch(function () {});
+        } else {
+          vid.pause();
+        }
+      }, { once: true });
+
+      vid.addEventListener("pause", function () {
+        const latest = lireEtatTv();
+        if (latest.status === "playing") {
+          vid.play().catch(function () {});
+        }
+      });
+
+      vid.addEventListener("seeking", function () {
+        if (isAdminUnlocked) return;
+        const latest = lireEtatTv();
+        if (latest.status === "playing" && vid.duration && isFinite(vid.duration) && vid.duration > 0) {
+          const expected = obtenirPositionCourante(latest) % vid.duration;
+          if (Math.abs(vid.currentTime - expected) > 3) {
+            vid.currentTime = expected;
+          }
+        }
+      });
+
+      vid.addEventListener("error", function () {
+        if (!rawUrl || rawUrl.startsWith("blob:")) {
+          box.innerHTML = `<div class="tv-fallback-box"><div>Fichier local indisponible ou non pris en charge sur cet appareil.</div></div>`;
+          return;
+        }
+        const escapedLabel = rawUrl.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        box.innerHTML = `<div class="tv-fallback-box"><div>Ce lien vidéo ou cette application bloque la lecture intégrée directe.</div><a class="tv-fallback-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer">Ouvrir le lien vidéo</a><div style="margin-top:8px;font-size:11px;word-break:break-all;opacity:0.75;">${escapedLabel}</div></div>`;
+      }, { once: true });
     }
+
+    (function attacherControlesTv() {
+      const globeBtn = document.getElementById("openAdminBtn");
+      if (globeBtn) {
+        globeBtn.addEventListener("click", function () {
+          setTimeout(function () {
+            if (document.getElementById("tvAdminPanel")) {
+              ouvrirPanneauAdminTv();
+            }
+          }, 50);
+        });
+      }
+
+      const playBtn = document.getElementById("tvPlayLiveBtn");
+      const pauseBtn = document.getElementById("tvPauseAdminBtn");
+      const stopBtn = document.getElementById("tvStopBtn");
+      const nextBtn = document.getElementById("tvNextBtn");
+      const lockBtn = document.getElementById("tvLockAdminBtn");
+      const addUrlBtn = document.getElementById("tvAddUrlBtn");
+      const filesInput = document.getElementById("tvFilesInput");
+
+      if (playBtn) {
+        playBtn.addEventListener("click", function () {
+          if (!isAdminUnlocked) return;
+          const st = lireEtatTv();
+          const resumeSec = st.status === "paused" ? Number(st.pausedOffsetSec || 0) : obtenirPositionCourante(st);
+          sauvegarderEtatTv({
+            ...st,
+            status: "playing",
+            startedAt: Date.now() - (resumeSec * 1000),
+            pausedOffsetSec: 0
+          });
+        });
+      }
+
+      if (pauseBtn) {
+        pauseBtn.addEventListener("click", function () {
+          if (!isAdminUnlocked) return;
+          const st = lireEtatTv();
+          const currentSec = obtenirPositionCourante(st);
+          sauvegarderEtatTv({
+            ...st,
+            status: "paused",
+            pausedOffsetSec: currentSec
+          });
+        });
+      }
+
+      if (stopBtn) {
+        stopBtn.addEventListener("click", function () {
+          if (!isAdminUnlocked) return;
+          const st = lireEtatTv();
+          sauvegarderEtatTv({
+            ...st,
+            status: "cancelled",
+            pausedOffsetSec: 0
+          });
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener("click", function () {
+          if (!isAdminUnlocked) return;
+          const st = lireEtatTv();
+          const nextIdx = (st.activeIndex + 1) % st.items.length;
+          sauvegarderEtatTv({
+            ...st,
+            activeIndex: nextIdx,
+            status: "playing",
+            startedAt: Date.now(),
+            pausedOffsetSec: 0
+          });
+        });
+      }
+
+      if (lockBtn) {
+        lockBtn.addEventListener("click", function () {
+          fermerPanneauAdminTv();
+        });
+      }
+
+      if (addUrlBtn) {
+        addUrlBtn.addEventListener("click", function () {
+          if (!isAdminUnlocked) return;
+          const urlEl = document.getElementById("tvUrlInput");
+          const titleEl = document.getElementById("tvTitleInput");
+          const raw = (urlEl && urlEl.value || "").trim();
+          if (!raw) return;
+          const title = (titleEl && titleEl.value || "").trim() || raw;
+          const st = lireEtatTv();
+          const nextItems = st.items.concat([{ title: title, url: raw, isLocal: false }]);
+          const newIdx = nextItems.length - 1;
+          if (urlEl) urlEl.value = "";
+          if (titleEl) titleEl.value = "";
+          sauvegarderEtatTv({
+            ...st,
+            items: nextItems,
+            activeIndex: newIdx,
+            status: "playing",
+            startedAt: Date.now(),
+            pausedOffsetSec: 0
+          });
+        });
+      }
+
+      if (filesInput) {
+        filesInput.addEventListener("change", function (e) {
+          if (!isAdminUnlocked) return;
+          const files = Array.from((e.target && e.target.files) || []);
+          if (!files.length) return;
+          const st = lireEtatTv();
+          const added = files.map(function (file, i) {
+            const id = "local_" + Date.now() + "_" + i + "_" + Math.random().toString(36).slice(2, 7);
+            const objUrl = URL.createObjectURL(file);
+            localObjectUrls.set(id, objUrl);
+            return {
+              id: id,
+              title: file.name || ("Film " + (i + 1)),
+              url: objUrl,
+              isLocal: true
+            };
+          });
+          const firstNewIndex = st.items.length;
+          const nextItems = st.items.concat(added);
+          filesInput.value = "";
+          sauvegarderEtatTv({
+            ...st,
+            items: nextItems,
+            activeIndex: firstNewIndex,
+            status: "playing",
+            startedAt: Date.now(),
+            pausedOffsetSec: 0
+          });
+        });
+      }
+    })();
 
     appliquerBgPublic();
     monterVideoSeulement();
