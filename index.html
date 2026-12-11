@@ -267,5 +267,24 @@
 </aside>
 
   <script src="roi-widget.js"></script>
+
+<section id="roi-channel-analyzer-section" style="max-width:760px;margin:24px auto;padding:18px;border-radius:14px;background:#111827;color:#f9fafb;border:1px solid rgba(255,255,255,0.14);font-family:system-ui,-apple-system,sans-serif;">
+  <h2 style="margin:0 0 8px 0;font-size:18px;">🔎 Analyseur de lien de chaîne</h2>
+  <p id="roi-ca-quota-info" style="margin:0 0 12px 0;font-size:13px;color:#9ca3af;"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+    <input id="roi-ca-url-input" type="url" placeholder="Collez un lien de chaîne (ex: https://whatsapp.com/channel/...)" style="flex:1;min-width:220px;padding:10px 12px;border-radius:10px;border:1px solid #374151;background:#1f2937;color:#fff;font-size:14px;" />
+    <button id="roi-ca-analyze-btn" type="button" style="padding:10px 16px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">Analyser</button>
+  </div>
+  <p id="roi-ca-status" style="margin:0 0 12px 0;font-size:13px;color:#fbbf24;min-height:18px;"></p>
+  <div id="roi-ca-result" style="display:none;background:#0b1220;border:1px solid #1f2937;border-radius:10px;padding:14px;font-size:14px;line-height:1.6;">
+    <div><strong>1. Nom de la chaîne :</strong> <span id="roi-ca-name">-</span></div>
+    <div><strong>2. Nombre d'abonnés :</strong> <span id="roi-ca-subs">-</span></div>
+    <div><strong>3. Description :</strong> <span id="roi-ca-desc">-</span></div>
+    <div><strong>4. Propriété de la chaîne :</strong> <span id="roi-ca-owner">-</span></div>
+    <div><strong>5. Nombre d'admins :</strong> <span id="roi-ca-admins">-</span></div>
+  </div>
+</section>
+<script id="roi-channel-analyzer-public-script">/* bloc invalide neutralisé */</script>
+
 </body>
 </html>
