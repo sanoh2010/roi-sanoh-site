@@ -79,8 +79,7 @@
     <h1 class="site-title">SITE OFFICIEL 🖥️ ROI SANOH 🤖</h1>
   </div>
 
-  <div class="tv-only-box" id="publicTvBox" style="position:relative;"></div>
-  <button type="button" id="adminPauseBtn" style="display:none;margin-top:10px;padding:8px 14px;border-radius:8px;border:none;font-weight:700;cursor:pointer;background:#f59e0b;color:#111827;">⏸️ Pause (Admin)</button>
+  <div class="tv-only-box" id="publicTvBox"></div>
 
   <script>
     const ADMIN_PASS = "Sanoh2010";
@@ -172,42 +171,9 @@
       return Math.max(0, Math.floor((Date.now() - Number(state.startedAt || Date.now())) / 1000));
     }
 
-    function isAdminSession() {
-      return sessionStorage.getItem("roi_admin_auth") === "1" || sessionStorage.getItem("roi_admin_auth") === "true";
-    }
-
-    function setPublicPausedState(shouldPause) {
-      const state = lireEtatTv();
-      const pos = positionActuelleSec(state);
-      const next = {
-        ...state,
-        status: shouldPause ? "paused" : "playing",
-        pausedOffsetSec: pos,
-        startedAt: Date.now()
-      };
-      localStorage.setItem(TV_STATE_KEY, JSON.stringify(next));
-      monterVideoSeulement();
-    }
-
     function monterVideoSeulement() {
       const state = lireEtatTv();
       const box = document.getElementById("publicTvBox");
-      const pauseBtn = document.getElementById("adminPauseBtn");
-      const isAdmin = isAdminSession();
-
-      if (pauseBtn) {
-        if (isAdmin && state.status !== "cancelled") {
-          pauseBtn.style.display = "inline-block";
-          pauseBtn.textContent = state.status === "paused" ? "▶️ Reprendre (Admin)" : "⏸️ Pause (Admin)";
-          pauseBtn.onclick = function () {
-            setPublicPausedState(state.status !== "paused");
-          };
-        } else {
-          pauseBtn.style.display = "none";
-          pauseBtn.onclick = null;
-        }
-      }
-
       const current = state.items[state.activeIndex] || state.items[0];
       if (state.status === "cancelled") {
         box.innerHTML = "";
@@ -217,11 +183,7 @@
       const ytId = extraireIdYt(current.url);
       if (ytId) {
         const auto = state.status === "playing" ? "1" : "0";
-        const controlsParam = isAdmin ? "1" : "0";
-        const shieldHtml = !isAdmin
-          ? `<div title="Lecture seule" style="position:absolute;inset:0;z-index:2;background:transparent;cursor:default;"></div>`
-          : "";
-        box.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=${auto}&start=${sec}&controls=${controlsParam}&disablekb=${isAdmin ? 0 : 1}&playsinline=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>${shieldHtml}`;
+        box.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=${auto}&start=${sec}&playsinline=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
       } else {
         box.innerHTML = `<video id="liveVid" src="${current.url}" playsinline ${state.status === "playing" ? "autoplay loop" : ""}></video>`;
         const vid = document.getElementById("liveVid");
@@ -232,28 +194,78 @@
               targetSec = targetSec % vid.duration;
               vid.currentTime = targetSec;
             }
-            if (!isAdmin && state.status === "playing") {
-              vid.play().catch(function () {});
+            if (state.status === "playing") vid.play().catch(function () {});
+            else vid.pause();
+          }, { once: true });
+          vid.addEventListener("pause", function () {
+            if (lireEtatTv().status === "playing") vid.play().catch(function () {});
+          });
+          vid.addEventListener("seeking", function () {
+            const latest = lireEtatTv();
+            if (latest.status === "playing") {
+              const expected = positionActuelleSec(latest);
+              if (vid.duration > 0) {
+                const modExp = expected % vid.duration;
+                if (vid.currentTime < modExp - 1) vid.currentTime = modExp;
+              }
             }
           });
-          if (!isAdmin) {
-            vid.controls = false;
-            vid.addEventListener("pause", function () {
-              if (state.status === "playing") {
-                vid.play().catch(function () {});
-              }
-            });
-          } else {
-            vid.controls = true;
-            vid.addEventListener("pause", function () {
-              setPublicPausedState(true);
-            });
-            vid.addEventListener("play", function () {
-              setPublicPausedState(false);
-            });
-          }
         }
       }
     }
-    // --- fin monterVideoSeulement ---
+
+    appliquerBgPublic();
+    monterVideoSeulement();
+    setInterval(appliquerBgPublic, 1000);
+    window.addEventListener("storage", function (e) {
+      if (e.key === TV_STATE_KEY) monterVideoSeulement();
+      if (e.key === BG_STATE_KEY) appliquerBgPublic();
+    });
   </script>
+<!-- Bouton flottant déplaçable -->
+<button id="roi-floating-emoji" type="button" aria-label="Ouvrir mes informations">
+  🧑🏻‍💻
+</button>
+
+<!-- Panneau d'informations en bas de l'écran -->
+<aside id="roi-info-sheet" aria-hidden="true">
+  <div class="roi-sheet-header">
+    <strong>Bienvenue sur mon site</strong>
+    <button id="roi-close-sheet" type="button" aria-label="Fermer">✕</button>
+  </div>
+
+  <div class="roi-sheet-body">
+    <p><strong>Nom :</strong> Mohamed_Sanoh☪️</p>
+    <p><strong>Religion :</strong> Musulman</p>
+    <p><strong>Pays / Ville :</strong> Guinée — Conakry, quartier Taouyah Petit Lac</p>
+    <p><strong>Téléphone :</strong> +224 511954207</p>
+    <p><strong>WhatsApp :</strong> +224 627301956</p>
+    <p>
+      <strong>Chaîne :</strong>
+      <a
+        href="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="roi-channel-link"
+      >
+        🌐 SITE OFFICIEL💻 ROI SANOH 🤖
+      </a>
+    </p>
+
+    <!-- Icône WhatsApp directe vers le numéro 224 627301956 -->
+    <a
+      href="https://wa.me/224627301956?text=Bonjour%20Mohamed%2C%20je%20viens%20de%20visiter%20ton%20site%20et%20je%20voudrais%20en%20savoir%20plus."
+      target="_blank"
+      rel="noopener noreferrer"
+      class="roi-whatsapp-btn"
+      aria-label="Écrire sur WhatsApp au 224 627301956"
+    >
+      <span class="roi-wa-icon" aria-hidden="true">💬</span>
+      <span>WhatsApp : +224 627301956</span>
+    </a>
+  </div>
+</aside>
+
+  <script src="roi-widget.js"></script>
+</body>
+</html>
