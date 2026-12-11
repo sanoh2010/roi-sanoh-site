@@ -709,8 +709,131 @@
 
   </script>
 
-<a id="unlocked-apps-link" href="https://liteapks.com" target="_blank" rel="noopener noreferrer">Applications débloquées</a>
-<div id="unlocked-apps-wrap" style="width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:110px;margin-bottom:16px;padding:12px;z-index:50;position:relative;"><a id="unlocked-apps-link" href="https://liteapks.com" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 22px;border-radius:12px;background:rgba(15,23,42,0.92);border:2px solid #38bdf8;color:#ffffff;font-size:22px;font-weight:800;text-decoration:none;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.45);">APPLICATIONS DÉBLOQUÉES</a><div id="unlocked-apps-notice" style="display:none;margin-top:10px;padding:10px 16px;border-radius:10px;background:#991b1b;color:#ffffff;font-size:15px;font-weight:800;text-align:center;"></div></div>
-<script>(function(){const CK="roi_sanoh_unlocked_apps_clicks",LK="roi_sanoh_unlocked_apps_limit";function getLim(){const r=(localStorage.getItem(LK)||"").trim();if(!r)return null;const m=r.match(/-?\d+/);return m?parseInt(m[0],10):null;}function showNotice(txt){const n=document.getElementById("unlocked-apps-notice");if(!n)return;n.textContent=txt;n.style.display=txt?"block":"none";}function placeBelowSnap(){const wrap=document.getElementById("unlocked-apps-wrap");if(!wrap)return;const snap=Array.from(document.querySelectorAll("a,img,button,div,span")).find(el=>{const h=(el.getAttribute("href")||"").toLowerCase();const t=((el.getAttribute("alt")||"")+" "+(el.getAttribute("aria-label")||"")+" "+(el.className||"")+" "+(el.id||"")).toLowerCase();return h.includes("snapchat")||t.includes("snap");});if(snap&&snap.parentElement){const r=snap.getBoundingClientRect();if(r.top>0){wrap.style.marginTop=Math.max(24,Math.round(r.bottom-r.top+28))+"px";}}}function bind(){const a=document.getElementById("unlocked-apps-link");if(a&&!a.dataset.b){a.dataset.b="1";a.addEventListener("click",function(e){const c=parseInt(localStorage.getItem(CK)||"0",10)||0;const lim=getLim();if(lim!==null&&lim>0&&c>=lim){e.preventDefault();showNotice("ACCÈS BLOQUÉ : LIMITE DE "+lim+" CLIC(S) ATTEINTE.");return;}localStorage.setItem(CK,String(c+1));showNotice("");});}}function mountAdmin(){if(document.getElementById("admin-apps-control"))return;const all=Array.from(document.querySelectorAll("div,section,aside"));const host=all.find(el=>el.offsetParent!==null&&el.textContent&&el.textContent.includes("Ajouter mon image")&&el.textContent.length<5000);if(!host)return;const box=document.createElement("div");box.id="admin-apps-control";box.style.cssText="margin-top:16px;padding:12px;border-radius:10px;background:rgba(15,23,42,0.92);border:1px solid #38bdf8;color:#fff;";box.innerHTML="<div style=\"font-weight:700;margin-bottom:8px;color:#38bdf8;\">Applications débloquées — Contrôle clics & limite</div><div>Nombre de clics : <strong id=\"adm-clicks-val\">0</strong></div><div style=\"margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;\"><input id=\"adm-limit-inp\" type=\"text\" placeholder=\"Écrire la limite\" style=\"padding:6px 10px;border-radius:6px;border:1px solid #64748b;background:#0f172a;color:#fff;\" /><button id=\"adm-save-btn\" type=\"button\" style=\"padding:6px 12px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:700;\">Valider</button><button id=\"adm-reset-btn\" type=\"button\" style=\"padding:6px 12px;border-radius:6px;border:none;background:#334155;color:#fff;\">Reset</button></div><div id=\"adm-status-msg\" style=\"margin-top:6px;font-size:12px;color:#86efac;\"></div>";host.appendChild(box);document.getElementById("adm-save-btn").addEventListener("click",function(){const v=document.getElementById("adm-limit-inp").value.trim();if(v==="")localStorage.removeItem(LK);else localStorage.setItem(LK,v);document.getElementById("adm-status-msg").textContent=v===""?"Limite retirée.":"Limite enregistrée : "+v;});document.getElementById("adm-reset-btn").addEventListener("click",function(){localStorage.setItem(CK,"0");document.getElementById("adm-status-msg").textContent="Clics remis à 0.";});}function tick(){placeBelowSnap();bind();mountAdmin();const cv=document.getElementById("adm-clicks-val");if(cv)cv.textContent=String(parseInt(localStorage.getItem(CK)||"0",10)||0);const li=document.getElementById("adm-limit-inp");if(li&&document.activeElement!==li)li.value=localStorage.getItem(LK)||"";}setInterval(tick,700);tick();})();</script>
+
+
+
+
+<div id="unlocked-apps-wrap" style="width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:110px;margin-bottom:18px;padding:12px;z-index:50;position:relative;">
+  <a id="unlocked-apps-link" href="https://liteapks.com" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:14px 24px;border-radius:14px;background:rgba(15,23,42,0.94);border:2px solid #38bdf8;color:#ffffff;font-size:22px;font-weight:800;text-decoration:none;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,0.5);">APPLICATIONS DÉBLOQUÉES</a>
+  <div id="unlocked-apps-notice" style="display:none;margin-top:10px;padding:10px 16px;border-radius:10px;background:#991b1b;color:#ffffff;font-size:15px;font-weight:800;text-align:center;"></div>
+</div>
+<script>
+(function(){
+  const CK="roi_sanoh_unlocked_apps_clicks";
+  const LK="roi_sanoh_unlocked_apps_limit";
+
+  function getClicks(){
+    const n=parseInt(localStorage.getItem(CK)||"0",10);
+    return Number.isFinite(n)&&n>=0?n:0;
+  }
+
+  function getLimit(){
+    const raw=(localStorage.getItem(LK)||"").trim();
+    if(!raw)return null;
+    const m=raw.match(/-?\d+/);
+    return m?parseInt(m[0],10):null;
+  }
+
+  function setNotice(txt){
+    const n=document.getElementById("unlocked-apps-notice");
+    if(!n)return;
+    n.textContent=txt;
+    n.style.display=txt?"block":"none";
+  }
+
+  function placeBelowSnap(){
+    const wrap=document.getElementById("unlocked-apps-wrap");
+    if(!wrap)return;
+    const snap=Array.from(document.querySelectorAll("a,img,button,div,span")).find(el=>{
+      if(el.closest("#unlocked-apps-wrap"))return false;
+      const h=(el.getAttribute("href")||"").toLowerCase();
+      const t=((el.getAttribute("alt")||"")+" "+(el.getAttribute("aria-label")||"")+" "+(el.className||"")+" "+(el.id||"")).toLowerCase();
+      return h.includes("snapchat")||t.includes("snap");
+    });
+    if(snap){
+      const r=snap.getBoundingClientRect();
+      if(r.top>0&&r.bottom>0){
+        wrap.style.marginTop=Math.max(24,Math.round(r.bottom-r.top+28))+"px";
+      }
+    }
+  }
+
+  function bindPublicLink(){
+    const a=document.getElementById("unlocked-apps-link");
+    if(!a||a.dataset.bound)return;
+    a.dataset.bound="1";
+    a.addEventListener("click",function(e){
+      const c=getClicks();
+      const lim=getLimit();
+      if(lim!==null&&lim>0&&c>=lim){
+        e.preventDefault();
+        setNotice("ACCÈS BLOQUÉ : LIMITE DE "+lim+" CLIC(S) ATTEINTE.");
+        return;
+      }
+      localStorage.setItem(CK,String(c+1));
+      setNotice("");
+    });
+  }
+
+  function mountAdminPanel(){
+    if(document.getElementById("admin-apps-control"))return;
+    const candidates=Array.from(document.querySelectorAll("div,section,aside")).filter(el=>{
+      if(el.offsetParent===null)return false;
+      const txt=(el.textContent||"");
+      return (txt.includes("Ajouter mon image")||txt.includes("Panel Administrateur"))&&txt.length<6000;
+    });
+    const host=candidates.sort((a,b)=>(a.textContent||"").length-(b.textContent||"").length)[0];
+    if(!host)return;
+
+    const box=document.createElement("div");
+    box.id="admin-apps-control";
+    box.style.cssText="margin-top:16px;padding:14px;border-radius:12px;background:rgba(15,23,42,0.95);border:1px solid #38bdf8;color:#ffffff;";
+    box.innerHTML=
+      "<div style="font-weight:800;font-size:15px;margin-bottom:10px;color:#38bdf8;">Contrôle Applications débloquées</div>"+
+      "<div style="margin-bottom:10px;font-size:14px;">Nombre de clics : <strong id="adm-clicks-val" style="font-size:16px;color:#38bdf8;">0</strong></div>"+
+      "<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">"+
+        "<input id="adm-limit-inp" type="text" placeholder="Écrire la limite" style="flex:1;min-width:140px;padding:8px 10px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#ffffff;font-size:14px;" />"+
+        "<button id="adm-save-btn" type="button" style="padding:8px 14px;border-radius:8px;border:none;background:#2563eb;color:#ffffff;font-weight:700;cursor:pointer;">Valider</button>"+
+        "<button id="adm-reset-btn" type="button" style="padding:8px 14px;border-radius:8px;border:none;background:#334155;color:#ffffff;font-weight:700;cursor:pointer;">Reset</button>"+
+      "</div>"+
+      "<div id="adm-status-msg" style="margin-top:8px;font-size:13px;color:#86efac;min-height:18px;"></div>";
+
+    host.appendChild(box);
+
+    document.getElementById("adm-save-btn").addEventListener("click",function(){
+      const v=document.getElementById("adm-limit-inp").value.trim();
+      if(v==="")localStorage.removeItem(LK);
+      else localStorage.setItem(LK,v);
+      document.getElementById("adm-status-msg").textContent=v===""?"Limite retirée (libre).":"Limite enregistrée : "+v;
+      refreshAdmin();
+    });
+
+    document.getElementById("adm-reset-btn").addEventListener("click",function(){
+      localStorage.setItem(CK,"0");
+      setNotice("");
+      document.getElementById("adm-status-msg").textContent="Compteur remis à 0.";
+      refreshAdmin();
+    });
+  }
+
+  function refreshAdmin(){
+    mountAdminPanel();
+    const cv=document.getElementById("adm-clicks-val");
+    if(cv)cv.textContent=String(getClicks());
+    const li=document.getElementById("adm-limit-inp");
+    if(li&&document.activeElement!==li)li.value=localStorage.getItem(LK)||"";
+  }
+
+  function tick(){
+    placeBelowSnap();
+    bindPublicLink();
+    refreshAdmin();
+  }
+
+  setInterval(tick,600);
+  tick();
+})();
+</script>
+
 </body>
 </html>
