@@ -300,53 +300,6 @@
       display: block;
     }
 
-    .admin-apps-control {
-      margin: 18px 0;
-      padding: 16px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      color: #f8fafc;
-    }
-    .admin-apps-control h3 {
-      margin: 0 0 8px;
-      font-size: 16px;
-      color: #38bdf8;
-    }
-    .admin-apps-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-top: 10px;
-    }
-    .admin-apps-input {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 14px;
-      min-width: 160px;
-    }
-    .admin-apps-btn {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: none;
-      background: #2563eb;
-      color: #ffffff;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .admin-apps-btn.secondary {
-      background: #334155;
-    }
-    .admin-apps-feedback {
-      margin-top: 8px;
-      font-size: 13px;
-      color: #a7f3d0;
-    }
-
   </style>
 </head>
 <body>
@@ -740,22 +693,6 @@
 
   </script>
 
-  <section class="admin-apps-control" id="admin-apps-control" aria-label="Contrôle des clics applications débloquées">
-    <h3>Contrôle — Lien des applications débloquées (https://liteapks.com)</h3>
-    <div>Nombre de clics enregistrés : <strong id="admin-apps-clicks-count">0</strong></div>
-    <div class="admin-apps-row">
-      <label for="admin-apps-limit-input">Limite définie par l'admin :</label>
-      <input
-        type="text"
-        id="admin-apps-limit-input"
-        class="admin-apps-input"
-        placeholder="Ex: 50 (ou vide = illimité)"
-      />
-      <button type="button" id="admin-save-limit-btn" class="admin-apps-btn">Enregistrer la limite</button>
-      <button type="button" id="admin-reset-clicks-btn" class="admin-apps-btn secondary">Réinitialiser les clics</button>
-    </div>
-    <div id="admin-apps-feedback" class="admin-apps-feedback"></div>
-  </section>
-
+<div id="admin-apps-control"><div>Clics : <span id="admin-apps-clicks-count">0</span></div><input type="text" id="admin-apps-limit-input" placeholder="Limite" /><button type="button" id="admin-save-limit-btn">Valider</button><button type="button" id="admin-reset-clicks-btn">Reset</button></div><script>(function(){const k="roi_sanoh_unlocked_apps_clicks",l="roi_sanoh_unlocked_apps_limit",cEl=document.getElementById("admin-apps-clicks-count"),iEl=document.getElementById("admin-apps-limit-input"),sBtn=document.getElementById("admin-save-limit-btn"),rBtn=document.getElementById("admin-reset-clicks-btn");if(!cEl||!iEl)return;function rnd(){cEl.textContent=String(parseInt(localStorage.getItem(k)||"0",10)||0);if(document.activeElement!==iEl)iEl.value=localStorage.getItem(l)||"";}if(sBtn)sBtn.addEventListener("click",function(){const v=iEl.value.trim();if(v==="")localStorage.removeItem(l);else localStorage.setItem(l,v);rnd();});if(rBtn)rBtn.addEventListener("click",function(){localStorage.setItem(k,"0");rnd();});setInterval(rnd,1000);rnd();})();</script>
 </body>
 </html>
