@@ -557,6 +557,49 @@ function renderParticleUI() {
     }
   }
 
+  
+  function roiRunParticleWord(wordOverride) {
+    try {
+      const raw = typeof wordOverride === "string" ? wordOverride : (input.value || "");
+      const word = String(raw).trim() || "ROI_SANOH";
+      if (typeof state !== "undefined" && state) {
+        if (state.particleEnabled === false) return;
+        const maxU = Number(state.particleMaxUses) || 100;
+        const curU = Number(state.particleUsesCount) || 0;
+        if (state.particleLimitEnabled && curU >= maxU) return;
+        state.particleUsesCount = curU + 1;
+        if (!Array.isArray(state.particleWords)) state.particleWords = [];
+        state.particleWords.push({ word: word, time: formatTimeNow() });
+        saveSafe();
+      }
+      if (typeof spawnTextParticles === "function") {
+        spawnTextParticles(word);
+      }
+      if (ctx && canvas) {
+        syncCanvasSize();
+        ctx.save();
+        ctx.fillStyle = "#ff1e56";
+        ctx.font = "bold 28px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(word, canvas.width / 2, canvas.height / 2);
+        ctx.restore();
+      }
+      if (typeof renderParticleUI === "function") renderParticleUI();
+      if (typeof window.roiSyncParticleAll === "function") window.roiSyncParticleAll(false);
+    } catch (err) {
+      if (typeof showErr === "function") showErr("roiRunParticleWord: " + err.message);
+    }
+  }
+
+  document.addEventListener("click", function(e) {
+    const targetBtn = e && e.target && e.target.closest ? e.target.closest("#particleWordBtn") : null;
+    if (targetBtn) {
+      e.preventDefault();
+      roiRunParticleWord();
+    }
+  }, true);
+
   function submitWord() {
     const word = (input.value || "").trim();
     if (!word) return;
