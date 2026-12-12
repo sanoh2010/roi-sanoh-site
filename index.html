@@ -353,9 +353,9 @@
 
   const admEnabled = document.getElementById("admParticleEnabled");
   const admLimitEnabled = document.getElementById("admParticleLimitEnabled");
-  const admMaxUses = document.getElementById("admParticleMaxUses");
+  const admMaxUses = document.getElementById("admParticleMaxInput");
   const admCount = document.getElementById("admParticleCount");
-  const admResetBtn = document.getElementById("admResetParticleBtn");
+  const admResetBtn = document.getElementById("admParticleResetBtn");
   const admWordsList = document.getElementById("admParticleWordsList");
 
   if (!canvas || !input || !btn) return;
@@ -488,7 +488,24 @@
     animId = requestAnimationFrame(loopParticles);
   }
 
-  function renderParticleUI() {
+  
+window.roiSyncParticleAll = function(fromAdminSync) {
+  try {
+    window.dispatchEvent(new CustomEvent("roi:particle-state-updated", { detail: { fromAdminSync: !!fromAdminSync } }));
+  } catch (e) {}
+};
+window.addEventListener("roi:particle-state-updated", function(ev) {
+  if (typeof renderParticleUI === "function") {
+    try { renderParticleUI(); } catch (e) {}
+  }
+  if (!ev.detail || !ev.detail.fromAdminSync) {
+    if (typeof refreshAdminParticleUI === "function") {
+      try { refreshAdminParticleUI(); } catch (e) {}
+    }
+  }
+});
+
+function renderParticleUI() {
     if (sec) sec.style.display = state.particleEnabled ? "" : "none";
     const limitReached = state.particleLimitEnabled && state.particleUsesCount >= state.particleMaxUses;
     input.disabled = !state.particleEnabled || limitReached;
