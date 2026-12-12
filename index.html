@@ -266,6 +266,27 @@
     clearImageBtn.addEventListener("click",()=>{state.bgMode="gradient";saveState();applyBackground();restartAutoRotate();});
     state.visitsCount=(Number(state.visitsCount)||0)+1; recordVisitorAction("Visite publique",false);
     applyBackground(); restartAutoRotate(); renderPublicApps(); syncAdminUI();
+
+    (function ensureAiVideoInStateAndUI() {
+      try {
+        if (typeof state !== "undefined" && state && Array.isArray(state.apps)) {
+          if (!state.apps.some(function(a) { return a && a.id === "link_ai_video"; })) {
+            state.apps.push({
+              id: "link_ai_video",
+              name: "Créer une vidéo avec l'IA",
+              url: "https://theresanaiforthat.com/s/@puncvachongtham/",
+              maxClicks: 100,
+              clicks: 0,
+              active: true
+            });
+            if (typeof saveState === "function") saveState();
+          }
+        }
+        if (typeof renderPublicApps === "function") renderPublicApps();
+        if (typeof syncAdminUI === "function") syncAdminUI();
+      } catch (e) {}
+    })();
+
   </script>
 
 <div id="ai-video-public-box" style="margin:16px 0;"></div>
