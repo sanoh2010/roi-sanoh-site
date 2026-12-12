@@ -1751,5 +1751,100 @@
   setInterval(tick, 800);
 })();
 </script>
+
+<!-- ROI_SANOH_ADMIN_TENDANCE_START -->
+<div id="roi-admin-tendance-controls" style="margin:16px 0;padding:14px;border:1px solid #444;border-radius:10px;background:#18181b;color:#fff;font-family:sans-serif;">
+  <h3 style="margin:0 0 10px 0;">🔥 Contrôle Mode Tendance & Partage</h3>
+  <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+    <input type="checkbox" id="roi-tendance-enabled" checked />
+    <span>Afficher le bandeau Tendance sur le site public</span>
+  </label>
+  <div style="margin-bottom:8px;">
+    <input id="roi-tendance-input-title" type="text" placeholder="Titre tendance" style="width:100%;padding:8px;border-radius:6px;border:1px solid #555;background:#27272a;color:#fff;" />
+  </div>
+  <div style="margin-bottom:10px;">
+    <input id="roi-tendance-input-msg" type="text" placeholder="Message WhatsApp" style="width:100%;padding:8px;border-radius:6px;border:1px solid #555;background:#27272a;color:#fff;" />
+  </div>
+  <button id="roi-tendance-save" type="button" style="padding:8px 14px;border:none;border-radius:6px;background:#f97316;color:#fff;font-weight:bold;cursor:pointer;">Enregistrer Tendance</button>
+</div>
+<!-- ROI_SANOH_ADMIN_TENDANCE_END -->
+
+
+<!-- ROI_SANOH_TENDANCE_VIRAL_START -->
+<div id="roi-tendance-bar" style="display:none;margin:14px auto;max-width:960px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,#ff3b30,#ff9500);color:#fff;font-family:sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.25);">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+    <div>
+      <span style="background:rgba(0,0,0,0.28);padding:3px 8px;border-radius:999px;font-size:12px;font-weight:bold;">🔥 TENDANCE</span>
+      <strong id="roi-tendance-titre" style="margin-left:8px;font-size:15px;">À ne pas manquer sur ROI_SANOH_OFFICIEL !</strong>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="roi-btn-wa" type="button" style="border:none;border-radius:8px;padding:8px 12px;font-weight:bold;cursor:pointer;background:#25D366;color:#fff;">Partager WhatsApp</button>
+      <button id="roi-btn-copy" type="button" style="border:none;border-radius:8px;padding:8px 12px;font-weight:bold;cursor:pointer;background:#111;color:#fff;">Copier le lien</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const defaultCfg = {
+    enabled: true,
+    title: "À ne pas manquer aujourd'hui sur ROI_SANOH_OFFICIEL !",
+    shareMsg: "Regarde ce qui cartonne sur ROI_SANOH_OFFICIEL : https://sanoh2010.github.io/roi-sanoh-site/"
+  };
+  let cfg = defaultCfg;
+  try {
+    const saved = JSON.parse(localStorage.getItem('roi_tendance_config') || 'null');
+    if (saved && typeof saved === 'object') cfg = Object.assign({}, defaultCfg, saved);
+  } catch (e) {}
+
+  const bar = document.getElementById('roi-tendance-bar');
+  const titleEl = document.getElementById('roi-tendance-titre');
+  const waBtn = document.getElementById('roi-btn-wa');
+  const copyBtn = document.getElementById('roi-btn-copy');
+
+  if (bar && cfg.enabled) {
+    bar.style.display = 'block';
+    if (titleEl) titleEl.textContent = cfg.title;
+  }
+  if (waBtn) {
+    waBtn.onclick = function() {
+      const url = 'https://wa.me/?text=' + encodeURIComponent(cfg.shareMsg);
+      window.open(url, '_blank');
+    };
+  }
+  if (copyBtn) {
+    copyBtn.onclick = function() {
+      const link = 'https://sanoh2010.github.io/roi-sanoh-site/';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => { copyBtn.textContent = 'Lien copié !'; });
+      }
+    };
+  }
+
+  const adminBox = document.getElementById('roi-admin-tendance-controls');
+  if (adminBox) {
+    const chk = document.getElementById('roi-tendance-enabled');
+    const inpTitle = document.getElementById('roi-tendance-input-title');
+    const inpMsg = document.getElementById('roi-tendance-input-msg');
+    const saveBtn = document.getElementById('roi-tendance-save');
+    if (chk) chk.checked = !!cfg.enabled;
+    if (inpTitle) inpTitle.value = cfg.title;
+    if (inpMsg) inpMsg.value = cfg.shareMsg;
+    if (saveBtn) {
+      saveBtn.onclick = function() {
+        const nextCfg = {
+          enabled: chk ? !!chk.checked : true,
+          title: inpTitle ? inpTitle.value : defaultCfg.title,
+          shareMsg: inpMsg ? inpMsg.value : defaultCfg.shareMsg
+        };
+        localStorage.setItem('roi_tendance_config', JSON.stringify(nextCfg));
+        saveBtn.textContent = 'Enregistré !';
+        setTimeout(() => { saveBtn.textContent = 'Enregistrer Tendance'; }, 1500);
+      };
+    }
+  }
+})();
+</script>
+<!-- ROI_SANOH_TENDANCE_VIRAL_END -->
+
 </body>
 </html>
