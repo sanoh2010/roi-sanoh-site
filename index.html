@@ -1181,26 +1181,27 @@
 
 
 
+
 <!-- ROI_SANOH_ANALYSIS_SUITE_START -->
-<section id="roi-sanoh-analysis-suite" style="clear:both;display:block;width:92%;max-width:440px;margin:18px auto;padding:12px;border-radius:2px;background:rgba(15,23,42,0.96);border:2px solid rgba(56,189,248,0.8);color:#fff;position:relative;z-index:45;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;">
-  <div style="font-size:16px;font-weight:800;color:#38bdf8;text-align:center;">Suite d'Analyses</div>
-  <div id="suite-global-msg" style="font-size:11px;font-weight:700;color:#fbbf24;text-align:center;margin:4px 0 10px 0;min-height:14px;"></div>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
-    <div style="min-height:132px;padding:10px;border-radius:2px;background:rgba(2,6,23,0.92);border:1px solid rgba(148,163,184,0.4);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;">
-      <div><div style="font-size:12px;font-weight:800;color:#4ade80;margin-bottom:6px;">1. Liens &amp; URLs</div><input id="suite-url-input" type="text" placeholder="Lien / URL" style="width:100%;padding:7px;border-radius:2px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;box-sizing:border-box;" /></div>
-      <div><button id="suite-url-btn" type="button" style="width:100%;padding:7px 8px;border-radius:2px;border:none;color:#fff;font-weight:800;font-size:12px;cursor:pointer;margin-top:6px;background:#16a34a;">Analyser</button><div id="suite-url-out" style="margin-top:5px;font-size:11px;line-height:1.35;"></div></div>
+<section id="roi-sanoh-analysis-suite" style="clear:both;display:block;width:92%;max-width:340px;margin:18px auto;padding:10px;border-radius:2px;background:rgba(15,23,42,0.96);border:2px solid rgba(56,189,248,0.8);color:#fff;position:relative;z-index:45;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;">
+  <div style="font-size:14px;font-weight:800;color:#38bdf8;text-align:center;">Suite d'Analyses</div>
+  <div id="suite-global-msg" style="font-size:10px;font-weight:700;color:#fbbf24;text-align:center;margin:3px 0 8px 0;"></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+    <div style="padding:8px;border-radius:2px;background:rgba(2,6,23,0.92);border:1px solid rgba(148,163,184,0.4);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;max-height:142px;overflow:hidden;">
+      <div><div style="font-size:11px;font-weight:800;color:#4ade80;margin-bottom:4px;">1. Liens</div><input id="suite-url-input" type="text" placeholder="Lien" style="width:100%;padding:5px;border-radius:2px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:11px;box-sizing:border-box;" /></div>
+      <div><button id="suite-url-btn" type="button" style="width:100%;padding:5px 6px;border-radius:2px;border:none;color:#fff;font-weight:800;font-size:11px;cursor:pointer;margin-top:5px;background:#16a34a;">Analyser</button><div id="suite-url-out" style="margin-top:4px;font-size:10px;line-height:1.25;"></div></div>
     </div>
-    <div style="min-height:132px;padding:10px;border-radius:2px;background:rgba(2,6,23,0.92);border:1px solid rgba(148,163,184,0.4);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;">
-      <div><div style="font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:6px;">2. Texte &amp; Bio</div><textarea id="suite-text-input" rows="2" placeholder="Texte ou bio" style="width:100%;padding:7px;border-radius:2px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;box-sizing:border-box;"></textarea></div>
-      <div><button id="suite-text-btn" type="button" style="width:100%;padding:7px 8px;border-radius:2px;border:none;color:#fff;font-weight:800;font-size:12px;cursor:pointer;margin-top:6px;background:#0284c7;">Diagnostiquer</button><div id="suite-text-out" style="margin-top:5px;font-size:11px;line-height:1.35;"></div></div>
+    <div style="padding:8px;border-radius:2px;background:rgba(2,6,23,0.92);border:1px solid rgba(148,163,184,0.4);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;max-height:142px;overflow:hidden;">
+      <div><div style="font-size:11px;font-weight:800;color:#38bdf8;margin-bottom:4px;">2. Texte</div><textarea id="suite-text-input" rows="1" placeholder="Texte" style="width:100%;padding:5px;border-radius:2px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:11px;box-sizing:border-box;"></textarea></div>
+      <div><button id="suite-text-btn" type="button" style="width:100%;padding:5px 6px;border-radius:2px;border:none;color:#fff;font-weight:800;font-size:11px;cursor:pointer;margin-top:5px;background:#0284c7;">Diagnostiquer</button><div id="suite-text-out" style="margin-top:4px;font-size:10px;line-height:1.25;"></div></div>
     </div>
-    <div style="min-height:132px;padding:10px;border-radius:2px;background:rgba(2,6,23,0.92);border:1px solid rgba(148,163,184,0.4);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;">
-      <div><div style="font-size:12px;font-weight:800;color:#facc15;margin-bottom:6px;">3. Appareil</div><div style="font-size:11px;color:#cbd5e1;">Écran &amp; réseau</div></div>
-      <div><button id="suite-dev-btn" type="button" style="width:100%;padding:7px 8px;border-radius:2px;border:none;color:#fff;font-weight:800;font-size:12px;cursor:pointer;margin-top:6px;background:#ca8a04;">Scanner</button><div id="suite-dev-out" style="margin-top:5px;font-size:11px;line-height:1.35;"></div></div>
+    <div style="padding:8px;border-radius:2px;background:rgba(2,6,23,0.92);border:1px solid rgba(148,163,184,0.4);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;max-height:142px;overflow:hidden;">
+      <div><div style="font-size:11px;font-weight:800;color:#facc15;margin-bottom:4px;">3. Appareil</div><div style="font-size:10px;color:#cbd5e1;">Écran &amp; état</div></div>
+      <div><button id="suite-dev-btn" type="button" style="width:100%;padding:5px 6px;border-radius:2px;border:none;color:#fff;font-weight:800;font-size:11px;cursor:pointer;margin-top:5px;background:#ca8a04;">Scanner</button><div id="suite-dev-out" style="margin-top:4px;font-size:10px;line-height:1.25;"></div></div>
     </div>
-    <div style="min-height:132px;padding:10px;border-radius:2px;background:rgba(2,6,23,0.92);border:1px solid rgba(148,163,184,0.4);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;">
-      <div><div style="font-size:12px;font-weight:800;color:#c084fc;margin-bottom:6px;">4. Comparateur</div><textarea id="suite-diff-a" rows="1" placeholder="Bloc A" style="width:100%;padding:7px;border-radius:2px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;box-sizing:border-box;margin-bottom:4px;"></textarea><textarea id="suite-diff-b" rows="1" placeholder="Bloc B" style="width:100%;padding:7px;border-radius:2px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;box-sizing:border-box;"></textarea></div>
-      <div><button id="suite-diff-btn" type="button" style="width:100%;padding:7px 8px;border-radius:2px;border:none;color:#fff;font-weight:800;font-size:12px;cursor:pointer;margin-top:6px;background:#9333ea;">Comparer</button><div id="suite-diff-out" style="margin-top:5px;font-size:11px;line-height:1.35;"></div></div>
+    <div style="padding:8px;border-radius:2px;background:rgba(2,6,23,0.92);border:1px solid rgba(148,163,184,0.4);box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;max-height:142px;overflow:hidden;">
+      <div><div style="font-size:11px;font-weight:800;color:#c084fc;margin-bottom:4px;">4. Comparateur</div><textarea id="suite-diff-a" rows="1" placeholder="A" style="width:100%;padding:5px;border-radius:2px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:11px;box-sizing:border-box;margin-bottom:3px;"></textarea><textarea id="suite-diff-b" rows="1" placeholder="B" style="width:100%;padding:5px;border-radius:2px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:11px;box-sizing:border-box;"></textarea></div>
+      <div><button id="suite-diff-btn" type="button" style="width:100%;padding:5px 6px;border-radius:2px;border:none;color:#fff;font-weight:800;font-size:11px;cursor:pointer;margin-top:5px;background:#9333ea;">Comparer</button><div id="suite-diff-out" style="margin-top:4px;font-size:10px;line-height:1.25;"></div></div>
     </div>
   </div>
 </section>
@@ -1218,87 +1219,99 @@
 
   function canRun(flag, out){
     const c = loadCfg(), logs = loadLogs(), maxA = Math.max(0, parseInt(c.maxAnalyses, 10));
-    if (!c.suiteActive || !flag){ if (out) out.innerHTML = "<span style='color:#fca5a5;'>Outil OFF</span>"; return false; }
-    if (Number.isFinite(maxA) && logs.length >= maxA){ if (out) out.innerHTML = "<span style='color:#fca5a5;'>Limite " + maxA + " atteinte</span>"; return false; }
+    if (!c.suiteActive || !flag){ if (out) out.innerHTML = "<span style='color:#fca5a5;'>OFF</span>"; return false; }
+    if (Number.isFinite(maxA) && logs.length >= maxA){ if (out) out.innerHTML = "<span style='color:#fca5a5;'>Max " + maxA + "</span>"; return false; }
     return true;
   }
   function addLog(tool, sum){ const logs = loadLogs(); logs.unshift({ tool: tool, summary: sum, time: new Date().toLocaleString("fr-FR") }); saveLogs(logs); renderAdm(); }
 
   function runUrl(){
     const c = loadCfg(), out = document.getElementById("suite-url-out"); if (!canRun(c.urlTool, out)) return;
-    let raw = (document.getElementById("suite-url-input").value || "").trim(); if (!raw){ out.innerHTML = "<span style='color:#fbbf24;'>Collez un lien</span>"; return; }
+    let raw = (document.getElementById("suite-url-input").value || "").trim(); if (!raw){ out.innerHTML = "<span style='color:#fbbf24;'>Lien requis</span>"; return; }
     if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
     try{ const u = new URL(raw), segs = u.pathname.split("/").filter(Boolean), h = u.hostname.toLowerCase();
       const plat = h.includes("whatsapp.com")?"WhatsApp":h.includes("tiktok.com")?"TikTok":h.includes("youtube.com")||h.includes("youtu.be")?"YouTube":h.includes("snapchat.com")?"Snapchat":h.includes("instagram.com")?"Instagram":h.includes("facebook.com")?"Facebook":h;
-      out.innerHTML = "<div><strong>" + esc(plat) + "</strong> • " + (u.protocol==="https:"?"HTTPS":"HTTP") + "</div><div>ID : " + esc(segs[segs.length-1]||"racine") + " • Params : " + Array.from(u.searchParams.keys()).length + "</div>";
+      out.innerHTML = "<strong>" + esc(plat) + "</strong> • " + esc(segs[segs.length-1]||"racine");
       addLog("Liens", plat + " • " + (segs[segs.length-1]||"racine"));
     }catch(e){ out.innerHTML = "<span style='color:#fca5a5;'>URL invalide</span>"; }
   }
   function runTxt(){
     const c = loadCfg(), out = document.getElementById("suite-text-out"); if (!canRun(c.textTool, out)) return;
-    const t = (document.getElementById("suite-text-input").value || "").trim(); if (!t){ out.innerHTML = "<span style='color:#fbbf24;'>Collez un texte</span>"; return; }
+    const t = (document.getElementById("suite-text-input").value || "").trim(); if (!t){ out.innerHTML = "<span style='color:#fbbf24;'>Texte requis</span>"; return; }
     const w = t.split(/\s+/).filter(Boolean).length, sc = Math.min(100, Math.max(15, Math.round(Math.min(w,40)*1.6 + ((t.match(/#[\w\u00C0-\u017F_]+/g)||[]).length*6) + ((t.match(/@[\w\u00C0-\u017F._-]+/g)||[]).length*6))));
-    out.innerHTML = "<div><strong>" + t.length + " car.</strong> • " + w + " mots</div><div>Score : <strong>" + sc + "/100</strong></div>";
+    out.innerHTML = "<strong>" + w + " mots</strong> • Score <strong>" + sc + "/100</strong>";
     addLog("Texte", w + " mots • " + sc + "/100");
   }
   function runDev(){
     const c = loadCfg(), out = document.getElementById("suite-dev-out"); if (!canRun(c.deviceTool, out)) return;
-    const w = window.innerWidth, h = window.innerHeight, conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    out.innerHTML = "<div><strong>" + w + "x" + h + "</strong> (" + (w>=h?"Paysage":"Portrait") + ")</div><div>" + (navigator.onLine?"En ligne":"Hors ligne") + " • " + esc((conn&&conn.effectiveType)||"std") + "</div>";
+    const w = window.innerWidth, h = window.innerHeight;
+    out.innerHTML = "<strong>" + w + "x" + h + "</strong> • " + (navigator.onLine?"Actif":"Hors ligne");
     addLog("Appareil", w + "x" + h);
   }
   function runDiff(){
     const c = loadCfg(), out = document.getElementById("suite-diff-out"); if (!canRun(c.diffTool, out)) return;
     const a = (document.getElementById("suite-diff-a").value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const b = (document.getElementById("suite-diff-b").value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    const uniq = Array.from(new Set(a.concat(b))), com = a.filter(x=>b.includes(x));
-    out.innerHTML = "<div><strong>" + uniq.length + " uniques</strong> • " + com.length + " communs</div><div style='margin-top:4px;padding:5px;border-radius:2px;background:#0f172a;color:#93c5fd;word-break:break-word;'>" + esc(uniq.join(" | ")||"Vide") + "</div>";
+    const uniq = Array.from(new Set(a.concat(b)));
+    out.innerHTML = "<strong>" + uniq.length + " uniques</strong> : " + esc(uniq.slice(0,3).join(", ")||"Vide");
     addLog("Comparateur", uniq.length + " uniques");
   }
 
-  function findWaChannelBox(){
-    const els = Array.from(document.querySelectorAll("div,section,form")).filter(function(el){
-      if (el.id === "roi-sanoh-analysis-suite" || el.closest("#roi-sanoh-analysis-suite,#roi-suite-admin-panel,#wa-public-history")) return false;
-      const t = (el.innerText || "").toLowerCase();
-      return t.includes("analyse de chaîne whatsapp") || t.includes("analyse de chaine whatsapp") || t.includes("collez le lien de la chaîne whatsapp");
-    });
-    els.sort((a,b)=>(a.innerText||"").length-(b.innerText||"").length);
-    return els[0] || null;
-  }
-
-  function syncBottomCenter(){
+  function applySquarePlatform(){
     document.documentElement.style.overflowX = "clip";
     document.body.style.overflowX = "clip";
-    const waBox = findWaChannelBox();
-    if (waBox){
-      if (waBox.parentElement !== document.body) document.body.appendChild(waBox);
-      waBox.style.cssText = "float:none;clear:both;display:block;width:92%;max-width:440px;margin:28px auto 18px auto;padding:12px;border-radius:2px;position:relative;left:auto;right:auto;top:auto;z-index:44;box-sizing:border-box;";
+    document.body.style.maxWidth = "100vw";
+
+    const titleEl = document.querySelector(".site-title, h1");
+    if (titleEl){
+      titleEl.style.borderRadius = "0px";
+      titleEl.style.background = "transparent";
+      titleEl.style.border = "none";
+      titleEl.style.marginTop = "20px";
+      titleEl.style.fontSize = "clamp(16px, 4.5vw, 24px)";
+      titleEl.style.maxWidth = "170px";
+      titleEl.style.wordBreak = "break-word";
     }
+
+    document.querySelectorAll("section,div,button,input,textarea,select,a").forEach(function(el){
+      if (el === titleEl || (titleEl && titleEl.contains(el))) return;
+      if (el.offsetWidth > 0 && el.offsetHeight > 0 && el.offsetWidth < 700 && el.offsetHeight < 700){
+        const r = getComputedStyle(el).borderRadius;
+        if (r && r !== "0px" && r !== "2px"){
+          el.style.borderRadius = "2px";
+        }
+      }
+    });
+
     const sec = document.getElementById("roi-sanoh-analysis-suite");
     if (sec){
-      if (sec.parentElement !== document.body) document.body.appendChild(sec);
-      sec.style.cssText = "float:none;clear:both;display:block;width:92%;max-width:440px;margin:18px auto 18px auto;padding:12px;border-radius:2px;background:rgba(15,23,42,0.96);border:2px solid rgba(56,189,248,0.8);color:#fff;position:relative;left:auto;right:auto;top:auto;z-index:45;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;";
+      sec.style.borderRadius = "2px";
+      sec.style.width = "92%";
+      sec.style.maxWidth = "340px";
+      sec.style.margin = "18px auto";
+      sec.style.boxSizing = "border-box";
     }
+
     const hist = document.getElementById("wa-public-history");
     if (hist){
-      if (hist.parentElement !== document.body) document.body.appendChild(hist);
-      hist.style.cssText = "float:none;clear:both;width:92%;max-width:440px;margin:18px auto 52px auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative;left:auto;right:auto;top:auto;z-index:44;box-sizing:border-box;";
+      hist.style.borderRadius = "2px";
+      hist.style.width = "92%";
+      hist.style.maxWidth = "340px";
+      hist.style.margin = "16px auto 44px auto";
+      hist.style.display = "grid";
+      hist.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+      hist.style.gap = "8px";
+      hist.style.boxSizing = "border-box";
       Array.from(hist.children).forEach(function(ch){
         ch.style.borderRadius = "2px";
         ch.style.padding = "8px";
-        ch.style.fontSize = "11px";
-        ch.style.lineHeight = "1.35";
+        ch.style.maxHeight = "124px";
+        ch.style.overflow = "hidden";
+        ch.style.fontSize = "10px";
+        ch.style.lineHeight = "1.25";
         ch.style.wordBreak = "break-word";
-        ch.style.overflowWrap = "anywhere";
         ch.style.boxSizing = "border-box";
       });
-    }
-    const titleEl = document.querySelector(".site-title, h1");
-    if (titleEl && !titleEl.dataset.roimoved){
-      titleEl.dataset.roimoved = "1";
-      titleEl.style.marginTop = "22px";
-      titleEl.style.fontSize = "clamp(18px, 5vw, 28px)";
-      titleEl.style.whiteSpace = "nowrap";
     }
   }
 
@@ -1306,7 +1319,7 @@
     if (document.getElementById("roi-roam-style")) return;
     const st = document.createElement("style");
     st.id = "roi-roam-style";
-    st.textContent = "@keyframes roiSnapRoam{0%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(32px,20px) rotate(8deg);}50%{transform:translate(10px,46px) rotate(-6deg);}75%{transform:translate(-16px,24px) rotate(6deg);}100%{transform:translate(0,0) rotate(0deg);}}@keyframes roiTikRoam{0%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(-28px,22px) rotate(-8deg);}50%{transform:translate(-10px,48px) rotate(7deg);}75%{transform:translate(16px,18px) rotate(-5deg);}100%{transform:translate(0,0) rotate(0deg);}}.roi-roam-snap{animation:roiSnapRoam 7s ease-in-out infinite;}.roi-roam-tik{animation:roiTikRoam 8s ease-in-out infinite;}";
+    st.textContent = "@keyframes roiSnapRoam{0%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(26px,18px) rotate(8deg);}50%{transform:translate(8px,40px) rotate(-6deg);}75%{transform:translate(-14px,20px) rotate(6deg);}100%{transform:translate(0,0) rotate(0deg);}}@keyframes roiTikRoam{0%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(-24px,20px) rotate(-8deg);}50%{transform:translate(-8px,42px) rotate(7deg);}75%{transform:translate(14px,16px) rotate(-5deg);}100%{transform:translate(0,0) rotate(0deg);}}.roi-roam-snap{animation:roiSnapRoam 7s ease-in-out infinite;}.roi-roam-tik{animation:roiTikRoam 8s ease-in-out infinite;}";
     document.head.appendChild(st);
     setInterval(function(){
       document.querySelectorAll("a,img,span,div,button").forEach(function(el){
@@ -1327,17 +1340,17 @@
   }
 
   function applyState(){
-    syncBottomCenter();
+    applySquarePlatform();
     const c = loadCfg(), logs = loadLogs(), sec = document.getElementById("roi-sanoh-analysis-suite"), msg = document.getElementById("suite-global-msg");
     if (sec) sec.style.display = c.suiteActive ? "block" : "none";
-    if (msg) msg.textContent = c.suiteActive ? ([c.urlTool,c.textTool,c.deviceTool,c.diffTool].filter(Boolean).length + "/4 actifs • " + logs.length + "/" + c.maxAnalyses) : "Suite OFF";
+    if (msg) msg.textContent = c.suiteActive ? ([c.urlTool,c.textTool,c.deviceTool,c.diffTool].filter(Boolean).length + "/4 • " + logs.length + "/" + c.maxAnalyses) : "OFF";
   }
   function findAdm(){
     const els = Array.from(document.querySelectorAll("div,section,aside,form,dialog")).filter(el => !el.id.includes("roi-") && !el.closest("#roi-suite-admin-panel,#roi-sanoh-analysis-suite") && getComputedStyle(el).display!=="none" && getComputedStyle(el).visibility!=="hidden" && /administrateur|admin|arrière-plan|arriere-plan/i.test(el.innerText||"") && (el.innerText||"").length>10 && (el.innerText||"").length<15000);
     els.sort((a,b)=>(a.innerText||"").length-(b.innerText||"").length); return els[0]||null;
   }
   function renderAdm(){
-    syncBottomCenter();
+    applySquarePlatform();
     const host = findAdm(); let p = document.getElementById("roi-suite-admin-panel");
     if (!host){ if (p) p.remove(); return; }
     if (!p){ p = document.createElement("div"); p.id = "roi-suite-admin-panel"; p.style.cssText = "margin-top:14px;padding:12px;border-radius:2px;background:#0f172a;border:2px solid #38bdf8;color:#fff;font-size:12px;box-sizing:border-box;"; host.appendChild(p); }
