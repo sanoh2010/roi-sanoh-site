@@ -1050,5 +1050,140 @@
   setInterval(renderSevenLines, 900);
 })();
 </script>
+<script data-patch="ROI_APP_BLOCK_CONTROL_V12">
+(function(){
+  const STORAGE_KEY = "roi_blocked_apps_v1";
+  const PANEL_HTML = "<section id=\"roi-app-block-panel\" style=\"margin:18px 0;padding:16px;border-radius:14px;background:#0f172a;border:1px solid #1e293b;color:#f8fafc;font-family:sans-serif;\"><div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;\"><div><h3 style=\"margin:0;font-size:16px;color:#38bdf8;\">Contrôle des applications (Bloquer / Débloquer)</h3><p style=\"margin:4px 0 0;font-size:12px;color:#94a3b8;\">Activez ou bloquez l'accès aux applications affichées sur le site public.</p></div><button type=\"button\" id=\"roi-refresh-apps-btn\" style=\"padding:7px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-size:12px;cursor:pointer;\">Actualiser la liste</button></div><div id=\"roi-app-block-list\" style=\"display:flex;flex-direction:column;gap:8px;\"></div></section>";
+
+  function getBlockedMap(){
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch(e) {
+      return {};
+    }
+  }
+
+  function setBlockedMap(map){
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    } catch(e) {}
+  }
+
+  function collectAppNames(){
+    const names = new Set(["LITEAPKS — Applications débloquées", "Créer une vidéo avec l'IA"]);
+    document.querySelectorAll("input, div, span, p, li, tr").forEach(function(el){
+      const val = (el.value || el.textContent || "").trim();
+      if (!val || val.length > 90) return;
+      if (/LITEAPKS|Cr[ée]er une vid[ée]o avec l/i.test(val)) {
+        names.add(val.split("
+")[0].trim());
+      }
+    });
+    const savedMap = getBlockedMap();
+    Object.keys(savedMap).forEach(function(k){ names.add(k); });
+    return Array.from(names);
+  }
+
+  function applyPublicBlockState(){
+    const isAdminPage = /admin/i.test(location.pathname) || (document.body && /Panneau d'administration/i.test(document.body.innerText || ""));
+    if (isAdminPage) return;
+    const blocked = getBlockedMap();
+    document.querySelectorAll("div, li, article, section, tr").forEach(function(row){
+      if (row.id === "roi-app-block-panel") return;
+      const txt = (row.innerText || row.textContent || "");
+      if (txt.length > 400) return;
+      Object.keys(blocked).forEach(function(appName){
+        if (!blocked[appName]) return;
+        const shortKey = appName.split("—")[0].trim();
+        if (shortKey && txt.includes(shortKey)) {
+          row.setAttribute("data-roi-app-blocked", "1");
+          row.style.opacity = "0.55";
+          row.querySelectorAll("button, a").forEach(function(btn){
+            if (/ouvrir/i.test((btn.textContent || "").trim())) {
+              btn.textContent = "Bloquée";
+              btn.style.background = "#dc2626";
+              btn.style.pointerEvents = "none";
+            }
+          });
+        }
+      });
+    });
+  }
+
+  function renderAdminList(){
+    const container = document.getElementById("roi-app-block-list");
+    if (!container) return;
+    const apps = collectAppNames();
+    const blocked = getBlockedMap();
+    container.innerHTML = "";
+
+    apps.forEach(function(appName){
+      const isBlocked = !!blocked[appName];
+      const item = document.createElement("div");
+      item.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#1e293b;border:1px solid #334155;";
+
+      const labelWrap = document.createElement("div");
+      const title = document.createElement("div");
+      title.textContent = appName;
+      title.style.cssText = "font-size:13px;font-weight:600;color:#f1f5f9;";
+
+      const status = document.createElement("div");
+      status.textContent = isBlocked ? "Statut : Bloqué" : "Statut : Autorisé";
+      status.style.cssText = "font-size:11px;margin-top:2px;color:" + (isBlocked ? "#f87171" : "#4ade80") + ";";
+
+      labelWrap.appendChild(title);
+      labelWrap.appendChild(status);
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.textContent = isBlocked ? "Débloquer" : "Bloquer";
+      toggleBtn.style.cssText = "padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;color:#fff;background:" + (isBlocked ? "#16a34a" : "#dc2626") + ";";
+
+      toggleBtn.addEventListener("click", function(){
+        const cur = getBlockedMap();
+        cur[appName] = !cur[appName];
+        setBlockedMap(cur);
+        renderAdminList();
+      });
+
+      item.appendChild(labelWrap);
+      item.appendChild(toggleBtn);
+      container.appendChild(item);
+    });
+  }
+
+  function initControl(){
+    const hasAdminHeading = /Panneau d'administration/i.test(document.body ? (document.body.innerText || "") : "") || /admin/i.test(location.pathname);
+    if (hasAdminHeading && !document.getElementById("roi-app-block-panel")) {
+      const targetAnchor = Array.from(document.querySelectorAll("h2, h3, div, section")).find(function(el){
+        return /Applications d[ée]bloqu[ée]es & limite de clics/i.test((el.textContent || "").trim()) && (el.textContent || "").length < 120;
+      });
+      const wrapper = document.createElement("div");
+      wrapper.innerHTML = PANEL_HTML;
+      const sec = wrapper.firstElementChild;
+      if (sec) {
+        if (targetAnchor && targetAnchor.parentElement) {
+          targetAnchor.parentElement.insertBefore(sec, targetAnchor.nextSibling);
+        } else if (document.body) {
+          document.body.appendChild(sec);
+        }
+      }
+    }
+    renderAdminList();
+    applyPublicBlockState();
+  }
+
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.id === "roi-refresh-apps-btn") {
+      renderAdminList();
+    }
+  });
+
+  window.addEventListener("load", initControl);
+  setInterval(function(){
+    initControl();
+  }, 1500);
+})();
+</script>
 </body>
 </html>
