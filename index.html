@@ -1225,5 +1225,36 @@
   }
 })();
 </script>
+<script id="roi-apps-open-fix">
+(function() {
+  function resolveUrl(btn) {
+    const card = btn.closest(".app-card, .card, .item, li, div") || document;
+    const attrUrl = btn.getAttribute("data-url") || btn.getAttribute("data-href") || card.getAttribute("data-url") || card.getAttribute("data-href") || "";
+    if (attrUrl && attrUrl.trim()) return attrUrl.trim();
+    const link = card.querySelector("a[href]");
+    if (link && link.getAttribute("href") && link.getAttribute("href") !== "#") {
+      return link.getAttribute("href").trim();
+    }
+    const txt = (card.textContent || "").toLowerCase();
+    if (txt.includes("liteapks")) return "https://liteapks.com/";
+    return "";
+  }
+
+  document.addEventListener("click", function(ev) {
+    const btn = ev.target.closest("button, a");
+    if (!btn) return;
+    const label = (btn.textContent || "").trim().toLowerCase();
+    const zoneText = ((btn.closest("section, div") && btn.closest("section, div").textContent) || "").toLowerCase();
+    if (label === "ouvrir" && zoneText.includes("applications débloquées")) {
+      const url = resolveUrl(btn);
+      if (url) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
