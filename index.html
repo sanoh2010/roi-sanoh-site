@@ -825,7 +825,7 @@
     if (pwdInput && pwdModal && !pwdInput.dataset.roiKeepBound) {
       pwdInput.dataset.roiKeepBound = "1";
       const modalBox = pwdModal.querySelector(".modal-box") || pwdModal;
-      const okBtn = [...modalBox.querySelectorAll("button, input[type="button"], input[type="submit"]")].find(
+      const okBtn = [...modalBox.querySelectorAll("button, input[type=button], input[type=submit]")].find(
         b => /valider|ok|entrer|connexion/i.test(b.textContent || b.value || "")
       );
       if (okBtn) {
