@@ -2047,5 +2047,60 @@
   setInterval(animateTitleLetters, 1200);
 })();
 </script>
+
+<script data-patch="ROI_AI_VIDEO_LINK_AIVIA_V15">
+(function(){
+  const AI_VIDEO_URL = "https://theresanaiforthat.com/s/@puncvachongtham/";
+  const LITEAPKS_URL = "https://liteapks.com/";
+
+  function bindAiVideoLink(){
+    const isAdminPage = /admin/i.test(location.pathname) || (document.body && /Panneau d'administration/i.test(document.body.innerText || ""));
+    if (isAdminPage) return;
+
+    document.querySelectorAll("button, a").forEach(function(btn){
+      const txt = (btn.textContent || "").trim();
+      if (!/^ouvrir$/i.test(txt)) return;
+
+      let container = btn.parentElement;
+      for (let i = 0; i < 5 && container && container.parentElement; i++) {
+        const cText = (container.innerText || container.textContent || "");
+        if (/LITEAPKS|Cr[ée]er une vid[ée]o avec l/i.test(cText)) break;
+        container = container.parentElement;
+      }
+      const rowText = container ? (container.innerText || container.textContent || "") : "";
+      const isAiVideo = /Cr[ée]er une vid[ée]o avec l|A[ïi]via/i.test(rowText);
+      const targetUrl = isAiVideo ? AI_VIDEO_URL : LITEAPKS_URL;
+
+      btn.setAttribute("data-roi-open-url", targetUrl);
+      if (btn.tagName === "A") {
+        btn.setAttribute("href", targetUrl);
+        btn.setAttribute("target", "_blank");
+        btn.setAttribute("rel", "noopener noreferrer");
+      }
+    });
+  }
+
+  document.addEventListener("click", function(e){
+    const btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!btn) return;
+    const isAdminPage = /admin/i.test(location.pathname) || (document.body && /Panneau d'administration/i.test(document.body.innerText || ""));
+    if (isAdminPage) return;
+
+    const url = btn.getAttribute("data-roi-open-url");
+    if (url && /^ouvrir$/i.test((btn.textContent || "").trim())) {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } catch(err) {
+        location.href = url;
+      }
+    }
+  }, true);
+
+  window.addEventListener("load", bindAiVideoLink);
+  setInterval(bindAiVideoLink, 1000);
+})();
+</script>
 </body>
 </html>
