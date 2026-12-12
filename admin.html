@@ -694,5 +694,8 @@
   </script>
 
 <div id="admin-apps-control"><div>Clics : <span id="admin-apps-clicks-count">0</span></div><input type="text" id="admin-apps-limit-input" placeholder="Limite" /><button type="button" id="admin-save-limit-btn">Valider</button><button type="button" id="admin-reset-clicks-btn">Reset</button></div><script>(function(){const k="roi_sanoh_unlocked_apps_clicks",l="roi_sanoh_unlocked_apps_limit",cEl=document.getElementById("admin-apps-clicks-count"),iEl=document.getElementById("admin-apps-limit-input"),sBtn=document.getElementById("admin-save-limit-btn"),rBtn=document.getElementById("admin-reset-clicks-btn");if(!cEl||!iEl)return;function rnd(){cEl.textContent=String(parseInt(localStorage.getItem(k)||"0",10)||0);if(document.activeElement!==iEl)iEl.value=localStorage.getItem(l)||"";}if(sBtn)sBtn.addEventListener("click",function(){const v=iEl.value.trim();if(v==="")localStorage.removeItem(l);else localStorage.setItem(l,v);rnd();});if(rBtn)rBtn.addEventListener("click",function(){localStorage.setItem(k,"0");rnd();});setInterval(rnd,1000);rnd();})();</script>
+
+<div id="ai-video-admin-box" style="margin:16px 0;"></div>
+<script src="ai-video-gate.js"></script>
 </body>
 </html>
