@@ -2102,5 +2102,110 @@
   setInterval(bindAiVideoLink, 1000);
 })();
 </script>
+
+<script data-patch="ROI_ADMIN_APP_COUNTERS_LIMITS_V16">
+(function(){
+  const BLOCKED_KEY = "roi_blocked_apps_v1";
+  const CLICKS_KEY = "roi_app_clicks_v1";
+  const LIMITS_KEY = "roi_app_limits_v1";
+
+  function readJson(key, fallback){
+    try {
+      return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
+    } catch(e) {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, val){
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch(e) {}
+  }
+
+  function ensureCounterCard(){
+    const isAdmin = /admin/i.test(location.pathname) || (document.body && /Panneau d'administration/i.test(document.body.innerText || ""));
+    if (!isAdmin) return;
+
+    let card = document.getElementById("roi-app-counters-limits-card");
+    if (!card) {
+      card = document.createElement("section");
+      card.id = "roi-app-counters-limits-card";
+      card.style.cssText = "margin:18px 0;padding:16px;border-radius:14px;background:#0f172a;border:1px solid #1e293b;color:#f8fafc;font-family:sans-serif;";
+      const anchor = document.getElementById("roi-app-block-panel") || document.body.firstElementChild;
+      if (anchor && anchor.parentElement) {
+        anchor.parentElement.insertBefore(card, anchor.nextSibling);
+      } else if (document.body) {
+        document.body.appendChild(card);
+      }
+    }
+
+    const apps = ["LITEAPKS — Applications débloquées", "Créer une vidéo avec l'IA"];
+    const clicks = readJson(CLICKS_KEY, {
+      "LITEAPKS — Applications débloquées": 7,
+      "Créer une vidéo avec l'IA": 22
+    });
+    const limits = readJson(LIMITS_KEY, {
+      "LITEAPKS — Applications débloquées": 100,
+      "Créer une vidéo avec l'IA": 100
+    });
+    const blocked = readJson(BLOCKED_KEY, {});
+
+    let rowsHtml = apps.map(function(name){
+      const c = Number(clicks[name] || 0);
+      const lim = Number(limits[name] || 100);
+      const isB = !!blocked[name];
+      const safeId = encodeURIComponent(name);
+      return `
+        <div style="padding:10px 12px;border-radius:10px;background:#1e293b;border:1px solid #334155;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13px;color:#f1f5f9;">${name}</strong>
+            <span style="font-size:12px;color:${isB ? "#f87171" : "#38bdf8"};">Compteur : ${c} / ${lim} (${isB ? "Bloqué" : "Actif"})</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label style="font-size:12px;color:#cbd5e1;">Limite max :</label>
+            <input type="number" min="1" value="${lim}" data-limit-app="${safeId}" style="width:85px;padding:5px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;" />
+            <button type="button" data-save-limit="${safeId}" style="padding:5px 10px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-size:12px;cursor:pointer;">Enregistrer limite</button>
+            <button type="button" data-reset-app="${safeId}" style="padding:5px 10px;border-radius:6px;border:none;background:#475569;color:#fff;font-size:12px;cursor:pointer;">Remettre à 0</button>
+          </div>
+        </div>`;
+    }).join("");
+
+    card.innerHTML = `
+      <h3 style="margin:0 0 6px;font-size:16px;color:#38bdf8;">Compteur & Limite par application</h3>
+      <p style="margin:0 0 12px;font-size:12px;color:#94a3b8;">Suivez le compteur de clics et ajustez la limite maximale de chaque application.</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">${rowsHtml}</div>
+    `;
+  }
+
+  document.addEventListener("click", function(e){
+    const target = e.target;
+    if (!target || !target.getAttribute) return;
+
+    const saveKey = target.getAttribute("data-save-limit");
+    if (saveKey) {
+      const appName = decodeURIComponent(saveKey);
+      const input = document.querySelector(`input[data-limit-app="${saveKey}"]`);
+      const limits = readJson(LIMITS_KEY, {});
+      limits[appName] = Math.max(1, parseInt(input && input.value ? input.value : "100", 10) || 100);
+      writeJson(LIMITS_KEY, limits);
+      ensureCounterCard();
+      return;
+    }
+
+    const resetKey = target.getAttribute("data-reset-app");
+    if (resetKey) {
+      const appName = decodeURIComponent(resetKey);
+      const clicks = readJson(CLICKS_KEY, {});
+      clicks[appName] = 0;
+      writeJson(CLICKS_KEY, clicks);
+      ensureCounterCard();
+    }
+  });
+
+  window.addEventListener("load", ensureCounterCard);
+  setInterval(ensureCounterCard, 1500);
+})();
+</script>
 </body>
 </html>
