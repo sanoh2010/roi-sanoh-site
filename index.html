@@ -586,16 +586,6 @@
 
 
       if (cvs && cvs.getContext) {
-
-
-
-          c2d.save();
-          c2d.fillStyle = "#ff1e56";
-          c2d.font = "bold 30px sans-serif";
-          c2d.textAlign = "center";
-          c2d.textBaseline = "middle";
-
-          c2d.restore();
         }
       }
 
@@ -781,52 +771,82 @@
 </script>
 <script id="roi-admin-stable-guard">
 (function() {
-  function ensureAdminOpen() {
-    const pwdInput = document.getElementById("admin-password-input");
+  let adminUnlockedSession = false;
+
+  function forceAdminVisible() {
+    if (!adminUnlockedSession) return;
     const pwdModal = document.getElementById("password-modal");
     const adminPage = document.getElementById("admin-page");
-    if (!pwdInput || !pwdModal || !adminPage) return;
-
-    const expected = (typeof ADMIN_PASSWORD !== "undefined" && ADMIN_PASSWORD) ? ADMIN_PASSWORD : "Sanoh2010";
-    if (pwdInput.value === expected) {
+    if (pwdModal) {
       pwdModal.classList.remove("open");
       pwdModal.style.display = "none";
+    }
+    if (adminPage) {
       adminPage.classList.add("active");
       adminPage.style.display = "block";
+      adminPage.style.visibility = "visible";
+      adminPage.style.opacity = "1";
+      adminPage.style.zIndex = "2000";
+    }
+  }
+
+  function checkAndUnlock() {
+    const pwdInput = document.getElementById("admin-password-input");
+    if (!pwdInput) return;
+    const expected = (typeof ADMIN_PASSWORD !== "undefined" && ADMIN_PASSWORD) ? ADMIN_PASSWORD : "Sanoh2010";
+    if (pwdInput.value === expected) {
+      adminUnlockedSession = true;
       pwdInput.value = "";
       try { if (typeof syncAdminUI === "function") syncAdminUI(); } catch (e) {}
       try { if (typeof renderAdminApps === "function") renderAdminApps(); } catch (e) {}
+      forceAdminVisible();
+      setTimeout(forceAdminVisible, 60);
+      setTimeout(forceAdminVisible, 250);
     }
   }
 
-  function bindOnce() {
+  function bindAdminGuard() {
     const pwdInput = document.getElementById("admin-password-input");
     const pwdModal = document.getElementById("password-modal");
-    if (!pwdInput || !pwdModal || pwdInput.dataset.roiStableBound) return;
-    pwdInput.dataset.roiStableBound = "1";
+    const closeBtn = document.getElementById("close-admin-btn");
 
-    const modalBox = pwdModal.querySelector(".modal-box") || pwdModal;
-    const btns = [...modalBox.querySelectorAll("button, input[type="button"], input[type="submit"]")];
-    const okBtn = btns.find(b => /valider|ok|entrer|connexion/i.test(b.textContent || b.value || ""));
-
-    if (okBtn) {
-      okBtn.addEventListener("click", function(e) {
-        e.preventDefault();
-        setTimeout(ensureAdminOpen, 20);
+    if (closeBtn && !closeBtn.dataset.roiCloseBound) {
+      closeBtn.dataset.roiCloseBound = "1";
+      closeBtn.addEventListener("click", function() {
+        adminUnlockedSession = false;
+        const adminPage = document.getElementById("admin-page");
+        if (adminPage) {
+          adminPage.classList.remove("active");
+          adminPage.style.display = "none";
+        }
       });
     }
-    pwdInput.addEventListener("keydown", function(e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        setTimeout(ensureAdminOpen, 20);
+
+    if (pwdInput && pwdModal && !pwdInput.dataset.roiKeepBound) {
+      pwdInput.dataset.roiKeepBound = "1";
+      const modalBox = pwdModal.querySelector(".modal-box") || pwdModal;
+      const okBtn = [...modalBox.querySelectorAll("button, input[type="button"], input[type="submit"]")].find(
+        b => /valider|ok|entrer|connexion/i.test(b.textContent || b.value || "")
+      );
+      if (okBtn) {
+        okBtn.addEventListener("click", function() {
+          setTimeout(checkAndUnlock, 15);
+        });
       }
-    });
+      pwdInput.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+          setTimeout(checkAndUnlock, 15);
+        }
+      });
+    }
+
+    setInterval(forceAdminVisible, 600);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bindOnce);
+    document.addEventListener("DOMContentLoaded", bindAdminGuard);
   } else {
-    bindOnce();
+    bindAdminGuard();
   }
 })();
 </script>
