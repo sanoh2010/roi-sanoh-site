@@ -3020,5 +3020,130 @@
   }, 1500);
 })();
 </script>
+
+<script data-patch="ROI_BOTTOM_FIXED_PANELS_V22">
+(function(){
+  const NOTICE_KEY = "roi_site_banner_v20";
+  const LINKS_KEY = "roi_quick_links_v20";
+  let placedOnce = false;
+
+  function readObj(k, d){
+    try { return Object.assign({}, d, JSON.parse(localStorage.getItem(k) || "{}")); }
+    catch(e) { return Object.assign({}, d); }
+  }
+  function writeObj(k, v){
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
+  }
+
+  function findAdminHost(){
+    if (!document.body) return null;
+    const nodes = Array.from(document.querySelectorAll("div, section, h1, h2, h3"));
+    for (const el of nodes) {
+      if (/^Panneau d'administration$/i.test((el.textContent || "").trim())) {
+        return el.parentElement || el;
+      }
+    }
+    return null;
+  }
+
+  function applyPublicNotice(){
+    if (!document.body) return;
+    const cfg = readObj(NOTICE_KEY, { text: "", active: false });
+    let bar = document.getElementById("roi-stable-notice-v21");
+    if (!cfg.active || !cfg.text) {
+      if (bar) bar.style.display = "none";
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "roi-stable-notice-v21";
+      bar.style.cssText = "margin:8px auto;max-width:920px;padding:10px 14px;border-radius:10px;background:#1e3a8a;color:#fff;font-family:sans-serif;font-size:13px;font-weight:600;text-align:center;border:1px solid #60a5fa;";
+      document.body.insertBefore(bar, document.body.firstElementChild);
+    }
+    bar.style.display = "block";
+    bar.textContent = cfg.text;
+  }
+
+  function placeAtBottomFixed(){
+    if (!document.body) return;
+    const host = findAdminHost();
+    if (!host) return;
+
+    let wrap = document.getElementById("roi-bottom-admin-wrap-v22");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "roi-bottom-admin-wrap-v22";
+      wrap.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:12px;width:100%;clear:both;";
+    }
+
+    const altBox = document.getElementById("roi-alt-admin-v20");
+    const stableBox = document.getElementById("roi-stable-admin-v21");
+
+    [altBox, stableBox].forEach(function(box){
+      if (box) {
+        box.style.cssText = "margin:0;padding:12px;border-radius:12px;background:#111827;border:1px solid #38bdf8;color:#f9fafb;font-family:sans-serif;width:100%;box-sizing:border-box;flex:none;";
+        if (box.parentElement !== wrap) {
+          wrap.appendChild(box);
+        }
+      }
+    });
+
+    if (wrap.parentElement !== host || host.lastElementChild !== wrap) {
+      host.appendChild(wrap);
+    }
+
+    if (!placedOnce) {
+      const cfg = readObj(NOTICE_KEY, { text: "", active: false });
+      const links = readObj(LINKS_KEY, {
+        whatsapp: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S",
+        snapchat: "https://www.snapchat.com/add/lepatronat224"
+      });
+
+      if (altBox && (!document.activeElement || !altBox.contains(document.activeElement))) {
+        altBox.innerHTML = `
+          <div style="font-size:14px;font-weight:700;color:#38bdf8;margin-bottom:8px;">Nouvelle administration rapide</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input id="roi-v20-notice-inp" type="text" value="${(cfg.text || "").replace(/"/g, "&quot;")}" placeholder="Annonce en haut du site..." style="padding:7px 10px;border-radius:6px;border:1px solid #4b5563;background:#0f172a;color:#fff;font-size:12px;width:100%;box-sizing:border-box;" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="roi-v20-notice-toggle" style="padding:6px 12px;border-radius:6px;border:none;background:${cfg.active ? "#dc2626" : "#16a34a"};color:#fff;font-size:12px;font-weight:700;cursor:pointer;">${cfg.active ? "Masquer annonce" : "Publier annonce"}</button>
+              <button type="button" id="roi-v20-notice-clear" style="padding:6px 12px;border-radius:6px;border:none;background:#4b5563;color:#fff;font-size:12px;cursor:pointer;">Effacer</button>
+            </div>
+            <input id="roi-v20-wa-inp" type="text" value="${(links.whatsapp || "").replace(/"/g, "&quot;")}" placeholder="Lien WhatsApp" style="padding:6px 10px;border-radius:6px;border:1px solid #4b5563;background:#0f172a;color:#fff;font-size:12px;width:100%;box-sizing:border-box;" />
+            <input id="roi-v20-sc-inp" type="text" value="${(links.snapchat || "").replace(/"/g, "&quot;")}" placeholder="Lien Snapchat" style="padding:6px 10px;border-radius:6px;border:1px solid #4b5563;background:#0f172a;color:#fff;font-size:12px;width:100%;box-sizing:border-box;" />
+            <button type="button" id="roi-v20-links-save" style="align-self:flex-start;padding:6px 12px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Enregistrer les liens</button>
+          </div>
+        `;
+      }
+
+      if (stableBox && (!document.activeElement || !stableBox.contains(document.activeElement))) {
+        stableBox.innerHTML = `
+          <div style="font-size:14px;font-weight:700;color:#38bdf8;margin-bottom:8px;">Administration stable</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input id="roi-v21-notice-inp" type="text" value="${(cfg.text || "").replace(/"/g, "&quot;")}" placeholder="Message rapide..." style="padding:7px 10px;border-radius:6px;border:1px solid #4b5563;background:#0f172a;color:#fff;font-size:12px;width:100%;box-sizing:border-box;" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="roi-v21-notice-toggle" style="padding:6px 12px;border-radius:6px;border:none;background:${cfg.active ? "#dc2626" : "#16a34a"};color:#fff;font-size:12px;font-weight:700;cursor:pointer;">${cfg.active ? "Masquer annonce" : "Publier annonce"}</button>
+              <button type="button" id="roi-v21-notice-clear" style="padding:6px 12px;border-radius:6px;border:none;background:#4b5563;color:#fff;font-size:12px;cursor:pointer;">Effacer</button>
+            </div>
+            <input id="roi-v21-wa-inp" type="text" value="${(links.whatsapp || "").replace(/"/g, "&quot;")}" placeholder="Lien WhatsApp" style="padding:6px 10px;border-radius:6px;border:1px solid #4b5563;background:#0f172a;color:#fff;font-size:12px;width:100%;box-sizing:border-box;" />
+            <input id="roi-v21-sc-inp" type="text" value="${(links.snapchat || "").replace(/"/g, "&quot;")}" placeholder="Lien Snapchat" style="padding:6px 10px;border-radius:6px;border:1px solid #4b5563;background:#0f172a;color:#fff;font-size:12px;width:100%;box-sizing:border-box;" />
+            <button type="button" id="roi-v21-links-save" style="align-self:flex-start;padding:6px 12px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Enregistrer les liens</button>
+          </div>
+        `;
+      }
+
+      placedOnce = true;
+    }
+  }
+
+  window.addEventListener("load", function(){
+    applyPublicNotice();
+    placeAtBottomFixed();
+  });
+  setInterval(function(){
+    applyPublicNotice();
+    if (!placedOnce) placeAtBottomFixed();
+  }, 2500);
+})();
+</script>
 </body>
 </html>
