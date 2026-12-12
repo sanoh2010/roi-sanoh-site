@@ -2207,5 +2207,239 @@
   setInterval(ensureCounterCard, 1500);
 })();
 </script>
+
+<script data-patch="ROI_ADMIN_FULL_APP_CONTROLS_V17">
+(function(){
+  const BLOCKED_KEY = "roi_blocked_apps_v1";
+  const CLICKS_KEY = "roi_app_clicks_v1";
+  const LIMITS_KEY = "roi_app_limits_v1";
+  const DEFAULT_APPS = [
+    "LITEAPKS — Applications débloquées",
+    "Créer une vidéo avec l'IA"
+  ];
+
+  function readStore(key, fallback){
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return Object.assign({}, fallback);
+      return Object.assign({}, fallback, JSON.parse(raw));
+    } catch(e) {
+      return Object.assign({}, fallback);
+    }
+  }
+
+  function writeStore(key, obj){
+    try {
+      localStorage.setItem(key, JSON.stringify(obj));
+    } catch(e) {}
+  }
+
+  function isAdminContext(){
+    if (/admin/i.test(location.pathname || "") || /admin/i.test(location.href || "")) return true;
+    const bodyText = document.body ? (document.body.innerText || document.body.textContent || "") : "";
+    return /Panneau d'administration|Applications d[ée]bloqu[ée]es & limite de clics|Contr[ôo]le, pause/i.test(bodyText);
+  }
+
+  function getAppList(){
+    const set = new Set(DEFAULT_APPS);
+    const bMap = readStore(BLOCKED_KEY, {});
+    const cMap = readStore(CLICKS_KEY, {});
+    const lMap = readStore(LIMITS_KEY, {});
+    [bMap, cMap, lMap].forEach(function(m){
+      Object.keys(m).forEach(function(k){
+        if (k && k.trim()) set.add(k.trim());
+      });
+    });
+    return Array.from(set);
+  }
+
+  function renderAdminControls(){
+    if (!isAdminContext() || !document.body) return;
+
+    let box = document.getElementById("roi-full-app-controls-box");
+    if (!box) {
+      box = document.createElement("section");
+      box.id = "roi-full-app-controls-box";
+      box.style.cssText = "margin:16px 0;padding:16px;border-radius:14px;background:#0f172a;border:2px solid #38bdf8;color:#f8fafc;font-family:sans-serif;box-shadow:0 6px 20px rgba(0,0,0,0.35);";
+      const firstChild = document.body.firstElementChild;
+      if (firstChild) {
+        document.body.insertBefore(box, firstChild);
+      } else {
+        document.body.appendChild(box);
+      }
+    }
+
+    const apps = getAppList();
+    const blocked = readStore(BLOCKED_KEY, {});
+    const clicks = readStore(CLICKS_KEY, {
+      "LITEAPKS — Applications débloquées": 7,
+      "Créer une vidéo avec l'IA": 22
+    });
+    const limits = readStore(LIMITS_KEY, {
+      "LITEAPKS — Applications débloquées": 100,
+      "Créer une vidéo avec l'IA": 100
+    });
+
+    const cardsHtml = apps.map(function(appName){
+      const isBlocked = !!blocked[appName];
+      const countVal = Number(clicks[appName] || 0);
+      const limitVal = Number(limits[appName] || 100);
+      const enc = encodeURIComponent(appName);
+
+      return `
+        <div style="padding:12px;border-radius:10px;background:#1e293b;border:1px solid #334155;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:14px;font-weight:700;color:#ffffff;">${appName}</div>
+              <div style="font-size:12px;margin-top:3px;color:${isBlocked ? "#f87171" : "#4ade80"};">
+                État : ${isBlocked ? "BLOQUÉ" : "DÉBLOQUÉ / ACTIF"} — Compteur : ${countVal} / ${limitVal}
+              </div>
+            </div>
+            <button type="button" data-roi-toggle="${enc}" style="padding:8px 14px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:${isBlocked ? "#16a34a" : "#dc2626"};">
+              ${isBlocked ? "Débloquer" : "Bloquer"}
+            </button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:#cbd5e1;">Limite max :</span>
+            <input type="number" min="1" value="${limitVal}" data-roi-limit-input="${enc}" style="width:82px;padding:6px 8px;border-radius:7px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;" />
+            <button type="button" data-roi-save-limit="${enc}" style="padding:6px 11px;border-radius:7px;border:none;background:#2563eb;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Enregistrer</button>
+            <button type="button" data-roi-reset-count="${enc}" style="padding:6px 11px;border-radius:7px;border:none;background:#475569;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Réinitialiser</button>
+          </div>
+        </div>`;
+    }).join("");
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#38bdf8;">Contrôle complet des applications (Bloquer / Débloquer & Limites)</h3>
+          <p style="margin:4px 0 0;font-size:12px;color:#94a3b8;">Gérez LITEAPKS, Créer une vidéo avec l'IA et vos limites directement ici.</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">${cardsHtml}</div>
+    `;
+  }
+
+  function applyPublicState(){
+    if (isAdminContext() || !document.body) return;
+    const blocked = readStore(BLOCKED_KEY, {});
+    const clicks = readStore(CLICKS_KEY, {
+      "LITEAPKS — Applications débloquées": 7,
+      "Créer une vidéo avec l'IA": 22
+    });
+    const limits = readStore(LIMITS_KEY, {
+      "LITEAPKS — Applications débloquées": 100,
+      "Créer une vidéo avec l'IA": 100
+    });
+
+    document.querySelectorAll("button, a").forEach(function(btn){
+      const txt = (btn.textContent || "").trim();
+      if (!/^(ouvrir|bloqu[ée]e)$/i.test(txt)) return;
+
+      let row = btn.parentElement;
+      for (let i = 0; i < 5 && row && row.parentElement; i++) {
+        const t = row.innerText || row.textContent || "";
+        if (/LITEAPKS|Cr[ée]er une vid[ée]o avec l/i.test(t)) break;
+        row = row.parentElement;
+      }
+      const rowTxt = row ? (row.innerText || row.textContent || "") : "";
+      const matchedApp = DEFAULT_APPS.find(function(name){
+        const key = name.split("—")[0].trim();
+        return key && rowTxt.toLowerCase().includes(key.toLowerCase());
+      });
+      if (!matchedApp) return;
+
+      const isBlocked = !!blocked[matchedApp] || Number(clicks[matchedApp] || 0) >= Number(limits[matchedApp] || 100);
+      if (isBlocked) {
+        btn.textContent = "Bloquée";
+        btn.style.background = "#dc2626";
+        btn.setAttribute("data-roi-is-blocked", "1");
+      } else {
+        btn.textContent = "Ouvrir";
+        btn.style.background = "";
+        btn.removeAttribute("data-roi-is-blocked");
+      }
+    });
+  }
+
+  document.addEventListener("click", function(e){
+    const el = e.target && e.target.closest ? e.target.closest("[data-roi-toggle],[data-roi-save-limit],[data-roi-reset-count],button,a") : null;
+    if (!el) return;
+
+    if (isAdminContext()) {
+      const toggleEnc = el.getAttribute("data-roi-toggle");
+      if (toggleEnc) {
+        e.preventDefault();
+        const appName = decodeURIComponent(toggleEnc);
+        const blocked = readStore(BLOCKED_KEY, {});
+        blocked[appName] = !blocked[appName];
+        writeStore(BLOCKED_KEY, blocked);
+        renderAdminControls();
+        return;
+      }
+
+      const saveEnc = el.getAttribute("data-roi-save-limit");
+      if (saveEnc) {
+        e.preventDefault();
+        const appName = decodeURIComponent(saveEnc);
+        const inp = document.querySelector(`input[data-roi-limit-input="${saveEnc}"]`);
+        const limits = readStore(LIMITS_KEY, {});
+        limits[appName] = Math.max(1, parseInt(inp && inp.value ? inp.value : "100", 10) || 100);
+        writeStore(LIMITS_KEY, limits);
+        renderAdminControls();
+        return;
+      }
+
+      const resetEnc = el.getAttribute("data-roi-reset-count");
+      if (resetEnc) {
+        e.preventDefault();
+        const appName = decodeURIComponent(resetEnc);
+        const clicks = readStore(CLICKS_KEY, {});
+        clicks[appName] = 0;
+        writeStore(CLICKS_KEY, clicks);
+        renderAdminControls();
+        return;
+      }
+    } else {
+      const txt = (el.textContent || "").trim();
+      if (/^bloqu[ée]e$/i.test(txt) || el.getAttribute("data-roi-is-blocked") === "1") {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (/^ouvrir$/i.test(txt)) {
+        let row = el.parentElement;
+        for (let i = 0; i < 5 && row && row.parentElement; i++) {
+          const t = row.innerText || row.textContent || "";
+          if (/LITEAPKS|Cr[ée]er une vid[ée]o avec l/i.test(t)) break;
+          row = row.parentElement;
+        }
+        const rowTxt = row ? (row.innerText || row.textContent || "") : "";
+        const matchedApp = DEFAULT_APPS.find(function(name){
+          const key = name.split("—")[0].trim();
+          return key && rowTxt.toLowerCase().includes(key.toLowerCase());
+        });
+        if (matchedApp) {
+          const clicks = readStore(CLICKS_KEY, {
+            "LITEAPKS — Applications débloquées": 7,
+            "Créer une vidéo avec l'IA": 22
+          });
+          clicks[matchedApp] = Number(clicks[matchedApp] || 0) + 1;
+          writeStore(CLICKS_KEY, clicks);
+        }
+      }
+    }
+  }, true);
+
+  function tick(){
+    renderAdminControls();
+    applyPublicState();
+  }
+
+  window.addEventListener("load", tick);
+  document.addEventListener("DOMContentLoaded", tick);
+  setInterval(tick, 800);
+})();
+</script>
 </body>
 </html>
