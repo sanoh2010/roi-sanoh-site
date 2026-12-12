@@ -1438,5 +1438,65 @@
 })();
 </script>
 <!-- ROI_SANOH_ALL_END -->
+<!-- ROI_FLOAT_ICONS_START -->
+<style>
+  @keyframes roiFloatSnapEverywhere {
+    0%   { transform: translate(0px, 0px) rotate(0deg); }
+    14%  { transform: translate(65px, -35px) rotate(14deg); }
+    28%  { transform: translate(115px, 45px) rotate(-12deg); }
+    42%  { transform: translate(25px, 110px) rotate(16deg); }
+    57%  { transform: translate(-75px, 70px) rotate(-15deg); }
+    71%  { transform: translate(-95px, -25px) rotate(12deg); }
+    85%  { transform: translate(-20px, -75px) rotate(-10deg); }
+    100% { transform: translate(0px, 0px) rotate(0deg); }
+  }
+  @keyframes roiFloatTikEverywhere {
+    0%   { transform: translate(0px, 0px) rotate(0deg); }
+    16%  { transform: translate(-70px, 40px) rotate(-15deg); }
+    33%  { transform: translate(-110px, -50px) rotate(14deg); }
+    50%  { transform: translate(-15px, -105px) rotate(-16deg); }
+    66%  { transform: translate(85px, -65px) rotate(15deg); }
+    83%  { transform: translate(90px, 50px) rotate(-12deg); }
+    100% { transform: translate(0px, 0px) rotate(0deg); }
+  }
+  .roi-float-snap-all {
+    animation: roiFloatSnapEverywhere 9s ease-in-out infinite !important;
+    will-change: transform;
+  }
+  .roi-float-tik-all {
+    animation: roiFloatTikEverywhere 10.5s ease-in-out infinite !important;
+    will-change: transform;
+  }
+</style>
+<script>
+(function(){
+  function tagFloatingIcons(){
+    document.querySelectorAll("a,img,span,div,button,svg,i").forEach(function(el){
+      if(el.closest("#roi-public-bottom-zone,#roi-oc-panel,#roi-closed-screen")) return;
+      const href = ((el.getAttribute && el.getAttribute("href")) || "").toLowerCase();
+      const alt = ((el.getAttribute && el.getAttribute("alt")) || "").toLowerCase();
+      const cls = ((el.getAttribute && el.getAttribute("class")) || "").toLowerCase();
+      const txt = (el.innerText || "").toLowerCase();
+      const isSnap = href.includes("snapchat") || alt.includes("snap") || cls.includes("snap") || txt.includes("👻") || txt.includes("snap");
+      const isTik = href.includes("tiktok") || alt.includes("tiktok") || cls.includes("tiktok") || txt.includes("tiktok");
+      if(isSnap){
+        el.classList.remove("roi-roam-snap");
+        el.classList.add("roi-float-snap-all");
+        if(getComputedStyle(el).position === "static") el.style.position = "relative";
+        el.style.zIndex = "35";
+      }
+      if(isTik){
+        el.classList.remove("roi-roam-tik");
+        el.classList.add("roi-float-tik-all");
+        if(getComputedStyle(el).position === "static") el.style.position = "relative";
+        el.style.zIndex = "35";
+      }
+    });
+  }
+  setInterval(tagFloatingIcons, 800);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", tagFloatingIcons); else tagFloatingIcons();
+})();
+</script>
+<!-- ROI_FLOAT_ICONS_END -->
 </body>
 </html>
