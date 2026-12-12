@@ -1256,5 +1256,32 @@
   }, true);
 })();
 </script>
+
+<script data-patch="ROI_AI_VIDEO_FORCE_OPEN_V2">
+(function(){
+  const URL_TARGET = "https://www.capcut.com/";
+  function openAiVideo(e){
+    const el = e.target && e.target.closest ? e.target.closest("button, a, [role="button"], div, span") : null;
+    if (!el) return;
+    const text = (el.innerText || el.textContent || "").trim();
+    if (!/^ouvrir$/i.test(text) && !/ouvrir/i.test(text)) return;
+    const box = el.closest("div, li, tr, article, section") || document.body;
+    const boxText = box.innerText || box.textContent || "";
+    if (/cr[ée]er une vid[ée]o avec l/i.test(boxText)) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+      const dest = el.getAttribute("data-url") || el.getAttribute("href") || box.getAttribute("data-url") || URL_TARGET;
+      const win = window.open(dest, "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.assign(dest);
+      }
+    }
+  }
+  ["pointerdown", "click"].forEach(function(evtName){
+    document.addEventListener(evtName, openAiVideo, true);
+  });
+})();
+</script>
 </body>
 </html>
