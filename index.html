@@ -2596,5 +2596,154 @@
   setInterval(runAll, 900);
 })();
 </script>
+
+<script data-patch="ROI_ADMIN_PANEL_VISIBILITY_FIX_V19">
+(function(){
+  const BLOCKED_KEY = "roi_blocked_apps_v1";
+  const CLICKS_KEY = "roi_app_clicks_v1";
+  const LIMITS_KEY = "roi_app_limits_v1";
+  const APPS = ["LITEAPKS — Applications débloquées", "Créer une vidéo avec l'IA"];
+
+  function readMap(k, d){
+    try { return Object.assign({}, d, JSON.parse(localStorage.getItem(k) || "{}")); }
+    catch(e) { return Object.assign({}, d); }
+  }
+  function writeMap(k, v){
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
+  }
+
+  function findAdminAnchor(){
+    if (!document.body) return null;
+    const nodes = Array.from(document.querySelectorAll("div, section, h2, h3"));
+    for (const el of nodes) {
+      const txt = (el.textContent || "").trim();
+      if (/^Applications d[ée]bloqu[ée]es & limite de clics$/i.test(txt)) {
+        return el.closest(".admin-section") || el.parentElement || el;
+      }
+    }
+    for (const el of nodes) {
+      const txt = (el.textContent || "").trim();
+      if (/^Panneau d'administration$/i.test(txt)) {
+        return el.parentElement || el;
+      }
+    }
+    return null;
+  }
+
+  function isElementVisible(el){
+    if (!el) return false;
+    let cur = el;
+    while (cur && cur !== document.body) {
+      const st = getComputedStyle(cur);
+      if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity || "1") === 0) {
+        return false;
+      }
+      cur = cur.parentElement;
+    }
+    return true;
+  }
+
+  function syncAdminCard(){
+    if (!document.body) return;
+    const anchor = findAdminAnchor();
+    let card = document.getElementById("roi-admin-apps-control-v19");
+
+    if (!anchor || !isElementVisible(anchor)) {
+      if (card) card.style.display = "none";
+      return;
+    }
+
+    if (!card) {
+      card = document.createElement("div");
+      card.id = "roi-admin-apps-control-v19";
+      card.className = "admin-section";
+      card.style.cssText = "margin:14px 0;padding:14px;border-radius:12px;background:#0f172a;border:2px solid #22c55e;color:#f8fafc;font-family:sans-serif;";
+    }
+
+    if (card.parentElement !== anchor.parentElement || card.nextSibling !== anchor) {
+      anchor.parentElement.insertBefore(card, anchor);
+    }
+    card.style.display = "block";
+
+    const blocked = readMap(BLOCKED_KEY, {});
+    const clicks = readMap(CLICKS_KEY, {
+      "LITEAPKS — Applications débloquées": 7,
+      "Créer une vidéo avec l'IA": 22
+    });
+    const limits = readMap(LIMITS_KEY, {
+      "LITEAPKS — Applications débloquées": 100,
+      "Créer une vidéo avec l'IA": 100
+    });
+
+    const items = APPS.map(function(name){
+      const isB = !!blocked[name];
+      const c = Number(clicks[name] || 0);
+      const lim = Number(limits[name] || 100);
+      const enc = encodeURIComponent(name);
+      return `
+        <div style="padding:10px;border-radius:9px;background:#1e293b;border:1px solid #334155;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${name}</div>
+              <div style="font-size:11px;color:${isB ? "#f87171" : "#4ade80"};">${isB ? "Bloqué" : "Actif"} • Compteur : ${c} / ${lim}</div>
+            </div>
+            <button type="button" data-v19-toggle="${enc}" style="padding:6px 12px;border-radius:7px;border:none;font-size:12px;font-weight:700;color:#fff;cursor:pointer;background:${isB ? "#16a34a" : "#dc2626"};">${isB ? "Débloquer" : "Bloquer"}</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:11px;color:#cbd5e1;">Limite :</span>
+            <input type="number" min="1" value="${lim}" data-v19-lim-inp="${enc}" style="width:76px;padding:4px 7px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;" />
+            <button type="button" data-v19-lim-save="${enc}" style="padding:5px 9px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-size:11px;cursor:pointer;">Enregistrer</button>
+            <button type="button" data-v19-reset="${enc}" style="padding:5px 9px;border-radius:6px;border:none;background:#475569;color:#fff;font-size:11px;cursor:pointer;">Réinitialiser</button>
+          </div>
+        </div>`;
+    }).join("");
+
+    card.innerHTML = `
+      <div style="font-size:15px;font-weight:700;color:#4ade80;margin-bottom:8px;">Contrôle des applications (Bloquer / Débloquer & Limites)</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">${items}</div>
+    `;
+  }
+
+  document.addEventListener("click", function(e){
+    const btn = e.target && e.target.closest ? e.target.closest("[data-v19-toggle],[data-v19-lim-save],[data-v19-reset]") : null;
+    if (!btn) return;
+    e.preventDefault();
+
+    const tEnc = btn.getAttribute("data-v19-toggle");
+    if (tEnc) {
+      const name = decodeURIComponent(tEnc);
+      const b = readMap(BLOCKED_KEY, {});
+      b[name] = !b[name];
+      writeMap(BLOCKED_KEY, b);
+      syncAdminCard();
+      return;
+    }
+
+    const sEnc = btn.getAttribute("data-v19-lim-save");
+    if (sEnc) {
+      const name = decodeURIComponent(sEnc);
+      const inp = document.querySelector(`input[data-v19-lim-inp="${sEnc}"]`);
+      const l = readMap(LIMITS_KEY, {});
+      l[name] = Math.max(1, parseInt(inp && inp.value ? inp.value : "100", 10) || 100);
+      writeMap(LIMITS_KEY, l);
+      syncAdminCard();
+      return;
+    }
+
+    const rEnc = btn.getAttribute("data-v19-reset");
+    if (rEnc) {
+      const name = decodeURIComponent(rEnc);
+      const c = readMap(CLICKS_KEY, {});
+      c[name] = 0;
+      writeMap(CLICKS_KEY, c);
+      syncAdminCard();
+    }
+  }, true);
+
+  window.addEventListener("load", syncAdminCard);
+  document.addEventListener("DOMContentLoaded", syncAdminCard);
+  setInterval(syncAdminCard, 600);
+})();
+</script>
 </body>
 </html>
