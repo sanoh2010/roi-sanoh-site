@@ -261,6 +261,94 @@
   color: #34d399;
 }
 </style>
+<style id="roi-matrix-wires-style">
+@keyframes roiRingSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes roiWirePulse {
+  0% { stroke-dashoffset: 64; opacity: 0.45; }
+  50% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.55; }
+}
+#roi-dev-matrix-section .roi-dm-stage,
+#roi-dev-matrix-section [class*="stage"],
+#roi-dev-matrix-section [class*="arena"],
+#roi-dev-matrix-section [class*="matrix-box"] {
+  position: relative;
+}
+#roi-dm-wires-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+#roi-dm-center-image,
+#roi-dev-matrix-section [class*="center"] img,
+#roi-dev-matrix-section .roi-dm-core img {
+  position: relative;
+  z-index: 3;
+}
+.roi-ring-spinning {
+  animation: roiRingSpin 7s linear infinite !important;
+  transform-origin: center center !important;
+}
+.roi-wires-hidden #roi-dm-wires-svg {
+  display: none !important;
+}
+.roi-cards-locked [class*="grid"],
+.roi-cards-locked .roi-dm-cards,
+.roi-cards-locked .roi-dm-grid {
+  opacity: 0.35;
+  pointer-events: none;
+  filter: grayscale(0.5);
+}
+#roi-dm-admin-controls-box {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.72);
+}
+#roi-dm-admin-controls-box h4 {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  color: #38bdf8;
+}
+.roi-dm-ctrl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.roi-dm-ctrl-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.roi-dm-ctrl-btn.active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+.roi-dm-ctrl-input {
+  width: 90px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #09090b;
+  color: #ffffff;
+  font-size: 12px;
+}
+</style>
 </head>
 <body>
   <main id="public-page" class="mode-solid">
@@ -905,6 +993,234 @@
     document.addEventListener("DOMContentLoaded", initMatrix);
   } else {
     initMatrix();
+  }
+})();
+</script>
+<script id="roi-matrix-wires-controller">
+(function() {
+  const CFG_KEY = "roi_dm_controls_v1";
+  const defaultCfg = {
+    spinRing: true,
+    showWires: true,
+    lockCards: false,
+    maxActions: 100,
+    actionsUsed: 0
+  };
+
+  function loadCfg() {
+    try {
+      const raw = localStorage.getItem(CFG_KEY);
+      return Object.assign({}, defaultCfg, raw ? JSON.parse(raw) : {});
+    } catch (e) {
+      return Object.assign({}, defaultCfg);
+    }
+  }
+
+  function saveCfg(cfg) {
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+  }
+
+  function findRingElement(section) {
+    if (!section) return null;
+    const candidates = [...section.querySelectorAll("*")].filter(el => {
+      if (el.id === "roi-dm-center-image" || el.tagName === "IMG") return false;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const isRound = cs.borderRadius.includes("50%") || parseFloat(cs.borderRadius) >= 40;
+      const isMedium = r.width >= 70 && r.width <= 260 && Math.abs(r.width - r.height) < 30;
+      return isRound && isMedium;
+    });
+    return candidates[0] || null;
+  }
+
+  function findStageElement(section) {
+    if (!section) return null;
+    return section.querySelector(".roi-dm-stage") ||
+      [...section.querySelectorAll("div, section")].find(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.width >= 220 && rect.height >= 160 && el.id !== "roi-dev-matrix-section";
+      }) || section;
+  }
+
+  function drawCircuitWires(section, stage, showWires) {
+    if (!section || !stage) return;
+    let svg = stage.querySelector("#roi-dm-wires-svg");
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("id", "roi-dm-wires-svg");
+      stage.insertBefore(svg, stage.firstChild);
+    }
+    if (!showWires) {
+      svg.innerHTML = "";
+      return;
+    }
+
+    const sRect = stage.getBoundingClientRect();
+    if (!sRect.width || !sRect.height) return;
+
+    const centerEl = document.getElementById("roi-dm-center-image") || findRingElement(section) || stage;
+    const cRect = centerEl.getBoundingClientRect();
+    const cx = (cRect.left - sRect.left) + (cRect.width / 2);
+    const cy = (cRect.top - sRect.top) + (cRect.height / 2);
+
+    const nodes = [...stage.querySelectorAll("span, div, a, button")].filter(el => {
+      if (el === centerEl || el.contains(centerEl) || centerEl.contains(el)) return false;
+      if (el.id === "roi-dm-wires-svg") return false;
+      const t = (el.textContent || "").trim();
+      const r = el.getBoundingClientRect();
+      return t.length > 0 && t.length <= 32 && r.width > 24 && r.width < sRect.width * 0.65 && r.height >= 18 && r.height <= 64 && el.children.length <= 2;
+    }).slice(0, 6);
+
+    let pathsHtml = "";
+    nodes.forEach((node, idx) => {
+      const nRect = node.getBoundingClientRect();
+      const tx = (nRect.left - sRect.left) + (nRect.width / 2);
+      const ty = (nRect.top - sRect.top) + (nRect.height / 2);
+      const midX = cx + (tx - cx) * 0.55;
+      const d = "M " + cx.toFixed(1) + " " + cy.toFixed(1) + " L " + midX.toFixed(1) + " " + cy.toFixed(1) + " L " + tx.toFixed(1) + " " + ty.toFixed(1);
+      const color = idx % 2 === 0 ? "#38bdf8" : "#c084fc";
+      pathsHtml += "<path d="" + d + "" fill="none" stroke="" + color + "" stroke-width="1.6" stroke-dasharray="8 6" style="animation: roiWirePulse 2.4s linear infinite;" />";
+      pathsHtml += "<circle cx="" + tx.toFixed(1) + "" cy="" + ty.toFixed(1) + "" r="3" fill="" + color + "" />";
+    });
+
+    svg.setAttribute("viewBox", "0 0 " + Math.round(sRect.width) + " " + Math.round(sRect.height));
+    svg.innerHTML = pathsHtml;
+  }
+
+  function applyAll() {
+    const cfg = loadCfg();
+    const section = document.getElementById("roi-dev-matrix-section");
+    if (!section) return;
+
+    const stage = findStageElement(section);
+    const ring = findRingElement(section);
+
+    if (ring) {
+      ring.classList.toggle("roi-ring-spinning", Boolean(cfg.spinRing));
+    }
+
+    section.classList.toggle("roi-wires-hidden", !cfg.showWires);
+    section.classList.toggle("roi-cards-locked", Boolean(cfg.lockCards));
+
+    drawCircuitWires(section, stage, Boolean(cfg.showWires));
+    syncAdminButtons(cfg);
+  }
+
+  function syncAdminButtons(cfg) {
+    const spinBtn = document.getElementById("roi-dm-ctrl-spin");
+    const wireBtn = document.getElementById("roi-dm-ctrl-wires");
+    const lockBtn = document.getElementById("roi-dm-ctrl-lock-cards");
+    const limitInp = document.getElementById("roi-dm-ctrl-max");
+    const statusEl = document.getElementById("roi-dm-ctrl-status");
+
+    if (spinBtn) {
+      spinBtn.classList.toggle("active", Boolean(cfg.spinRing));
+      spinBtn.textContent = cfg.spinRing ? "Anneau : Tournant (Actif)" : "Anneau : Bloqué";
+    }
+    if (wireBtn) {
+      wireBtn.classList.toggle("active", Boolean(cfg.showWires));
+      wireBtn.textContent = cfg.showWires ? "Fils circuit : Actifs" : "Fils circuit : Bloqués";
+    }
+    if (lockBtn) {
+      lockBtn.classList.toggle("active", Boolean(cfg.lockCards));
+      lockBtn.textContent = cfg.lockCards ? "Cartes bas : Bloquées" : "Cartes bas : Débloquées";
+    }
+    if (limitInp && document.activeElement !== limitInp) {
+      limitInp.value = cfg.maxActions;
+    }
+    if (statusEl) {
+      statusEl.textContent = "Limite matrice : " + cfg.actionsUsed + "/" + cfg.maxActions + " actions";
+    }
+  }
+
+  function injectAdminControls() {
+    const adminPage = document.getElementById("admin-page");
+    if (!adminPage || document.getElementById("roi-dm-admin-controls-box")) return;
+
+    const imgInput = document.getElementById("roi-dm-img-url");
+    const hostSection = imgInput ? imgInput.closest(".admin-section, .panel-card, section, div") : null;
+    const targetParent = (hostSection && hostSection.parentNode) ? hostSection.parentNode : adminPage.querySelector(".admin-container") || adminPage;
+
+    const box = document.createElement("div");
+    box.id = "roi-dm-admin-controls-box";
+    box.innerHTML = '<h4>Contrôles Matrice & Limite (Anneau, Fils, Cartes)</h4>' +
+      '<div class="roi-dm-ctrl-row">' +
+      '<button type="button" id="roi-dm-ctrl-spin" class="roi-dm-ctrl-btn">Anneau : Tournant</button>' +
+      '<button type="button" id="roi-dm-ctrl-wires" class="roi-dm-ctrl-btn">Fils circuit : Actifs</button>' +
+      '<button type="button" id="roi-dm-ctrl-lock-cards" class="roi-dm-ctrl-btn">Cartes bas : Débloquées</button>' +
+      '</div>' +
+      '<div class="roi-dm-ctrl-row">' +
+      '<label for="roi-dm-ctrl-max" style="font-size:12px;color:#cbd5e1;">Limite :</label>' +
+      '<input type="number" id="roi-dm-ctrl-max" class="roi-dm-ctrl-input" min="1" max="99999" value="100" />' +
+      '<button type="button" id="roi-dm-ctrl-save-limit" class="roi-dm-ctrl-btn active">Appliquer limite</button>' +
+      '<span id="roi-dm-ctrl-status" style="font-size:12px;color:#94a3b8;">Limite matrice : 0/100 actions</span>' +
+      '</div>';
+
+    if (hostSection && hostSection.nextSibling) {
+      targetParent.insertBefore(box, hostSection.nextSibling);
+    } else {
+      targetParent.appendChild(box);
+    }
+
+    document.getElementById("roi-dm-ctrl-spin").addEventListener("click", () => {
+      const cfg = loadCfg();
+      cfg.spinRing = !cfg.spinRing;
+      saveCfg(cfg);
+      applyAll();
+    });
+
+    document.getElementById("roi-dm-ctrl-wires").addEventListener("click", () => {
+      const cfg = loadCfg();
+      cfg.showWires = !cfg.showWires;
+      saveCfg(cfg);
+      applyAll();
+    });
+
+    document.getElementById("roi-dm-ctrl-lock-cards").addEventListener("click", () => {
+      const cfg = loadCfg();
+      cfg.lockCards = !cfg.lockCards;
+      saveCfg(cfg);
+      applyAll();
+    });
+
+    document.getElementById("roi-dm-ctrl-save-limit").addEventListener("click", () => {
+      const cfg = loadCfg();
+      const val = parseInt(document.getElementById("roi-dm-ctrl-max").value, 10);
+      cfg.maxActions = (!isNaN(val) && val > 0) ? val : 100;
+      saveCfg(cfg);
+      applyAll();
+    });
+
+    const section = document.getElementById("roi-dev-matrix-section");
+    if (section && !section.dataset.roiLimitBound) {
+      section.dataset.roiLimitBound = "1";
+      section.addEventListener("click", () => {
+        const cfg = loadCfg();
+        if (cfg.actionsUsed < cfg.maxActions) {
+          cfg.actionsUsed += 1;
+          saveCfg(cfg);
+          syncAdminButtons(cfg);
+        }
+      });
+    }
+  }
+
+  function boot() {
+    injectAdminControls();
+    applyAll();
+    setTimeout(applyAll, 300);
+    setTimeout(applyAll, 1000);
+    window.addEventListener("resize", () => {
+      const cfg = loadCfg();
+      const sec = document.getElementById("roi-dev-matrix-section");
+      if (sec) drawCircuitWires(sec, findStageElement(sec), Boolean(cfg.showWires));
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
   }
 })();
 </script>
