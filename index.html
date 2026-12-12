@@ -359,6 +359,7 @@
   const admWordsList = document.getElementById("admParticleWordsList");
 
   if (!canvas || !input || !btn) return;
+  if (!window.state) window.state = state;
   const ctx = canvas.getContext("2d");
   let particles = [];
   let hearts = [];
@@ -381,7 +382,9 @@
     }
     try {
       const key = typeof STORAGE_KEY !== "undefined" ? STORAGE_KEY : "roi_sanoh_site_state_v1";
-      localStorage.setItem(key, JSON.stringify(state));
+      const payload = JSON.stringify(state);
+      localStorage.setItem(key, payload);
+      localStorage.setItem("roi_sanoh_state", payload);
     } catch (_) {}
   }
 
@@ -405,6 +408,7 @@
   }
 
   function spawnTextParticles(text) {
+    if (!ctx || !canvas) return;
     lastWord = text || "Salut";
     syncCanvasSize();
     const off = document.createElement("canvas");
@@ -457,7 +461,8 @@
       };
     });
 
-    if (!animId) loopParticles();
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+    loopParticles();
   }
 
   function loopParticles() {
@@ -533,18 +538,25 @@ function renderParticleUI() {
   }
 
   function submitWord() {
-    if (!state.particleEnabled) return;
-    if (state.particleLimitEnabled && state.particleUsesCount >= state.particleMaxUses) return;
     const word = (input.value || "").trim();
     if (!word) return;
+    if (state.particleEnabled === false) return;
+    if (state.particleLimitEnabled && (Number(state.particleUsesCount) || 0) >= (Number(state.particleMaxUses) || 100)) return;
     state.particleUsesCount = (Number(state.particleUsesCount) || 0) + 1;
+    if (!Array.isArray(state.particleWords)) state.particleWords = [];
     state.particleWords.push({ word: word, time: formatTimeNow() });
     saveSafe();
     spawnTextParticles(word);
     renderParticleUI();
+    if (typeof window.roiSyncParticleAll === "function") window.roiSyncParticleAll(false);
   }
 
-  btn.addEventListener("click", submitWord);
+  btn.addEventListener("click", function(e) {
+    if (e) {
+      e.preventDefault();
+    }
+    submitWord();
+  });
   input.addEventListener("keydown", function(e) {
     if (e.key === "Enter") {
       e.preventDefault();
