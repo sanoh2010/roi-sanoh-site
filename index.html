@@ -358,13 +358,13 @@
     }
     let state = loadState(), rotateTimer = null;
     const visitorId = getOrCreateVisitorId(), clientGeo = getClientGeoInfo();
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){} }
+
     function recordVisitorAction(actionText, usedFeature = false) {
       const nowStr = new Date().toLocaleString("fr-FR");
       const ex = state.sessions[visitorId] || { id:visitorId, country:clientGeo.country, lang:clientGeo.lang, firstSeen:nowStr, lastSeen:nowStr, usedFeature:false, actions:0 };
       ex.lastSeen = nowStr; ex.actions += 1; if (usedFeature) ex.usedFeature = true; state.sessions[visitorId] = ex;
       state.logs.unshift({ time:nowStr, visitor:visitorId, country:clientGeo.country, lang:clientGeo.lang, action:actionText });
-      if (state.logs.length > 80) state.logs = state.logs.slice(0, 80); saveState();
+
     }
     function getScheduledTargetDate() {
       const [y, m, d] = (state.schedDate || todayIso).split("-").map(Number);
@@ -435,9 +435,9 @@
         const ui=document.createElement("input");ui.type="text";ui.value=app.url;ui.style.flex="1 1 180px";
         const li=document.createElement("input");li.type="number";li.min="1";li.value=app.maxClicks;li.style.width="80px";
         const sp=document.createElement("span");sp.style.fontSize="0.85rem";sp.textContent=`Clics:${app.clicks}`;
-        const sb=document.createElement("button");sb.type="button";sb.className="btn";sb.textContent="Sauver";sb.addEventListener("click",()=>{app.name=ni.value.trim()||`App #${i+1}`;app.url=ui.value.trim()||"https://liteapks.com";app.maxClicks=Math.max(1,Number(li.value)||1);saveState();renderPublicApps();renderAdminApps();});
-        const pb=document.createElement("button");pb.type="button";pb.className="btn btn-secondary";pb.textContent=app.active?"Pause":"Activer";pb.addEventListener("click",()=>{app.active=!app.active;saveState();renderPublicApps();renderAdminApps();});
-        const db=document.createElement("button");db.type="button";db.className="btn btn-danger";db.textContent="Retirer";db.addEventListener("click",()=>{state.apps.splice(i,1);saveState();renderPublicApps();renderAdminApps();});
+
+
+
         row.append(ni,ui,li,sp,sb,pb,db);adminAppsList.append(row);
       });
     }
@@ -507,7 +507,7 @@
               clicks: 0,
               active: true
             });
-            if (typeof saveState === "function") saveState();
+
           }
         }
         if (typeof renderPublicApps === "function") renderPublicApps();
@@ -524,19 +524,19 @@
 <script src="boost-hub.js"></script>
 
 );
-        if (typeof saveSafe === "function") saveSafe();
-        else if (typeof saveState === "function") saveState();
+
+
       }
 
-      if (typeof spawnTextParticles === "function") {
-        spawnTextParticles(word);
+
+
       }
 
-      const cvs = document.getElementById("particleCanvas") || (typeof canvas !== "undefined" ? canvas : null);
+
       if (cvs && cvs.getContext) {
-        if (typeof syncCanvasSize === "function") syncCanvasSize();
-        const c2d = cvs.getContext("2d");
-        if (c2d) {
+
+
+
           c2d.save();
           c2d.fillStyle = "#ff1e56";
           c2d.font = "bold 30px sans-serif";
@@ -547,14 +547,14 @@
         }
       }
 
-      if (typeof renderParticleUI === "function") renderParticleUI();
-      if (typeof window.roiSyncParticleAll === "function") window.roiSyncParticleAll(false);
+
+
     } catch (err) {
-      if (typeof showErr === "function") showErr("roiForceCreateWord: " + err.message);
+
     }
   }
 
-  window.roiForceCreateWord = roiForceCreateWord;
+
 
   document.addEventListener("click", function(e) {
     const t = e && e.target ? e.target : null;
@@ -564,13 +564,13 @@
     );
     if (hit) {
       e.preventDefault();
-      roiForceCreateWord();
+
     }
   }, true);
 
-  if (typeof renderParticleUI === "function") renderParticleUI();
-  if (typeof state !== "undefined" && state && state.particleEnabled !== false && typeof spawnTextParticles === "function") {
-    spawnTextParticles("Salut");
+
+
+
   }
 })();
 </script>
