@@ -670,6 +670,73 @@ function renderParticleUI() {
   if (state.particleEnabled) spawnTextParticles("Salut");
 })();
 
+  function roiForceCreateWord() {
+    try {
+      const inp = document.getElementById("particleWordInput") || document.querySelector("#particle-box input, input[placeholder*="mot"]") || input;
+      const raw = inp && typeof inp.value === "string" ? inp.value.trim() : "";
+      const word = raw || "ROI_SANOH";
+
+      const st = (typeof state !== "undefined" && state) ? state : (window.state || null);
+      if (st) {
+        if (st.particleEnabled === false) return;
+        const maxU = Number(st.particleMaxUses) || 100;
+        const curU = Number(st.particleUsesCount) || 0;
+        if (st.particleLimitEnabled && curU >= maxU) return;
+        st.particleUsesCount = curU + 1;
+        if (!Array.isArray(st.particleWords)) st.particleWords = [];
+        st.particleWords.push({
+          word: word,
+          time: typeof formatTimeNow === "function" ? formatTimeNow() : new Date().toLocaleTimeString()
+        });
+        if (typeof saveSafe === "function") saveSafe();
+        else if (typeof saveState === "function") saveState();
+      }
+
+      if (typeof spawnTextParticles === "function") {
+        spawnTextParticles(word);
+      }
+
+      const cvs = document.getElementById("particleCanvas") || (typeof canvas !== "undefined" ? canvas : null);
+      if (cvs && cvs.getContext) {
+        if (typeof syncCanvasSize === "function") syncCanvasSize();
+        const c2d = cvs.getContext("2d");
+        if (c2d) {
+          c2d.save();
+          c2d.fillStyle = "#ff1e56";
+          c2d.font = "bold 30px sans-serif";
+          c2d.textAlign = "center";
+          c2d.textBaseline = "middle";
+          c2d.fillText(word, (cvs.width || 300) / 2, (cvs.height || 150) / 2);
+          c2d.restore();
+        }
+      }
+
+      if (typeof renderParticleUI === "function") renderParticleUI();
+      if (typeof window.roiSyncParticleAll === "function") window.roiSyncParticleAll(false);
+    } catch (err) {
+      if (typeof showErr === "function") showErr("roiForceCreateWord: " + err.message);
+    }
+  }
+
+  window.roiForceCreateWord = roiForceCreateWord;
+
+  document.addEventListener("click", function(e) {
+    const t = e && e.target ? e.target : null;
+    const hit = t && (
+      (t.closest && (t.closest("#particleWordBtn") || t.closest("[data-particle-create]"))) ||
+      (t.tagName === "BUTTON" && /créer/i.test(t.textContent || ""))
+    );
+    if (hit) {
+      e.preventDefault();
+      roiForceCreateWord();
+    }
+  }, true);
+
+  if (typeof renderParticleUI === "function") renderParticleUI();
+  if (typeof state !== "undefined" && state && state.particleEnabled !== false && typeof spawnTextParticles === "function") {
+    spawnTextParticles("Salut");
+  }
+})();
 </script>
 
 <script id="roi-admin-particle-controls-sync">
