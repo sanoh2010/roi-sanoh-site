@@ -631,144 +631,6 @@
   }
 })();
 </script>
-<script id="roi-dev-matrix-script">
-(function() {
-  const STORAGE_KEY = "roi_dev_matrix_center_img_v1";
-  const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#0ea5e9'/><stop offset='100%' stop-color='#a855f7'/></linearGradient></defs><rect width='160' height='160' fill='#09090b'/><circle cx='80' cy='80' r='54' fill='none' stroke='url(#g)' stroke-width='4'/><text x='80' y='88' text-anchor='middle' fill='#ffffff' font-family='sans-serif' font-size='24' font-weight='700'>ROI</text></svg>"
-  );
-
-  function getSavedImage() {
-    try { return localStorage.getItem(STORAGE_KEY) || ""; } catch (e) { return ""; }
-  }
-
-  function setSavedImage(val) {
-    try {
-      if (val) localStorage.setItem(STORAGE_KEY, val);
-      else localStorage.removeItem(STORAGE_KEY);
-    } catch (e) {}
-  }
-
-  function applyCenterImage(src) {
-    const img = document.getElementById("roi-dm-center-image");
-    const status = document.getElementById("roi-dm-img-status");
-    const urlInput = document.getElementById("roi-dm-img-url");
-    if (!img) return;
-    const finalSrc = (src && src.trim()) ? src.trim() : FALLBACK_SVG;
-    img.onerror = function() {
-      img.onerror = null;
-      img.src = FALLBACK_SVG;
-      if (status) status.textContent = "Lien invalide : image par défaut conservée";
-    };
-    img.src = finalSrc;
-    if (urlInput && src && !src.startsWith("data:")) {
-      urlInput.value = src;
-    }
-    if (status) {
-      status.textContent = src ? "Image centrale personnalisée active" : "Image par défaut active";
-    }
-  }
-
-  function liftMatrixUp() {
-    const sec = document.getElementById("roi-dev-matrix-section");
-    if (!sec) return;
-    const cards = [...document.querySelectorAll("section.panel-card, .panel-card")].filter(
-      el => !el.contains(sec) && /analyser une chaîne/i.test(el.textContent || "")
-    );
-    const targetCard = cards[cards.length - 1];
-    if (targetCard && targetCard.parentNode && targetCard.nextSibling !== sec) {
-      targetCard.parentNode.insertBefore(sec, targetCard.nextSibling);
-    }
-  }
-
-  function initMatrix() {
-    liftMatrixUp();
-    applyCenterImage(getSavedImage());
-
-    const saveBtn = document.getElementById("roi-dm-img-save");
-    const resetBtn = document.getElementById("roi-dm-img-reset");
-    const fileInput = document.getElementById("roi-dm-img-file");
-    const urlInput = document.getElementById("roi-dm-img-url");
-    const status = document.getElementById("roi-dm-img-status");
-
-    if (saveBtn && urlInput && !saveBtn.dataset.bound) {
-      saveBtn.dataset.bound = "1";
-      saveBtn.addEventListener("click", function() {
-        const val = (urlInput.value || "").trim();
-        if (!val) {
-          if (status) status.textContent = "Entre un lien d'image ou choisis un fichier.";
-          return;
-        }
-        setSavedImage(val);
-        applyCenterImage(val);
-      });
-    }
-
-    if (fileInput && !fileInput.dataset.bound) {
-      fileInput.dataset.bound = "1";
-      fileInput.addEventListener("change", function() {
-        const file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(ev) {
-          const dataUrl = ev && ev.target ? String(ev.target.result || "") : "";
-          if (dataUrl) {
-            setSavedImage(dataUrl);
-            applyCenterImage(dataUrl);
-            if (urlInput) urlInput.value = file.name;
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    if (resetBtn && !resetBtn.dataset.bound) {
-      resetBtn.dataset.bound = "1";
-      resetBtn.addEventListener("click", function() {
-        setSavedImage("");
-        if (urlInput) urlInput.value = "";
-        applyCenterImage("");
-      });
-    }
-
-    const stage = document.getElementById("roi-dm-stage");
-    const pBtn = document.getElementById("roi-dm-parallax-btn");
-    let parallaxActive = true;
-
-    if (pBtn && !pBtn.dataset.bound) {
-      pBtn.dataset.bound = "1";
-      pBtn.addEventListener("click", function() {
-        parallaxActive = !parallaxActive;
-        pBtn.textContent = parallaxActive ? "PARALLAXE 3D ACTIVE" : "PRÊT POUR LA PARALLAXE 3D";
-        if (!parallaxActive && stage) {
-          stage.style.transform = "rotateX(0deg) rotateY(0deg)";
-        }
-      });
-    }
-
-    if (stage && !stage.dataset.bound) {
-      stage.dataset.bound = "1";
-      stage.addEventListener("pointermove", function(e) {
-        if (!parallaxActive) return;
-        const rect = stage.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const nx = ((e.clientX - rect.left) / rect.width) - 0.5;
-        const ny = ((e.clientY - rect.top) / rect.height) - 0.5;
-        stage.style.transform = "rotateX(" + (-ny * 10).toFixed(1) + "deg) rotateY(" + (nx * 10).toFixed(1) + "deg)";
-      });
-      stage.addEventListener("pointerleave", function() {
-        stage.style.transform = "rotateX(0deg) rotateY(0deg)";
-      });
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initMatrix);
-  } else {
-    initMatrix();
-  }
-})();
-</script>
 <script id="roi-admin-stable-guard">
 (function() {
   let adminUnlockedSession = false;
@@ -847,6 +709,202 @@
     document.addEventListener("DOMContentLoaded", bindAdminGuard);
   } else {
     bindAdminGuard();
+  }
+})();
+</script>
+<script id="roi-dev-matrix-script">
+(function() {
+  const STORAGE_KEY = "roi_dev_matrix_center_img_v1";
+  const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#0ea5e9'/><stop offset='100%' stop-color='#a855f7'/></linearGradient></defs><rect width='160' height='160' fill='#09090b'/><circle cx='80' cy='80' r='54' fill='none' stroke='url(#g)' stroke-width='4'/><text x='80' y='88' text-anchor='middle' fill='#ffffff' font-family='sans-serif' font-size='24' font-weight='700'>ROI</text></svg>"
+  );
+
+  function getSavedImage() {
+    try { return localStorage.getItem(STORAGE_KEY) || ""; } catch (e) { return ""; }
+  }
+
+  function setSavedImage(val) {
+    try {
+      if (val) localStorage.setItem(STORAGE_KEY, val);
+      else localStorage.removeItem(STORAGE_KEY);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applyCenterImage(src, customMsg) {
+    const img = document.getElementById("roi-dm-center-image");
+    const status = document.getElementById("roi-dm-img-status");
+    const urlInput = document.getElementById("roi-dm-img-url");
+    if (!img) return;
+    const clean = (src || "").trim();
+    const finalSrc = clean || FALLBACK_SVG;
+
+    img.onerror = function() {
+      img.onerror = null;
+      img.src = FALLBACK_SVG;
+      if (status) status.textContent = "Image introuvable : image par défaut conservée";
+    };
+    img.src = finalSrc;
+
+    if (urlInput && clean && !clean.startsWith("data:")) {
+      urlInput.value = clean;
+    }
+    if (status) {
+      if (customMsg) status.textContent = customMsg;
+      else status.textContent = clean ? "Image centrale personnalisée active" : "Image par défaut active";
+    }
+  }
+
+  function compressFileToDataUrl(file, cb) {
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const rawUrl = ev && ev.target ? String(ev.target.result || "") : "";
+      if (!rawUrl) { cb(""); return; }
+      const tempImg = new Image();
+      tempImg.onload = function() {
+        const maxSize = 360;
+        let w = tempImg.width || 240;
+        let h = tempImg.height || 240;
+        if (w > h && w > maxSize) {
+          h = Math.round((h * maxSize) / w);
+          w = maxSize;
+        } else if (h >= w && h > maxSize) {
+          w = Math.round((w * maxSize) / h);
+          h = maxSize;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(tempImg, 0, 0, w, h);
+          cb(canvas.toDataURL("image/jpeg", 0.78));
+        } else {
+          cb(rawUrl);
+        }
+      };
+      tempImg.onerror = function() { cb(rawUrl); };
+      tempImg.src = rawUrl;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function liftMatrixUp() {
+    const sec = document.getElementById("roi-dev-matrix-section");
+    if (!sec) return;
+    const cards = [...document.querySelectorAll("section.panel-card, .panel-card")].filter(
+      el => !el.contains(sec) && /analyser une chaîne/i.test(el.textContent || "")
+    );
+    const targetCard = cards[cards.length - 1];
+    if (targetCard && targetCard.parentNode && targetCard.nextSibling !== sec) {
+      targetCard.parentNode.insertBefore(sec, targetCard.nextSibling);
+    }
+  }
+
+  function initMatrix() {
+    liftMatrixUp();
+    applyCenterImage(getSavedImage());
+
+    const saveBtn = document.getElementById("roi-dm-img-save");
+    const resetBtn = document.getElementById("roi-dm-img-reset");
+    const fileInput = document.getElementById("roi-dm-img-file");
+    const urlInput = document.getElementById("roi-dm-img-url");
+    const status = document.getElementById("roi-dm-img-status");
+
+    if (fileInput && !fileInput.dataset.bound) {
+      fileInput.dataset.bound = "1";
+      fileInput.addEventListener("change", function() {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        if (status) status.textContent = "Traitement de l'image...";
+        compressFileToDataUrl(file, function(dataUrl) {
+          if (!dataUrl) {
+            if (status) status.textContent = "Impossible de lire ce fichier image.";
+            return;
+          }
+          const saved = setSavedImage(dataUrl);
+          applyCenterImage(
+            dataUrl,
+            saved ? "Image centrale enregistrée (" + file.name + ")" : "Image affichée (espace stockage plein)"
+          );
+          if (urlInput) urlInput.value = file.name;
+        });
+      });
+    }
+
+    if (saveBtn && urlInput && !saveBtn.dataset.bound) {
+      saveBtn.dataset.bound = "1";
+      saveBtn.addEventListener("click", function() {
+        const val = (urlInput.value || "").trim();
+        if (!val) {
+          const currentSaved = getSavedImage();
+          if (currentSaved) {
+            applyCenterImage(currentSaved, "Image centrale déjà enregistrée");
+          } else if (status) {
+            status.textContent = "Choisis une image ou colle un lien https://...";
+          }
+          return;
+        }
+        if (val.startsWith("http://") || val.startsWith("https://") || val.startsWith("data:image/") || val.includes("/")) {
+          const saved = setSavedImage(val);
+          applyCenterImage(val, saved ? "Lien d'image enregistré" : "Lien appliqué");
+        } else {
+          const currentSaved = getSavedImage();
+          if (currentSaved) {
+            applyCenterImage(currentSaved, "Image centrale déjà enregistrée");
+          } else if (status) {
+            status.textContent = "Pour un fichier local, utilise le bouton Choisir image.";
+          }
+        }
+      });
+    }
+
+    if (resetBtn && !resetBtn.dataset.bound) {
+      resetBtn.dataset.bound = "1";
+      resetBtn.addEventListener("click", function() {
+        setSavedImage("");
+        if (urlInput) urlInput.value = "";
+        applyCenterImage("", "Image par défaut restaurée");
+      });
+    }
+
+    const stage = document.getElementById("roi-dm-stage");
+    const pBtn = document.getElementById("roi-dm-parallax-btn");
+    let parallaxActive = true;
+
+    if (pBtn && !pBtn.dataset.bound) {
+      pBtn.dataset.bound = "1";
+      pBtn.addEventListener("click", function() {
+        parallaxActive = !parallaxActive;
+        pBtn.textContent = parallaxActive ? "PARALLAXE 3D ACTIVE" : "PRÊT POUR LA PARALLAXE 3D";
+        if (!parallaxActive && stage) {
+          stage.style.transform = "rotateX(0deg) rotateY(0deg)";
+        }
+      });
+    }
+
+    if (stage && !stage.dataset.bound) {
+      stage.dataset.bound = "1";
+      stage.addEventListener("pointermove", function(e) {
+        if (!parallaxActive) return;
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = ((e.clientX - rect.left) / rect.width) - 0.5;
+        const ny = ((e.clientY - rect.top) / rect.height) - 0.5;
+        stage.style.transform = "rotateX(" + (-ny * 10).toFixed(1) + "deg) rotateY(" + (nx * 10).toFixed(1) + "deg)";
+      });
+      stage.addEventListener("pointerleave", function() {
+        stage.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initMatrix);
+  } else {
+    initMatrix();
   }
 })();
 </script>
