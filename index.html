@@ -79,6 +79,7 @@
     <div id="public-content" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:20px;">
       <section class="panel-card"><div class="card-title">Applications débloquées</div><div id="public-apps-list" class="apps-list"></div><div id="apps-public-status" class="status-msg"></div></section>
       <section class="panel-card"><div class="card-title">Analyser une chaîne</div><div class="input-row"><input id="channel-url-input" type="text" placeholder="Collez le lien de la chaîne ici..." autocomplete="off" /><button id="analyze-btn" class="btn" type="button">Analyser</button></div><div id="public-status" class="status-msg"></div><div id="analysis-result" class="result-box"><div class="result-line"><span class="result-label">Nom de la chaîne :</span> <span id="res-name">-</span></div><div class="result-line"><span class="result-label">Abonnés :</span> <span id="res-subs">-</span></div><div class="result-line"><span class="result-label">Description :</span> <span id="res-desc">-</span></div></div></section>
+      <section class="panel-card" style="width:100%;"><div id="roi-boost-public"></div></section>
     </div>
     <section id="closed-notice" class="panel-card schedule-banner" style="display:none;">
       <h2>Site actuellement fermé au public</h2>
@@ -102,6 +103,7 @@
     <div class="admin-section"><h3>Contrôle, pause, limite globale de clics et limite d'analyses</h3><div class="control-grid"><div class="field"><label for="max-analyses-input">Limite d'analyses</label><input id="max-analyses-input" type="number" min="0" value="50" /></div><div class="field"><label for="max-clicks-input">Limite globale de clics</label><input id="max-clicks-input" type="number" min="0" value="200" /></div><div class="field"><label>État de l'outil public</label><button id="toggle-pause-btn" class="btn" type="button">Actif</button></div><div class="field"><label>Compteurs</label><button id="reset-counters-btn" class="btn btn-danger" type="button">Réinitialiser compteurs</button></div></div><div class="stats-row"><div class="stat-card"><div>Analyses effectuées</div><div id="stat-analyses" class="stat-value">0</div></div><div class="stat-card"><div>Clics enregistrés</div><div id="stat-clicks" class="stat-value">0</div></div><div class="stat-card"><div>Statut</div><div id="stat-pause" class="stat-value">Actif</div></div></div></div>
     <div class="admin-section"><h3>Statistiques du public</h3><div class="stats-row"><div class="stat-card"><div>Visites enregistrées</div><div id="stat-visits" class="stat-value">0</div></div><div class="stat-card"><div>Utilisateurs / Sessions uniques</div><div id="stat-users" class="stat-value">0</div></div><div class="stat-card"><div>Personnes ayant utilisé les outils</div><div id="stat-active-users" class="stat-value">0</div></div><div class="stat-card"><div>Pays / Zone détectée</div><div id="stat-country" class="stat-value">-</div></div></div><div id="visitor-logs" class="log-box"></div><p class="hint-note">Note : sur site statique sans backend, l'IP exacte n'est pas exposée côté client ; session, fuseau/langue et actions sont enregistrés localement.</p></div>
     <div class="admin-section"><h3>Arrière-plan (10 à 20 couleurs, auto ou image)</h3><div class="control-grid"><div class="field"><label for="color-count-input">Nombre de couleurs (10 à 20)</label><input id="color-count-input" type="number" min="10" max="20" value="12" /></div><div class="field"><label for="auto-rotate-toggle">Changement automatique</label><button id="auto-rotate-btn" class="btn btn-secondary" type="button">Auto : Désactivé</button></div><div class="field"><label for="bg-image-input">Importer une image</label><input id="bg-image-input" type="file" accept="image/*" /></div><div class="field"><label>Mode d'affichage</label><button id="clear-image-btn" class="btn btn-secondary" type="button">Utiliser couleurs</button></div></div><div id="colors-container" class="colors-list"></div></div>
+    <div id="roi-boost-admin"></div>
   </div></section>
   <script>
     const ADMIN_PASSWORD = "Sanoh2010", STORAGE_KEY = "roi_sanoh_admin_state_v4";
@@ -267,10 +269,7 @@
     applyBackground(); restartAutoRotate(); renderPublicApps(); syncAdminUI();
   </script>
 
-<div id="ai-video-public-box" style="margin:16px 0;"></div>
-<script src="ai-video-gate.js"></script>
 
-<div id="roi-boost-public" style="margin:16px 0;"></div>
 <script src="boost-hub.js"></script>
 </body>
 </html>
