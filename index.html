@@ -1501,69 +1501,46 @@
 
 
 
-<!-- ROI_CLEAN_MINIMAL_START -->
-<style>
-  #roi-minimal-wrap,
-  #roi-minimal-wrap * {
-    border-radius: 2px !important;
-    box-sizing: border-box;
-  }
-  .roi-clean-title {
-    border-radius: 0 !important;
-    white-space: nowrap !important;
-    word-break: normal !important;
-    overflow-wrap: normal !important;
-  }
-  .roi-clean-card {
-    background: rgba(15, 23, 42, 0.94);
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    padding: 12px;
-    color: #f8fafc;
-    width: 100%;
-    max-width: 400px;
-    margin: 12px auto;
-  }
-</style>
+
+<!-- ROI_EMPTY_CANVAS_START -->
 <script>
 (function(){
-  function enforceCleanPage(){
+  function keepOnlyTitle(){
     const title = document.querySelector(".site-title, h1");
     if(title){
-      title.classList.add("roi-clean-title");
       title.textContent = "ROI_SANOH_OFFICIEL";
-      title.style.borderRadius = "0px";
-      title.style.maxWidth = "none";
-      title.style.width = "auto";
       title.style.whiteSpace = "nowrap";
+      title.style.borderRadius = "0px";
       title.style.marginTop = "14px";
     }
 
-    // Masque la grille de modules publics et les blocs superflus tout en preservant admin, analyse WA et apps debloquees
-    const hub = document.getElementById("roi-public-hub");
-    if(hub) hub.style.display = "none";
+    const targets = [
+      document.getElementById("roi-public-hub"),
+      document.getElementById("roi-sanoh-analysis-suite"),
+      document.getElementById("wa-public-history"),
+      document.querySelector(".wa-analyzer, [data-wa-analyzer]")
+    ];
 
-    const suite = document.getElementById("roi-sanoh-analysis-suite");
-    if(suite) suite.style.display = "none";
+    targets.forEach(el => {
+      if(el) el.style.display = "none";
+    });
 
-    const history = document.getElementById("wa-public-history");
-    if(history) history.style.display = "none";
-
-    // Force le style carre 2px sur les boutons, champs et cartes visibles
-    document.querySelectorAll("button, input, textarea, select, a, section, .card").forEach(el => {
-      if(el === title || (title && title.contains(el))) return;
-      if(el.closest && el.closest(".roi-clean-title")) return;
-      el.style.borderRadius = "2px";
+    // Cache les boutons et cartes de la vue publique tout en gardant le titre
+    document.querySelectorAll("button, .card, .btn, section").forEach(el => {
+      if(el === title || (title && el.contains(title))) return;
+      if(el.closest && el.closest("header") && title && el.closest("header").contains(title)) return;
+      el.style.display = "none";
     });
   }
 
   if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", enforceCleanPage);
+    document.addEventListener("DOMContentLoaded", keepOnlyTitle);
   } else {
-    enforceCleanPage();
+    keepOnlyTitle();
   }
-  setInterval(enforceCleanPage, 1500);
+  setInterval(keepOnlyTitle, 1500);
 })();
 </script>
-<!-- ROI_CLEAN_MINIMAL_END -->
+<!-- ROI_EMPTY_CANVAS_END -->
 </body>
 </html>
