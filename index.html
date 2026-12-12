@@ -641,54 +641,6 @@
   }
 })();
 </script>
-<script id="roi-admin-unlock-guard">
-(function() {
-  function attachUnlock() {
-    const pwdInput = document.getElementById("admin-password-input");
-    const pwdModal = document.getElementById("password-modal");
-    const adminPage = document.getElementById("admin-page");
-    if (!pwdInput || !pwdModal || !adminPage) return;
-    if (pwdInput.dataset.roiUnlockBound) return;
-    pwdInput.dataset.roiUnlockBound = "1";
-
-    const expectedPwd = (typeof ADMIN_PASSWORD !== "undefined" && ADMIN_PASSWORD) ? ADMIN_PASSWORD : "Sanoh2010";
-    const modalBox = pwdModal.querySelector(".modal-box") || pwdModal;
-    const validateBtn = [...modalBox.querySelectorAll("button, input[type="button"], input[type="submit"]")].find(
-      el => /valider|ok|entrer|connexion/i.test((el.textContent || el.value || ""))
-    );
-
-    function openAdminNow() {
-      if (pwdInput.value === expectedPwd) {
-        pwdModal.classList.remove("open");
-        pwdModal.style.display = "none";
-        adminPage.classList.add("active");
-        adminPage.style.display = "block";
-        try { if (typeof syncAdminUI === "function") syncAdminUI(); } catch (e) {}
-        try { if (typeof renderAdminApps === "function") renderAdminApps(); } catch (e) {}
-        return true;
-      }
-      return false;
-    }
-
-    if (validateBtn) {
-      validateBtn.addEventListener("click", function() {
-        setTimeout(openAdminNow, 10);
-      });
-    }
-    pwdInput.addEventListener("keydown", function(ev) {
-      if (ev.key === "Enter") {
-        setTimeout(openAdminNow, 10);
-      }
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", attachUnlock);
-  } else {
-    attachUnlock();
-  }
-})();
-</script>
 <script id="roi-dev-matrix-script">
 (function() {
   const STORAGE_KEY = "roi_dev_matrix_center_img_v1";
@@ -824,6 +776,57 @@
     document.addEventListener("DOMContentLoaded", initMatrix);
   } else {
     initMatrix();
+  }
+})();
+</script>
+<script id="roi-admin-stable-guard">
+(function() {
+  function ensureAdminOpen() {
+    const pwdInput = document.getElementById("admin-password-input");
+    const pwdModal = document.getElementById("password-modal");
+    const adminPage = document.getElementById("admin-page");
+    if (!pwdInput || !pwdModal || !adminPage) return;
+
+    const expected = (typeof ADMIN_PASSWORD !== "undefined" && ADMIN_PASSWORD) ? ADMIN_PASSWORD : "Sanoh2010";
+    if (pwdInput.value === expected) {
+      pwdModal.classList.remove("open");
+      pwdModal.style.display = "none";
+      adminPage.classList.add("active");
+      adminPage.style.display = "block";
+      pwdInput.value = "";
+      try { if (typeof syncAdminUI === "function") syncAdminUI(); } catch (e) {}
+      try { if (typeof renderAdminApps === "function") renderAdminApps(); } catch (e) {}
+    }
+  }
+
+  function bindOnce() {
+    const pwdInput = document.getElementById("admin-password-input");
+    const pwdModal = document.getElementById("password-modal");
+    if (!pwdInput || !pwdModal || pwdInput.dataset.roiStableBound) return;
+    pwdInput.dataset.roiStableBound = "1";
+
+    const modalBox = pwdModal.querySelector(".modal-box") || pwdModal;
+    const btns = [...modalBox.querySelectorAll("button, input[type="button"], input[type="submit"]")];
+    const okBtn = btns.find(b => /valider|ok|entrer|connexion/i.test(b.textContent || b.value || ""));
+
+    if (okBtn) {
+      okBtn.addEventListener("click", function(e) {
+        e.preventDefault();
+        setTimeout(ensureAdminOpen, 20);
+      });
+    }
+    pwdInput.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        setTimeout(ensureAdminOpen, 20);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindOnce);
+  } else {
+    bindOnce();
   }
 })();
 </script>
