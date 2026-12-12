@@ -49,30 +49,49 @@
     addLog("Comparateur", uniq.length + " uniques");
   }
 
-  function styleAndMoveBottom(){
+  function findWaChannelBox(){
+    const els = Array.from(document.querySelectorAll("div,section,form")).filter(function(el){
+      if (el.id === "roi-sanoh-analysis-suite" || el.closest("#roi-sanoh-analysis-suite,#roi-suite-admin-panel,#wa-public-history")) return false;
+      const t = (el.innerText || "").toLowerCase();
+      return t.includes("analyse de chaîne whatsapp") || t.includes("analyse de chaine whatsapp") || t.includes("collez le lien de la chaîne whatsapp");
+    });
+    els.sort((a,b)=>(a.innerText||"").length-(b.innerText||"").length);
+    return els[0] || null;
+  }
+
+  function syncBottomCenter(){
+    document.documentElement.style.overflowX = "clip";
+    document.body.style.overflowX = "clip";
+    const waBox = findWaChannelBox();
+    if (waBox){
+      if (waBox.parentElement !== document.body) document.body.appendChild(waBox);
+      waBox.style.cssText = "float:none;clear:both;display:block;width:92%;max-width:440px;margin:28px auto 18px auto;padding:12px;border-radius:2px;position:relative;left:auto;right:auto;top:auto;z-index:44;box-sizing:border-box;";
+    }
     const sec = document.getElementById("roi-sanoh-analysis-suite");
     if (sec){
       if (sec.parentElement !== document.body) document.body.appendChild(sec);
-      sec.style.cssText = "float:none;clear:both;display:block;width:92%;max-width:440px;margin:28px auto 24px auto;padding:12px;border-radius:2px;background:rgba(15,23,42,0.96);border:2px solid rgba(56,189,248,0.8);color:#fff;position:relative;z-index:45;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;";
-    }
-    const titleEl = document.querySelector(".site-title, h1");
-    if (titleEl && !titleEl.dataset.roimoved){
-      titleEl.dataset.roimoved = "1";
-      titleEl.style.marginTop = "26px";
-      titleEl.style.fontSize = "clamp(18px, 5vw, 28px)";
-      titleEl.style.whiteSpace = "nowrap";
+      sec.style.cssText = "float:none;clear:both;display:block;width:92%;max-width:440px;margin:18px auto 18px auto;padding:12px;border-radius:2px;background:rgba(15,23,42,0.96);border:2px solid rgba(56,189,248,0.8);color:#fff;position:relative;left:auto;right:auto;top:auto;z-index:45;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;";
     }
     const hist = document.getElementById("wa-public-history");
     if (hist){
       if (hist.parentElement !== document.body) document.body.appendChild(hist);
-      hist.style.cssText = "float:none;clear:both;width:92%;max-width:440px;margin:18px auto 56px auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;position:relative;z-index:44;box-sizing:border-box;";
+      hist.style.cssText = "float:none;clear:both;width:92%;max-width:440px;margin:18px auto 52px auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:relative;left:auto;right:auto;top:auto;z-index:44;box-sizing:border-box;";
       Array.from(hist.children).forEach(function(ch){
         ch.style.borderRadius = "2px";
-        ch.style.minHeight = "124px";
-        ch.style.boxSizing = "border-box";
-        ch.style.padding = "9px";
+        ch.style.padding = "8px";
         ch.style.fontSize = "11px";
+        ch.style.lineHeight = "1.35";
+        ch.style.wordBreak = "break-word";
+        ch.style.overflowWrap = "anywhere";
+        ch.style.boxSizing = "border-box";
       });
+    }
+    const titleEl = document.querySelector(".site-title, h1");
+    if (titleEl && !titleEl.dataset.roimoved){
+      titleEl.dataset.roimoved = "1";
+      titleEl.style.marginTop = "22px";
+      titleEl.style.fontSize = "clamp(18px, 5vw, 28px)";
+      titleEl.style.whiteSpace = "nowrap";
     }
   }
 
@@ -80,7 +99,7 @@
     if (document.getElementById("roi-roam-style")) return;
     const st = document.createElement("style");
     st.id = "roi-roam-style";
-    st.textContent = "@keyframes roiSnapRoam{0%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(38px,24px) rotate(8deg);}50%{transform:translate(14px,56px) rotate(-6deg);}75%{transform:translate(-18px,32px) rotate(6deg);}100%{transform:translate(0,0) rotate(0deg);}}@keyframes roiTikRoam{0%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(-34px,28px) rotate(-8deg);}50%{transform:translate(-12px,58px) rotate(7deg);}75%{transform:translate(20px,22px) rotate(-5deg);}100%{transform:translate(0,0) rotate(0deg);}}.roi-roam-snap{animation:roiSnapRoam 7s ease-in-out infinite;}.roi-roam-tik{animation:roiTikRoam 8s ease-in-out infinite;}";
+    st.textContent = "@keyframes roiSnapRoam{0%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(32px,20px) rotate(8deg);}50%{transform:translate(10px,46px) rotate(-6deg);}75%{transform:translate(-16px,24px) rotate(6deg);}100%{transform:translate(0,0) rotate(0deg);}}@keyframes roiTikRoam{0%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(-28px,22px) rotate(-8deg);}50%{transform:translate(-10px,48px) rotate(7deg);}75%{transform:translate(16px,18px) rotate(-5deg);}100%{transform:translate(0,0) rotate(0deg);}}.roi-roam-snap{animation:roiSnapRoam 7s ease-in-out infinite;}.roi-roam-tik{animation:roiTikRoam 8s ease-in-out infinite;}";
     document.head.appendChild(st);
     setInterval(function(){
       document.querySelectorAll("a,img,span,div,button").forEach(function(el){
@@ -91,19 +110,17 @@
         if (h.includes("snapchat.com") || alt.toLowerCase().includes("snap") || txt.includes("👻")){
           el.classList.add("roi-roam-snap");
           if (getComputedStyle(el).position === "static") el.style.position = "relative";
-          el.style.marginTop = "14px";
         }
         if (h.includes("tiktok.com") || alt.toLowerCase().includes("tiktok") || txt.toLowerCase().includes("tiktok")){
           el.classList.add("roi-roam-tik");
           if (getComputedStyle(el).position === "static") el.style.position = "relative";
-          el.style.marginTop = "14px";
         }
       });
     }, 1200);
   }
 
   function applyState(){
-    styleAndMoveBottom();
+    syncBottomCenter();
     const c = loadCfg(), logs = loadLogs(), sec = document.getElementById("roi-sanoh-analysis-suite"), msg = document.getElementById("suite-global-msg");
     if (sec) sec.style.display = c.suiteActive ? "block" : "none";
     if (msg) msg.textContent = c.suiteActive ? ([c.urlTool,c.textTool,c.deviceTool,c.diffTool].filter(Boolean).length + "/4 actifs • " + logs.length + "/" + c.maxAnalyses) : "Suite OFF";
@@ -113,7 +130,7 @@
     els.sort((a,b)=>(a.innerText||"").length-(b.innerText||"").length); return els[0]||null;
   }
   function renderAdm(){
-    styleAndMoveBottom();
+    syncBottomCenter();
     const host = findAdm(); let p = document.getElementById("roi-suite-admin-panel");
     if (!host){ if (p) p.remove(); return; }
     if (!p){ p = document.createElement("div"); p.id = "roi-suite-admin-panel"; p.style.cssText = "margin-top:14px;padding:12px;border-radius:2px;background:#0f172a;border:2px solid #38bdf8;color:#fff;font-size:12px;box-sizing:border-box;"; host.appendChild(p); }
