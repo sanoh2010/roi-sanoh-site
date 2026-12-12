@@ -62,15 +62,14 @@ html_block = """<!-- WA_CHANNEL_ANALYZER_START -->
     const bodyTxt = (doc.body && doc.body.innerText) ? doc.body.innerText : "";
     const subM = bodyTxt.match(/(\\d[\\d\\s\\u00a0.,]*)\\s*(abonn[ée]s|followers|subscribers)/i);
 
-    const name = ogTitle || titleTag || "";
-    const cleanName = name.replace(/\\s*-\\s*WhatsApp.*$/i, "").trim();
-    if (!cleanName && !ogDesc && !ogImg) return null;
+    const name = (ogTitle || titleTag || "").replace(/\\s*-\\s*WhatsApp.*$/i, "").trim();
+    if (!name && !ogDesc && !ogImg) return null;
 
     return {
       ok: true,
       id: id,
       url: url,
-      name: cleanName || ("Chaîne WhatsApp (" + id + ")"),
+      name: name || ("Chaîne WhatsApp (" + id + ")"),
       desc: ogDesc || "Aucune description publique exposée.",
       ava: ogImg,
       subs: subM ? subM[0].trim() : "Non exposé publiquement",
@@ -79,50 +78,52 @@ html_block = """<!-- WA_CHANNEL_ANALYZER_START -->
   }
 
   async function inspectWa(url, id){
-    // 1. Essai direct
-    try{
-      const r = await fetch(url, { mode: "cors" });
-      if (r.ok){
-        const parsed = parseHtmlMeta(await r.text(), id, url);
-        if (parsed) return parsed;
-      }
-    }catch(e){}
-
-    // 2. Essai via lecteur texte public Jina AI (r.jina.ai)
-    try{
-      const r2 = await fetch("https://r.jina.ai/http://" + url.replace(/^https?:\\/\\//i, ""));
-      if (r2.ok){
-        const rawTxt = await r2.text();
-        const titleM = rawTxt.match(/^Title:\\s*(.+)$/im);
-        const descM = rawTxt.match(/^(?:Description|Markdown Content):\\s*(.+)$/im);
-        const subM = rawTxt.match(/(\\d[\\d\\s\\u00a0.,]*)\\s*(abonn[ée]s|followers|subscribers)/i);
+    const endpoints = [
+      async function(){
+        const r = await fetch(url, { mode: "cors" });
+        if (!r.ok) return null;
+        return parseHtmlMeta(await r.text(), id, url);
+      },
+      async function(){
+        const r = await fetch("https://r.jina.ai/http://" + url.replace(/^https?:\\/\\//i, ""));
+        if (!r.ok) return null;
+        const txt = await r.text();
+        const titleM = txt.match(/^Title:\\s*(.+)$/im);
+        const descM = txt.match(/^(?:Description|Markdown Content):\\s*(.+)$/im);
+        const subM = txt.match(/(\\d[\\d\\s\\u00a0.,]*)\\s*(abonn[ée]s|followers|subscribers)/i);
         const tVal = (titleM ? titleM[1] : "").replace(/\\s*-\\s*WhatsApp.*$/i, "").trim();
-        if (tVal && !/just a moment|log in|sign up/i.test(tVal)){
-          return {
-            ok: true,
-            id: id,
-            url: url,
-            name: tVal,
-            desc: descM ? descM[1].trim().slice(0, 220) : "Description publique non affichée.",
-            ava: "",
-            subs: subM ? subM[0].trim() : "Non exposé publiquement",
-            note: "Informations publiques récupérées via passerelle."
-          };
-        }
+        if (!tVal || /just a moment|log in|sign up/i.test(tVal)) return null;
+        return {
+          ok: true,
+          id: id,
+          url: url,
+          name: tVal,
+          desc: descM ? descM[1].trim().slice(0, 220) : "Description publique non affichée.",
+          ava: "",
+          subs: subM ? subM[0].trim() : "Non exposé publiquement",
+          note: "Informations publiques récupérées via passerelle."
+        };
+      },
+      async function(){
+        const r = await fetch("https://api.allorigins.win/get?url=" + encodeURIComponent(url));
+        if (!r.ok) return null;
+        const j = await r.json();
+        if (!j || !j.contents) return null;
+        return parseHtmlMeta(j.contents, id, url);
+      },
+      async function(){
+        const r = await fetch("https://corsproxy.io/?" + encodeURIComponent(url));
+        if (!r.ok) return null;
+        return parseHtmlMeta(await r.text(), id, url);
       }
-    }catch(e){}
+    ];
 
-    // 3. Essai via AllOrigins JSON
-    try{
-      const r3 = await fetch("https://api.allorigins.win/get?url=" + encodeURIComponent(url));
-      if (r3.ok){
-        const j = await r3.json();
-        if (j && j.contents){
-          const parsed3 = parseHtmlMeta(j.contents, id, url);
-          if (parsed3) return parsed3;
-        }
-      }
-    }catch(e){}
+    for (let i = 0; i < endpoints.length; i++){
+      try{
+        const res = await endpoints[i]();
+        if (res && res.ok) return res;
+      }catch(e){}
+    }
 
     return {
       ok: false,
@@ -335,4 +336,4 @@ else:
     s = s + "\n" + html_block
 
 p.write_text(s, encoding="utf-8")
-print("WA_UPDATED_OK")
+print("WA_ALL_PATHS_OK")
