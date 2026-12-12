@@ -1,6 +1,26 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script id="roi-err-trap">
+(function(){
+  function showErr(msg){
+    var b = document.getElementById("roiErrBox");
+    if(!b){
+      b = document.createElement("div");
+      b.id = "roiErrBox";
+      b.style.cssText = "position:fixed;bottom:56px;left:8px;right:8px;z-index:99999;background:#7f1d1d;color:#fff;padding:8px 10px;border-radius:8px;font-size:11px;font-family:monospace;word-break:break-all;";
+      (document.body || document.documentElement).appendChild(b);
+    }
+    b.textContent = "JS ERR: " + msg;
+  }
+  window.addEventListener("error", function(e){
+    showErr((e.message || e.type) + " @ " + (e.lineno || "?"));
+  });
+  window.addEventListener("unhandledrejection", function(e){
+    showErr("Promise: " + (e.reason && e.reason.message ? e.reason.message : e.reason));
+  });
+})();
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>🌐 SITE OFFICIEL💻 ROI SANOH 🤖</title>
