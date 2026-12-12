@@ -700,5 +700,145 @@
 
 <div id="roi-boost-admin" style="margin:16px 0;"></div>
 <script src="boost-hub.js"></script>
+
+<style id="roi-final-style">
+@keyframes roiSpinLoop {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.roi-force-spin {
+  animation: roiSpinLoop 6s linear infinite !important;
+  will-change: transform;
+}
+@keyframes roiWirePulse {
+  to { stroke-dashoffset: -24; }
+}
+#roi-6-wires-svg path {
+  fill: none;
+  stroke: #38bdf8;
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  animation: roiWirePulse 1.4s linear infinite;
+}
+</style>
+<script data-patch="ROI_FINAL_SYNC_V6">
+(function(){
+  const AI_URL = "https://www.capcut.com/";
+  if (typeof window.sb === "undefined") {
+    window.sb = { from: function(){ return { select: async()=>({data:[]}), insert: async()=>({data:null}), update: async()=>({data:null}), upsert: async()=>({data:null}) }; } };
+  }
+  window.addEventListener("unhandledrejection", function(ev){
+    if (String(ev.reason || "").includes("sb is not defined")) {
+      ev.preventDefault();
+    }
+  });
+
+  function startCenterSpin(){
+    const matrix = Array.from(document.querySelectorAll("div, section, article")).find(function(el){
+      return /MATRICE DE CIRCUIT DE BASE DU D/i.test(el.textContent || "");
+    });
+    if (!matrix) return;
+    const imgs = Array.from(matrix.querySelectorAll("img"));
+    const centerImg = imgs.find(function(img){
+      const r = img.getBoundingClientRect();
+      return r.width >= 50 && r.width <= 260 && Math.abs(r.width - r.height) < 35;
+    }) || imgs[0];
+    if (centerImg) {
+      centerImg.classList.add("roi-force-spin");
+      centerImg.style.animationPlayState = "running";
+    }
+  }
+
+  function drawSixWires(){
+    const matrix = Array.from(document.querySelectorAll("div, section, article")).find(function(el){
+      return /MATRICE DE CIRCUIT DE BASE DU D/i.test(el.textContent || "");
+    });
+    if (!matrix) return;
+    const mRect = matrix.getBoundingClientRect();
+    if (mRect.width < 100 || mRect.height < 100) return;
+    if (getComputedStyle(matrix).position === "static") {
+      matrix.style.position = "relative";
+    }
+    const imgs = Array.from(matrix.querySelectorAll("img"));
+    const centerEl = imgs.find(function(img){
+      const r = img.getBoundingClientRect();
+      return r.width >= 50 && r.width <= 260 && Math.abs(r.width - r.height) < 35;
+    }) || imgs[0];
+    if (!centerEl) return;
+
+    const cRect = centerEl.getBoundingClientRect();
+    const cx = cRect.left + cRect.width / 2 - mRect.left;
+    const cy = cRect.top + cRect.height / 2 - mRect.top;
+
+    const labels = ["Next.js 15", "React.js", "Tailwind CSS", "Claude AI", "Gemini AI", "Cybersécurité"];
+    const targets = [];
+    labels.forEach(function(lbl){
+      const node = Array.from(matrix.querySelectorAll("div, a, button, span")).find(function(el){
+        const txt = (el.textContent || "").trim();
+        const r = el.getBoundingClientRect();
+        return txt.includes(lbl) && r.width > 60 && r.width < mRect.width && r.height >= 28 && r.height <= 140;
+      });
+      if (node) targets.push(node.getBoundingClientRect());
+    });
+
+    if (targets.length < 6) {
+      const fallbackCards = Array.from(matrix.querySelectorAll("div")).filter(function(el){
+        const r = el.getBoundingClientRect();
+        return r.width > 70 && r.width < mRect.width * 0.5 && r.height >= 36 && r.height <= 120 && el.children.length <= 4;
+      }).slice(-6);
+      fallbackCards.forEach(function(el){ targets.push(el.getBoundingClientRect()); });
+    }
+
+    let svg = matrix.querySelector("#roi-6-wires-svg");
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.id = "roi-6-wires-svg";
+      svg.style.position = "absolute";
+      svg.style.inset = "0";
+      svg.style.width = "100%";
+      svg.style.height = "100%";
+      svg.style.pointerEvents = "none";
+      svg.style.zIndex = "1";
+      matrix.insertBefore(svg, matrix.firstChild);
+    }
+    svg.setAttribute("viewBox", "0 0 " + mRect.width + " " + mRect.height);
+    svg.innerHTML = "";
+    targets.slice(0, 6).forEach(function(tRect){
+      const tx = tRect.left + tRect.width / 2 - mRect.left;
+      const ty = tRect.top - mRect.top;
+      const midY = (cy + ty) / 2;
+      const d = "M " + cx + " " + cy + " C " + cx + " " + midY + ", " + tx + " " + midY + ", " + tx + " " + ty;
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", d);
+      svg.appendChild(p);
+    });
+  }
+
+  function triggerAiVideoOpen(e){
+    const clicked = e.target && e.target.closest ? e.target.closest("button, a, div, span") : null;
+    if (!clicked) return;
+    const label = (clicked.innerText || clicked.textContent || "").trim();
+    if (!/ouvrir/i.test(label)) return;
+    const row = clicked.closest("div, li, article, section") || document.body;
+    if (!/cr[ée]er une vid[ée]o avec l/i.test(row.innerText || row.textContent || "")) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+    const href = clicked.getAttribute("data-url") || clicked.getAttribute("href") || row.getAttribute("data-url") || AI_URL;
+    window.location.href = href;
+  }
+
+  function tick(){
+    startCenterSpin();
+    drawSixWires();
+  }
+
+  window.addEventListener("load", tick);
+  window.addEventListener("resize", drawSixWires);
+  setInterval(tick, 1200);
+  document.addEventListener("click", triggerAiVideoOpen, true);
+})();
+</script>
 </body>
 </html>
