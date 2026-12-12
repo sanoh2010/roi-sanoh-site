@@ -2745,5 +2745,149 @@
   setInterval(syncAdminCard, 600);
 })();
 </script>
+
+<script data-patch="ROI_ALT_ADMIN_CONSOLE_V20">
+(function(){
+  const NOTICE_KEY = "roi_site_banner_v20";
+  const LINKS_KEY = "roi_quick_links_v20";
+
+  function readObj(k, d){
+    try { return Object.assign({}, d, JSON.parse(localStorage.getItem(k) || "{}")); }
+    catch(e) { return Object.assign({}, d); }
+  }
+  function writeObj(k, v){
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
+  }
+
+  function hideUnlikedAdditions(){
+    ["#roi-matrix-12000-layer", "#roi-admin-apps-control-v18", "#roi-admin-apps-control-v19"].forEach(function(sel){
+      const el = document.querySelector(sel);
+      if (el) el.style.display = "none";
+    });
+  }
+
+  function findAdminContainer(){
+    if (!document.body) return null;
+    const nodes = Array.from(document.querySelectorAll("div, section, h1, h2, h3"));
+    for (const el of nodes) {
+      if (/^Panneau d'administration$/i.test((el.textContent || "").trim())) {
+        return el.parentElement || el;
+      }
+    }
+    return null;
+  }
+
+  function isVisible(el){
+    let cur = el;
+    while (cur && cur !== document.body) {
+      const s = getComputedStyle(cur);
+      if (s.display === "none" || s.visibility === "hidden" || parseFloat(s.opacity || "1") === 0) return false;
+      cur = cur.parentElement;
+    }
+    return !!el;
+  }
+
+  function applyPublicNotice(){
+    if (!document.body) return;
+    const cfg = readObj(NOTICE_KEY, { text: "", active: false });
+    let bar = document.getElementById("roi-alt-public-notice-v20");
+    if (!cfg.active || !cfg.text) {
+      if (bar) bar.style.display = "none";
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "roi-alt-public-notice-v20";
+      bar.style.cssText = "margin:10px auto;max-width:920px;padding:10px 14px;border-radius:10px;background:#1e3a8a;color:#fff;font-family:sans-serif;font-size:13px;font-weight:600;text-align:center;border:1px solid #60a5fa;";
+      document.body.insertBefore(bar, document.body.firstElementChild);
+    }
+    bar.style.display = "block";
+    bar.textContent = cfg.text;
+  }
+
+  function renderAltAdmin(){
+    hideUnlikedAdditions();
+    applyPublicNotice();
+
+    const host = findAdminContainer();
+    let box = document.getElementById("roi-alt-admin-v20");
+    if (!host || !isVisible(host)) {
+      if (box) box.style.display = "none";
+      return;
+    }
+
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "roi-alt-admin-v20";
+      box.style.cssText = "margin:14px 0;padding:14px;border-radius:12px;background:#111827;border:2px solid #38bdf8;color:#f9fafb;font-family:sans-serif;";
+      host.insertBefore(box, host.firstElementChild);
+    }
+    box.style.display = "block";
+
+    const cfg = readObj(NOTICE_KEY, { text: "", active: false });
+    const links = readObj(LINKS_KEY, {
+      whatsapp: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S",
+      snapchat: "https://www.snapchat.com/add/lepatronat224"
+    });
+
+    if (document.activeElement && box.contains(document.activeElement)) return;
+
+    box.innerHTML = `
+      <div style="font-size:15px;font-weight:700;color:#38bdf8;margin-bottom:10px;">Nouvelle administration rapide</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="padding:10px;border-radius:8px;background:#1f2937;display:flex;flex-direction:column;gap:6px;">
+          <label style="font-size:12px;font-weight:600;">Annonce / Message affiché en haut du site</label>
+          <input id="roi-v20-notice-inp" type="text" value="${(cfg.text || "").replace(/"/g, "&quot;")}" placeholder="Écrire un message court..." style="padding:7px 10px;border-radius:6px;border:1px solid #4b5563;background:#0f172a;color:#fff;font-size:12px;" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="roi-v20-notice-toggle" style="padding:6px 12px;border-radius:6px;border:none;background:${cfg.active ? "#dc2626" : "#16a34a"};color:#fff;font-size:12px;font-weight:700;cursor:pointer;">${cfg.active ? "Masquer annonce" : "Publier annonce"}</button>
+            <button type="button" id="roi-v20-notice-clear" style="padding:6px 12px;border-radius:6px;border:none;background:#4b5563;color:#fff;font-size:12px;cursor:pointer;">Effacer texte</button>
+          </div>
+        </div>
+        <div style="padding:10px;border-radius:8px;background:#1f2937;display:flex;flex-direction:column;gap:6px;">
+          <label style="font-size:12px;font-weight:600;">Liens rapides (Chaîne WhatsApp / Snapchat)</label>
+          <input id="roi-v20-wa-inp" type="text" value="${(links.whatsapp || "").replace(/"/g, "&quot;")}" style="padding:6px 10px;border-radius:6px;border:1px solid #4b5563;background:#0f172a;color:#fff;font-size:12px;" />
+          <input id="roi-v20-sc-inp" type="text" value="${(links.snapchat || "").replace(/"/g, "&quot;")}" style="padding:6px 10px;border-radius:6px;border:1px solid #4b5563;background:#0f172a;color:#fff;font-size:12px;" />
+          <button type="button" id="roi-v20-links-save" style="align-self:flex-start;padding:6px 12px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Enregistrer les liens</button>
+        </div>
+      </div>
+    `;
+  }
+
+  document.addEventListener("click", function(e){
+    const t = e.target;
+    if (!t || !t.id) return;
+
+    if (t.id === "roi-v20-notice-toggle") {
+      e.preventDefault();
+      const inp = document.getElementById("roi-v20-notice-inp");
+      const cur = readObj(NOTICE_KEY, { text: "", active: false });
+      const nextText = inp ? inp.value.trim() : cur.text;
+      writeObj(NOTICE_KEY, { text: nextText, active: !cur.active });
+      renderAltAdmin();
+    } else if (t.id === "roi-v20-notice-clear") {
+      e.preventDefault();
+      writeObj(NOTICE_KEY, { text: "", active: false });
+      renderAltAdmin();
+    } else if (t.id === "roi-v20-links-save") {
+      e.preventDefault();
+      const wa = document.getElementById("roi-v20-wa-inp");
+      const sc = document.getElementById("roi-v20-sc-inp");
+      writeObj(LINKS_KEY, {
+        whatsapp: wa ? wa.value.trim() : "",
+        snapchat: sc ? sc.value.trim() : ""
+      });
+      renderAltAdmin();
+    }
+  }, true);
+
+  function loop(){
+    renderAltAdmin();
+  }
+
+  window.addEventListener("load", loop);
+  document.addEventListener("DOMContentLoaded", loop);
+  setInterval(loop, 800);
+})();
+</script>
 </body>
 </html>
