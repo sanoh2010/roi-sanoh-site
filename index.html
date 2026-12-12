@@ -1502,45 +1502,63 @@
 
 
 
-<!-- ROI_EMPTY_CANVAS_START -->
+
+<!-- ROI_TOTAL_BLACKOUT_START -->
+<style>
+  html, body {
+    background: #000000 !important;
+    background-color: #000000 !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 100vh !important;
+    overflow: hidden !important;
+  }
+  body > *:not(#roi-total-blackout-overlay) {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+  #roi-total-blackout-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: #000000 !important;
+    z-index: 2147483647 !important;
+  }
+</style>
+<div id="roi-total-blackout-overlay"></div>
 <script>
 (function(){
-  function keepOnlyTitle(){
-    const title = document.querySelector(".site-title, h1");
-    if(title){
-      title.textContent = "ROI_SANOH_OFFICIEL";
-      title.style.whiteSpace = "nowrap";
-      title.style.borderRadius = "0px";
-      title.style.marginTop = "14px";
+  function enforceBlackout(){
+    document.documentElement.style.setProperty("background", "#000000", "important");
+    document.documentElement.style.setProperty("background-color", "#000000", "important");
+    if(document.body){
+      document.body.style.setProperty("background", "#000000", "important");
+      document.body.style.setProperty("background-color", "#000000", "important");
+      let overlay = document.getElementById("roi-total-blackout-overlay");
+      if(!overlay){
+        overlay = document.createElement("div");
+        overlay.id = "roi-total-blackout-overlay";
+        document.body.appendChild(overlay);
+      }
+      Array.from(document.body.children).forEach(el => {
+        if(el.id !== "roi-total-blackout-overlay" && el.tagName !== "SCRIPT" && el.tagName !== "STYLE"){
+          el.style.setProperty("display", "none", "important");
+          el.style.setProperty("visibility", "hidden", "important");
+        }
+      });
     }
-
-    const targets = [
-      document.getElementById("roi-public-hub"),
-      document.getElementById("roi-sanoh-analysis-suite"),
-      document.getElementById("wa-public-history"),
-      document.querySelector(".wa-analyzer, [data-wa-analyzer]")
-    ];
-
-    targets.forEach(el => {
-      if(el) el.style.display = "none";
-    });
-
-    // Cache les boutons et cartes de la vue publique tout en gardant le titre
-    document.querySelectorAll("button, .card, .btn, section").forEach(el => {
-      if(el === title || (title && el.contains(title))) return;
-      if(el.closest && el.closest("header") && title && el.closest("header").contains(title)) return;
-      el.style.display = "none";
-    });
   }
-
   if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", keepOnlyTitle);
+    document.addEventListener("DOMContentLoaded", enforceBlackout);
   } else {
-    keepOnlyTitle();
+    enforceBlackout();
   }
-  setInterval(keepOnlyTitle, 1500);
+  setInterval(enforceBlackout, 1000);
 })();
 </script>
-<!-- ROI_EMPTY_CANVAS_END -->
+<!-- ROI_TOTAL_BLACKOUT_END -->
 </body>
 </html>
