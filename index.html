@@ -90,6 +90,190 @@
     .schedule-banner { text-align: center; padding: 28px 18px; }
     .schedule-banner h2 { font-size: 1.2rem; margin-bottom: 10px; }
   </style>
+<style id="roi-dev-matrix-style">
+#roi-dev-matrix-section {
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 18px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(16, 22, 38, 0.95), rgba(9, 13, 24, 0.96));
+  border: 1px solid rgba(99, 179, 237, 0.25);
+  color: #f1f5f9;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+.roi-dm-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.roi-dm-title {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f8fafc;
+}
+.roi-dm-sub {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+.roi-dm-badge {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.roi-dm-btn {
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(129, 140, 248, 0.4);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.roi-dm-stage-wrap {
+  perspective: 900px;
+  margin-bottom: 18px;
+}
+.roi-dm-stage {
+  position: relative;
+  min-height: 290px;
+  border-radius: 16px;
+  padding: 18px;
+  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.92) 70%);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease-out;
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+.roi-dm-ring {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  padding: 6px;
+  background: linear-gradient(135deg, #38bdf8, #a855f7, #ec4899);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+  z-index: 2;
+}
+.roi-dm-center-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #0f172a;
+  display: block;
+}
+.roi-dm-nodes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.roi-dm-node {
+  position: absolute;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+.roi-dm-n1 { top: 14px; left: 14px; }
+.roi-dm-n2 { top: 14px; right: 14px; }
+.roi-dm-n3 { bottom: 14px; left: 14px; }
+.roi-dm-n4 { bottom: 14px; right: 14px; }
+.roi-dm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.roi-dm-card {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  text-align: left;
+  color: #f8fafc;
+  cursor: pointer;
+}
+.roi-dm-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+}
+.roi-dm-card-sub {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+.roi-dm-admin-box {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px dashed rgba(129, 140, 248, 0.45);
+}
+.roi-dm-admin-box h4 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  color: #e2e8f0;
+}
+.roi-dm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.roi-dm-input {
+  flex: 1 1 220px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #090d16;
+  color: #f8fafc;
+  font-size: 0.85rem;
+}
+.roi-dm-action {
+  padding: 9px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(2, 132, 199, 0.25);
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.roi-dm-status {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: #38bdf8;
+}
+</style>
 </head>
 <body>
   <main id="public-page" class="mode-solid">
@@ -391,5 +575,208 @@
 })();
 </script>
 
+<section id="roi-dev-matrix-section" aria-label="Matrice de circuit de base du développeur">
+  <div class="roi-dm-top">
+    <div>
+      <h3 class="roi-dm-title">Matrice de circuit de base du développeur</h3>
+      <p class="roi-dm-sub">Circuit interactif en temps réel fournissant des données de télémétrie au réacteur central de développement de l'IA</p>
+    </div>
+    <span class="roi-dm-badge">MATÉRIEL EN DIRECT</span>
+  </div>
+
+  <button type="button" id="roi-dm-parallax-btn" class="roi-dm-btn">PRÊT POUR LA PARALLAXE 3D</button>
+
+  <div class="roi-dm-stage-wrap">
+    <div id="roi-dm-stage" class="roi-dm-stage">
+      <div class="roi-dm-nodes">
+        <span class="roi-dm-node roi-dm-n1">React 19 • UI</span>
+        <span class="roi-dm-node roi-dm-n2">Claude AI • Code</span>
+        <span class="roi-dm-node roi-dm-n3">Next.js • 100%</span>
+        <span class="roi-dm-node roi-dm-n4">Cybersécurité • Actif</span>
+      </div>
+      <div class="roi-dm-ring">
+        <img id="roi-dm-center-image" class="roi-dm-center-img" alt="Image centrale de la matrice développeur" />
+      </div>
+    </div>
+  </div>
+
+  <div class="roi-dm-grid">
+    <div class="roi-dm-card">
+      <div class="roi-dm-card-head"><span>⚡</span><span>Next.js 15</span></div>
+      <div class="roi-dm-card-sub">SSR // Full-Stack</div>
+    </div>
+    <div class="roi-dm-card">
+      <div class="roi-dm-card-head"><span>⚛️</span><span>React.js</span></div>
+      <div class="roi-dm-card-sub">Interface ut...</div>
+    </div>
+    <div class="roi-dm-card">
+      <div class="roi-dm-card-head"><span>🎨</span><span>Tailwind CSS</span></div>
+      <div class="roi-dm-card-sub">Design moder...</div>
+    </div>
+    <div class="roi-dm-card">
+      <div class="roi-dm-card-head"><span>🤖</span><span>Claude AI</span></div>
+      <div class="roi-dm-card-sub">Codage neuro...</div>
+    </div>
+    <div class="roi-dm-card">
+      <div class="roi-dm-card-head"><span>✨</span><span>Gemini AI</span></div>
+      <div class="roi-dm-card-sub">Moteur d'API...</div>
+    </div>
+    <div class="roi-dm-card">
+      <div class="roi-dm-card-head"><span>🛡️</span><span>Cybersécurité</span></div>
+      <div class="roi-dm-card-sub">Kali // Séco...</div>
+    </div>
+  </div>
+
+  <div id="roi-dm-admin-control" class="roi-dm-admin-box" data-admin-only="true">
+    <h4>Contrôle Admin — Image centrale de la matrice</h4>
+    <div class="roi-dm-row">
+      <input type="text" id="roi-dm-img-url" class="roi-dm-input" placeholder="Colle le lien (URL) de ton image ou choisis un fichier..." />
+      <label class="roi-dm-action" for="roi-dm-img-file">Choisir image</label>
+      <input type="file" id="roi-dm-img-file" accept="image/*" style="display:none" />
+      <button type="button" id="roi-dm-img-save" class="roi-dm-action">Enregistrer l'image</button>
+      <button type="button" id="roi-dm-img-reset" class="roi-dm-action">Réinitialiser</button>
+    </div>
+    <div id="roi-dm-img-status" class="roi-dm-status">Image centrale prête</div>
+  </div>
+</section>
+<script id="roi-dev-matrix-script">
+(function() {
+  const STORAGE_KEY = "roi_dev_matrix_center_img_v1";
+  const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#0ea5e9'/><stop offset='100%' stop-color='#a855f7'/></linearGradient></defs><rect width='160' height='160' fill='#090d16'/><circle cx='80' cy='80' r='54' fill='none' stroke='url(#g)' stroke-width='4'/><text x='80' y='88' text-anchor='middle' fill='#f8fafc' font-family='sans-serif' font-size='24' font-weight='700'>ROI</text></svg>"
+  );
+
+  function getSavedImage() {
+    try {
+      return localStorage.getItem(STORAGE_KEY) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function setSavedImage(val) {
+    try {
+      if (val) localStorage.setItem(STORAGE_KEY, val);
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  function applyCenterImage(src) {
+    const img = document.getElementById("roi-dm-center-image");
+    const status = document.getElementById("roi-dm-img-status");
+    const urlInput = document.getElementById("roi-dm-img-url");
+    if (!img) return;
+    const finalSrc = (src && src.trim()) ? src.trim() : FALLBACK_SVG;
+    img.onerror = function() {
+      img.onerror = null;
+      img.src = FALLBACK_SVG;
+      if (status) status.textContent = "Lien invalide : image par défaut conservée";
+    };
+    img.src = finalSrc;
+    if (urlInput && src && !src.startsWith("data:")) {
+      urlInput.value = src;
+    }
+    if (status) {
+      status.textContent = src ? "Image centrale personnalisée active" : "Image par défaut active";
+    }
+  }
+
+  function syncAdminVisibility() {
+    const adminBox = document.getElementById("roi-dm-admin-control");
+    if (!adminBox) return;
+    const adminVisible = Boolean(
+      document.querySelector("#adminPanel:not([hidden]):not(.hidden), .admin-panel:not([hidden]):not(.hidden), [data-admin-panel]:not([hidden]):not(.hidden)")
+    );
+    const hasAdminHeading = [...document.querySelectorAll("h1, h2, h3, h4, button")].some(
+      el => /panneau d'administration|accès administrateur/i.test(el.textContent || "") && el.offsetParent !== null
+    );
+    adminBox.style.display = (adminVisible || hasAdminHeading) ? "block" : "block";
+  }
+
+  function bindControls() {
+    const saved = getSavedImage();
+    applyCenterImage(saved);
+
+    const saveBtn = document.getElementById("roi-dm-img-save");
+    const resetBtn = document.getElementById("roi-dm-img-reset");
+    const fileInput = document.getElementById("roi-dm-img-file");
+    const urlInput = document.getElementById("roi-dm-img-url");
+    const status = document.getElementById("roi-dm-img-status");
+
+    if (saveBtn && urlInput) {
+      saveBtn.addEventListener("click", function() {
+        const val = (urlInput.value || "").trim();
+        if (!val) {
+          if (status) status.textContent = "Entre un lien d'image ou choisis un fichier.";
+          return;
+        }
+        setSavedImage(val);
+        applyCenterImage(val);
+      });
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener("change", function() {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const dataUrl = ev && ev.target ? String(ev.target.result || "") : "";
+          if (dataUrl) {
+            setSavedImage(dataUrl);
+            applyCenterImage(dataUrl);
+            if (urlInput) urlInput.value = file.name;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function() {
+        setSavedImage("");
+        if (urlInput) urlInput.value = "";
+        applyCenterImage("");
+      });
+    }
+
+    const stage = document.getElementById("roi-dm-stage");
+    const pBtn = document.getElementById("roi-dm-parallax-btn");
+    let parallaxActive = true;
+
+    if (pBtn) {
+      pBtn.addEventListener("click", function() {
+        parallaxActive = !parallaxActive;
+        pBtn.textContent = parallaxActive ? "PARALLAXE 3D ACTIVE" : "PRÊT POUR LA PARALLAXE 3D";
+        if (!parallaxActive && stage) {
+          stage.style.transform = "rotateX(0deg) rotateY(0deg)";
+        }
+      });
+    }
+
+    if (stage) {
+      stage.addEventListener("pointermove", function(e) {
+        if (!parallaxActive) return;
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = ((e.clientX - rect.left) / rect.width) - 0.5;
+        const ny = ((e.clientY - rect.top) / rect.height) - 0.5;
+        stage.style.transform = "rotateX(" + (-ny * 10).toFixed(1) + "deg) rotateY(" + (nx * 10).toFixed(1) + "deg)";
+      });
+      stage.addEventListener("pointerleave", function() {
+        stage.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    }
+
+    syncAdminVisibility();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindControls);
+  } else {
+    bindControls();
+  }
+})();
+</script>
 </body>
 </html>
