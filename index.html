@@ -3145,5 +3145,146 @@
   }, 2500);
 })();
 </script>
+
+<script data-patch="ROI_RESTORE_APP_CONTROLS_BOTTOM_V23">
+(function(){
+  const BLOCKED_KEY = "roi_blocked_apps_v1";
+  const CLICKS_KEY = "roi_app_clicks_v1";
+  const LIMITS_KEY = "roi_app_limits_v1";
+  const APPS = ["LITEAPKS — Applications débloquées", "Créer une vidéo avec l'IA"];
+  let mounted = false;
+
+  function readMap(k, d){
+    try { return Object.assign({}, d, JSON.parse(localStorage.getItem(k) || "{}")); }
+    catch(e) { return Object.assign({}, d); }
+  }
+  function writeMap(k, v){
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
+  }
+
+  function findAdminHost(){
+    if (!document.body) return null;
+    const nodes = Array.from(document.querySelectorAll("div, section, h1, h2, h3"));
+    for (const el of nodes) {
+      if (/^Panneau d'administration$/i.test((el.textContent || "").trim())) {
+        return el.parentElement || el;
+      }
+    }
+    return null;
+  }
+
+  function renderAppsBox(){
+    const host = findAdminHost();
+    if (!host) return;
+
+    let wrap = document.getElementById("roi-bottom-admin-wrap-v22");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "roi-bottom-admin-wrap-v22";
+      wrap.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:12px;width:100%;clear:both;";
+      host.appendChild(wrap);
+    }
+
+    let box = document.getElementById("roi-apps-controls-bottom-v23");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "roi-apps-controls-bottom-v23";
+      box.style.cssText = "margin:0;padding:12px;border-radius:12px;background:#111827;border:2px solid #22c55e;color:#f9fafb;font-family:sans-serif;width:100%;box-sizing:border-box;";
+    }
+
+    if (box.parentElement !== wrap) {
+      wrap.appendChild(box);
+    }
+    if (wrap.parentElement !== host || host.lastElementChild !== wrap) {
+      host.appendChild(wrap);
+    }
+
+    if (mounted && document.activeElement && box.contains(document.activeElement)) return;
+
+    const blocked = readMap(BLOCKED_KEY, {});
+    const clicks = readMap(CLICKS_KEY, {
+      "LITEAPKS — Applications débloquées": 7,
+      "Créer une vidéo avec l'IA": 22
+    });
+    const limits = readMap(LIMITS_KEY, {
+      "LITEAPKS — Applications débloquées": 100,
+      "Créer une vidéo avec l'IA": 100
+    });
+
+    const rows = APPS.map(function(name){
+      const isB = !!blocked[name];
+      const c = Number(clicks[name] || 0);
+      const lim = Number(limits[name] || 100);
+      const enc = encodeURIComponent(name);
+      return `
+        <div style="padding:10px;border-radius:9px;background:#1f2937;border:1px solid #374151;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${name}</div>
+              <div style="font-size:11px;color:${isB ? "#f87171" : "#4ade80"};">${isB ? "Bloqué" : "Actif"} • Compteur : ${c} / ${lim}</div>
+            </div>
+            <button type="button" data-v23-toggle="${enc}" style="padding:6px 12px;border-radius:7px;border:none;font-size:12px;font-weight:700;color:#fff;cursor:pointer;background:${isB ? "#16a34a" : "#dc2626"};">${isB ? "Débloquer" : "Bloquer"}</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:11px;color:#d1d5db;">Limite max :</span>
+            <input type="number" min="1" value="${lim}" data-v23-lim-inp="${enc}" style="width:76px;padding:4px 7px;border-radius:6px;border:1px solid #4b5563;background:#0f172a;color:#fff;font-size:12px;" />
+            <button type="button" data-v23-lim-save="${enc}" style="padding:5px 9px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-size:11px;cursor:pointer;">Enregistrer</button>
+            <button type="button" data-v23-reset="${enc}" style="padding:5px 9px;border-radius:6px;border:none;background:#4b5563;color:#fff;font-size:11px;cursor:pointer;">Réinitialiser</button>
+          </div>
+        </div>`;
+    }).join("");
+
+    box.innerHTML = `
+      <div style="font-size:14px;font-weight:700;color:#4ade80;margin-bottom:8px;">Contrôle des applications (Bloquer / Débloquer & Limites)</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">${rows}</div>
+    `;
+    mounted = true;
+  }
+
+  document.addEventListener("click", function(e){
+    const btn = e.target && e.target.closest ? e.target.closest("[data-v23-toggle],[data-v23-lim-save],[data-v23-reset]") : null;
+    if (!btn) return;
+    e.preventDefault();
+
+    const tEnc = btn.getAttribute("data-v23-toggle");
+    if (tEnc) {
+      const name = decodeURIComponent(tEnc);
+      const b = readMap(BLOCKED_KEY, {});
+      b[name] = !b[name];
+      writeMap(BLOCKED_KEY, b);
+      mounted = false;
+      renderAppsBox();
+      return;
+    }
+
+    const sEnc = btn.getAttribute("data-v23-lim-save");
+    if (sEnc) {
+      const name = decodeURIComponent(sEnc);
+      const inp = document.querySelector(`input[data-v23-lim-inp="${sEnc}"]`);
+      const l = readMap(LIMITS_KEY, {});
+      l[name] = Math.max(1, parseInt(inp && inp.value ? inp.value : "100", 10) || 100);
+      writeMap(LIMITS_KEY, l);
+      mounted = false;
+      renderAppsBox();
+      return;
+    }
+
+    const rEnc = btn.getAttribute("data-v23-reset");
+    if (rEnc) {
+      const name = decodeURIComponent(rEnc);
+      const c = readMap(CLICKS_KEY, {});
+      c[name] = 0;
+      writeMap(CLICKS_KEY, c);
+      mounted = false;
+      renderAppsBox();
+    }
+  }, true);
+
+  window.addEventListener("load", renderAppsBox);
+  setInterval(function(){
+    if (!mounted) renderAppsBox();
+  }, 2000);
+})();
+</script>
 </body>
 </html>
