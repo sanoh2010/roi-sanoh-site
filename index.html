@@ -93,7 +93,7 @@
   visibility: visible !important;
   opacity: 1 !important;
   max-width: 820px;
-  margin: 18px auto;
+  margin: 16px auto;
   padding: 18px;
   border-radius: 16px;
   background: linear-gradient(160deg, rgba(18, 24, 40, 0.96), rgba(10, 14, 24, 0.98));
@@ -349,6 +349,8 @@
     <button type="button" id="roi-dm-img-reset" class="roi-dm-action">Réinitialiser</button>
   </div>
   <div id="roi-dm-img-status" class="roi-dm-status">Image centrale prête</div>
+</div>
+<div id="roi-dm-img-status" class="roi-dm-status">Image centrale prête</div>
 </div><div class="admin-top"><h2>Panneau d'administration</h2><button id="close-admin-btn" class="btn btn-secondary" type="button">Retour au public</button></div>
     <div class="admin-section"><h3>Ouverture / Fermeture du site (Jour, Heure, Minute, Seconde)</h3>
       <div class="control-grid">
@@ -626,6 +628,67 @@
 </script>
 
 
+<script id="roi-safestate-guard">
+(function() {
+  if (typeof window.saveState !== "function") {
+    window.saveState = function() {
+      try {
+        if (typeof state !== "undefined") {
+          localStorage.setItem("roi_sanoh_admin_state_v4", JSON.stringify(state));
+        }
+      } catch (e) {}
+    };
+  }
+})();
+</script>
+<script id="roi-admin-unlock-guard">
+(function() {
+  function attachUnlock() {
+    const pwdInput = document.getElementById("admin-password-input");
+    const pwdModal = document.getElementById("password-modal");
+    const adminPage = document.getElementById("admin-page");
+    if (!pwdInput || !pwdModal || !adminPage) return;
+    if (pwdInput.dataset.roiUnlockBound) return;
+    pwdInput.dataset.roiUnlockBound = "1";
+
+    const expectedPwd = (typeof ADMIN_PASSWORD !== "undefined" && ADMIN_PASSWORD) ? ADMIN_PASSWORD : "Sanoh2010";
+    const modalBox = pwdModal.querySelector(".modal-box") || pwdModal;
+    const validateBtn = [...modalBox.querySelectorAll("button, input[type="button"], input[type="submit"]")].find(
+      el => /valider|ok|entrer|connexion/i.test((el.textContent || el.value || ""))
+    );
+
+    function openAdminNow() {
+      if (pwdInput.value === expectedPwd) {
+        pwdModal.classList.remove("open");
+        pwdModal.style.display = "none";
+        adminPage.classList.add("active");
+        adminPage.style.display = "block";
+        try { if (typeof syncAdminUI === "function") syncAdminUI(); } catch (e) {}
+        try { if (typeof renderAdminApps === "function") renderAdminApps(); } catch (e) {}
+        return true;
+      }
+      return false;
+    }
+
+    if (validateBtn) {
+      validateBtn.addEventListener("click", function() {
+        setTimeout(openAdminNow, 10);
+      });
+    }
+    pwdInput.addEventListener("keydown", function(ev) {
+      if (ev.key === "Enter") {
+        setTimeout(openAdminNow, 10);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachUnlock);
+  } else {
+    attachUnlock();
+  }
+})();
+</script>
 <script id="roi-dev-matrix-script">
 (function() {
   const STORAGE_KEY = "roi_dev_matrix_center_img_v1";
@@ -664,7 +727,20 @@
     }
   }
 
+  function liftMatrixUp() {
+    const sec = document.getElementById("roi-dev-matrix-section");
+    if (!sec) return;
+    const cards = [...document.querySelectorAll("section.panel-card, .panel-card")].filter(
+      el => !el.contains(sec) && /analyser une chaîne/i.test(el.textContent || "")
+    );
+    const targetCard = cards[cards.length - 1];
+    if (targetCard && targetCard.parentNode && targetCard.nextSibling !== sec) {
+      targetCard.parentNode.insertBefore(sec, targetCard.nextSibling);
+    }
+  }
+
   function initMatrix() {
+    liftMatrixUp();
     applyCenterImage(getSavedImage());
 
     const saveBtn = document.getElementById("roi-dm-img-save");
