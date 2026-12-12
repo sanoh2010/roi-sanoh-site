@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espace Administrateur — ROI_ SANOH_OFFICIEL</title>
+  <script>
+    if (sessionStorage.getItem('roi_admin_auth') !== 'true') {
+      window.location.replace('index.html');
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh; background-color: #09090d; color: #f3f4f6;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 1rem; overflow-x: hidden;
+    }
+    .container { width: 100%; max-width: 1060px; margin: 0 auto; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1.25rem; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem; padding: 1rem 1.25rem; background: #13131c;
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px;
+    }
+    .topbar-brand { display: flex; flex-direction: column; gap: 0.2rem; }
+    .topbar-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; color: #00f5ff; }
+    .topbar-meta { font-size: 0.82rem; color: #9ca3af; }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    a, button, input, select { font-family: inherit; }
+    button, .btn-link {
+      cursor: pointer; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+      padding: 0.58rem 0.95rem; text-decoration: none; display: inline-flex;
+      align-items: center; justify-content: center; gap: 0.35rem; border: 1px solid transparent;
+    }
+    .btn-primary { background: #00f5ff; color: #060608; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.06); color: #f3f4f6; border-color: rgba(255, 255, 255, 0.18); }
+    .btn-danger { background: rgba(255, 77, 109, 0.12); color: #ff6b81; border-color: rgba(255, 77, 109, 0.35); }
+    .btn-qmark {
+      width: 36px; height: 36px; padding: 0; border-radius: 50%;
+      background: rgba(0, 245, 255, 0.12); color: #00f5ff;
+      border-color: rgba(0, 245, 255, 0.35); font-size: 1rem; font-weight: 800;
+    }
+    .card {
+      background: #13131c; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px;
+      padding: 1.15rem; display: flex; flex-direction: column; gap: 0.85rem; min-width: 0;
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .card-num {
+      font-size: 0.75rem; font-weight: 700; color: #00f5ff;
+      background: rgba(0, 245, 255, 0.12); padding: 0.2rem 0.55rem; border-radius: 999px;
+    }
+    .card h2 { font-size: 1rem; font-weight: 700; color: #ffffff; }
+    .card p { font-size: 0.85rem; color: #9ca3af; line-height: 1.45; }
+    .tv-add-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .tv-add-row input[type="url"], .tv-add-row input[type="text"] { flex: 1; min-width: 220px; }
+    .tv-controls-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
+      background: #0c0c13; border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px; padding: 0.85rem;
+    }
+    .volume-box { display: flex; align-items: center; gap: 0.55rem; flex: 1; min-width: 210px; font-size: 0.85rem; }
+    input[type="range"] { flex: 1; accent-color: #00f5ff; cursor: pointer; }
+    .playlist-box { display: flex; flex-direction: column; gap: 0.5rem; }
+    .playlist-item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: #0c0c13; border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px; padding: 0.65rem 0.8rem; font-size: 0.84rem;
+    }
+    .playlist-item.active { border-color: #00f5ff; background: rgba(0, 245, 255, 0.07); }
+    .playlist-url { flex: 1; min-width: 180px; word-break: break-all; color: #e5e7eb; }
+    .playlist-actions { display: flex; gap: 0.4rem; }
+    .btn-sm { padding: 0.4rem 0.7rem; font-size: 0.8rem; border-radius: 8px; }
+    .bg-controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; }
+    .sub-box {
+      background: #0c0c13; border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.65rem;
+    }
+    .sub-box h3 { font-size: 0.9rem; color: #e5e7eb; }
+    .color-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; font-size: 0.85rem; }
+    input[type="color"] { width: 46px; height: 34px; border: none; background: transparent; cursor: pointer; }
+    input[type="text"], input[type="file"], select {
+      width: 100%; background: #09090e; color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 0.6rem 0.75rem; font-size: 0.88rem; outline: none;
+    }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .status-text { font-size: 0.82rem; color: #2bff88; min-height: 1.1em; }
+    .preview-thumb {
+      width: 100%; height: 92px; object-fit: cover; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12); background: #08080c; display: none;
+    }
+    .preview-thumb.visible { display: block; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+      display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto;
+      background: #13131c; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 16px;
+      padding: 1.5rem; color: #ffffff; text-align: center;
+    }
+    .modal-box h2 { font-size: 1.15rem; color: #00f5ff; margin-bottom: 0.45rem; }
+    .modal-box p { font-size: 0.88rem; color: #9ca3af; margin-bottom: 1rem; }
+    .info-list {
+      text-align: left; background: #09090e; border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1rem;
+      display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.88rem;
+    }
+    .info-item { display: flex; flex-direction: column; gap: 0.2rem; word-break: break-word; }
+    .info-label { font-size: 0.74rem; text-transform: uppercase; color: #9ca3af; }
+    .info-value { color: #ffffff; font-weight: 600; }
+    .info-link { color: #00f5ff; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="topbar-title">ADMIN — ROI_ SANOH_OFFICIEL</div>
+        <div class="topbar-meta" id="sessionInfo">Session active • Durée : 00:00</div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-qmark" id="openInfoModal" aria-label="Informations" title="Informations">?</button>
+        <a href="index.html" class="btn-primary btn-link">Retour sur la page / Voir le site</a>
+        <button type="button" class="btn-secondary" id="reloadBtn">Actualiser</button>
+        <button type="button" class="btn-danger" id="logoutBtn">Déconnexion</button>
+      </div>
+    </header>
+    <section class="card">
+      <div class="card-header">
+        <h2>Écran TV en Direct (Liste, Lecture / Pause &amp; Volume)</h2>
+        <span class="card-num">ADMIN TV</span>
+      </div>
+      <p>Ajoute autant de liens vidéo que tu veux. L'enchaînement est automatique et les minutes écoulées avancent en direct même si un visiteur quitte puis revient.</p>
+      <div class="tv-add-row">
+        <input type="text" id="videoUrlInput" placeholder="Colle un lien vidéo (ex: https://.../video.mp4 ou lien YouTube)">
+        <button type="button" class="btn-primary" id="addVideoBtn">Ajouter le lien</button>
+      </div>
+      <div class="tv-controls-bar">
+        <button type="button" class="btn-primary" id="togglePlayBtn">Pause</button>
+        <button type="button" class="btn-secondary" id="nextVideoBtn">Vidéo suivante</button>
+        <label class="volume-box">
+          <span>Volume : <strong id="volumeValueLabel">100%</strong></span>
+          <input type="range" id="volumeRange" min="0" max="100" value="100">
+        </label>
+      </div>
+      <div class="playlist-box" id="playlistContainer"></div>
+      <div class="status-text" id="tvStatus"></div>
+    </section>
+    <section class="card">
+      <div class="card-header">
+        <h2>Arrière-plan &amp; Couleurs de la page publique</h2>
+        <span class="card-num">ADMIN BG</span>
+      </div>
+      <p>Configure 3 couleurs d'arrière-plan, 2 images d'arrière-plan, le mode d'affichage et la couleur du texte sur le fond public.</p>
+      <div class="bg-controls-grid">
+        <div class="sub-box">
+          <h3>3 Couleurs d'arrière-plan</h3>
+          <label class="color-row"><span>Couleur 1</span><input type="color" id="bgColor1" value="#060608"></label>
+          <label class="color-row"><span>Couleur 2</span><input type="color" id="bgColor2" value="#120624"></label>
+          <label class="color-row"><span>Couleur 3</span><input type="color" id="bgColor3" value="#051c24"></label>
+          <label class="color-row"><span>Couleur texte / fond</span><input type="color" id="publicTextColor" value="#ffffff"></label>
+        </div>
+        <div class="sub-box">
+          <h3>Image d'arrière-plan #1</h3>
+          <input type="file" id="bgImgFile1" accept="image/*">
+          <input type="text" id="bgImgUrl1" placeholder="Ou lien / nom fichier (ex: fond1.jpg)">
+          <img id="bgPreview1" class="preview-thumb" alt="Aperçu Image 1">
+          <button type="button" class="btn-secondary" id="useImg1Btn">Afficher Image #1 en arrière-plan</button>
+        </div>
+        <div class="sub-box">
+          <h3>Image d'arrière-plan #2</h3>
+          <input type="file" id="bgImgFile2" accept="image/*">
+          <input type="text" id="bgImgUrl2" placeholder="Ou lien / nom fichier (ex: fond2.jpg)">
+          <img id="bgPreview2" class="preview-thumb" alt="Aperçu Image 2">
+          <button type="button" class="btn-secondary" id="useImg2Btn">Afficher Image #2 en arrière-plan</button>
+        </div>
+        <div class="sub-box">
+          <h3>Mode d'arrière-plan public</h3>
+          <select id="bgModeSelect">
+            <option value="cycle3">Défilement des 3 couleurs en boucle</option>
+            <option value="color1">Couleur 1 fixe</option>
+            <option value="color2">Couleur 2 fixe</option>
+            <option value="color3">Couleur 3 fixe</option>
+            <option value="image1">Image #1 en arrière-plan</option>
+            <option value="image2">Image #2 en arrière-plan</option>
+          </select>
+          <div class="row-actions">
+            <button type="button" class="btn-primary" id="applyBgBtn">Appliquer sur le site public</button>
+            <button type="button" class="btn-secondary" id="resetBgBtn">Fond par défaut</button>
+          </div>
+          <div class="status-text" id="bgStatus"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="infoModal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-labelledby="infoModalTitle">
+      <h2 id="infoModalTitle">Informations &amp; Contact</h2>
+      <p>Coordonnées personnelles et officielles.</p>
+      <div class="info-list">
+        <div class="info-item"><span class="info-label">Nom</span><span class="info-value">Mohamed sanoh</span></div>
+        <div class="info-item"><span class="info-label">Pays</span><span class="info-value">Guinée</span></div>
+        <div class="info-item"><span class="info-label">Ville</span><span class="info-value">Conakry</span></div>
+        <div class="info-item"><span class="info-label">Quartier</span><span class="info-value">Taouyah Petit Lac</span></div>
+        <div class="info-item"><span class="info-label">Email</span><a href="mailto:sanoh611954207@gmail.com" class="info-link">sanoh611954207@gmail.com</a></div>
+        <div class="info-item"><span class="info-label">Chaîne officielle</span><span class="info-value">🌐 SITE OFFICIEL💻 ROI SANOH 🤖</span></div>
+        <div class="info-item"><span class="info-label">Lien de la chaîne WhatsApp</span><a href="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" target="_blank" rel="noopener noreferrer" class="info-link">https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S</a></div>
+        <div class="info-item"><span class="info-label">Numéro WhatsApp</span><a href="https://wa.me/224627301956" target="_blank" rel="noopener noreferrer" class="info-link">+224 627301956</a></div>
+      </div>
+      <div class="row-actions" style="justify-content: center;"><button type="button" class="btn-primary" id="closeInfoModal">Fermer</button></div>
+    </div>
+  </div>
+  <script>
+    const BG_KEY = 'roi_public_bg_config_v1';
+    const DEFAULT_BG = { mode: 'cycle3', color1: '#060608', color2: '#120624', color3: '#051c24', textColor: '#ffffff', image1: '', image2: '' };
+    const TV_KEY = 'roi_public_tv_config_v1';
+    const DEFAULT_TV = { playlist: [], currentIndex: 0, isPlaying: true, volume: 1, streamStartTime: Date.now(), streamOffsetSec: 0 };
+
+    const startTime = Date.now(), sessionInfo = document.getElementById('sessionInfo');
+    setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      sessionInfo.textContent = `Session active • Durée : ${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+    }, 1000);
+
+    document.getElementById('logoutBtn').addEventListener('click', () => { sessionStorage.removeItem('roi_admin_auth'); window.location.href = 'index.html'; });
+    document.getElementById('reloadBtn').addEventListener('click', () => window.location.reload());
+
+    const infoModal = document.getElementById('infoModal');
+    document.getElementById('openInfoModal').addEventListener('click', () => { infoModal.classList.add('open'); infoModal.setAttribute('aria-hidden', 'false'); });
+    function closeInfoModal() { infoModal.classList.remove('open'); infoModal.setAttribute('aria-hidden', 'true'); }
+    document.getElementById('closeInfoModal').addEventListener('click', closeInfoModal);
+    infoModal.addEventListener('click', (e) => { if (e.target === infoModal) closeInfoModal(); });
+
+    const videoUrlInput = document.getElementById('videoUrlInput'), addVideoBtn = document.getElementById('addVideoBtn');
+    const togglePlayBtn = document.getElementById('togglePlayBtn'), nextVideoBtn = document.getElementById('nextVideoBtn');
+    const volumeRange = document.getElementById('volumeRange'), volumeValueLabel = document.getElementById('volumeValueLabel');
+    const playlistContainer = document.getElementById('playlistContainer'), tvStatus = document.getElementById('tvStatus');
+
+    function getTvConfig() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(TV_KEY) || '{}');
+        const list = Array.isArray(parsed.playlist) ? parsed.playlist.filter(Boolean) : [];
+        const idx = list.length ? Math.min(Math.max(Number(parsed.currentIndex) || 0, 0), list.length - 1) : 0;
+        const vol = typeof parsed.volume === 'number' ? Math.min(Math.max(parsed.volume, 0), 1) : 1;
+        return {
+          playlist: list, currentIndex: idx, isPlaying: parsed.isPlaying !== false, volume: vol,
+          streamStartTime: Number(parsed.streamStartTime) || Date.now(),
+          streamOffsetSec: Number(parsed.streamOffsetSec) || 0
+        };
+      } catch { return { ...DEFAULT_TV }; }
+    }
+    function getElapsedSeconds(cfg) {
+      if (!cfg.isPlaying) return Math.max(0, cfg.streamOffsetSec || 0);
+      return Math.max(0, (cfg.streamOffsetSec || 0) + Math.floor((Date.now() - (cfg.streamStartTime || Date.now())) / 1000));
+    }
+    function saveTvConfig(nextCfg, message) {
+      localStorage.setItem(TV_KEY, JSON.stringify(nextCfg));
+      renderTvAdmin();
+      if (message) tvStatus.textContent = message;
+    }
+
+    function renderTvAdmin() {
+      const cfg = getTvConfig();
+      togglePlayBtn.textContent = cfg.isPlaying ? 'Pause' : 'Lecture';
+      const volPct = Math.round(cfg.volume * 100);
+      volumeRange.value = String(volPct);
+      volumeValueLabel.textContent = `${volPct}%`;
+      playlistContainer.innerHTML = '';
+      if (!cfg.playlist.length) {
+        const empty = document.createElement('p');
+        empty.textContent = 'Aucun lien vidéo dans la liste pour le moment.';
+        playlistContainer.appendChild(empty);
+        return;
+      }
+      cfg.playlist.forEach((url, index) => {
+        const item = document.createElement('div');
+        item.className = `playlist-item${index === cfg.currentIndex ? ' active' : ''}`;
+        const label = document.createElement('div');
+        label.className = 'playlist-url';
+        label.textContent = `#${index + 1}${index === cfg.currentIndex ? ' [EN DIRECT]' : ''} — ${url}`;
+        const actions = document.createElement('div');
+        actions.className = 'playlist-actions';
+        const selectBtn = document.createElement('button');
+        selectBtn.type = 'button'; selectBtn.className = 'btn-primary btn-sm'; selectBtn.textContent = 'Diffuser';
+        selectBtn.addEventListener('click', () => {
+          saveTvConfig({ ...cfg, currentIndex: index, isPlaying: true, streamStartTime: Date.now(), streamOffsetSec: 0 }, `Vidéo #${index + 1} sélectionnée pour le direct.`);
+        });
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button'; delBtn.className = 'btn-danger btn-sm'; delBtn.textContent = 'Supprimer';
+        delBtn.addEventListener('click', () => {
+          const nextList = cfg.playlist.filter((_, i) => i !== index);
+          const nextIdx = nextList.length ? Math.min(cfg.currentIndex, nextList.length - 1) : 0;
+          saveTvConfig({ ...cfg, playlist: nextList, currentIndex: nextIdx, streamStartTime: Date.now(), streamOffsetSec: 0 }, 'Lien vidéo supprimé.');
+        });
+        actions.appendChild(selectBtn); actions.appendChild(delBtn);
+        item.appendChild(label); item.appendChild(actions);
+        playlistContainer.appendChild(item);
+      });
+    }
+
+    addVideoBtn.addEventListener('click', () => {
+      const url = videoUrlInput.value.trim();
+      if (!url) { tvStatus.textContent = 'Colle d’abord un lien vidéo.'; return; }
+      const cfg = getTvConfig();
+      const nextList = [...cfg.playlist, url];
+      const isFirst = cfg.playlist.length === 0;
+      videoUrlInput.value = '';
+      saveTvConfig({
+        ...cfg, playlist: nextList, currentIndex: isFirst ? 0 : cfg.currentIndex, isPlaying: true,
+        streamStartTime: isFirst ? Date.now() : cfg.streamStartTime,
+        streamOffsetSec: isFirst ? 0 : cfg.streamOffsetSec
+      }, 'Lien vidéo ajouté à la liste TV.');
+    });
+
+    togglePlayBtn.addEventListener('click', () => {
+      const cfg = getTvConfig();
+      const elapsed = getElapsedSeconds(cfg);
+      if (cfg.isPlaying) {
+        saveTvConfig({ ...cfg, isPlaying: false, streamOffsetSec: elapsed, streamStartTime: Date.now() }, 'Écran TV mis en pause par l’admin.');
+      } else {
+        saveTvConfig({ ...cfg, isPlaying: true, streamOffsetSec: elapsed, streamStartTime: Date.now() }, 'Lecture relancée sur l’écran TV.');
+      }
+    });
+
+    nextVideoBtn.addEventListener('click', () => {
+      const cfg = getTvConfig();
+      if (!cfg.playlist.length) { tvStatus.textContent = 'Ajoute d’abord au moins un lien vidéo.'; return; }
+      const nextIdx = (cfg.currentIndex + 1) % cfg.playlist.length;
+      saveTvConfig({ ...cfg, currentIndex: nextIdx, isPlaying: true, streamStartTime: Date.now(), streamOffsetSec: 0 }, `Passage à la vidéo #${nextIdx + 1}.`);
+    });
+
+    volumeRange.addEventListener('input', () => {
+      const cfg = getTvConfig();
+      const vol = Number(volumeRange.value) / 100;
+      volumeValueLabel.textContent = `${Math.round(vol * 100)}%`;
+      saveTvConfig({ ...cfg, volume: vol }, `Volume réglé à ${Math.round(vol * 100)}%.`);
+    });
+    renderTvAdmin();
+
+    const bgColor1 = document.getElementById('bgColor1'), bgColor2 = document.getElementById('bgColor2'), bgColor3 = document.getElementById('bgColor3');
+    const publicTextColor = document.getElementById('publicTextColor');
+    const bgImgFile1 = document.getElementById('bgImgFile1'), bgImgFile2 = document.getElementById('bgImgFile2');
+    const bgImgUrl1 = document.getElementById('bgImgUrl1'), bgImgUrl2 = document.getElementById('bgImgUrl2');
+    const bgPreview1 = document.getElementById('bgPreview1'), bgPreview2 = document.getElementById('bgPreview2');
+    const bgModeSelect = document.getElementById('bgModeSelect'), bgStatus = document.getElementById('bgStatus');
+
+    function getBgConfig() {
+      try { return { ...DEFAULT_BG, ...JSON.parse(localStorage.getItem(BG_KEY) || '{}') }; } catch { return { ...DEFAULT_BG }; }
+    }
+    function updatePreview(imgEl, src) {
+      if (src) { imgEl.src = src; imgEl.classList.add('visible'); }
+      else { imgEl.removeAttribute('src'); imgEl.classList.remove('visible'); }
+    }
+    function loadBgForm() {
+      const cfg = getBgConfig();
+      bgColor1.value = cfg.color1; bgColor2.value = cfg.color2; bgColor3.value = cfg.color3;
+      publicTextColor.value = cfg.textColor; bgModeSelect.value = cfg.mode;
+      if (cfg.image1 && !cfg.image1.startsWith('data:')) bgImgUrl1.value = cfg.image1;
+      if (cfg.image2 && !cfg.image2.startsWith('data:')) bgImgUrl2.value = cfg.image2;
+      updatePreview(bgPreview1, cfg.image1); updatePreview(bgPreview2, cfg.image2);
+    }
+    function handleFileUpload(fileInput, urlInput, previewEl, slotKey) {
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          urlInput.value = ''; updatePreview(previewEl, dataUrl);
+          const cfg = getBgConfig(); cfg[slotKey] = dataUrl;
+          localStorage.setItem(BG_KEY, JSON.stringify(cfg));
+          bgStatus.textContent = 'Image chargée en aperçu.';
+        };
+        reader.readAsDataURL(file);
+      });
+      urlInput.addEventListener('input', () => updatePreview(previewEl, urlInput.value.trim()));
+    }
+    handleFileUpload(bgImgFile1, bgImgUrl1, bgPreview1, 'image1');
+    handleFileUpload(bgImgFile2, bgImgUrl2, bgPreview2, 'image2');
+
+    function collectBgConfig(forcedMode) {
+      const current = getBgConfig();
+      const url1 = bgImgUrl1.value.trim(), url2 = bgImgUrl2.value.trim();
+      return {
+        mode: forcedMode || bgModeSelect.value, color1: bgColor1.value, color2: bgColor2.value, color3: bgColor3.value,
+        textColor: publicTextColor.value, image1: url1 || current.image1 || '', image2: url2 || current.image2 || ''
+      };
+    }
+    function saveAndApplyBg(forcedMode) {
+      const nextCfg = collectBgConfig(forcedMode);
+      if (nextCfg.mode === 'image1' && !nextCfg.image1) { bgStatus.textContent = 'Ajoute d’abord l’Image #1.'; return; }
+      if (nextCfg.mode === 'image2' && !nextCfg.image2) { bgStatus.textContent = 'Ajoute d’abord l’Image #2.'; return; }
+      bgModeSelect.value = nextCfg.mode;
+      localStorage.setItem(BG_KEY, JSON.stringify(nextCfg));
+      bgStatus.textContent = 'Réglages d’arrière-plan enregistrés pour la page publique.';
+    }
+    document.getElementById('useImg1Btn').addEventListener('click', () => saveAndApplyBg('image1'));
+    document.getElementById('useImg2Btn').addEventListener('click', () => saveAndApplyBg('image2'));
+    document.getElementById('applyBgBtn').addEventListener('click', () => saveAndApplyBg(null));
+    document.getElementById('resetBgBtn').addEventListener('click', () => {
+      localStorage.setItem(BG_KEY, JSON.stringify(DEFAULT_BG));
+      bgImgUrl1.value = ''; bgImgUrl2.value = ''; bgImgFile1.value = ''; bgImgFile2.value = '';
+      loadBgForm(); bgStatus.textContent = 'Arrière-plan réinitialisé par défaut.';
+    });
+    loadBgForm();
+  </script>
+
+<!-- ROI_MOD_APPS_ADMIN_START -->
+<section id="roi-admin-unlocked-apps" style="max-width: 760px; margin: 24px auto; padding: 22px; border-radius: 16px; background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); font-family: system-ui, -apple-system, sans-serif;">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+    <div>
+      <h2 style="margin: 0 0 4px 0; font-size: 20px; font-weight: 800;">Contrôle — Applications Débloquées</h2>
+      <p style="margin: 0; font-size: 13px; color: #9ca3af;">Source : https://liteapks.com/ • Synchronisé avec la page publique</p>
+    </div>
+    <span id="roi-admin-apps-badge" style="padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #10b981; color: #06281e;">ACTIF</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
+    <div style="background: #1f2937; padding: 14px; border-radius: 12px;">
+      <div style="font-size: 12px; color: #9ca3af;">Clics / Téléchargements</div>
+      <div id="roi-admin-click-stat" style="font-size: 22px; font-weight: 800; margin-top: 4px;">0 / ∞</div>
+    </div>
+    <div style="background: #1f2937; padding: 14px; border-radius: 12px;">
+      <label for="roi-admin-max-clicks" style="display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px;">Limite max (0 = illimité)</label>
+      <input id="roi-admin-max-clicks" type="number" min="0" step="1" value="0" style="width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid #374151; background: #111827; color: #ffffff; font-size: 15px; font-weight: 700;" />
+    </div>
+  </div>
+
+  <div style="margin-bottom: 16px;">
+    <label for="roi-admin-pause-msg" style="display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px;">Message affiché si en pause</label>
+    <input id="roi-admin-pause-msg" type="text" style="width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: #ffffff; font-size: 14px;" />
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+    <button id="roi-admin-toggle-pause" type="button" style="padding: 10px 16px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; background: #f59e0b; color: #111827;">
+      Mettre en pause
+    </button>
+    <button id="roi-admin-save-settings" type="button" style="padding: 10px 16px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; background: #2563eb; color: #ffffff;">
+      Enregistrer la limite
+    </button>
+    <button id="roi-admin-reset-clicks" type="button" style="padding: 10px 16px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; background: #374151; color: #ffffff;">
+      Réinitialiser le compteur
+    </button>
+  </div>
+  <p id="roi-admin-feedback" style="margin: 12px 0 0 0; font-size: 13px; color: #34d399; min-height: 18px;"></p>
+</section>
+
+<script id="roi-admin-unlocked-apps-script">
+(function() {
+  const STORAGE_KEY = 'roi_mod_apps_config';
+  const DEFAULT_CONFIG = {
+    enabled: true,
+    maxClicks: 0,
+    clickCount: 0,
+    url: 'https://liteapks.com/',
+    pauseMessage: 'Les téléchargements sont temporairement mis en pause par l’administrateur.'
+  };
+
+  function loadConfig() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...DEFAULT_CONFIG };
+      return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+    } catch (e) {
+      return { ...DEFAULT_CONFIG };
+    }
+  }
+
+  function saveConfig(cfg, note) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    } catch (e) {}
+    renderAdmin(note);
+  }
+
+  function renderAdmin(note) {
+    const cfg = loadConfig();
+    const badge = document.getElementById('roi-admin-apps-badge');
+    const stat = document.getElementById('roi-admin-click-stat');
+    const maxInput = document.getElementById('roi-admin-max-clicks');
+    const msgInput = document.getElementById('roi-admin-pause-msg');
+    const toggleBtn = document.getElementById('roi-admin-toggle-pause');
+    const feedback = document.getElementById('roi-admin-feedback');
+
+    if (!badge || !stat || !maxInput || !msgInput || !toggleBtn) return;
+
+    const count = Number(cfg.clickCount) || 0;
+    const max = Number(cfg.maxClicks) || 0;
+    stat.textContent = max > 0 ? (count + ' / ' + max) : (count + ' / ∞');
+
+    if (document.activeElement !== maxInput) {
+      maxInput.value = max;
+    }
+    if (document.activeElement !== msgInput) {
+      msgInput.value = cfg.pauseMessage || DEFAULT_CONFIG.pauseMessage;
+    }
+
+    if (cfg.enabled) {
+      badge.textContent = 'ACTIF';
+      badge.style.background = '#10b981';
+      badge.style.color = '#06281e';
+      toggleBtn.textContent = 'Mettre en pause';
+      toggleBtn.style.background = '#f59e0b';
+      toggleBtn.style.color = '#111827';
+    } else {
+      badge.textContent = 'EN PAUSE';
+      badge.style.background = '#ef4444';
+      badge.style.color = '#ffffff';
+      toggleBtn.textContent = 'Réactiver l’accès';
+      toggleBtn.style.background = '#10b981';
+      toggleBtn.style.color = '#06281e';
+    }
+
+    if (note && feedback) {
+      feedback.textContent = note;
+      setTimeout(() => {
+        if (feedback.textContent === note) feedback.textContent = '';
+      }, 3000);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderAdmin();
+
+    const toggleBtn = document.getElementById('roi-admin-toggle-pause');
+    const saveBtn = document.getElementById('roi-admin-save-settings');
+    const resetBtn = document.getElementById('roi-admin-reset-clicks');
+    const maxInput = document.getElementById('roi-admin-max-clicks');
+    const msgInput = document.getElementById('roi-admin-pause-msg');
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const cfg = loadConfig();
+        cfg.enabled = !cfg.enabled;
+        saveConfig(cfg, cfg.enabled ? 'Accès réactivé sur la page publique.' : 'Accès mis en pause sur la page publique.');
+      });
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const cfg = loadConfig();
+        const parsedMax = parseInt(maxInput && maxInput.value, 10);
+        cfg.maxClicks = Number.isNaN(parsedMax) || parsedMax < 0 ? 0 : parsedMax;
+        cfg.pauseMessage = (msgInput && msgInput.value.trim()) ? msgInput.value.trim() : DEFAULT_CONFIG.pauseMessage;
+        cfg.url = 'https://liteapks.com/';
+        saveConfig(cfg, 'Paramètres enregistrés.');
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        const cfg = loadConfig();
+        cfg.clickCount = 0;
+        saveConfig(cfg, 'Compteur remis à 0.');
+      });
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY) renderAdmin();
+  });
+  setInterval(() => renderAdmin(), 2000);
+})();
+</script>
+<!-- ROI_MOD_APPS_ADMIN_END -->
+
+
+<!-- ROI_VISITOR_LOGS_ADMIN_START -->
+<section id="roi-admin-visitor-logs" style="max-width: 920px; margin: 24px auto; padding: 22px; border-radius: 16px; background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); font-family: system-ui, -apple-system, sans-serif;">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+    <div>
+      <h2 style="margin: 0 0 4px 0; font-size: 20px; font-weight: 800;">Historique des Visiteurs & Liens Utilisés</h2>
+      <p style="margin: 0; font-size: 13px; color: #9ca3af;">Navigateur, appareil, pays, ville et actions enregistrées sur le site</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      <span id="roi-logs-count-badge" style="padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #2563eb; color: #ffffff;">0 entrée</span>
+      <button id="roi-logs-refresh-btn" type="button" style="padding: 8px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: #374151; color: #ffffff;">Actualiser</button>
+      <button id="roi-logs-clear-btn" type="button" style="padding: 8px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: #dc2626; color: #ffffff;">Vider la liste</button>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 14px;">
+    <input id="roi-logs-search" type="text" placeholder="Rechercher par navigateur, pays, ville, appareil ou action..." style="width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid #374151; background: #1f2937; color: #ffffff; font-size: 14px;" />
+  </div>
+
+  <div style="overflow-x: auto; border-radius: 12px; border: 1px solid #1f2937;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
+      <thead>
+        <tr style="background: #1f2937; color: #d1d5db;">
+          <th style="padding: 10px 12px;">Date & Heure</th>
+          <th style="padding: 10px 12px;">Action / Lien</th>
+          <th style="padding: 10px 12px;">Navigateur</th>
+          <th style="padding: 10px 12px;">Appareil</th>
+          <th style="padding: 10px 12px;">Pays</th>
+          <th style="padding: 10px 12px;">Ville</th>
+          <th style="padding: 10px 12px;">Langue</th>
+        </tr>
+      </thead>
+      <tbody id="roi-logs-tbody">
+        <tr>
+          <td colspan="7" style="padding: 16px; text-align: center; color: #9ca3af;">Aucune activité enregistrée pour le moment.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script id="roi-admin-visitor-logs-script">
+(function() {
+  const LOGS_KEY = 'roi_visitor_activity_logs';
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getLogs() {
+    try {
+      const raw = localStorage.getItem(LOGS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function renderLogs() {
+    const tbody = document.getElementById('roi-logs-tbody');
+    const badge = document.getElementById('roi-logs-count-badge');
+    const searchInput = document.getElementById('roi-logs-search');
+    if (!tbody || !badge) return;
+
+    const allLogs = getLogs();
+    const query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+
+    const filtered = query
+      ? allLogs.filter((item) => {
+          const hay = [
+            item.time,
+            item.action,
+            item.url,
+            item.browser,
+            item.device,
+            item.country,
+            item.city,
+            item.lang
+          ].join(' ').toLowerCase();
+          return hay.includes(query);
+        })
+      : allLogs;
+
+    badge.textContent = filtered.length + (filtered.length > 1 ? ' entrées' : ' entrée');
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="padding: 16px; text-align: center; color: #9ca3af;">Aucune entrée correspondante.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((item) => {
+      return '<tr style="border-top: 1px solid #1f2937;">' +
+        '<td style="padding: 10px 12px; white-space: nowrap; color: #d1d5db;">' + escapeHtml(item.time || '-') + '</td>' +
+        '<td style="padding: 10px 12px;"><div style="font-weight: 700; color: #ffffff;">' + escapeHtml(item.action || '-') + '</div><div style="font-size: 11px; color: #60a5fa; word-break: break-all;">' + escapeHtml(item.url || '') + '</div></td>' +
+        '<td style="padding: 10px 12px; color: #e5e7eb;">' + escapeHtml(item.browser || 'Inconnu') + '</td>' +
+        '<td style="padding: 10px 12px; color: #e5e7eb;">' + escapeHtml(item.device || 'Inconnu') + '</td>' +
+        '<td style="padding: 10px 12px; color: #34d399; font-weight: 600;">' + escapeHtml(item.country || 'Inconnu') + '</td>' +
+        '<td style="padding: 10px 12px; color: #fbbf24;">' + escapeHtml(item.city || 'Inconnue') + '</td>' +
+        '<td style="padding: 10px 12px; color: #9ca3af;">' + escapeHtml(item.lang || '-') + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderLogs();
+
+    const searchInput = document.getElementById('roi-logs-search');
+    const refreshBtn = document.getElementById('roi-logs-refresh-btn');
+    const clearBtn = document.getElementById('roi-logs-clear-btn');
+
+    if (searchInput) {
+      searchInput.addEventListener('input', renderLogs);
+    }
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', renderLogs);
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(LOGS_KEY);
+        } catch (e) {}
+        renderLogs();
+      });
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === LOGS_KEY) renderLogs();
+  });
+  setInterval(renderLogs, 3000);
+})();
+</script>
+<!-- ROI_VISITOR_LOGS_ADMIN_END -->
+
+
+<!-- ROI_STAR_RATING_ADMIN_START -->
+<section id="roi-admin-star-ratings" style="max-width: 920px; margin: 24px auto; padding: 22px; border-radius: 16px; background: #111827; color: #f9fafb; border: 1px solid rgba(255,255,255,0.14); font-family: system-ui, -apple-system, sans-serif;">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+    <div>
+      <h2 style="margin: 0 0 4px 0; font-size: 20px; font-weight: 800;">Évaluations & Étoiles des Visiteurs</h2>
+      <p style="margin: 0; font-size: 13px; color: #9ca3af;">Notes laissées par les visiteurs pour améliorer la page</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <span id="roi-rating-summary-badge" style="padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; background: #f59e0b; color: #111827;">0.0 / 5 (0 vote)</span>
+      <button id="roi-rating-clear-btn" type="button" style="padding: 8px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: #dc2626; color: #ffffff;">Effacer les avis</button>
+    </div>
+  </div>
+
+  <div id="roi-rating-list" style="display: grid; gap: 10px;">
+    <div style="padding: 14px; border-radius: 12px; background: #1f2937; color: #9ca3af; text-align: center; font-size: 13px;">
+      Aucune étoile enregistrée pour le moment.
+    </div>
+  </div>
+</section>
+
+<script id="roi-admin-star-ratings-script">
+(function() {
+  const RATINGS_KEY = 'roi_visitor_star_ratings';
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getRatings() {
+    try {
+      const raw = localStorage.getItem(RATINGS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function renderRatings() {
+    const badge = document.getElementById('roi-rating-summary-badge');
+    const listEl = document.getElementById('roi-rating-list');
+    if (!badge || !listEl) return;
+
+    const ratings = getRatings();
+    const total = ratings.length;
+    const sum = ratings.reduce((acc, item) => acc + (Number(item.stars) || 0), 0);
+    const avg = total > 0 ? (sum / total).toFixed(1) : '0.0';
+
+    badge.textContent = avg + ' / 5 (' + total + (total > 1 ? ' votes' : ' vote') + ')';
+
+    if (total === 0) {
+      listEl.innerHTML = '<div style="padding: 14px; border-radius: 12px; background: #1f2937; color: #9ca3af; text-align: center; font-size: 13px;">Aucune étoile enregistrée pour le moment.</div>';
+      return;
+    }
+
+    listEl.innerHTML = ratings.map((item) => {
+      const n = Math.max(1, Math.min(5, Number(item.stars) || 0));
+      const starsVisual = '★'.repeat(n) + '☆'.repeat(5 - n);
+      return '<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #1f2937;">' +
+        '<div>' +
+          '<span style="font-size: 18px; color: #fbbf24; letter-spacing: 2px; font-weight: 800;">' + starsVisual + '</span>' +
+          '<span style="margin-left: 8px; font-size: 13px; font-weight: 700; color: #ffffff;">(' + n + '/5)</span>' +
+        '</div>' +
+        '<div style="font-size: 12px; color: #9ca3af;">' +
+          escapeHtml(item.browser || 'Inconnu') + ' • ' + escapeHtml(item.device || 'Inconnu') + ' • ' + escapeHtml(item.time || '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderRatings();
+
+    const clearBtn = document.getElementById('roi-rating-clear-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(RATINGS_KEY);
+        } catch (e) {}
+        renderRatings();
+      });
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === RATINGS_KEY) renderRatings();
+  });
+  setInterval(renderRatings, 2500);
+})();
+</script>
+<!-- ROI_STAR_RATING_ADMIN_END -->
+
+</body>
+</html>

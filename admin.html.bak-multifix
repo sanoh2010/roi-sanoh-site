@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panneau Admin - ROI SANOH</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #06070c;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 16px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      background: #0e111d;
+      border: 1px solid #1e263d;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .topbar-title { font-size: 1rem; font-weight: 800; color: #38bdf8; }
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-back { background: #1e293b; border: 1px solid #334155; }
+    .btn-success { background: #059669; }
+    .btn-warn { background: #d97706; }
+    .btn-danger { background: #dc2626; }
+    .btn-muted { background: #374151; }
+    .btn-light { background: #f8fafc; color: #0f172a; }
+
+    #toast-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+    }
+    #toast-box.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    #toast-box.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .card {
+      background: #0e111d;
+      border: 1px solid #1e263d;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 1.02rem; font-weight: 800; color: #f1f5f9; }
+    .status-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+    }
+    .status-badge.paused { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .status-badge.off { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      background: #070911;
+      color: #ffffff;
+      border: 1px solid #28324d;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    input[type="color"] {
+      width: 56px;
+      height: 42px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .bg-preview {
+      margin-top: 10px;
+      height: 110px;
+      border-radius: 12px;
+      border: 2px solid #28324d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+      background-color: #020205;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .playlist-box {
+      margin-top: 10px;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      background: #080a12;
+      padding: 10px;
+    }
+    .playlist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #111626;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .playlist-item:last-child { margin-bottom: 0; }
+    .playlist-item.active { border: 1px solid #10b981; background: #0d1f1b; }
+    .playlist-meta { font-size: 0.84rem; word-break: break-all; }
+    .playlist-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .tv-frame {
+      background: #040509;
+      border: 3px solid #27324a;
+      border-radius: 16px;
+      padding: 10px;
+      margin-top: 12px;
+    }
+    .tv-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px 10px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      flex-wrap: wrap;
+    }
+    .tv-channel-name { font-weight: 800; color: #facc15; }
+    .tv-screen {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 230px;
+      background: #0b1020;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tv-screen iframe,
+    .tv-screen video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      object-fit: cover;
+    }
+    .feature-result {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #34d399;
+      min-height: 18px;
+    }
+    .footer-nav { margin-top: 18px; display: flex; justify-content: center; }
+  </style>
+</head>
+<body>
+  <script>
+    if (sessionStorage.getItem("roi_admin_auth") !== "1") {
+      window.location.replace("index.html");
+    }
+  </script>
+
+  <div class="container">
+    <div class="topbar">
+      <div class="topbar-title">⚙️ ESPACE ADMIN — ROI SANOH</div>
+      <div class="topbar-actions">
+        <a class="btn btn-back" href="index.html">← Retour</a>
+        <button type="button" class="btn btn-muted" onclick="deconnexionAdmin()">Déconnexion</button>
+      </div>
+    </div>
+
+    <div id="toast-box" role="status" aria-live="polite"></div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">🎨 Arrière-plan du Site Public (Admin Uniquement)</h2>
+        <span class="status-badge" id="badge-bg">PRÊT</span>
+      </div>
+
+      <label>Choisir une couleur rapide (quand une autre vient, la précédente part)</label>
+      <div class="controls-row">
+        <button type="button" class="btn btn-success" onclick="appliquerCouleur('#16a34a', 'Vert')">Vert</button>
+        <button type="button" class="btn btn-light" onclick="appliquerCouleur('#ffffff', 'Blanc')">Blanc</button>
+        <button type="button" class="btn" onclick="appliquerCouleur('#2563eb', 'Bleu')">Bleu</button>
+        <button type="button" class="btn btn-danger" onclick="appliquerCouleur('#dc2626', 'Rouge')">Rouge</button>
+        <button type="button" class="btn btn-warn" onclick="appliquerCouleur('#eab308', 'Jaune')">Jaune</button>
+        <button type="button" class="btn btn-muted" onclick="appliquerCouleur('#020205', 'Noir')">Noir</button>
+      </div>
+
+      <label for="customColorPicker">Ou choisir n'importe quelle couleur</label>
+      <div class="color-row">
+        <input type="color" id="customColorPicker" value="#020205" />
+        <button type="button" class="btn" onclick="appliquerCouleurPicker()">✓ Appliquer cette couleur</button>
+      </div>
+
+      <label for="cycleIntervalSec">Défilement automatique des couleurs (secondes entre chaque couleur)</label>
+      <div class="color-row">
+        <input type="number" id="cycleIntervalSec" min="1" max="60" value="3" style="max-width:110px;margin-bottom:0;" />
+        <button type="button" class="btn btn-success" onclick="demarrerCycleCouleurs()">↻ Lancer défilement couleurs</button>
+        <button type="button" class="btn btn-muted" onclick="arreterCycleCouleurs()">■ Stop défilement</button>
+      </div>
+
+      <label for="galleryImageInput">Ou télécharger une image depuis la galerie</label>
+      <div class="controls-row">
+        <input type="file" id="galleryImageInput" accept="image/*" style="display:none;" onchange="chargerImageGalerie(event)" />
+        <button type="button" class="btn btn-success" onclick="document.getElementById('galleryImageInput').click()">🖼️ Choisir image dans la galerie</button>
+      </div>
+
+      <div class="bg-preview" id="bgPreviewBox">Aperçu arrière-plan public</div>
+      <div class="feature-result" id="res-bg"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">📺 Contrôle Exclusif TV (Admin Uniquement)</h2>
+        <span class="status-badge" id="badge-tv">EN DIRECT</span>
+      </div>
+
+      <div style="margin-top:10px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <label for="tv-multi-files" style="display:inline-block;padding:8px 12px;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;font-size:13px;cursor:pointer;">
+          📁 Ajouter plusieurs films (téléphone)
+        </label>
+        <input type="file" id="tv-multi-files" accept="video/*" multiple style="display:none;" />
+        <span id="tv-multi-files-info" style="font-size:12px;color:#94a3b8;"></span>
+      </div>
+      <label for="tv-title">Titre du programme</label>
+      <input id="tv-title" type="text" placeholder="Titre de la vidéo ou du direct" />
+
+      <label for="tv-url">Lien vidéo YouTube ou fichier vidéo (.mp4, .webm)</label>
+      <input id="tv-url" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+
+      <div class="controls-row">
+        <button type="button" class="btn btn-success" onclick="ajouterEtPublier()">+ Ajouter &amp; Publier</button>
+        <button type="button" class="btn" onclick="reprendreDirect()">▶ Jouer / Continuer</button>
+        <button type="button" class="btn btn-warn" onclick="mettreEnPause()">⏸ Mettre en pause</button>
+        <button type="button" class="btn btn-danger" onclick="annulerTv()">✕ Annuler</button>
+      </div>
+
+      <div class="playlist-box">
+        <div style="font-size:0.82rem;font-weight:800;color:#93c5fd;margin-bottom:8px;">Tous les liens enregistrés par l'admin :</div>
+        <div id="tv-playlist"></div>
+      </div>
+
+      <div class="tv-frame">
+        <div class="tv-top-bar">
+          <span class="tv-channel-name" id="tv-display-title">DIRECT ROI SANOH</span>
+          <span id="tv-display-clock">+00:00</span>
+        </div>
+        <div class="tv-screen" id="tv-screen"></div>
+      </div>
+
+      <div class="feature-result" id="res-tv"></div>
+    </section>
+
+    <div class="footer-nav">
+      <a class="btn btn-back" href="index.html">← Retourner sur le site public</a>
+    </div>
+  </div>
+
+  <script>
+    const TV_STATE_KEY = "roi_public_tv_state_v1";
+    const BG_STATE_KEY = "roi_public_bg_state_v1";
+
+    const PALETTE_CYCLE = ["#16a34a", "#ffffff", "#2563eb", "#dc2626", "#eab308", "#9333ea", "#06b6d4", "#020205"];
+
+    const DEFAULT_TV_STATE = {
+      status: "playing",
+      activeIndex: 0,
+      startedAt: Date.now(),
+      pausedOffsetSec: 0,
+      items: [{ title: "Direct ROI SANOH", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ" }]
+    };
+
+    const DEFAULT_BG_STATE = {
+      mode: "color",
+      color: "#020205",
+      imageData: "",
+      cycleIntervalSec: 3,
+      cycleColors: PALETTE_CYCLE,
+      cycleStartAt: Date.now()
+    };
+
+    function succes(msg, badgeId, resId) {
+      const toast = document.getElementById("toast-box");
+      toast.className = "ok";
+      toast.textContent = "✓ Succès : " + msg;
+      if (badgeId) {
+        const b = document.getElementById(badgeId);
+        if (b) b.textContent = "SUCCÈS ✓";
+      }
+      if (resId) {
+        const r = document.getElementById(resId);
+        if (r) {
+          r.style.color = "#34d399";
+          r.textContent = "✓ " + msg;
+        }
+      }
+    }
+
+    function erreur(msg, resId) {
+      const toast = document.getElementById("toast-box");
+      toast.className = "err";
+      toast.textContent = "✕ " + msg;
+      if (resId) {
+        const r = document.getElementById(resId);
+        if (r) {
+          r.style.color = "#f87171";
+          r.textContent = "✕ " + msg;
+        }
+      }
+    }
+
+    function chargerEtatBg() {
+      try {
+        const raw = localStorage.getItem(BG_STATE_KEY);
+        if (!raw) return Object.assign({}, DEFAULT_BG_STATE);
+        const p = JSON.parse(raw);
+        return {
+          mode: ["color", "cycle", "image"].includes(p.mode) ? p.mode : "color",
+          color: p.color || "#020205",
+          imageData: p.imageData || "",
+          cycleIntervalSec: Math.max(1, Number(p.cycleIntervalSec || 3)),
+          cycleColors: Array.isArray(p.cycleColors) && p.cycleColors.length ? p.cycleColors : PALETTE_CYCLE,
+          cycleStartAt: Number(p.cycleStartAt || Date.now())
+        };
+      } catch (_) {
+        return Object.assign({}, DEFAULT_BG_STATE);
+      }
+    }
+
+    function sauvegarderEtatBg(bg) {
+      localStorage.setItem(BG_STATE_KEY, JSON.stringify(bg));
+      renduApercuBg(bg);
+    }
+
+    function couleurCycleActuelle(bg) {
+      const colors = bg.cycleColors && bg.cycleColors.length ? bg.cycleColors : PALETTE_CYCLE;
+      const stepMs = Math.max(1000, Number(bg.cycleIntervalSec || 3) * 1000);
+      const idx = Math.floor(Math.max(0, Date.now() - Number(bg.cycleStartAt || Date.now())) / stepMs) % colors.length;
+      return colors[idx];
+    }
+
+    function renduApercuBg(bg) {
+      const box = document.getElementById("bgPreviewBox");
+      if (!box) return;
+      if (bg.mode === "image" && bg.imageData) {
+        box.style.backgroundImage = `url("${bg.imageData}")`;
+        box.style.backgroundColor = "#020205";
+        box.style.color = "#ffffff";
+        box.textContent = "Image galerie active";
+      } else if (bg.mode === "cycle") {
+        const col = couleurCycleActuelle(bg);
+        box.style.backgroundImage = "none";
+        box.style.backgroundColor = col;
+        box.style.color = col.toLowerCase() === "#ffffff" || col.toLowerCase() === "#eab308" ? "#020205" : "#ffffff";
+        box.textContent = "Défilement couleurs actif : " + col;
+      } else {
+        box.style.backgroundImage = "none";
+        box.style.backgroundColor = bg.color || "#020205";
+        box.style.color = (bg.color || "").toLowerCase() === "#ffffff" || (bg.color || "").toLowerCase() === "#eab308" ? "#020205" : "#ffffff";
+        box.textContent = "Couleur active : " + (bg.color || "#020205");
+      }
+    }
+
+    function appliquerCouleur(hex, nom) {
+      const bg = chargerEtatBg();
+      bg.mode = "color";
+      bg.color = hex;
+      bg.imageData = "";
+      sauvegarderEtatBg(bg);
+      document.getElementById("customColorPicker").value = hex;
+      succes("Arrière-plan changé en " + (nom || hex) + ".", "badge-bg", "res-bg");
+    }
+
+    function appliquerCouleurPicker() {
+      const hex = document.getElementById("customColorPicker").value;
+      appliquerCouleur(hex, hex);
+    }
+
+    function demarrerCycleCouleurs() {
+      const sec = Math.max(1, Number(document.getElementById("cycleIntervalSec").value || 3));
+      const bg = chargerEtatBg();
+      bg.mode = "cycle";
+      bg.imageData = "";
+      bg.cycleIntervalSec = sec;
+      bg.cycleStartAt = Date.now();
+      sauvegarderEtatBg(bg);
+      succes("Défilement automatique des couleurs lancé (" + sec + "s).", "badge-bg", "res-bg");
+    }
+
+    function arreterCycleCouleurs() {
+      const bg = chargerEtatBg();
+      const colActuelle = couleurCycleActuelle(bg);
+      bg.mode = "color";
+      bg.color = colActuelle;
+      bg.imageData = "";
+      sauvegarderEtatBg(bg);
+      succes("Défilement arrêté sur la couleur " + colActuelle + ".", "badge-bg", "res-bg");
+    }
+
+    function chargerImageGalerie(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 1280;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          try {
+            const bg = chargerEtatBg();
+            bg.mode = "image";
+            bg.imageData = dataUrl;
+            sauvegarderEtatBg(bg);
+            succes("Image de la galerie appliquée comme arrière-plan.", "badge-bg", "res-bg");
+          } catch (_) {
+            erreur("Image trop volumineuse pour la mémoire locale.", "res-bg");
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function extraireIdYt(url) {
+      const m = (url || "").trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : null;
+    }
+
+    function normaliserUrl(rawUrl) {
+      const clean = (rawUrl || "").trim();
+      const ytId = extraireIdYt(clean);
+      if (ytId) return { type: "youtube", id: ytId, url: "https://www.youtube.com/watch?v=" + ytId };
+      if (/^https?:\/\//i.test(clean)) return { type: "file", id: "", url: clean };
+      return null;
+    }
+
+    function chargerEtat() {
+      try {
+        const raw = localStorage.getItem(TV_STATE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_TV_STATE));
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.items) || !parsed.items.length) return JSON.parse(JSON.stringify(DEFAULT_TV_STATE));
+        return {
+          status: ["playing", "paused", "cancelled"].includes(parsed.status) ? parsed.status : "playing",
+          activeIndex: Math.max(0, Math.min(Number(parsed.activeIndex || 0), parsed.items.length - 1)),
+          startedAt: Number(parsed.startedAt || Date.now()),
+          pausedOffsetSec: Math.max(0, Number(parsed.pausedOffsetSec || 0)),
+          items: parsed.items
+        };
+      } catch (_) {
+        return JSON.parse(JSON.stringify(DEFAULT_TV_STATE));
+      }
+    }
+
+    function enregistrerEtat(state) {
+      localStorage.setItem(TV_STATE_KEY, JSON.stringify(state));
+    }
+
+    function positionSec(state) {
+      if (state.status === "paused") return Math.max(0, Math.floor(state.pausedOffsetSec || 0));
+      if (state.status === "cancelled") return 0;
+      return Math.max(0, Math.floor((Date.now() - Number(state.startedAt || Date.now())) / 1000));
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    }
+
+    function majClock(state) {
+      const badge = document.getElementById("badge-tv");
+      const clock = document.getElementById("tv-display-clock");
+      const pos = positionSec(state);
+      if (state.status === "cancelled") {
+        badge.className = "status-badge off";
+        badge.textContent = "ANNULÉ";
+        clock.textContent = "Coupé";
+      } else if (state.status === "paused") {
+        badge.className = "status-badge paused";
+        badge.textContent = "EN PAUSE";
+        clock.textContent = "Pause • " + fmtTime(pos);
+      } else {
+        badge.className = "status-badge";
+        badge.textContent = "EN DIRECT";
+        clock.textContent = "Avance • +" + fmtTime(pos);
+      }
+    }
+
+    function renduEcran(state) {
+      const screen = document.getElementById("tv-screen");
+      const titleEl = document.getElementById("tv-display-title");
+      const current = state.items[state.activeIndex] || state.items[0];
+      const media = normaliserUrl(current.url);
+      const sec = positionSec(state);
+      titleEl.textContent = current.title || "DIRECT ROI SANOH";
+      majClock(state);
+      if (state.status === "cancelled") {
+        screen.innerHTML = "";
+        return;
+      }
+      if (media && media.type === "youtube") {
+        const auto = state.status === "playing" ? "1" : "0";
+        screen.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(media.id)}?autoplay=${auto}&start=${sec}&playsinline=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
+      } else if (media && media.type === "file") {
+        screen.innerHTML = `<video src="${media.url}" controls playsinline ${state.status === "playing" ? "autoplay loop" : ""}></video>`;
+      }
+    }
+
+    function renduListe(state) {
+      const box = document.getElementById("tv-playlist");
+      box.innerHTML = "";
+      state.items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "playlist-item" + (idx === state.activeIndex ? " active" : "");
+        const meta = document.createElement("div");
+        meta.className = "playlist-meta";
+        meta.innerHTML = `<strong>#${idx + 1} — ${item.title.replace(/</g, "&lt;")}</strong><br><span style="color:#94a3b8;font-size:0.78rem;">${item.url.replace(/</g, "&lt;")}</span>`;
+        const btns = document.createElement("div");
+        btns.className = "playlist-btns";
+        const bPlay = document.createElement("button");
+        bPlay.type = "button";
+        bPlay.className = "btn btn-success";
+        bPlay.textContent = "▶ Lire";
+        bPlay.onclick = () => {
+          const next = chargerEtat();
+          next.activeIndex = idx;
+          next.status = "playing";
+          next.startedAt = Date.now();
+          next.pausedOffsetSec = 0;
+          enregistrerEtat(next);
+          renduTout(next);
+          succes("Lien #" + (idx + 1) + " lancé en direct.", "badge-tv", "res-tv");
+        };
+        const bDel = document.createElement("button");
+        bDel.type = "button";
+        bDel.className = "btn btn-danger";
+        bDel.textContent = "Suppr.";
+        bDel.onclick = () => {
+          const next = chargerEtat();
+          if (next.items.length <= 1) {
+            erreur("Il faut garder au moins un lien.", "res-tv");
+            return;
+          }
+          next.items.splice(idx, 1);
+          if (next.activeIndex >= next.items.length) next.activeIndex = 0;
+          enregistrerEtat(next);
+          renduTout(next);
+          succes("Lien #" + (idx + 1) + " supprimé.", "badge-tv", "res-tv");
+        };
+        btns.appendChild(bPlay);
+        btns.appendChild(bDel);
+        row.appendChild(meta);
+        row.appendChild(btns);
+        box.appendChild(row);
+      });
+    }
+
+    function renduTout(state) {
+      renduListe(state);
+      renduEcran(state);
+    }
+
+    function ajouterEtPublier() {
+      const titleInput = document.getElementById("tv-title");
+      const urlInput = document.getElementById("tv-url");
+      const titre = (titleInput.value || "").trim() || ("Programme #" + (chargerEtat().items.length + 1));
+      const media = normaliserUrl(urlInput.value);
+      if (!media) {
+        erreur("Lien YouTube ou vidéo invalide.", "res-tv");
+        return;
+      }
+      const state = chargerEtat();
+      state.items.push({ title: titre, url: media.url });
+      state.activeIndex = state.items.length - 1;
+      state.status = "playing";
+      state.startedAt = Date.now();
+      state.pausedOffsetSec = 0;
+      enregistrerEtat(state);
+      renduTout(state);
+      urlInput.value = "";
+      succes("Lien ajouté et publié en direct.", "badge-tv", "res-tv");
+    }
+
+    function reprendreDirect() {
+      const state = chargerEtat();
+      const off = state.status === "paused" ? Number(state.pausedOffsetSec || 0) : 0;
+      state.status = "playing";
+      state.startedAt = Date.now() - off * 1000;
+      enregistrerEtat(state);
+      renduTout(state);
+      succes("Lecture active : la vidéo avance tant que tu ne mets pas en pause.", "badge-tv", "res-tv");
+    }
+
+    function mettreEnPause() {
+      const state = chargerEtat();
+      if (state.status !== "paused") {
+        state.pausedOffsetSec = positionSec(state);
+      }
+      state.status = "paused";
+      enregistrerEtat(state);
+      renduTout(state);
+      succes("Mis en pause par l'admin.", "badge-tv", "res-tv");
+    }
+
+    function annulerTv() {
+      const state = chargerEtat();
+      state.status = "cancelled";
+      state.pausedOffsetSec = 0;
+      enregistrerEtat(state);
+      renduTout(state);
+      succes("Diffusion annulée.", "badge-tv", "res-tv");
+    }
+
+    function deconnexionAdmin() {
+      sessionStorage.removeItem("roi_admin_auth");
+      window.location.href = "index.html";
+    }
+
+    (function init() {
+      const bg = chargerEtatBg();
+      document.getElementById("customColorPicker").value = bg.color || "#020205";
+      document.getElementById("cycleIntervalSec").value = bg.cycleIntervalSec || 3;
+      renduApercuBg(bg);
+      const state = chargerEtat();
+      renduTout(state);
+      setInterval(() => {
+        majClock(chargerEtat());
+        const curBg = chargerEtatBg();
+        if (curBg.mode === "cycle") renduApercuBg(curBg);
+      }, 1000);
+    })();
+  </script>
+<script id="roi-admin-channel-control-script">
+(function () {
+  const CFG_KEY = "roi_channel_analyzer_config_v1";
+  const SUB_KEY = "roi_channel_submissions_v1";
+
+  function readCfg() {
+    try {
+      const r = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+      return {
+        enabled: r.enabled !== false,
+        maxAnalyses: Math.max(0, Number(r.maxAnalyses ?? 5)),
+        apiKey: String(r.apiKey || "").trim(),
+        apiEndpoint: String(r.apiEndpoint || "").trim()
+      };
+    } catch (_) {
+      return { enabled: true, maxAnalyses: 5, apiKey: "", apiEndpoint: "" };
+    }
+  }
+
+  function renderLinks() {
+    const box = document.getElementById("roi-adm-ca-links");
+    if (!box) return;
+    let list = [];
+    try {
+      const p = JSON.parse(localStorage.getItem(SUB_KEY) || "[]");
+      if (Array.isArray(p)) list = p;
+    } catch (_) {}
+    if (!list.length) {
+      box.innerHTML = '<div style="color:#9ca3af;font-size:13px;">Aucun lien soumis par le public pour le moment.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (it) {
+      const u = String(it.url || "").replace(/"/g, "&quot;");
+      const nm = String(it.name || "Chaîne").replace(/</g, "&lt;");
+      const dt = String(it.date || "").replace(/</g, "&lt;");
+      return '<div style="padding:10px 12px;border-radius:10px;background:#0b1220;border:1px solid #1f2937;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        "<div>" +
+          '<div style="font-weight:700;">' + nm + "</div>" +
+          '<div style="font-size:12px;color:#9ca3af;">' + dt + "</div>" +
+        "</div>" +
+        '<a href="' + u + '" target="_blank" rel="noopener noreferrer" style="padding:8px 12px;border-radius:8px;background:#16a34a;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">Ouvrir dans WhatsApp</a>' +
+      "</div>";
+    }).join("");
+  }
+
+  function initAdmin() {
+    const en = document.getElementById("roi-adm-ca-enabled");
+    const lim = document.getElementById("roi-adm-ca-limit");
+    const key = document.getElementById("roi-adm-ca-apikey");
+    const end = document.getElementById("roi-adm-ca-endpoint");
+    const save = document.getElementById("roi-adm-ca-save");
+    const clr = document.getElementById("roi-adm-ca-clear");
+    const msg = document.getElementById("roi-adm-ca-msg");
+
+    const cfg = readCfg();
+    if (en) en.checked = cfg.enabled;
+    if (lim) lim.value = String(cfg.maxAnalyses);
+    if (key) key.value = cfg.apiKey;
+    if (end) end.value = cfg.apiEndpoint;
+    renderLinks();
+
+    if (save && save.dataset.bound !== "1") {
+      save.dataset.bound = "1";
+      save.addEventListener("click", function () {
+        const next = {
+          enabled: en ? en.checked : true,
+          maxAnalyses: lim ? Math.max(0, Number(lim.value || 0)) : 0,
+          apiKey: key ? key.value.trim() : "",
+          apiEndpoint: end ? end.value.trim() : ""
+        };
+        try {
+          localStorage.setItem(CFG_KEY, JSON.stringify(next));
+          if (msg) msg.textContent = "Configuration enregistrée avec succès.";
+        } catch (err) {
+          if (msg) msg.textContent = "Erreur d'enregistrement : " + err.message;
+        }
+      });
+    }
+
+    if (clr && clr.dataset.bound !== "1") {
+      clr.dataset.bound = "1";
+      clr.addEventListener("click", function () {
+        localStorage.setItem(SUB_KEY, "[]");
+        renderLinks();
+        if (msg) msg.textContent = "Liste des liens vidée.";
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAdmin);
+  } else {
+    initAdmin();
+  }
+})();
+</script>
+
+<script>
+
+(function initAdminMultiVideos() {
+  const input = document.getElementById("tv-multi-files");
+  const info = document.getElementById("tv-multi-files-info");
+  if (!input) return;
+
+  input.addEventListener("change", function (e) {
+    const files = Array.from((e.target && e.target.files) || []);
+    if (!files.length) return;
+
+    const TV_KEY = "roi_public_tv_state_v1";
+    let state;
+    try {
+      state = JSON.parse(localStorage.getItem(TV_KEY) || "null");
+    } catch (_) {
+      state = null;
+    }
+    if (!state || !Array.isArray(state.items) || !state.items.length) {
+      state = {
+        status: "playing",
+        activeIndex: 0,
+        startedAt: Date.now(),
+        pausedOffsetSec: 0,
+        items: [{ title: "Direct ROI SANOH", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ" }]
+      };
+    }
+
+    const added = files.map(function (f, idx) {
+      return {
+        title: f.name || ("Film " + (idx + 1)),
+        url: URL.createObjectURL(f),
+        isLocal: true
+      };
+    });
+
+    const firstNewIdx = state.items.length;
+    state.items = state.items.concat(added);
+    state.activeIndex = firstNewIdx;
+    state.status = "playing";
+    state.startedAt = Date.now();
+    state.pausedOffsetSec = 0;
+
+    localStorage.setItem(TV_KEY, JSON.stringify(state));
+    window.dispatchEvent(new StorageEvent("storage", { key: TV_KEY }));
+    if (info) {
+      info.textContent = added.length + " film(s) ajouté(s) à la TV.";
+    }
+    input.value = "";
+  });
+})();
+
+</script>
+</body>
+</html>

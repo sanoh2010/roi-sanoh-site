@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SITE OFFICIEL ROI SANOH</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; background: #000000; color: #ffffff; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: inherit; }
+    #public-view { position: relative; width: 100%; min-height: 100vh; background-color: #000000; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-x: hidden; padding-bottom: 36px; }
+    #bg-images-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; display: none; }
+    .bg-img-slot { position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 0; transition: opacity 0.4s ease; }
+    #bg-colors-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1; display: none; }
+    #roi-stage { position: relative; z-index: 2; width: 100%; padding: 20px 14px 12px; text-align: center; }
+    #roi-typewriter { display: inline-block; font-size: clamp(1.25rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: 0.04em; line-height: 1.3; word-break: break-word; }
+    .roi-char { display: inline-block; opacity: 0; transform: translateY(-10px) scale(0.8); animation: roiPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards, roiRainbow var(--cycle-speed, 3.2s) linear infinite; text-shadow: 0 0 var(--glow-size, 14px) currentColor; }
+    .roi-char.no-anim { opacity: 1; transform: translateY(0) scale(1); animation: roiRainbow var(--cycle-speed, 3.2s) linear infinite; }
+    .roi-computer-trigger { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .roi-space { display: inline-block; width: 0.35em; }
+    @keyframes roiPopIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes roiRainbow {
+      0% { color: var(--c0, #ff2a85); } 11% { color: var(--c1, #ff9f1c); } 22% { color: var(--c2, #ffe600); }
+      33% { color: var(--c3, #00f5a0); } 44% { color: var(--c4, #00d9f5); } 55% { color: var(--c5, #7b61ff); }
+      66% { color: var(--c6, #ff4dff); } 77% { color: var(--c7, #ff5e5b); } 88% { color: var(--c8, #38ef7d); }
+      100% { color: var(--c9, var(--c0, #ff2a85)); }
+    }
+    .tv-grid { position: relative; z-index: 2; width: 100%; max-width: 1100px; padding: 8px 14px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .tv-set { background: #07070b; border: 2px solid #252536; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65); display: flex; flex-direction: column; }
+    .tv-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 13px; background: #101018; border-bottom: 1px solid #222232; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.03em; }
+    .tv-badge-pub { color: #ffe600; }
+    .tv-badge-live { color: #00f5a0; }
+    .tv-screen { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #020205; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .pub-status-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 14px; background-color: #111b21; }
+    .pub-media-img, .pub-media-video, .live-video-el { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .pub-caption-wrap { position: relative; z-index: 3; max-width: 92%; padding: 8px 12px; border-radius: 10px; text-align: center; word-break: break-word; display: none; }
+    .tv-empty-msg { position: relative; z-index: 2; color: #8c8ca3; font-size: 0.88rem; padding: 12px; text-align: center; }
+    #auth-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 999; }
+    #auth-modal.open { display: flex; }
+    .auth-box { width: 100%; max-width: 360px; background: #0d0d10; border: 1px solid #2b2b36; border-radius: 14px; padding: 22px 18px; text-align: center; }
+    .auth-title { margin: 0 0 14px; font-size: 1.05rem; font-weight: 700; color: #ffffff; }
+    #admin-password-input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #3a3a48; background: #000000; color: #ffffff; font-size: 1rem; margin-bottom: 12px; outline: none; }
+    #admin-password-input:focus { border-color: #00d9f5; }
+    .auth-actions { display: flex; gap: 10px; }
+    .btn { padding: 10px 14px; border-radius: 10px; border: none; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; }
+    .btn-primary { background: #00d9f5; color: #000000; }
+    .btn-secondary { background: #1d1d24; color: #ffffff; }
+    .btn-danger { background: #ff2a85; color: #ffffff; }
+    .btn-success { background: #00f5a0; color: #000000; }
+    #auth-error { min-height: 20px; margin: 10px 0 0; font-size: 0.88rem; color: #ff4d6d; }
+    #admin-view { display: none; position: relative; z-index: 10; width: 100%; min-height: 100vh; background: #000000; padding: 18px 14px 48px; }
+    #admin-view.active { display: block; }
+    .admin-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid #252530; border-radius: 12px; background: #09090c; margin-bottom: 18px; }
+    .admin-status-wrap { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .status-badge { padding: 5px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; }
+    .status-connected { background: rgba(0, 245, 160, 0.16); color: #00f5a0; border: 1px solid #00f5a0; }
+    .status-disconnected { background: rgba(255, 42, 133, 0.16); color: #ff2a85; border: 1px solid #ff2a85; }
+    .admin-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .admin-card { border: 1px solid #22222d; border-radius: 14px; background: #08080c; padding: 16px; }
+    .admin-card h2 { margin: 0 0 12px; font-size: 1.08rem; color: #00d9f5; }
+    .field-group { margin-bottom: 14px; }
+    .field-group label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: #d4d4e2; font-weight: 600; }
+    .input-control, .select-control { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #2f2f3d; background: #000000; color: #ffffff; font-size: 0.94rem; }
+    .colors-10-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 8px; }
+    .color-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #0f0f16; border: 1px solid #252533; border-radius: 10px; padding: 8px 4px; font-size: 0.75rem; color: #b5b5c7; }
+    .color-slot input[type="color"] { width: 40px; height: 32px; border: none; background: transparent; cursor: pointer; padding: 0; }
+    .img-box { border: 1px dashed #2e2e3d; border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #050508; }
+    .img-row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .playlist-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #0f0f17; border: 1px solid #232333; margin-bottom: 8px; font-size: 0.84rem; word-break: break-all; }
+    .sticky-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    #admin-feedback { margin-top: 10px; font-size: 0.9rem; color: #00f5a0; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div id="bg-images-layer">
+    <div id="bg-img-1" class="bg-img-slot"></div>
+    <div id="bg-img-2" class="bg-img-slot"></div>
+  </div>
+  <div id="bg-colors-layer"></div>
+
+  <div id="public-view">
+    <header id="roi-stage">
+      <div id="roi-typewriter" aria-label="SITE OFFICIEL ROI SANOH"></div>
+    </header>
+
+    <section class="tv-grid" aria-label="Ecrans Publicite et Video en direct">
+      <div class="tv-set">
+        <div class="tv-header">
+          <span class="tv-badge-pub">TELE 1 - PUBLICITE</span>
+          <span id="pub-status-label" style="color: #b5b5c7; font-size: 0.78rem;">Statut</span>
+        </div>
+        <div id="pub-screen" class="tv-screen">
+          <div id="pub-status-bg" class="pub-status-bg"></div>
+          <img id="pub-media-img" class="pub-media-img" alt="Publicite" />
+          <video id="pub-media-video" class="pub-media-video" playsinline loop muted></video>
+          <div id="pub-caption-wrap" class="pub-caption-wrap"></div>
+          <div id="pub-empty-msg" class="tv-empty-msg">Aucune publicite active</div>
+        </div>
+      </div>
+
+      <div class="tv-set">
+        <div class="tv-header">
+          <span class="tv-badge-live">TELE 2 - VIDEO EN DIRECT</span>
+          <span id="live-state-label" style="color: #00f5a0; font-size: 0.78rem;">EN DIRECT</span>
+        </div>
+        <div id="live-screen" class="tv-screen">
+          <video id="live-video-el" class="live-video-el" playsinline></video>
+          <div id="live-empty-msg" class="tv-empty-msg">Ajoutez un ou plusieurs liens video dans admin</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="auth-box">
+      <h2 id="auth-title" class="auth-title">Acces Administrateur</h2>
+      <input id="admin-password-input" type="password" placeholder="Entrez le mot de passe" autocomplete="current-password" />
+      <div class="auth-actions">
+        <button id="auth-cancel-btn" class="btn btn-secondary" type="button">Annuler</button>
+        <button id="auth-submit-btn" class="btn btn-primary" type="button">Valider</button>
+      </div>
+      <p id="auth-error"></p>
+    </div>
+  </div>
+
+  <section id="admin-view" aria-label="Espace Administrateur">
+    <div class="admin-topbar">
+      <div class="admin-status-wrap">
+        <span>ESPACE ADMIN</span>
+        <span id="admin-status-badge" class="status-badge status-disconnected">Deconnecte</span>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button id="admin-logout-btn" class="btn btn-danger" type="button">Deconnecte - Retour visiteurs</button>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="admin-card">
+        <h2>Tele 1 - Publicite (style Statut WhatsApp)</h2>
+        <div class="field-group">
+          <label for="pub-select">Publicite selectionnee</label>
+          <div class="img-row-actions">
+            <select id="pub-select" class="select-control" style="flex: 1;"></select>
+            <button id="pub-add-btn" type="button" class="btn btn-primary btn-sm">+ Nouvelle pub</button>
+            <button id="pub-del-btn" type="button" class="btn btn-danger btn-sm">Supprimer</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="pub-type-select">Type de statut publicitaire</label>
+          <select id="pub-type-select" class="select-control">
+            <option value="media_text">Image ou Video + Texte (statut WhatsApp)</option>
+            <option value="media_only">Image ou Video seule</option>
+            <option value="text_only">Texte seul sur fond couleur</option>
+          </select>
+        </div>
+        <div class="img-box">
+          <label for="pub-media-url">Media publicitaire (lien ou fichier galerie)</label>
+          <input id="pub-media-url" type="text" placeholder="https://... ou fichier galerie" class="input-control" />
+          <div class="img-row-actions">
+            <input id="pub-media-file" type="file" accept="image/*,video/*" class="input-control" style="flex: 1;" />
+            <button id="pub-media-clear" type="button" class="btn btn-secondary btn-sm">Effacer media</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="pub-caption-input">Texte du statut publicitaire</label>
+          <input id="pub-caption-input" type="text" placeholder="Texte de publicite..." class="input-control" />
+        </div>
+        <div class="img-row-actions">
+          <div class="field-group" style="flex: 1; min-width: 130px;">
+            <label for="pub-text-color">Couleur ecriture pub</label>
+            <input id="pub-text-color" type="color" value="#ffffff" style="width: 100%; height: 38px;" />
+          </div>
+          <div class="field-group" style="flex: 1; min-width: 130px;">
+            <label for="pub-bg-color">Couleur fond statut pub</label>
+            <input id="pub-bg-color" type="color" value="#111b21" style="width: 100%; height: 38px;" />
+          </div>
+          <div class="field-group" style="flex: 1; min-width: 130px;">
+            <label for="pub-caption-bg">Fond derriere texte</label>
+            <input id="pub-caption-bg" type="color" value="#000000" style="width: 100%; height: 38px;" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="pub-font-size">Taille ecriture pub (<span id="pub-font-size-val">1.1</span> rem)</label>
+          <input id="pub-font-size" type="range" min="0.8" max="2.4" step="0.1" value="1.1" style="width: 100%;" />
+        </div>
+        <div class="field-group">
+          <label for="pub-rotate-sec">Rotation automatique entre pubs (secondes, 0 = off)</label>
+          <input id="pub-rotate-sec" type="number" min="0" max="120" value="8" class="input-control" />
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h2>Tele 2 - Video en direct (Multi-liens &amp; Controle Admin)</h2>
+        <div class="img-row-actions" style="margin-bottom: 14px;">
+          <button id="live-toggle-pause-btn" type="button" class="btn btn-success">Pause</button>
+          <button id="live-next-btn" type="button" class="btn btn-primary">Video suivante</button>
+        </div>
+        <div class="field-group">
+          <label for="live-volume-range">Volume video en direct (<span id="live-volume-val">80</span>%)</label>
+          <input id="live-volume-range" type="range" min="0" max="100" value="80" style="width: 100%;" />
+        </div>
+        <div class="field-group">
+          <label for="live-new-url">Ajouter un lien video (enchainement automatique)</label>
+          <div class="img-row-actions">
+            <input id="live-new-url" type="text" placeholder="https://.../video.mp4" class="input-control" style="flex: 1;" />
+            <button id="live-add-url-btn" type="button" class="btn btn-primary">Ajouter lien</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Liste des liens video en direct</label>
+          <div id="live-playlist-list"></div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h2>Arriere-plan : 10 Couleurs &amp; 2 Images</h2>
+        <div class="field-group">
+          <label for="bg-mode-select">Mode arriere-plan visiteurs</label>
+          <select id="bg-mode-select" class="select-control">
+            <option value="colors_only">Couleurs uniquement (jusqu a 10 couleurs)</option>
+            <option value="images_only">Images uniquement (1 ou 2 images)</option>
+            <option value="both">Couleurs + Images au meme temps</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="active-colors-count">Nombre de couleurs actives (1 a 10)</label>
+          <input id="active-colors-count" type="number" min="1" max="10" value="10" class="input-control" />
+        </div>
+        <div class="field-group">
+          <label>Vos 10 couleurs arriere-plan</label>
+          <div id="bg-colors-grid" class="colors-10-grid"></div>
+        </div>
+        <div class="field-group">
+          <label for="image-blend-mode">Mode affichage images</label>
+          <select id="image-blend-mode" class="select-control">
+            <option value="overlay">2 images superposees</option>
+            <option value="split">2 images cote a cote</option>
+            <option value="single_1">Image 1 uniquement</option>
+            <option value="single_2">Image 2 uniquement</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="image-opacity-range">Opacite des images (<span id="image-opacity-val">75</span>%)</label>
+          <input id="image-opacity-range" type="range" min="10" max="100" value="75" style="width: 100%;" />
+        </div>
+        <div class="img-box">
+          <label for="img1-url-input">Image 1 (URL ou fichier)</label>
+          <input id="img1-url-input" type="text" placeholder="https://... ou fichier" class="input-control" />
+          <div class="img-row-actions">
+            <input id="img1-file-input" type="file" accept="image/*" class="input-control" style="flex: 1;" />
+            <button id="img1-clear-btn" type="button" class="btn btn-secondary">Effacer Image 1</button>
+          </div>
+        </div>
+        <div class="img-box">
+          <label for="img2-url-input">Image 2 (URL ou fichier)</label>
+          <input id="img2-url-input" type="text" placeholder="https://... ou fichier" class="input-control" />
+          <div class="img-row-actions">
+            <input id="img2-file-input" type="file" accept="image/*" class="input-control" style="flex: 1;" />
+            <button id="img2-clear-btn" type="button" class="btn btn-secondary">Effacer Image 2</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h2>Ecritures de la page visiteurs</h2>
+        <div class="field-group">
+          <label for="title-text-input">Texte officiel en haut</label>
+          <input id="title-text-input" type="text" class="input-control" />
+        </div>
+        <div class="field-group">
+          <label for="font-size-range">Taille des ecritures (<span id="font-size-val">2.2</span> rem)</label>
+          <input id="font-size-range" type="range" min="1" max="4.5" step="0.1" value="2.2" style="width: 100%;" />
+        </div>
+        <div class="field-group">
+          <label for="letter-spacing-range">Espacement lettres (<span id="letter-spacing-val">0.04</span> em)</label>
+          <input id="letter-spacing-range" type="range" min="0" max="0.25" step="0.01" value="0.04" style="width: 100%;" />
+        </div>
+        <div class="field-group">
+          <label for="font-weight-select">Epaisseur des ecritures</label>
+          <select id="font-weight-select" class="select-control">
+            <option value="500">Moyen (500)</option>
+            <option value="700">Gras (700)</option>
+            <option value="800" selected>Tres gras (800)</option>
+            <option value="900">Extra noir (900)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="typewriter-toggle">Animation lettre par lettre</label>
+          <select id="typewriter-toggle" class="select-control">
+            <option value="on" selected>Activee</option>
+            <option value="off">Desactivee</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Couleurs des ecritures</label>
+          <div id="text-colors-grid" class="colors-10-grid"></div>
+          <div class="img-row-actions">
+            <button id="sync-colors-btn" type="button" class="btn btn-secondary">Copier les 10 couleurs arriere-plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sticky-actions">
+      <button id="save-apply-btn" type="button" class="btn btn-success">Enregistrer et appliquer aux visiteurs</button>
+      <button id="reset-defaults-btn" type="button" class="btn btn-secondary">Reinitialiser par defaut</button>
+    </div>
+    <p id="admin-feedback"></p>
+  </section>
+  <script>
+    (function () {
+      const SECRET_CODE = "Sanoh2010";
+      const SESSION_KEY = "roi_sanoh_admin_connected";
+      const CONFIG_KEY = "roi_sanoh_site_config_v2";
+      const LIVE_STATE_KEY = "roi_sanoh_live_stream_v1";
+
+      const DEFAULT_COLORS = [
+        "#ff2a85", "#ff9f1c", "#ffe600", "#00f5a0",
+        "#00d9f5", "#7b61ff", "#ff4dff", "#ff5e5b",
+        "#38ef7d", "#4facfe"
+      ];
+
+      const DEFAULT_PUB = {
+        type: "media_text",
+        mediaUrl: "",
+        mediaKind: "auto",
+        caption: "",
+        textColor: "#ffffff",
+        bgColor: "#111b21",
+        captionBg: "#000000",
+        fontSizeRem: 1.1
+      };
+
+      const DEFAULT_CONFIG = {
+        bgMode: "colors_only",
+        activeColorCount: 10,
+        bgColors: [...DEFAULT_COLORS],
+        textColors: [...DEFAULT_COLORS],
+        imageBlendMode: "overlay",
+        imageOpacity: 75,
+        img1: "",
+        img2: "",
+        titleText: "\u{1F310} SITE OFFICIEL\u{1F4BB} ROI SANOH \u{1F916}",
+        fontSizeRem: 2.2,
+        letterSpacingEm: 0.04,
+        fontWeight: "800",
+        typewriterOn: true,
+        pubs: [{ ...DEFAULT_PUB }],
+        activePubIndex: 0,
+        pubRotateSec: 8,
+        liveUrls: [],
+        livePaused: false,
+        liveVolume: 80
+      };
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(CONFIG_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+          const parsed = JSON.parse(raw);
+          const pubs = Array.isArray(parsed.pubs) && parsed.pubs.length
+            ? parsed.pubs.map(p => Object.assign({}, DEFAULT_PUB, p))
+            : [{ ...DEFAULT_PUB }];
+          return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_CONFIG)), parsed, {
+            bgColors: Array.isArray(parsed.bgColors) && parsed.bgColors.length === 10 ? parsed.bgColors : [...DEFAULT_COLORS],
+            textColors: Array.isArray(parsed.textColors) && parsed.textColors.length === 10 ? parsed.textColors : [...DEFAULT_COLORS],
+            pubs: pubs,
+            activePubIndex: Math.max(0, Math.min(pubs.length - 1, parseInt(parsed.activePubIndex, 10) || 0)),
+            liveUrls: Array.isArray(parsed.liveUrls) ? parsed.liveUrls.filter(Boolean) : []
+          });
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        }
+      }
+
+      function loadLiveProgress() {
+        try {
+          const raw = localStorage.getItem(LIVE_STATE_KEY);
+          if (!raw) return { trackIndex: 0, positionSec: 0, lastTick: Date.now() };
+          const d = JSON.parse(raw);
+          return {
+            trackIndex: parseInt(d.trackIndex, 10) || 0,
+            positionSec: parseFloat(d.positionSec) || 0,
+            lastTick: parseInt(d.lastTick, 10) || Date.now()
+          };
+        } catch (e) {
+          return { trackIndex: 0, positionSec: 0, lastTick: Date.now() };
+        }
+      }
+
+      function saveLiveProgress(state) {
+        try {
+          localStorage.setItem(LIVE_STATE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let config = loadConfig();
+      let liveProgress = loadLiveProgress();
+      let selectedPubIdx = config.activePubIndex || 0;
+      let pubRotateTimer = null;
+
+      const publicView = document.getElementById("public-view");
+      const adminView = document.getElementById("admin-view");
+      const authModal = document.getElementById("auth-modal");
+      const passwordInput = document.getElementById("admin-password-input");
+      const submitBtn = document.getElementById("auth-submit-btn");
+      const cancelBtn = document.getElementById("auth-cancel-btn");
+      const logoutBtn = document.getElementById("admin-logout-btn");
+      const errorEl = document.getElementById("auth-error");
+      const statusBadge = document.getElementById("admin-status-badge");
+
+      const bgImagesLayer = document.getElementById("bg-images-layer");
+      const bgImg1 = document.getElementById("bg-img-1");
+      const bgImg2 = document.getElementById("bg-img-2");
+      const bgColorsLayer = document.getElementById("bg-colors-layer");
+      const typewriterContainer = document.getElementById("roi-typewriter");
+
+      const pubStatusLabel = document.getElementById("pub-status-label");
+      const pubStatusBg = document.getElementById("pub-status-bg");
+      const pubMediaImg = document.getElementById("pub-media-img");
+      const pubMediaVideo = document.getElementById("pub-media-video");
+      const pubCaptionWrap = document.getElementById("pub-caption-wrap");
+      const pubEmptyMsg = document.getElementById("pub-empty-msg");
+
+      const liveStateLabel = document.getElementById("live-state-label");
+      const liveVideoEl = document.getElementById("live-video-el");
+      const liveEmptyMsg = document.getElementById("live-empty-msg");
+
+      const pubSelect = document.getElementById("pub-select");
+      const pubAddBtn = document.getElementById("pub-add-btn");
+      const pubDelBtn = document.getElementById("pub-del-btn");
+      const pubTypeSelect = document.getElementById("pub-type-select");
+      const pubMediaUrl = document.getElementById("pub-media-url");
+      const pubMediaFile = document.getElementById("pub-media-file");
+      const pubMediaClear = document.getElementById("pub-media-clear");
+      const pubCaptionInput = document.getElementById("pub-caption-input");
+      const pubTextColor = document.getElementById("pub-text-color");
+      const pubBgColor = document.getElementById("pub-bg-color");
+      const pubCaptionBg = document.getElementById("pub-caption-bg");
+      const pubFontSize = document.getElementById("pub-font-size");
+      const pubFontSizeVal = document.getElementById("pub-font-size-val");
+      const pubRotateSec = document.getElementById("pub-rotate-sec");
+
+      const liveTogglePauseBtn = document.getElementById("live-toggle-pause-btn");
+      const liveNextBtn = document.getElementById("live-next-btn");
+      const liveVolumeRange = document.getElementById("live-volume-range");
+      const liveVolumeVal = document.getElementById("live-volume-val");
+      const liveNewUrl = document.getElementById("live-new-url");
+      const liveAddUrlBtn = document.getElementById("live-add-url-btn");
+      const livePlaylistList = document.getElementById("live-playlist-list");
+
+      const bgModeSelect = document.getElementById("bg-mode-select");
+      const activeColorsCountInput = document.getElementById("active-colors-count");
+      const bgColorsGrid = document.getElementById("bg-colors-grid");
+      const textColorsGrid = document.getElementById("text-colors-grid");
+      const imageBlendModeSelect = document.getElementById("image-blend-mode");
+      const imageOpacityRange = document.getElementById("image-opacity-range");
+      const imageOpacityVal = document.getElementById("image-opacity-val");
+      const img1UrlInput = document.getElementById("img1-url-input");
+      const img2UrlInput = document.getElementById("img2-url-input");
+      const img1FileInput = document.getElementById("img1-file-input");
+      const img2FileInput = document.getElementById("img2-file-input");
+      const img1ClearBtn = document.getElementById("img1-clear-btn");
+      const img2ClearBtn = document.getElementById("img2-clear-btn");
+
+      const titleTextInput = document.getElementById("title-text-input");
+      const fontSizeRange = document.getElementById("font-size-range");
+      const fontSizeVal = document.getElementById("font-size-val");
+      const letterSpacingRange = document.getElementById("letter-spacing-range");
+      const letterSpacingVal = document.getElementById("letter-spacing-val");
+      const fontWeightSelect = document.getElementById("font-weight-select");
+      const typewriterToggle = document.getElementById("typewriter-toggle");
+      const syncColorsBtn = document.getElementById("sync-colors-btn");
+
+      const saveApplyBtn = document.getElementById("save-apply-btn");
+      const resetDefaultsBtn = document.getElementById("reset-defaults-btn");
+      const adminFeedback = document.getElementById("admin-feedback");
+
+      function buildColorInputs(container, list, prefix) {
+        container.innerHTML = "";
+        for (let i = 0; i < 10; i++) {
+          const slot = document.createElement("div");
+          slot.className = "color-slot";
+          const input = document.createElement("input");
+          input.type = "color";
+          input.id = `${prefix}-color-${i}`;
+          input.value = list[i] || DEFAULT_COLORS[i];
+          const lbl = document.createElement("span");
+          lbl.textContent = `#${i + 1}`;
+          slot.appendChild(input);
+          slot.appendChild(lbl);
+          container.appendChild(slot);
+        }
+      }
+
+      buildColorInputs(bgColorsGrid, config.bgColors, "bg");
+      buildColorInputs(textColorsGrid, config.textColors, "txt");
+
+      function readColorInputs(prefix, fallbackList) {
+        const arr = [];
+        for (let i = 0; i < 10; i++) {
+          const el = document.getElementById(`${prefix}-color-${i}`);
+          arr.push(el ? el.value : fallbackList[i]);
+        }
+        return arr;
+      }
+
+      function isVideoUrl(url) {
+        if (!url) return false;
+        const lower = url.toLowerCase();
+        return lower.startsWith("data:video/") || /\.(mp4|webm|ogg|mov)(\?|$)/i.test(lower);
+      }
+
+      function renderPubSelect() {
+        pubSelect.innerHTML = "";
+        config.pubs.forEach((p, i) => {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = `Pub #${i + 1}${p.caption ? " - " + p.caption.slice(0, 22) : ""}`;
+          if (i === selectedPubIdx) opt.selected = true;
+          pubSelect.appendChild(opt);
+        });
+      }
+
+      function loadPubIntoForm(idx) {
+        const p = config.pubs[idx] || DEFAULT_PUB;
+        pubTypeSelect.value = p.type || "media_text";
+        pubMediaUrl.value = p.mediaUrl || "";
+        pubMediaFile.value = "";
+        pubCaptionInput.value = p.caption || "";
+        pubTextColor.value = p.textColor || "#ffffff";
+        pubBgColor.value = p.bgColor || "#111b21";
+        pubCaptionBg.value = p.captionBg || "#000000";
+        pubFontSize.value = p.fontSizeRem || 1.1;
+        pubFontSizeVal.textContent = p.fontSizeRem || 1.1;
+      }
+
+      function saveCurrentPubFromForm() {
+        const p = config.pubs[selectedPubIdx] || { ...DEFAULT_PUB };
+        p.type = pubTypeSelect.value;
+        p.mediaUrl = pubMediaUrl.value.trim();
+        p.mediaKind = isVideoUrl(p.mediaUrl) ? "video" : "image";
+        p.caption = pubCaptionInput.value;
+        p.textColor = pubTextColor.value;
+        p.bgColor = pubBgColor.value;
+        p.captionBg = pubCaptionBg.value;
+        p.fontSizeRem = parseFloat(pubFontSize.value) || 1.1;
+        config.pubs[selectedPubIdx] = p;
+      }
+
+      function renderPubScreen(idx) {
+        const list = config.pubs && config.pubs.length ? config.pubs : [DEFAULT_PUB];
+        const safeIdx = ((idx % list.length) + list.length) % list.length;
+        const p = list[safeIdx];
+
+        pubStatusLabel.textContent = `Statut ${safeIdx + 1}/${list.length}`;
+        pubStatusBg.style.backgroundColor = p.bgColor || "#111b21";
+
+        const hasMedia = Boolean(p.mediaUrl && p.mediaUrl.trim());
+        const showMedia = p.type !== "text_only" && hasMedia;
+        const showCaption = p.type !== "media_only" && Boolean(p.caption && p.caption.trim());
+
+        pubMediaImg.style.display = "none";
+        pubMediaVideo.style.display = "none";
+        pubMediaVideo.pause();
+        pubCaptionWrap.style.display = "none";
+        pubEmptyMsg.style.display = "none";
+
+        if (showMedia) {
+          if (p.mediaKind === "video" || isVideoUrl(p.mediaUrl)) {
+            pubMediaVideo.src = p.mediaUrl.trim();
+            pubMediaVideo.style.display = "block";
+            pubMediaVideo.play().catch(() => {});
+          } else {
+            pubMediaImg.src = p.mediaUrl.trim();
+            pubMediaImg.style.display = "block";
+          }
+        }
+
+        if (showCaption) {
+          pubCaptionWrap.textContent = p.caption;
+          pubCaptionWrap.style.color = p.textColor || "#ffffff";
+          pubCaptionWrap.style.backgroundColor = p.captionBg || "#000000";
+          pubCaptionWrap.style.fontSize = `${p.fontSizeRem || 1.1}rem`;
+          pubCaptionWrap.style.display = "block";
+        }
+
+        if (!showMedia && !showCaption) {
+          pubEmptyMsg.style.display = "block";
+        }
+      }
+
+      function startPubRotation() {
+        if (pubRotateTimer) {
+          clearInterval(pubRotateTimer);
+          pubRotateTimer = null;
+        }
+        const sec = parseInt(config.pubRotateSec, 10) || 0;
+        let current = config.activePubIndex || 0;
+        renderPubScreen(current);
+
+        if (sec > 0 && config.pubs.length > 1) {
+          pubRotateTimer = setInterval(() => {
+            current = (current + 1) % config.pubs.length;
+            renderPubScreen(current);
+          }, sec * 1000);
+        }
+      }
+
+      function renderPlaylistAdmin() {
+        livePlaylistList.innerHTML = "";
+        if (!config.liveUrls.length) {
+          const empty = document.createElement("div");
+          empty.className = "tv-empty-msg";
+          empty.textContent = "Aucun lien video ajoute.";
+          livePlaylistList.appendChild(empty);
+          return;
+        }
+
+        config.liveUrls.forEach((url, i) => {
+          const row = document.createElement("div");
+          row.className = "playlist-item";
+          const span = document.createElement("span");
+          span.textContent = `${i + 1}. ${url}`;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn btn-danger btn-sm";
+          del.textContent = "Retirer";
+          del.addEventListener("click", () => {
+            config.liveUrls.splice(i, 1);
+            if (liveProgress.trackIndex >= config.liveUrls.length) {
+              liveProgress.trackIndex = 0;
+              liveProgress.positionSec = 0;
+            }
+            renderPlaylistAdmin();
+            syncLivePlayer(true);
+          });
+          row.appendChild(span);
+          row.appendChild(del);
+          livePlaylistList.appendChild(row);
+        });
+      }
+
+      function updateLiveAdminButtons() {
+        liveTogglePauseBtn.textContent = config.livePaused ? "Reprendre lecture" : "Pause";
+        liveTogglePauseBtn.className = config.livePaused ? "btn btn-success" : "btn btn-danger";
+        liveStateLabel.textContent = config.livePaused ? "EN PAUSE (ADMIN)" : "EN DIRECT";
+        liveStateLabel.style.color = config.livePaused ? "#ff5e5b" : "#00f5a0";
+      }
+
+      function syncLivePlayer(forceSeek) {
+        updateLiveAdminButtons();
+        const vol = Math.max(0, Math.min(1, (parseInt(config.liveVolume, 10) || 80) / 100));
+        liveVideoEl.volume = vol;
+        liveVideoEl.muted = false;
+
+        if (!config.liveUrls || !config.liveUrls.length) {
+          liveVideoEl.pause();
+          liveVideoEl.removeAttribute("src");
+          liveVideoEl.style.display = "none";
+          liveEmptyMsg.style.display = "block";
+          return;
+        }
+
+        liveEmptyMsg.style.display = "none";
+        liveVideoEl.style.display = "block";
+
+        const idx = ((liveProgress.trackIndex % config.liveUrls.length) + config.liveUrls.length) % config.liveUrls.length;
+        liveProgress.trackIndex = idx;
+        const targetUrl = config.liveUrls[idx];
+
+        const now = Date.now();
+        if (!config.livePaused && liveProgress.lastTick) {
+          const elapsedSec = Math.max(0, (now - liveProgress.lastTick) / 1000);
+          liveProgress.positionSec = (liveProgress.positionSec || 0) + elapsedSec;
+        }
+        liveProgress.lastTick = now;
+
+        const applyPosAndPlay = () => {
+          if (forceSeek && liveProgress.positionSec > 0 && isFinite(liveProgress.positionSec)) {
+            try {
+              if (!liveVideoEl.duration || liveProgress.positionSec < liveVideoEl.duration) {
+                liveVideoEl.currentTime = liveProgress.positionSec;
+              }
+            } catch (e) {}
+          }
+          if (config.livePaused) {
+            liveVideoEl.pause();
+          } else {
+            liveVideoEl.play().catch(() => {});
+          }
+        };
+
+        if (liveVideoEl.getAttribute("data-src") !== targetUrl) {
+          liveVideoEl.setAttribute("data-src", targetUrl);
+          liveVideoEl.src = targetUrl;
+          liveVideoEl.addEventListener("loadedmetadata", applyPosAndPlay, { once: true });
+          liveVideoEl.load();
+        } else {
+          applyPosAndPlay();
+        }
+
+        saveLiveProgress(liveProgress);
+      }
+      liveVideoEl.addEventListener("ended", () => {
+        if (!config.liveUrls.length) return;
+        liveProgress.trackIndex = (liveProgress.trackIndex + 1) % config.liveUrls.length;
+        liveProgress.positionSec = 0;
+        liveProgress.lastTick = Date.now();
+        saveLiveProgress(liveProgress);
+        syncLivePlayer(true);
+      });
+
+      liveVideoEl.addEventListener("timeupdate", () => {
+        if (!liveVideoEl.paused && isFinite(liveVideoEl.currentTime)) {
+          liveProgress.positionSec = liveVideoEl.currentTime;
+          liveProgress.lastTick = Date.now();
+        }
+      });
+
+      setInterval(() => {
+        if (!config.livePaused && config.liveUrls.length) {
+          if (liveVideoEl && !liveVideoEl.paused && isFinite(liveVideoEl.currentTime)) {
+            liveProgress.positionSec = liveVideoEl.currentTime;
+          } else {
+            liveProgress.positionSec = (liveProgress.positionSec || 0) + 1;
+          }
+          liveProgress.lastTick = Date.now();
+          saveLiveProgress(liveProgress);
+        }
+      }, 1000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          liveProgress = loadLiveProgress();
+          syncLivePlayer(true);
+        } else {
+          liveProgress.lastTick = Date.now();
+          saveLiveProgress(liveProgress);
+        }
+      });
+
+      function populateAdminForm(cfg) {
+        selectedPubIdx = Math.max(0, Math.min(cfg.pubs.length - 1, cfg.activePubIndex || 0));
+        renderPubSelect();
+        loadPubIntoForm(selectedPubIdx);
+        pubRotateSec.value = cfg.pubRotateSec ?? 8;
+
+        liveVolumeRange.value = cfg.liveVolume ?? 80;
+        liveVolumeVal.textContent = cfg.liveVolume ?? 80;
+        renderPlaylistAdmin();
+        updateLiveAdminButtons();
+
+        bgModeSelect.value = cfg.bgMode;
+        activeColorsCountInput.value = cfg.activeColorCount;
+        imageBlendModeSelect.value = cfg.imageBlendMode;
+        imageOpacityRange.value = cfg.imageOpacity;
+        imageOpacityVal.textContent = cfg.imageOpacity;
+        img1UrlInput.value = cfg.img1 || "";
+        img2UrlInput.value = cfg.img2 || "";
+
+        titleTextInput.value = cfg.titleText;
+        fontSizeRange.value = cfg.fontSizeRem;
+        fontSizeVal.textContent = cfg.fontSizeRem;
+        letterSpacingRange.value = cfg.letterSpacingEm;
+        letterSpacingVal.textContent = cfg.letterSpacingEm;
+        fontWeightSelect.value = cfg.fontWeight;
+        typewriterToggle.value = cfg.typewriterOn ? "on" : "off";
+
+        for (let i = 0; i < 10; i++) {
+          const bgEl = document.getElementById(`bg-color-${i}`);
+          const txtEl = document.getElementById(`txt-color-${i}`);
+          if (bgEl) bgEl.value = cfg.bgColors[i] || DEFAULT_COLORS[i];
+          if (txtEl) txtEl.value = cfg.textColors[i] || DEFAULT_COLORS[i];
+        }
+      }
+
+      function renderPublicTitle(cfg) {
+        typewriterContainer.innerHTML = "";
+        typewriterContainer.style.fontSize = `${cfg.fontSizeRem}rem`;
+        typewriterContainer.style.letterSpacing = `${cfg.letterSpacingEm}em`;
+        typewriterContainer.style.fontWeight = cfg.fontWeight;
+
+        const chars = Array.from(cfg.titleText || "");
+        const palette = cfg.textColors && cfg.textColors.length ? cfg.textColors : DEFAULT_COLORS;
+
+        chars.forEach((ch, idx) => {
+          if (ch === " ") {
+            const space = document.createElement("span");
+            space.className = "roi-space";
+            typewriterContainer.appendChild(space);
+            return;
+          }
+
+          const span = document.createElement("span");
+          span.className = cfg.typewriterOn ? "roi-char" : "roi-char no-anim";
+          span.textContent = ch;
+          span.style.color = palette[idx % palette.length];
+          if (cfg.typewriterOn) {
+            span.style.animationDelay = `${idx * 0.08}s, ${-(idx * 0.25)}s`;
+          } else {
+            span.style.animationDelay = `${-(idx * 0.25)}s`;
+          }
+
+          if (ch === "\u{1F4BB}") {
+            span.classList.add("roi-computer-trigger");
+            span.title = "Acces Admin";
+            span.addEventListener("click", function (e) {
+              e.stopPropagation();
+              openAuthModal();
+            });
+          }
+
+          typewriterContainer.appendChild(span);
+        });
+      }
+
+      function applySiteConfig(cfg) {
+        const root = document.documentElement;
+        const txtPalette = cfg.textColors && cfg.textColors.length ? cfg.textColors : DEFAULT_COLORS;
+        for (let i = 0; i < 10; i++) {
+          root.style.setProperty(`--c${i}`, txtPalette[i] || DEFAULT_COLORS[i]);
+        }
+
+        const count = Math.max(1, Math.min(10, parseInt(cfg.activeColorCount, 10) || 10));
+        const activeBgColors = (cfg.bgColors || DEFAULT_COLORS).slice(0, count);
+
+        const showColors = cfg.bgMode === "colors_only" || cfg.bgMode === "both";
+        const showImages = cfg.bgMode === "images_only" || cfg.bgMode === "both";
+
+        if (showColors) {
+          bgColorsLayer.style.display = "block";
+          if (activeBgColors.length === 1) {
+            bgColorsLayer.style.background = activeBgColors[0];
+          } else {
+            bgColorsLayer.style.background = `linear-gradient(135deg, ${activeBgColors.join(", ")})`;
+          }
+          bgColorsLayer.style.opacity = cfg.bgMode === "both" ? "0.55" : "1";
+        } else {
+          bgColorsLayer.style.display = "none";
+          bgColorsLayer.style.background = "transparent";
+        }
+
+        const op = Math.max(0.05, Math.min(1, (parseInt(cfg.imageOpacity, 10) || 75) / 100));
+        const has1 = Boolean(cfg.img1 && cfg.img1.trim());
+        const has2 = Boolean(cfg.img2 && cfg.img2.trim());
+
+        bgImg1.style.backgroundImage = has1 ? `url("${cfg.img1.trim()}")` : "none";
+        bgImg2.style.backgroundImage = has2 ? `url("${cfg.img2.trim()}")` : "none";
+
+        bgImg1.style.left = "0";
+        bgImg1.style.width = "100%";
+        bgImg2.style.left = "0";
+        bgImg2.style.width = "100%";
+        bgImg1.style.opacity = "0";
+        bgImg2.style.opacity = "0";
+
+        if (showImages && (has1 || has2)) {
+          bgImagesLayer.style.display = "block";
+          if (cfg.imageBlendMode === "single_1") {
+            if (has1) bgImg1.style.opacity = String(op);
+          } else if (cfg.imageBlendMode === "single_2") {
+            if (has2) bgImg2.style.opacity = String(op);
+          } else if (cfg.imageBlendMode === "split") {
+            if (has1 && has2) {
+              bgImg1.style.width = "50%";
+              bgImg2.style.left = "50%";
+              bgImg2.style.width = "50%";
+              bgImg1.style.opacity = String(op);
+              bgImg2.style.opacity = String(op);
+            } else if (has1) {
+              bgImg1.style.opacity = String(op);
+            } else if (has2) {
+              bgImg2.style.opacity = String(op);
+            }
+          } else {
+            if (has1) bgImg1.style.opacity = String(op);
+            if (has2) bgImg2.style.opacity = String(has1 ? op * 0.65 : op);
+          }
+        } else {
+          bgImagesLayer.style.display = "none";
+        }
+
+        publicView.style.backgroundColor = showColors ? "transparent" : "#000000";
+        renderPublicTitle(cfg);
+        startPubRotation();
+        syncLivePlayer(true);
+      }
+
+      function openAuthModal() {
+        errorEl.textContent = "";
+        passwordInput.value = "";
+        authModal.classList.add("open");
+        setTimeout(() => passwordInput.focus(), 50);
+      }
+
+      function closeAuthModal() {
+        authModal.classList.remove("open");
+        errorEl.textContent = "";
+        passwordInput.value = "";
+      }
+
+      function showAdminPage() {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        closeAuthModal();
+        publicView.style.display = "none";
+        adminView.classList.add("active");
+        statusBadge.textContent = "Connecte";
+        statusBadge.className = "status-badge status-connected";
+  
+
+      function roiGetYtId(rawUrl) {
+        if (!rawUrl) return "";
+        const str = String(rawUrl).trim();
+        const matchers = [
+          /youtu\.be\/([A-Za-z0-9_-]{6,})/,
+          /[?&]v=([A-Za-z0-9_-]{6,})/,
+          /youtube\.com\/(?:embed|v|shorts|live)\/([A-Za-z0-9_-]{6,})/,
+          /youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{6,})/
+        ];
+        for (const r of matchers) {
+          const m = str.match(r);
+          if (m && m[1]) return m[1];
+        }
+        return "";
+      }
+
+      function roiFindTv2Target() {
+        const candidates = [
+          document.getElementById("liveTvScreen"),
+          document.getElementById("liveTvBox"),
+          document.getElementById("liveVideoContainer"),
+          document.getElementById("tv2Screen"),
+          document.getElementById("tv2Box"),
+          document.querySelector("[data-tv=\"2\"]"),
+          document.querySelector(".tv2-screen"),
+          document.querySelector(".tv2-box")
+        ];
+        for (const el of candidates) {
+          if (el) return el;
+        }
+        const allSections = Array.from(document.querySelectorAll("div, section, article"));
+        for (const box of allSections) {
+          const txt = (box.textContent || "").toUpperCase();
+          if (txt.includes("TELE 2") && box.children.length >= 1 && box.children.length <= 4) {
+            const mediaChild = box.querySelector("video, iframe, canvas, .tv-screen, .video-screen");
+            if (mediaChild && mediaChild.parentElement) return mediaChild.parentElement;
+          }
+        }
+        const vids = document.querySelectorAll("video");
+        if (vids.length > 0 && vids[vids.length - 1].parentElement) {
+          return vids[vids.length - 1].parentElement;
+        }
+        return null;
+      }
+
+      function roiRenderTv2Now() {
+        const box = roiFindTv2Target();
+        if (!box) return;
+
+        const list = (typeof config !== "undefined" && config && Array.isArray(config.liveVideos))
+          ? config.liveVideos.map((x) => String(x || "").trim()).filter(Boolean)
+          : [];
+
+        if (!list.length) {
+          box.innerHTML = "<div style=\"width:100%;height:100%;min-height:150px;display:flex;align-items:center;justify-content:center;color:#cbd5e1;background:#090d16;font-size:0.88rem;padding:10px;text-align:center;\">Aucune video en direct</div>";
+          return;
+        }
+
+        const prog = (typeof liveProgress !== "undefined" && liveProgress) ? liveProgress : { trackIndex: 0, positionSec: 0, paused: false };
+        const idx = ((Number(prog.trackIndex || 0) % list.length) + list.length) % list.length;
+        const url = list[idx];
+        const vol = (typeof config !== "undefined" && config && typeof config.liveVolume === "number") ? config.liveVolume : 31;
+        const paused = Boolean(prog.paused);
+        const ytId = roiGetYtId(url);
+
+        box.innerHTML = "";
+        box.style.position = box.style.position || "relative";
+        box.style.overflow = "hidden";
+        box.style.background = "#05070d";
+
+        if (ytId) {
+          const iframe = document.createElement("iframe");
+          const muteVal = (!paused && vol > 0) ? "0" : "1";
+          const autoVal = paused ? "0" : "1";
+          iframe.src = "https://www.youtube.com/embed/" + encodeURIComponent(ytId) + "?autoplay=" + autoVal + "&mute=" + muteVal + "&playsinline=1&rel=0";
+          iframe.title = "Video YouTube en direct";
+          iframe.setAttribute("frameborder", "0");
+          iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+          iframe.setAttribute("allowfullscreen", "true");
+          iframe.style.width = "100%";
+          iframe.style.height = "100%";
+          iframe.style.minHeight = "150px";
+          iframe.style.border = "0";
+          iframe.style.display = "block";
+          box.appendChild(iframe);
+          return;
+        }
+
+        const video = document.createElement("video");
+        video.src = url;
+        video.playsInline = true;
+        video.setAttribute("playsinline", "");
+        video.setAttribute("webkit-playsinline", "");
+        video.controls = true;
+        video.loop = list.length === 1;
+        video.muted = vol <= 0;
+        video.volume = Math.max(0, Math.min(1, vol / 100));
+        video.style.width = "100%";
+        video.style.height = "100%";
+        video.style.minHeight = "150px";
+        video.style.objectFit = "cover";
+        video.style.display = "block";
+        video.style.background = "#000";
+
+        video.addEventListener("ended", () => {
+          if (typeof liveProgress !== "undefined" && liveProgress) {
+            liveProgress.trackIndex = (idx + 1) % list.length;
+            liveProgress.positionSec = 0;
+            liveProgress.lastTick = Date.now();
+            try {
+              if (typeof LIVE_STATE_KEY !== "undefined") {
+                localStorage.setItem(LIVE_STATE_KEY, JSON.stringify(liveProgress));
+              }
+            } catch (e) {}
+          }
+          roiRenderTv2Now();
+        });
+
+        box.appendChild(video);
+
+        if (!paused) {
+          const p = video.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              video.muted = true;
+              video.play().catch(() => {});
+            });
+          }
+        } else {
+          video.pause();
+        }
+      }
+
+      document.addEventListener("click", (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+        if (!btn) return;
+        const label = (btn.textContent || "").toLowerCase();
+        if (
+          label.includes("enregistrer") ||
+          label.includes("ajouter lien") ||
+          label.includes("video suivante") ||
+          label.includes("pause") ||
+          label.includes("lecture") ||
+          label.includes("retour") ||
+          label.includes("visiteurs")
+        ) {
+          setTimeout(() => {
+            try {
+              if (typeof CONFIG_KEY !== "undefined" && typeof config !== "undefined") {
+                const safeCfg = {
+                  ...config,
+                  img1: config.img1 && String(config.img1).startsWith("data:") ? "" : config.img1,
+                  img2: config.img2 && String(config.img2).startsWith("data:") ? "" : config.img2,
+                  pubs: Array.isArray(config.pubs) ? config.pubs.map((p) => ({
+                    ...p,
+                    mediaUrl: p.mediaUrl && String(p.mediaUrl).startsWith("data:") ? "" : p.mediaUrl
+                  })) : []
+                };
+                localStorage.setItem(CONFIG_KEY, JSON.stringify(safeCfg));
+              }
+            } catch (e) {}
+            roiRenderTv2Now();
+          }, 80);
+        }
+      }, true);
+
+
+      function getRealYouTubeId(raw) {
+        if (!raw) return "";
+        const s = String(raw).trim();
+        const regs = [
+          /youtu\.be\/([A-Za-z0-9_-]{6,})/,
+          /[?&]v=([A-Za-z0-9_-]{6,})/,
+          /youtube\.com\/(?:embed|v|shorts|live)\/([A-Za-z0-9_-]{6,})/,
+          /youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{6,})/
+        ];
+        for (const r of regs) {
+          const m = s.match(r);
+          if (m && m[1]) return m[1];
+        }
+        return "";
+      }
+
+      function renderRealTv2() {
+        const screen = document.getElementById("live-screen");
+        const emptyMsg = document.getElementById("live-empty-msg");
+        if (!screen) return;
+
+        const tracks = (typeof config !== "undefined" && config && Array.isArray(config.liveVideos))
+          ? config.liveVideos.map((u) => String(u || "").trim()).filter(Boolean)
+          : [];
+
+        const oldIframe = screen.querySelector("iframe[data-roi-yt=\"1\"]");
+        if (oldIframe) oldIframe.remove();
+
+        const vidEl = document.getElementById("live-video-el");
+
+        if (!tracks.length) {
+          if (vidEl) {
+            vidEl.pause();
+            vidEl.removeAttribute("src");
+            vidEl.style.display = "none";
+          }
+          if (emptyMsg) {
+            emptyMsg.textContent = "Aucune video en direct";
+            emptyMsg.style.display = "flex";
+          }
+          return;
+        }
+
+        const prog = (typeof liveProgress !== "undefined" && liveProgress)
+          ? liveProgress
+          : { trackIndex: 0, positionSec: 0, paused: false };
+
+        const safeIndex = ((Number(prog.trackIndex || 0) % tracks.length) + tracks.length) % tracks.length;
+        const currentUrl = tracks[safeIndex];
+        const vol = (typeof config !== "undefined" && config && typeof config.liveVolume === "number")
+          ? config.liveVolume
+          : 31;
+        const paused = Boolean(prog.paused);
+        const ytId = getRealYouTubeId(currentUrl);
+
+        if (ytId) {
+          if (emptyMsg) emptyMsg.style.display = "none";
+          if (vidEl) {
+            vidEl.pause();
+            vidEl.removeAttribute("src");
+            vidEl.style.display = "none";
+          }
+          const muteFlag = (!paused && vol > 0) ? "0" : "1";
+          const autoFlag = paused ? "0" : "1";
+          const iframe = document.createElement("iframe");
+          iframe.setAttribute("data-roi-yt", "1");
+          iframe.src =
+            "https://www.youtube.com/embed/" +
+            encodeURIComponent(ytId) +
+            "?autoplay=" + autoFlag +
+            "&mute=" + muteFlag +
+            "&playsinline=1&rel=0&modestbranding=1";
+          iframe.title = "Film / Video YouTube";
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          iframe.allowFullscreen = true;
+          iframe.style.position = "absolute";
+          iframe.style.inset = "0";
+          iframe.style.width = "100%";
+          iframe.style.height = "100%";
+          iframe.style.border = "0";
+          iframe.style.zIndex = "2";
+          screen.appendChild(iframe);
+          return;
+        }
+
+        if (emptyMsg) emptyMsg.style.display = "none";
+        if (vidEl) {
+          vidEl.style.display = "block";
+          vidEl.style.position = "relative";
+          vidEl.style.zIndex = "2";
+          if (vidEl.src !== currentUrl) {
+            vidEl.src = currentUrl;
+          }
+          vidEl.playsInline = true;
+          vidEl.setAttribute("playsinline", "");
+          vidEl.setAttribute("webkit-playsinline", "");
+          vidEl.controls = true;
+          vidEl.loop = tracks.length === 1;
+          vidEl.muted = vol <= 0;
+          vidEl.volume = Math.max(0, Math.min(1, vol / 100));
+          vidEl.onended = () => {
+            if (typeof liveProgress !== "undefined" && liveProgress) {
+              liveProgress.trackIndex = (safeIndex + 1) % tracks.length;
+              liveProgress.positionSec = 0;
+              liveProgress.lastTick = Date.now();
+              try {
+                if (typeof LIVE_STATE_KEY !== "undefined") {
+                  localStorage.setItem(LIVE_STATE_KEY, JSON.stringify(liveProgress));
+                }
+              } catch (e) {}
+            }
+            renderRealTv2();
+          };
+          if (!paused) {
+            const p = vidEl.play();
+            if (p && typeof p.catch === "function") {
+              p.catch(() => {
+                vidEl.muted = true;
+                vidEl.play().catch(() => {});
+              });
+            }
+          } else {
+            vidEl.pause();
+          }
+        }
+      }
+
+      function renderRealTv1AndBg() {
+        if (typeof config === "undefined" || !config) return;
+
+        const img1El = document.getElementById("bg-img-1");
+        const img2El = document.getElementById("bg-img-2");
+        if (img1El) {
+          if (config.img1) {
+            img1El.src = config.img1;
+            img1El.style.display = "block";
+          } else {
+            img1El.removeAttribute("src");
+            img1El.style.display = "none";
+          }
+        }
+        if (img2El) {
+          if (config.img2) {
+            img2El.src = config.img2;
+            img2El.style.display = "block";
+          } else {
+            img2El.removeAttribute("src");
+            img2El.style.display = "none";
+          }
+        }
+
+        const pubs = Array.isArray(config.pubs) ? config.pubs : [];
+        const pImg = document.getElementById("pub-media-img");
+        const pVid = document.getElementById("pub-media-video");
+        const pCap = document.getElementById("pub-caption-wrap");
+        const pEmpty = document.getElementById("pub-empty-msg");
+
+        if (!pubs.length) {
+          if (pImg) pImg.style.display = "none";
+          if (pVid) { pVid.pause(); pVid.style.display = "none"; }
+          if (pCap) pCap.style.display = "none";
+          if (pEmpty) pEmpty.style.display = "flex";
+          return;
+        }
+
+        const pIdx = ((Number(config.activePubIndex || 0) % pubs.length) + pubs.length) % pubs.length;
+        const pub = pubs[pIdx] || {};
+        const media = String(pub.mediaUrl || "").trim();
+        const capText = String(pub.caption || "").trim();
+        const isVideoMedia = media.startsWith("data:video/") || /\.(mp4|webm|ogg|mov)(\?|$)/i.test(media);
+
+        if (pEmpty) pEmpty.style.display = (media || capText) ? "none" : "flex";
+
+        if (media && isVideoMedia) {
+          if (pImg) pImg.style.display = "none";
+          if (pVid) {
+            if (pVid.src !== media) pVid.src = media;
+            pVid.style.display = "block";
+            pVid.muted = true;
+            pVid.loop = true;
+            pVid.playsInline = true;
+            pVid.play().catch(() => {});
+          }
+        } else if (media) {
+          if (pVid) { pVid.pause(); pVid.style.display = "none"; }
+          if (pImg) {
+            if (pImg.src !== media) pImg.src = media;
+            pImg.style.display = "block";
+          }
+        } else {
+          if (pImg) pImg.style.display = "none";
+          if (pVid) { pVid.pause(); pVid.style.display = "none"; }
+        }
+
+        if (pCap) {
+          pCap.textContent = capText;
+          pCap.style.display = capText ? "block" : "none";
+        }
+      }
+
+      function refreshAllRoiViews() {
+        renderRealTv1AndBg();
+        renderRealTv2();
+      }
+
+      document.addEventListener("click", (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+        if (!btn) return;
+        const txt = (btn.textContent || "").toLowerCase();
+        if (
+          txt.includes("enregistrer") ||
+          txt.includes("ajouter lien") ||
+          txt.includes("video suivante") ||
+          txt.includes("pause") ||
+          txt.includes("lecture") ||
+          txt.includes("retour") ||
+          txt.includes("visiteurs") ||
+          txt.includes("effacer")
+        ) {
+          setTimeout(refreshAllRoiViews, 100);
+        }
+      }, true);
+
+      populateAdminForm(config);
+      refreshAllRoiViews();
+      roiRenderTv2Now();
+      }
+
+      function showPublicPage() {
+        sessionStorage.removeItem(SESSION_KEY);
+        closeAuthModal();
+        adminView.classList.remove("active");
+        publicView.style.display = "flex";
+        statusBadge.textContent = "Deconnecte";
+        statusBadge.className = "status-badge status-disconnected";
+        applySiteConfig(config);
+      }
+
+      function verifyPassword() {
+        if (passwordInput.value === SECRET_CODE) {
+          showAdminPage();
+        } else {
+          errorEl.textContent = "Mot de passe incorrect.";
+          passwordInput.focus();
+        }
+      }
+
+      function handleFileUpload(fileInput, urlInput) {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          urlInput.value = ev.target.result || "";
+        };
+        reader.readAsDataURL(file);
+      }
+
+      pubSelect.addEventListener("change", () => {
+        saveCurrentPubFromForm();
+        selectedPubIdx = parseInt(pubSelect.value, 10) || 0;
+        loadPubIntoForm(selectedPubIdx);
+      });
+
+      pubAddBtn.addEventListener("click", () => {
+        saveCurrentPubFromForm();
+        config.pubs.push({ ...DEFAULT_PUB });
+        selectedPubIdx = config.pubs.length - 1;
+        renderPubSelect();
+        loadPubIntoForm(selectedPubIdx);
+      });
+
+      pubDelBtn.addEventListener("click", () => {
+        if (config.pubs.length <= 1) {
+          config.pubs[0] = { ...DEFAULT_PUB };
+          selectedPubIdx = 0;
+        } else {
+          config.pubs.splice(selectedPubIdx, 1);
+          selectedPubIdx = Math.max(0, selectedPubIdx - 1);
+        }
+        renderPubSelect();
+        loadPubIntoForm(selectedPubIdx);
+      });
+
+      pubMediaFile.addEventListener("change", () => handleFileUpload(pubMediaFile, pubMediaUrl));
+      pubMediaClear.addEventListener("click", () => {
+        pubMediaUrl.value = "";
+        pubMediaFile.value = "";
+      });
+
+      pubFontSize.addEventListener("input", () => {
+        pubFontSizeVal.textContent = pubFontSize.value;
+      });
+
+      liveTogglePauseBtn.addEventListener("click", () => {
+        config.livePaused = !config.livePaused;
+        liveProgress.lastTick = Date.now();
+        saveLiveProgress(liveProgress);
+        updateLiveAdminButtons();
+        syncLivePlayer(false);
+      });
+
+      liveNextBtn.addEventListener("click", () => {
+        if (!config.liveUrls.length) return;
+        liveProgress.trackIndex = (liveProgress.trackIndex + 1) % config.liveUrls.length;
+        liveProgress.positionSec = 0;
+        liveProgress.lastTick = Date.now();
+        saveLiveProgress(liveProgress);
+        syncLivePlayer(true);
+      });
+
+      liveVolumeRange.addEventListener("input", () => {
+        config.liveVolume = parseInt(liveVolumeRange.value, 10) || 0;
+        liveVolumeVal.textContent = String(config.liveVolume);
+        liveVideoEl.volume = config.liveVolume / 100;
+      });
+
+      liveAddUrlBtn.addEventListener("click", () => {
+        const u = liveNewUrl.value.trim();
+        if (!u) return;
+        config.liveUrls.push(u);
+        liveNewUrl.value = "";
+        renderPlaylistAdmin();
+        syncLivePlayer(true);
+      });
+
+      imageOpacityRange.addEventListener("input", () => {
+        imageOpacityVal.textContent = imageOpacityRange.value;
+      });
+      fontSizeRange.addEventListener("input", () => {
+        fontSizeVal.textContent = fontSizeRange.value;
+      });
+      letterSpacingRange.addEventListener("input", () => {
+        letterSpacingVal.textContent = letterSpacingRange.value;
+      });
+
+      img1FileInput.addEventListener("change", () => handleFileUpload(img1FileInput, img1UrlInput));
+      img2FileInput.addEventListener("change", () => handleFileUpload(img2FileInput, img2UrlInput));
+      img1ClearBtn.addEventListener("click", () => {
+        img1UrlInput.value = "";
+        img1FileInput.value = "";
+      });
+      img2ClearBtn.addEventListener("click", () => {
+        img2UrlInput.value = "";
+        img2FileInput.value = "";
+      });
+
+      syncColorsBtn.addEventListener("click", () => {
+        const bgVals = readColorInputs("bg", DEFAULT_COLORS);
+        for (let i = 0; i < 10; i++) {
+          const txtEl = document.getElementById(`txt-color-${i}`);
+          if (txtEl) txtEl.value = bgVals[i];
+        }
+        adminFeedback.textContent = "Les 10 couleurs ont ete copiees vers les ecritures.";
+      });
+
+      saveApplyBtn.addEventListener("click", () => {
+        saveCurrentPubFromForm();
+        config = {
+          ...config,
+          bgMode: bgModeSelect.value,
+          activeColorCount: Math.max(1, Math.min(10, parseInt(activeColorsCountInput.value, 10) || 10)),
+          bgColors: readColorInputs("bg", DEFAULT_COLORS),
+          textColors: readColorInputs("txt", DEFAULT_COLORS),
+          imageBlendMode: imageBlendModeSelect.value,
+          imageOpacity: parseInt(imageOpacityRange.value, 10) || 75,
+          img1: img1UrlInput.value.trim(),
+          img2: img2UrlInput.value.trim(),
+          titleText: titleTextInput.value || "\u{1F310} SITE OFFICIEL\u{1F4BB} ROI SANOH \u{1F916}",
+          fontSizeRem: parseFloat(fontSizeRange.value) || 2.2,
+          letterSpacingEm: parseFloat(letterSpacingRange.value) || 0.04,
+          fontWeight: fontWeightSelect.value || "800",
+          typewriterOn: typewriterToggle.value === "on",
+          activePubIndex: selectedPubIdx,
+          pubRotateSec: Math.max(0, parseInt(pubRotateSec.value, 10) || 0),
+          liveVolume: parseInt(liveVolumeRange.value, 10) || 0
+        };
+
+        try {
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+          adminFeedback.textContent = "Reglages enregistres et appliques aux visiteurs !";
+        } catch (e) {
+          adminFeedback.textContent = "Reglages appliques (fichier lourd : utilisez plutot un lien URL si le stockage est plein).";
+        }
+        applySiteConfig(config);
+      });
+
+      resetDefaultsBtn.addEventListener("click", () => {
+        config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        liveProgress = { trackIndex: 0, positionSec: 0, lastTick: Date.now() };
+        localStorage.removeItem(CONFIG_KEY);
+        localStorage.removeItem(LIVE_STATE_KEY);
+        populateAdminForm(config);
+        applySiteConfig(config);
+        adminFeedback.textContent = "Reglages reinitialises par defaut.";
+      });
+
+      submitBtn.addEventListener("click", verifyPassword);
+      cancelBtn.addEventListener("click", closeAuthModal);
+      logoutBtn.addEventListener("click", showPublicPage);
+
+      passwordInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") verifyPassword();
+        else if (e.key === "Escape") closeAuthModal();
+      });
+
+      authModal.addEventListener("click", function (e) {
+        if (e.target === authModal) closeAuthModal();
+      });
+
+      const DB_NAME = "roi_sanoh_media_db_v1";
+      const DB_STORE = "media_blobs";
+
+      function openMediaDb() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error("IndexedDB non supporte"));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function (ev) {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE);
+            }
+          };
+          req.onsuccess = function (ev) {
+            resolve(ev.target.result);
+          };
+          req.onerror = function () {
+            reject(req.error || new Error("Erreur ouverture IndexedDB"));
+          };
+        });
+      }
+
+      async function saveMediaToDb(key, value) {
+        const db = await openMediaDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          const store = tx.objectStore(DB_STORE);
+          const req = value ? store.put(value, key) : store.delete(key);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => reject(req.error || new Error("Erreur ecriture IndexedDB"));
+        });
+      }
+
+      async function loadMediaFromDb(key) {
+        try {
+          const db = await openMediaDb();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(DB_STORE, "readonly");
+            const store = tx.objectStore(DB_STORE);
+            const req = store.get(key);
+            req.onsuccess = () => resolve(req.result || "");
+            req.onerror = () => resolve("");
+          });
+        } catch (e) {
+          return "";
+        }
+      }
+
+      async function hydrateMediaFromDb() {
+        const [m1, m2] = await Promise.all([
+          loadMediaFromDb("bg_img1"),
+          loadMediaFromDb("bg_img2")
+        ]);
+        if (m1 && !config.img1) config.img1 = m1;
+        if (m2 && !config.img2) config.img2 = m2;
+
+        for (let i = 0; i < config.pubs.length; i++) {
+          const pubMedia = await loadMediaFromDb("pub_media_" + i);
+          if (pubMedia && !config.pubs[i].mediaUrl) {
+            config.pubs[i].mediaUrl = pubMedia;
+          }
+        }
+        populateAdminForm(config);
+        applySiteConfig(config);
+      }
+
+      async function persistConfigHybrid(msg) {
+        saveCurrentPubFromForm();
+        config = {
+          ...config,
+          bgMode: bgModeSelect.value,
+          activeColorCount: Math.max(1, Math.min(10, parseInt(activeColorsCountInput.value, 10) || 10)),
+          bgColors: readColorInputs("bg", DEFAULT_COLORS),
+          textColors: readColorInputs("txt", DEFAULT_COLORS),
+          imageBlendMode: imageBlendModeSelect.value,
+          imageOpacity: parseInt(imageOpacityRange.value, 10) || 75,
+          img1: img1UrlInput.value.trim(),
+          img2: img2UrlInput.value.trim(),
+          titleText: titleTextInput.value || "\u{1F310} SITE OFFICIEL\u{1F4BB} ROI SANOH \u{1F916}",
+          fontSizeRem: parseFloat(fontSizeRange.value) || 2.2,
+          letterSpacingEm: parseFloat(letterSpacingRange.value) || 0.04,
+          fontWeight: fontWeightSelect.value || "800",
+          typewriterOn: typewriterToggle.value === "on",
+          activePubIndex: selectedPubIdx,
+          pubRotateSec: Math.max(0, parseInt(pubRotateSec.value, 10) || 0),
+          liveVolume: parseInt(liveVolumeRange.value, 10) || 0
+        };
+
+        try {
+          await Promise.all([
+            saveMediaToDb("bg_img1", config.img1 && config.img1.startsWith("data:") ? config.img1 : ""),
+            saveMediaToDb("bg_img2", config.img2 && config.img2.startsWith("data:") ? config.img2 : ""),
+            ...config.pubs.map((p, i) =>
+              saveMediaToDb("pub_media_" + i, p.mediaUrl && p.mediaUrl.startsWith("data:") ? p.mediaUrl : "")
+            )
+          ]);
+        } catch (e) {}
+
+        const slimConfig = {
+          ...config,
+          img1: config.img1 && config.img1.startsWith("data:") ? "" : config.img1,
+          img2: config.img2 && config.img2.startsWith("data:") ? "" : config.img2,
+          pubs: config.pubs.map((p) => ({
+            ...p,
+            mediaUrl: p.mediaUrl && p.mediaUrl.startsWith("data:") ? "" : p.mediaUrl
+          }))
+        };
+
+        try {
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(slimConfig));
+          adminFeedback.textContent = msg || "Reglages et medias enregistres avec grand espace !";
+        } catch (e) {
+          adminFeedback.textContent = "Reglages appliques dans la session actuelle.";
+        }
+        applySiteConfig(config);
+      }
+
+      saveApplyBtn.addEventListener("click", () => {
+        persistConfigHybrid("Reglages et medias enregistres et appliques aux visiteurs !");
+      });
+
+      resetDefaultsBtn.addEventListener("click", async () => {
+        config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        liveProgress = { trackIndex: 0, positionSec: 0, lastTick: Date.now() };
+        localStorage.removeItem(CONFIG_KEY);
+        localStorage.removeItem(LIVE_STATE_KEY);
+        try {
+          const db = await openMediaDb();
+          const tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).clear();
+        } catch (e) {}
+        populateAdminForm(config);
+        applySiteConfig(config);
+        adminFeedback.textContent = "Reglages reinitialises par defaut.";
+      });
+
+      submitBtn.addEventListener("click", verifyPassword);
+      cancelBtn.addEventListener("click", closeAuthModal);
+      logoutBtn.addEventListener("click", async () => {
+        await persistConfigHybrid();
+        showPublicPage();
+      });
+
+      passwordInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") verifyPassword();
+        else if (e.key === "Escape") closeAuthModal();
+      });
+
+      authModal.addEventListener("click", function (e) {
+        if (e.target === authModal) closeAuthModal();
+      });
+
+      populateAdminForm(config);
+      applySiteConfig(config);
+      hydrateMediaFromDb();
+      showPublicPage();
+    })();
+  </script>
+</body>
+</html>
