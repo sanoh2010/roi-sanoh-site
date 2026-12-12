@@ -1339,5 +1339,104 @@
 })();
 </script>
 <!-- ROI_SANOH_ANALYSIS_SUITE_END -->
+<!-- ROI_SANOH_ALL_START -->
+<style>
+  #roi-public-bottom-zone section,
+  #roi-public-bottom-zone div,
+  #roi-public-bottom-zone button,
+  #roi-public-bottom-zone input,
+  #roi-public-bottom-zone textarea,
+  #roi-public-bottom-zone select,
+  #roi-oc-panel,
+  #roi-closed-screen,
+  #roi-closed-screen div,
+  #roi-closed-screen button {
+    border-radius: 2px !important;
+  }
+</style>
+<script>
+(function(){
+  const KEY = "roi_sanoh_open_close_v1";
+  const DEF = { enabled: false, state: "open", openTime: "08:00:00", closeTime: "22:00:00", noSunday: true };
+  const load = () => { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e) { return Object.assign({}, DEF); } };
+  const save = d => { localStorage.setItem(KEY, JSON.stringify(d)); syncAll(); };
+  function toSec(t){ const m = String(t||"").trim().match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/); if(!m) return null; return (+m[1]%24)*3600 + (+m[2]%60)*60 + (+(m[3]||0)%60); }
+  function isSiteOpen(){
+    const d = load();
+    if(!d.enabled) return d.state !== "closed";
+    const now = new Date();
+    if(d.noSunday && now.getDay() === 0) return false;
+    const o = toSec(d.openTime), c = toSec(d.closeTime), cur = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
+    if(o === null || c === null) return d.state !== "closed";
+    return o <= c ? (cur >= o && cur < c) : (cur >= o || cur < c);
+  }
+  function moveDownPublicBlocks(){
+    let zone = document.getElementById("roi-public-bottom-zone");
+    if(!zone){
+      zone = document.createElement("div");
+      zone.id = "roi-public-bottom-zone";
+      zone.style.cssText = "clear:both;width:94%;max-width:420px;margin:28px auto 36px auto;display:flex;flex-direction:column;gap:12px;position:relative;z-index:20;";
+      document.body.appendChild(zone);
+    }
+    const suite = document.getElementById("roi-sanoh-analysis-suite");
+    const hist = document.getElementById("wa-public-history");
+    const waBox = hist ? (hist.closest("section,div") || hist) : null;
+    if(waBox && !waBox.closest("#roi-public-bottom-zone") && !waBox.id.includes("admin") && !/panel administrateur/i.test(waBox.innerText||"")){
+      waBox.style.cssFloat = "none"; waBox.style.position = "static"; waBox.style.width = "100%"; waBox.style.maxWidth = "100%"; waBox.style.margin = "0";
+      zone.appendChild(waBox);
+    }
+    if(suite && !suite.closest("#roi-public-bottom-zone")){
+      suite.style.cssFloat = "none"; suite.style.position = "static"; suite.style.width = "100%"; suite.style.maxWidth = "100%"; suite.style.margin = "0";
+      zone.appendChild(suite);
+    }
+  }
+  function syncAll(){
+    moveDownPublicBlocks();
+    const open = isSiteOpen(), d = load();
+    let ov = document.getElementById("roi-closed-screen");
+    const adminVisible = Array.from(document.querySelectorAll("div,section")).some(el => !el.id.startsWith("roi-") && getComputedStyle(el).display !== "none" && /espace administrateur déverrouillé/i.test(el.innerText || ""));
+    if(!open && !adminVisible){
+      if(!ov){
+        ov = document.createElement("div");
+        ov.id = "roi-closed-screen";
+        ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:#090d16;color:#fff;display:flex;align-items:center;justify-content:center;padding:16px;";
+        document.body.appendChild(ov);
+      }
+      ov.innerHTML = "<div style='max-width:320px;width:100%;padding:16px;border:1px solid #38bdf8;border-radius:2px;background:#111827;text-align:center;'><div style='font-weight:700;margin-bottom:8px;color:#f87171;'>SITE FERMÉ</div><div style='font-size:12px;color:#cbd5e1;margin-bottom:12px;'>Accès visiteurs suspendu.</div><button id='roi-admin-login-btn' type='button' style='padding:8px 12px;border:none;border-radius:2px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;'>Connexion Admin</button></div>";
+      const b = document.getElementById("roi-admin-login-btn");
+      if(b) b.onclick = () => { const t = Array.from(document.querySelectorAll("button,a")).find(x => /admin|déverrouiller|panel/i.test(x.innerText||"")); if(t) t.click(); ov.style.display="none"; };
+    } else if(ov){ ov.remove(); }
+
+    const hosts = Array.from(document.querySelectorAll("div,section")).filter(el => !el.id.startsWith("roi-") && getComputedStyle(el).display !== "none" && /espace administrateur déverrouillé/i.test(el.innerText || ""));
+    const host = hosts.sort((a,b) => (a.innerText||"").length - (b.innerText||"").length)[0];
+    let box = document.getElementById("roi-oc-panel");
+    if(!host){ if(box) box.remove(); return; }
+    if(!box){ box = document.createElement("div"); box.id = "roi-oc-panel"; box.style.cssText = "margin-top:12px;padding:12px;border:1px solid #38bdf8;border-radius:2px;background:#111827;color:#fff;font-size:12px;"; host.appendChild(box); }
+    const activeId = document.activeElement ? document.activeElement.id : "";
+    const oVal = activeId === "roi-oc-open" ? document.getElementById("roi-oc-open").value : d.openTime;
+    const cVal = activeId === "roi-oc-close" ? document.getElementById("roi-oc-close").value : d.closeTime;
+    box.innerHTML = "<div style='font-weight:700;color:#38bdf8;margin-bottom:8px;'>Ouverture / Fermeture (" + (open ? "OUVERT" : "FERMÉ") + ")</div>" +
+      "<div style='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;'>" +
+        "<button id='roi-oc-btn-open' type='button' style='padding:6px 10px;border:none;border-radius:2px;background:#16a34a;color:#fff;font-weight:700;'>Ouvrir</button>" +
+        "<button id='roi-oc-btn-close' type='button' style='padding:6px 10px;border:none;border-radius:2px;background:#dc2626;color:#fff;font-weight:700;'>Fermer</button>" +
+        "<button id='roi-oc-btn-auto' type='button' style='padding:6px 10px;border:none;border-radius:2px;background:"+(d.enabled?"#0284c7":"#374151")+";color:#fff;font-weight:700;'>Auto : "+(d.enabled?"ON":"OFF")+"</button>" +
+        "<button id='roi-oc-btn-sun' type='button' style='padding:6px 10px;border:none;border-radius:2px;background:"+(d.noSunday?"#0284c7":"#374151")+";color:#fff;font-weight:700;'>Sauf dimanche : "+(d.noSunday?"OUI":"NON")+"</button>" +
+      "</div>" +
+      "<div style='display:flex;gap:6px;align-items:center;flex-wrap:wrap;'>" +
+        "<label>Ouvrir <input id='roi-oc-open' type='text' value='"+oVal+"' style='width:76px;padding:4px;border-radius:2px;border:1px solid #4b5563;background:#090d16;color:#fff;' /></label>" +
+        "<label>Fermer <input id='roi-oc-close' type='text' value='"+cVal+"' style='width:76px;padding:4px;border-radius:2px;border:1px solid #4b5563;background:#090d16;color:#fff;' /></label>" +
+        "<button id='roi-oc-save' type='button' style='padding:5px 10px;border:none;border-radius:2px;background:#2563eb;color:#fff;font-weight:700;'>Appliquer</button>" +
+      "</div>";
+    document.getElementById("roi-oc-btn-open").onclick = () => save(Object.assign(load(), { enabled: false, state: "open" }));
+    document.getElementById("roi-oc-btn-close").onclick = () => save(Object.assign(load(), { enabled: false, state: "closed" }));
+    document.getElementById("roi-oc-btn-auto").onclick = () => { const x = load(); save(Object.assign(x, { enabled: !x.enabled })); };
+    document.getElementById("roi-oc-btn-sun").onclick = () => { const x = load(); save(Object.assign(x, { noSunday: !x.noSunday })); };
+    document.getElementById("roi-oc-save").onclick = () => save(Object.assign(load(), { enabled: true, openTime: document.getElementById("roi-oc-open").value, closeTime: document.getElementById("roi-oc-close").value }));
+  }
+  setInterval(syncAll, 1000);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncAll); else syncAll();
+})();
+</script>
+<!-- ROI_SANOH_ALL_END -->
 </body>
 </html>
