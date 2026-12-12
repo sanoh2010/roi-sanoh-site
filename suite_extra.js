@@ -22,7 +22,12 @@
     const dNow=now.getDay(),secNow=now.getHours()*3600+now.getMinutes()*60+now.getSeconds(),oSec=toSec(sc.openTime),cSec=toSec(sc.closeTime),dayAllowed=sc.days.includes(dNow);
     let openNow=false;if(dayAllowed){if(oSec===cSec)openNow=true;else if(oSec<cSec)openNow=(secNow>=oSec&&secNow<cSec);else openNow=(secNow>=oSec||secNow<cSec);}
     function nextOpen(){for(let add=0;add<=7;add++){const c=new Date(now.getFullYear(),now.getMonth(),now.getDate()+add,Math.floor(oSec/3600),Math.floor((oSec%3600)/60),oSec%60);if(sc.days.includes(c.getDay())&&c.getTime()>now.getTime())return c;}return new Date(now.getTime()+86400000);}
-    function nextClose(){const ct=new Date(now.getFullYear(),now.getMonth(),now.getDate(),Math.floor(cSec/3600),Math.floor((cSec%3600)/60),cSec%60);if(cSec>oSec&&ct.getTime()>now.getTime())return ct;return new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,Math.floor(cSec/3600),Math.floor((cSec%3600)/60),cSec%60);}
+    function nextClose(){
+      const ct=new Date(now.getFullYear(),now.getMonth(),now.getDate(),Math.floor(cSec/3600),Math.floor((cSec%3600)/60),cSec%60);
+      if(oSec<cSec){if(ct.getTime()>now.getTime())return ct;return new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,Math.floor(cSec/3600),Math.floor((cSec%3600)/60),cSec%60);}
+      if(oSec>cSec){if(secNow>=oSec)return new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,Math.floor(cSec/3600),Math.floor((cSec%3600)/60),cSec%60);if(ct.getTime()>now.getTime())return ct;}
+      return new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,Math.floor(cSec/3600),Math.floor((cSec%3600)/60),cSec%60);
+    }
     if(openNow){const n=nextClose();return{isOpen:true,nextLabel:"Fermeture dans",diffSec:Math.max(0,Math.floor((n.getTime()-now.getTime())/1000))};}
     const n=nextOpen();return{isOpen:false,nextLabel:"Ouverture ("+DAY_NAMES[n.getDay()]+" "+sc.openTime+")",diffSec:Math.max(0,Math.floor((n.getTime()-now.getTime())/1000))};
   }
@@ -87,7 +92,7 @@
         "<div id='roi-sched-live-status' style='font-size:11px;text-align:center;margin-bottom:6px;padding:4px;border-radius:2px;background:#0f172a;'></div>"+
         "<div style='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:6px;'>"+
           "<button id='adm-sch-toggle' type='button' style='padding:5px;border-radius:2px;border:none;background:"+(sc.enabled?"#16a34a":"#475569")+";color:#fff;font-weight:700;font-size:11px;'>Prog : "+(sc.enabled?"ACTIVE":"OFF")+"</button>"+
-          "<button id='adm-sch-mode' type='button' style='padding:5px;border-radius:2px;border:none;background:#0284c7;color:#fff;font-weight:700;font-size:11px;'>Mode : "+esc(sc.manualOverride.toUpperCase())+"</button>"+
+          "<button id='adm-sch-mode' type='button' style='padding:5px;border-radius:2px;border:none;background:#0284c7;color:#fff;font-weight:700;font-size:11px;'>Mode : "+esc(sc.manualOverride.toUpperCase())+"</button>"<button id='adm-sch-close-now' type='button' style='grid-column:1/-1;padding:5px;border-radius:2px;border:none;background:#dc2626;color:#fff;font-weight:800;font-size:11px;'>Fermer maintenant (Auto actif)</button>""+
         "</div>"+
         "<div style='display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:5px;'>"+dayBtns+"</div>"+
         "<div style='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-bottom:6px;'>"+
@@ -112,7 +117,7 @@
       "<div style='display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:8px;'><span>Max journal :</span><input id='suite-max-logs-input' type='number' min='1' value='"+esc(mlV)+"' style='width:64px;padding:4px;border-radius:2px;border:1px solid #475569;background:#0f172a;color:#fff;' /><button id='adm-suite-save-lim' type='button' style='padding:4px 10px;border-radius:2px;border:none;background:#0284c7;color:#fff;font-weight:700;'>OK</button></div>"+
       "<div style='max-height:140px;overflow-y:auto;'>"+(logs.length?logs.slice(0,8).map(i=>"<div style='padding:5px;border-radius:2px;background:#1e293b;margin-bottom:4px;'><strong>["+esc(i.tool)+"]</strong> "+esc(i.summary)+"<div style='font-size:10px;color:#94a3b8;'>"+esc(i.time)+"</div></div>").join(""):"<div style='color:#94a3b8;text-align:center;'>Aucune analyse</div>")+"</div>";
     document.getElementById("adm-sch-toggle").onclick=()=>{const s=loadSch();s.enabled=!s.enabled;saveSch(s);applyState();renderAdm();};
-    document.getElementById("adm-sch-mode").onclick=()=>{const s=loadSch();const ord=["auto","open","closed"];s.manualOverride=ord[(ord.indexOf(s.manualOverride)+1)%ord.length];saveSch(s);applyState();renderAdm();};
+    document.getElementById("adm-sch-mode").onclick=()=>{const s=loadSch();const ord=["auto","open","closed"];s.manualOverride=ord[(ord.indexOf(s.manualOverride)+1)%ord.length];saveSch(s);applyState();renderAdm();};const cn=document.getElementById("adm-sch-close-now");if(cn)cn.onclick=()=>{const s=loadSch();s.enabled=true;s.manualOverride="closed";saveSch(s);applyState();renderAdm();};
     p.querySelectorAll(".adm-sch-day").forEach(btn=>{btn.onclick=()=>{const d=parseInt(btn.getAttribute("data-day"),10),s=loadSch();s.days=s.days.includes(d)?s.days.filter(x=>x!==d):s.days.concat(d);saveSch(s);applyState();renderAdm();};});
     document.getElementById("adm-sch-nosun").onclick=()=>{const s=loadSch();s.days=[1,2,3,4,5,6];saveSch(s);applyState();renderAdm();};
     document.getElementById("adm-sch-alldays").onclick=()=>{const s=loadSch();s.days=[0,1,2,3,4,5,6];saveSch(s);applyState();renderAdm();};
