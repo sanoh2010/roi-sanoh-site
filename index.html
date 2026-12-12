@@ -1283,5 +1283,57 @@
   });
 })();
 </script>
+
+<style id="roi-spin-fix">
+@keyframes roiSpinLoop {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.roi-force-spin {
+  animation: roiSpinLoop 6s linear infinite !important;
+  will-change: transform;
+}
+</style>
+<script data-patch="ROI_FIX_SPIN_AND_AI_VIDEO_V3">
+(function(){
+  const AI_URL = "https://www.capcut.com/";
+
+  function startCenterSpin(){
+    const matrix = Array.from(document.querySelectorAll("div, section, article")).find(function(el){
+      return /MATRICE DE CIRCUIT DE BASE DU D/i.test(el.textContent || "");
+    });
+    if (!matrix) return;
+    const imgs = Array.from(matrix.querySelectorAll("img"));
+    const centerImg = imgs.find(function(img){
+      const r = img.getBoundingClientRect();
+      return r.width >= 60 && r.width <= 260 && Math.abs(r.width - r.height) < 30;
+    }) || imgs[0];
+    if (centerImg) {
+      centerImg.classList.add("roi-force-spin");
+      centerImg.style.animationPlayState = "running";
+    }
+  }
+
+  function triggerAiVideoOpen(e){
+    const clicked = e.target && e.target.closest ? e.target.closest("button, a, div, span") : null;
+    if (!clicked) return;
+    const label = (clicked.innerText || clicked.textContent || "").trim();
+    if (!/ouvrir/i.test(label)) return;
+    const row = clicked.closest("div, li, article, section") || document.body;
+    if (!/cr[ée]er une vid[ée]o avec l/i.test(row.innerText || row.textContent || "")) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+
+    const href = clicked.getAttribute("data-url") || clicked.getAttribute("href") || row.getAttribute("data-url") || AI_URL;
+    window.location.href = href;
+  }
+
+  window.addEventListener("load", startCenterSpin);
+  setInterval(startCenterSpin, 1500);
+  document.addEventListener("click", triggerAiVideoOpen, true);
+})();
+</script>
 </body>
 </html>
