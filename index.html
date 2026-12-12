@@ -1498,6 +1498,7 @@
 })();
 </script>
 <!-- ROI_FLOAT_ICONS_END -->
+
 <!-- ROI_PUBLIC_CARDS_START -->
 <style>
   #roi-public-hub,
@@ -1511,13 +1512,13 @@
     gap: 8px;
   }
   .roi-hub-card {
-    background: rgba(15, 23, 42, 0.95);
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.45);
     padding: 9px;
     color: #fff;
     cursor: pointer;
     text-align: left;
-    min-height: 76px;
+    min-height: 74px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -1538,6 +1539,7 @@
     font-size: 11px;
     font-weight: 800;
     color: #f8fafc;
+    line-height: 1.2;
   }
   .roi-hub-badge {
     font-size: 9px;
@@ -1550,7 +1552,7 @@
   }
   .roi-hub-desc {
     font-size: 10px;
-    color: #94a3b8;
+    color: #cbd5e1;
     line-height: 1.25;
   }
   .roi-hub-bar {
@@ -1563,35 +1565,43 @@
     justify-content: space-between;
     gap: 8px;
     font-size: 10px;
-    color: #cbd5e1;
+    color: #e2e8f0;
   }
 </style>
 <script>
 (function(){
   const CARDS = [
-    { id: "wa", title: "Chaînes WhatsApp", desc: "Analyser un lien et voir les résultats récents", target: "wa" },
-    { id: "suite", title: "Suite d'Analyses", desc: "Liens, texte, appareil et comparateur rapide", target: "suite" },
-    { id: "apps", title: "Apps Débloquées", desc: "Accéder aux applications et raccourcis publics", target: "apps" },
-    { id: "reseaux", title: "Réseaux & Contact", desc: "TikTok, Snapchat, WhatsApp et plateformes officielles", target: "reseaux" },
-    { id: "historique", title: "Résultats Récents", desc: "Consulter les dernières analyses enregistrées", target: "historique" },
-    { id: "statut", title: "État du Site", desc: "Vérifier l'accès public et les horaires actifs", target: "statut" }
+    { id: "wa", title: "Chaînes WhatsApp", desc: "Analyser un lien et consulter les résultats", target: "wa" },
+    { id: "suite", title: "Suite d'Analyses", desc: "Liens, texte, appareil et comparateur", target: "suite" },
+    { id: "apps", title: "Apps Débloquées", desc: "Accéder aux applications disponibles", target: "apps" },
+    { id: "reseaux", title: "Réseaux & Contact", desc: "TikTok, Snapchat, WhatsApp et liens", target: "reseaux" },
+    { id: "historique", title: "Résultats Récents", desc: "Voir les dernières analyses enregistrées", target: "historique" },
+    { id: "statut", title: "État du Site", desc: "Vérifier l'accès public et l'horaire", target: "statut" }
   ];
+
+  function findMiddleBox(){
+    const cand = Array.from(document.querySelectorAll("div,section")).filter(el => {
+      if(el.id && (el.id.startsWith("roi-") || el.id.includes("admin"))) return false;
+      if(/panel administrateur|espace administrateur/i.test(el.innerText || "")) return false;
+      const r = el.getBoundingClientRect();
+      return r.width >= 200 && r.height >= 160 && r.top > 110 && r.top < 520;
+    }).sort((a,b) => (a.getBoundingClientRect().width * a.getBoundingClientRect().height) - (b.getBoundingClientRect().width * b.getBoundingClientRect().height));
+    return cand[0] || null;
+  }
 
   function findTargetEl(kind){
     if(kind === "suite") return document.getElementById("roi-sanoh-analysis-suite");
     if(kind === "historique") return document.getElementById("wa-public-history") || document.querySelector("[id*='history']");
     if(kind === "wa") return Array.from(document.querySelectorAll("section,div,form")).find(el => !el.id.startsWith("roi-") && /analyse de chaîne whatsapp/i.test(el.innerText || "") && (el.innerText || "").length < 1600);
     if(kind === "apps") return Array.from(document.querySelectorAll("button,a,div,section")).find(el => !el.id.startsWith("roi-") && /applications débloquées/i.test((el.innerText || "").trim()) && (el.innerText || "").trim().length < 60);
-    if(kind === "reseaux") return Array.from(document.querySelectorAll("a,section,div")).find(el => !el.id.startsWith("roi-") && /tiktok|snapchat|whatsapp\.com\/channel|lepatronat224|roisanoh6/i.test((el.getAttribute && el.getAttribute("href")) || el.innerText || "") && (el.innerText || "").length < 500);
+    if(kind === "reseaux") return Array.from(document.querySelectorAll("a,section,div")).find(el => !el.id.startsWith("roi-") && /tiktok|snapchat|whatsapp\.com\/channel|lepatronat224|roisanoh6/i.test(((el.getAttribute && el.getAttribute("href")) || "") + " " + (el.innerText || "")) && (el.innerText || "").length < 500);
     return null;
   }
 
   function openCard(card, barText){
     const el = findTargetEl(card.target);
     if(el){
-      if(card.target === "apps" && typeof el.click === "function"){
-        el.click();
-      }
+      if(card.target === "apps" && typeof el.click === "function") el.click();
       el.scrollIntoView({ behavior: "smooth", block: "center" });
       el.style.outline = "2px solid #38bdf8";
       setTimeout(() => { el.style.outline = ""; }, 1500);
@@ -1599,27 +1609,20 @@
     if(barText) barText.innerHTML = "Module actif : <strong>" + card.title + " (4 Carrés)</strong>";
   }
 
-  function mountHub(){
-    let zone = document.getElementById("roi-public-bottom-zone");
-    if(!zone){
-      zone = document.createElement("div");
-      zone.id = "roi-public-bottom-zone";
-      zone.style.cssText = "clear:both;width:94%;max-width:420px;margin:24px auto 36px auto;display:flex;flex-direction:column;gap:12px;position:relative;z-index:20;";
-      document.body.appendChild(zone);
-    }
+  function mountMiddleHub(){
+    const mid = findMiddleBox();
     let hub = document.getElementById("roi-public-hub");
     if(!hub){
       hub = document.createElement("section");
       hub.id = "roi-public-hub";
-      hub.style.cssText = "width:100%;padding:10px;background:rgba(2,6,23,0.92);border:1px solid rgba(56,189,248,0.45);";
+      hub.style.cssText = "width:100%;height:100%;padding:10px;background:rgba(2,6,23,0.9);border:1px solid rgba(56,189,248,0.45);display:flex;flex-direction:column;justify-content:space-between;overflow:auto;";
       hub.innerHTML =
-        "<div style='font-size:10px;font-weight:800;letter-spacing:0.06em;color:#94a3b8;margin-bottom:8px;'>MODULES PUBLICS</div>" +
+        "<div style='font-size:10px;font-weight:800;letter-spacing:0.06em;color:#94a3b8;margin-bottom:6px;'>MODULES PUBLICS</div>" +
         "<div id='roi-hub-grid' class='roi-hub-grid'></div>" +
         "<div class='roi-hub-bar'><span id='roi-hub-active'>Module actif : <strong>Chaînes WhatsApp (4 Carrés)</strong></span><span style='color:#38bdf8;font-weight:700;'>Carré 2px</span></div>";
-      zone.insertBefore(hub, zone.firstChild);
 
-      const grid = document.getElementById("roi-hub-grid");
-      const activeLbl = document.getElementById("roi-hub-active");
+      const grid = hub.querySelector("#roi-hub-grid");
+      const activeLbl = hub.querySelector("#roi-hub-active");
       CARDS.forEach((c, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1635,10 +1638,17 @@
         grid.appendChild(btn);
       });
     }
+    if(mid && hub.parentElement !== mid){
+      mid.innerHTML = "";
+      mid.appendChild(hub);
+    } else if(!mid && !hub.parentElement){
+      hub.style.cssText = "width:94%;max-width:420px;margin:20px auto;padding:10px;background:rgba(2,6,23,0.92);border:1px solid rgba(56,189,248,0.45);";
+      document.body.appendChild(hub);
+    }
   }
 
-  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountHub); else mountHub();
-  setInterval(mountHub, 2000);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountMiddleHub); else mountMiddleHub();
+  setInterval(mountMiddleHub, 1500);
 })();
 </script>
 <!-- ROI_PUBLIC_CARDS_END -->
