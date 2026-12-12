@@ -13,9 +13,6 @@
     }
     b.textContent = "JS ERR: " + msg;
   }
-  window.addEventListener("error", function(e){
-    showErr((e.message || e.type) + " @ " + (e.lineno || "?"));
-  });
   window.addEventListener("unhandledrejection", function(e){
     showErr("Promise: " + (e.reason && e.reason.message ? e.reason.message : e.reason));
   });
@@ -578,70 +575,7 @@
 })();
 </script>
 
-<section id="roi-dev-matrix-section" aria-label="Matrice de circuit de base du développeur">
-  <div class="roi-dm-top">
-    <div>
-      <h3 class="roi-dm-title">Matrice de circuit de base du développeur</h3>
-      <p class="roi-dm-sub">Circuit interactif en temps réel fournissant des données de télémétrie au réacteur central de développement de l'IA</p>
-    </div>
-    <span class="roi-dm-badge">MATÉRIEL EN DIRECT</span>
-  </div>
 
-  <button type="button" id="roi-dm-parallax-btn" class="roi-dm-btn">PRÊT POUR LA PARALLAXE 3D</button>
-
-  <div class="roi-dm-stage-wrap">
-    <div id="roi-dm-stage" class="roi-dm-stage">
-      <div class="roi-dm-nodes">
-        <span class="roi-dm-node roi-dm-n1">React 19 • UI</span>
-        <span class="roi-dm-node roi-dm-n2">Claude AI • Code</span>
-        <span class="roi-dm-node roi-dm-n3">Next.js • 100%</span>
-        <span class="roi-dm-node roi-dm-n4">Cybersécurité • Actif</span>
-      </div>
-      <div class="roi-dm-ring">
-        <img id="roi-dm-center-image" class="roi-dm-center-img" alt="Image centrale de la matrice développeur" />
-      </div>
-    </div>
-  </div>
-
-  <div class="roi-dm-grid">
-    <div class="roi-dm-card">
-      <div class="roi-dm-card-head"><span>⚡</span><span>Next.js 15</span></div>
-      <div class="roi-dm-card-sub">SSR // Full-Stack</div>
-    </div>
-    <div class="roi-dm-card">
-      <div class="roi-dm-card-head"><span>⚛️</span><span>React.js</span></div>
-      <div class="roi-dm-card-sub">Interface ut...</div>
-    </div>
-    <div class="roi-dm-card">
-      <div class="roi-dm-card-head"><span>🎨</span><span>Tailwind CSS</span></div>
-      <div class="roi-dm-card-sub">Design moder...</div>
-    </div>
-    <div class="roi-dm-card">
-      <div class="roi-dm-card-head"><span>🤖</span><span>Claude AI</span></div>
-      <div class="roi-dm-card-sub">Codage neuro...</div>
-    </div>
-    <div class="roi-dm-card">
-      <div class="roi-dm-card-head"><span>✨</span><span>Gemini AI</span></div>
-      <div class="roi-dm-card-sub">Moteur d'API...</div>
-    </div>
-    <div class="roi-dm-card">
-      <div class="roi-dm-card-head"><span>🛡️</span><span>Cybersécurité</span></div>
-      <div class="roi-dm-card-sub">Kali // Séco...</div>
-    </div>
-  </div>
-
-  <div id="roi-dm-admin-control" class="roi-dm-admin-box" data-admin-only="true">
-    <h4>Contrôle Admin — Image centrale de la matrice</h4>
-    <div class="roi-dm-row">
-      <input type="text" id="roi-dm-img-url" class="roi-dm-input" placeholder="Colle le lien (URL) de ton image ou choisis un fichier..." />
-      <label class="roi-dm-action" for="roi-dm-img-file">Choisir image</label>
-      <input type="file" id="roi-dm-img-file" accept="image/*" style="display:none" />
-      <button type="button" id="roi-dm-img-save" class="roi-dm-action">Enregistrer l'image</button>
-      <button type="button" id="roi-dm-img-reset" class="roi-dm-action">Réinitialiser</button>
-    </div>
-    <div id="roi-dm-img-status" class="roi-dm-status">Image centrale prête</div>
-  </div>
-</section>
 <script id="roi-dev-matrix-script">
 (function() {
   const STORAGE_KEY = "roi_dev_matrix_center_img_v1";
