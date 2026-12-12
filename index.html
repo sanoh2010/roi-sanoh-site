@@ -3380,5 +3380,137 @@
   setInterval(syncBannerEverywhere, 1200);
 })();
 </script>
+
+<script data-patch="ROI_FIX_PUBLISH_BTN_V25">
+(function(){
+  const NOTICE_KEY = "roi_site_banner_v20";
+
+  function readNotice(){
+    try {
+      const raw = JSON.parse(localStorage.getItem(NOTICE_KEY) || "{}");
+      return {
+        text: typeof raw.text === "string" ? raw.text : "",
+        active: !!raw.active
+      };
+    } catch(e) {
+      return { text: "", active: false };
+    }
+  }
+
+  function writeNotice(val){
+    try {
+      localStorage.setItem(NOTICE_KEY, JSON.stringify({
+        text: String(val.text || ""),
+        active: !!val.active
+      }));
+    } catch(e) {}
+  }
+
+  function renderPublicBanner(){
+    if (!document.body) return;
+    const cfg = readNotice();
+    let bar = document.getElementById("roi-public-notice-banner-v24");
+
+    if (!cfg.active || !cfg.text.trim()) {
+      if (bar) bar.style.display = "none";
+      return;
+    }
+
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "roi-public-notice-banner-v24";
+      bar.style.cssText = [
+        "position:sticky",
+        "top:0",
+        "z-index:999999",
+        "margin:8px auto",
+        "max-width:940px",
+        "width:calc(100% - 16px)",
+        "padding:11px 16px",
+        "border-radius:10px",
+        "background:#1d4ed8",
+        "color:#ffffff",
+        "font-family:sans-serif",
+        "font-size:13px",
+        "font-weight:700",
+        "text-align:center",
+        "line-height:1.4",
+        "border:1px solid #93c5fd",
+        "box-shadow:0 4px 14px rgba(0,0,0,0.35)",
+        "box-sizing:border-box"
+      ].join(";");
+      document.body.insertBefore(bar, document.body.firstElementChild);
+    }
+
+    if (document.body.firstElementChild !== bar) {
+      document.body.insertBefore(bar, document.body.firstElementChild);
+    }
+
+    bar.style.display = "block";
+    bar.textContent = cfg.text.trim();
+  }
+
+  function syncButtonsState(){
+    const cfg = readNotice();
+    ["roi-v20-notice-toggle", "roi-v21-notice-toggle"].forEach(function(id){
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.textContent = cfg.active ? "Masquer annonce" : "Publier annonce";
+      btn.style.background = cfg.active ? "#dc2626" : "#16a34a";
+    });
+  }
+
+  document.addEventListener("click", function(e){
+    const target = e.target && e.target.closest ? e.target.closest("button,[id]") : e.target;
+    const id = (target && target.id) || (e.target && e.target.id) || "";
+    if (!id) return;
+
+    if (id === "roi-v20-notice-toggle" || id === "roi-v21-notice-toggle") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      const isV20 = id === "roi-v20-notice-toggle";
+      const inp = document.getElementById(isV20 ? "roi-v20-notice-inp" : "roi-v21-notice-inp")
+               || document.getElementById("roi-v21-notice-inp")
+               || document.getElementById("roi-v20-notice-inp");
+
+      const cur = readNotice();
+      const typed = inp ? inp.value.trim() : "";
+      const nextText = typed || cur.text.trim();
+
+      if (!nextText) return;
+
+      const nextActive = !cur.active;
+      writeNotice({ text: nextText, active: nextActive });
+      if (inp && !inp.value.trim()) inp.value = nextText;
+      syncButtonsState();
+      renderPublicBanner();
+      return;
+    }
+
+    if (id === "roi-v20-notice-clear" || id === "roi-v21-notice-clear") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      writeNotice({ text: "", active: false });
+      ["roi-v20-notice-inp", "roi-v21-notice-inp"].forEach(function(inpId){
+        const el = document.getElementById(inpId);
+        if (el) el.value = "";
+      });
+      syncButtonsState();
+      renderPublicBanner();
+    }
+  }, true);
+
+  window.addEventListener("load", function(){
+    syncButtonsState();
+    renderPublicBanner();
+  });
+  setInterval(function(){
+    syncButtonsState();
+    renderPublicBanner();
+  }, 1500);
+})();
+</script>
 </body>
 </html>
