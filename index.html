@@ -5,235 +5,142 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ROI_SANOH_OFFICIEL</title>
   <style>
+    :root {
+      --bg: #0b0b0e;
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --border: #26262d;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #09090b;
-      color: #f4f4f5;
-      font-family: system-ui, -apple-system, sans-serif;
-      padding: 24px 16px 64px;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 920px; margin: 0 auto; }
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
     }
-    .btn {
-      background: #18181b;
-      color: #ffffff;
-      border: 1px solid #3f3f46;
-      padding: 8px 14px;
-      font-weight: 700;
+    .admin-btn {
       text-decoration: none;
-      font-size: 0.88rem;
+      font-size: 1.35rem;
+      line-height: 1;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #141419;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .admin-btn:hover {
+      transform: scale(1.06);
+      border-color: #52525b;
     }
     .hero {
-      border: 1px solid #27272a;
-      background: #111114;
-      padding: 28px 20px;
-      margin-bottom: 24px;
+      margin: auto 0;
+      padding: 40px 8px;
+      text-align: center;
     }
     .site-title {
-      font-size: clamp(1.6rem, 5vw, 2.6rem);
+      font-size: clamp(1.9rem, 7vw, 3.4rem);
       font-weight: 800;
-      letter-spacing: 0.05em;
-      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2px;
     }
-    .subtitle { color: #a1a1aa; font-size: 0.98rem; line-height: 1.55; }
-    .section-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #e4e4e7;
-      margin: 24px 0 12px;
-      border-left: 3px solid #ffffff;
-      padding-left: 10px;
+    .char {
+      display: inline-block;
+      animation-duration: 2.8s;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      animation-direction: alternate;
+      will-change: transform;
     }
-    .grid-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 12px;
+    .char.down {
+      animation-name: fallAndRise;
     }
-    .stat-card {
-      border: 1px solid #27272a;
-      background: #121216;
-      padding: 18px 14px;
+    .char.up {
+      animation-name: riseAndFall;
     }
-    .stat-val {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 4px;
+    @keyframes fallAndRise {
+      0%   { transform: translateY(-28px); }
+      100% { transform: translateY(22px); }
     }
-    .stat-lbl {
-      font-size: 0.85rem;
-      color: #a1a1aa;
+    @keyframes riseAndFall {
+      0%   { transform: translateY(22px); }
+      100% { transform: translateY(-28px); }
     }
-    .grid-dalles {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
-    .dalle {
-      border: 1px solid #27272a;
-      background: #121216;
-      padding: 20px 16px;
-      font-weight: 600;
-      display: block;
-      color: #f4f4f5;
-      text-decoration: none;
-    }
-    a.dalle:hover {
-      border-color: #ffffff;
-      background: #18181d;
-    }
-    .dalle small {
-      display: block;
-      color: #a1a1aa;
-      font-weight: 400;
-      margin-top: 6px;
-      font-size: 0.85rem;
+    .creator-line {
+      margin-top: 26px;
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar">
-      <span class="subtitle">Espace officiel</span>
-      <a class="btn" href="admin.html">Admin</a>
-    </div>
+  <header class="topbar">
+    <span>Espace officiel</span>
+    <a class="admin-btn" href="admin.html" aria-label="Administration">🖕🏻</a>
+  </header>
 
-    <header class="hero">
-      <h1 id="pubTitle" class="site-title">ROI_SANOH_OFFICIEL</h1>
-      <p id="pubTagline" class="subtitle"></p>
-    </header>
+  <main class="hero">
+    <h1 class="site-title" id="animatedTitle">ROI_SANOH_OFFICIEL</h1>
+    <p class="creator-line" id="creatorLine">Mohamed Sanoh — Créateur, développeur &amp; projets numériques</p>
+  </main>
 
-    <h2 class="section-title">Indicateurs</h2>
-    <div id="pubStats" class="grid-stats"></div>
-
-    <h2 class="section-title">À propos</h2>
-    <div class="hero">
-      <p id="pubAbout" class="subtitle"></p>
-    </div>
-
-    <h2 class="section-title">Blocs &amp; Compétences</h2>
-    <div id="pubDalles" class="grid-dalles"></div>
-
-    <h2 class="section-title">Projets &amp; Réalisations</h2>
-    <div id="pubProjects" class="grid-dalles"></div>
-
-    <h2 class="section-title">Réseaux &amp; Contact</h2>
-    <div id="pubLinks" class="grid-dalles"></div>
-  </div>
+  <footer></footer>
 
   <script>
     const STORAGE_KEY = "roi_sanoh_site_data_v1";
-    const DEFAULT_DATA = {
-      title: "ROI_SANOH_OFFICIEL",
-      tagline: "Mohamed Sanoh — Créateur, développeur & projets numériques.",
-      about: "Bienvenue sur l'espace officiel de ROI_SANOH_OFFICIEL.",
-      stats: [
-        { val: "24/7", lbl: "Disponibilité" },
-        { val: "100%", lbl: "Actif" },
-        { val: "224", lbl: "Conakry" }
-      ],
-      dalles: [
-        "Développement Web",
-        "Bots & Automatisation",
-        "Création & Médias",
-        "Projets & Outils"
-      ],
-      projects: [
-        { label: "ROI_SANOH_SITE", sub: "Plateforme & espace créateur", url: "https://sanoh2010.github.io/roi-sanoh-site/" },
-        { label: "Chaîne Officielle", sub: "Annonces & publications", url: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" }
-      ],
-      links: [
-        { label: "Chaîne WhatsApp", sub: "SITE OFFICIEL ROI SANOH", url: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" },
-        { label: "WhatsApp Direct", sub: "+224 627301956", url: "https://wa.me/224627301956" },
-        { label: "TikTok", sub: "@roisanoh6", url: "https://www.tiktok.com/@roisanoh6" },
-        { label: "Instagram", sub: "PRO_SANOH5", url: "https://www.instagram.com/PRO_SANOH5" },
-        { label: "YouTube", sub: "prosanoh5", url: "https://www.youtube.com/@prosanoh5" },
-        { label: "Snapchat", sub: "lepatronat224", url: "https://www.snapchat.com/add/lepatronat224" },
-        { label: "Facebook", sub: "Mohamed Sanoh", url: "https://www.facebook.com" },
-        { label: "Email", sub: "sanoh611954207@gmail.com", url: "mailto:sanoh611954207@gmail.com" }
-      ]
-    };
+    const DEFAULT_TITLE = "ROI_SANOH_OFFICIEL";
+    const DEFAULT_TAGLINE = "Mohamed Sanoh — Créateur, développeur & projets numériques";
 
-    function loadData() {
+    function renderAnimatedTitle(text) {
+      const container = document.getElementById("animatedTitle");
+      container.innerHTML = "";
+      [...text].forEach((ch, idx) => {
+        const span = document.createElement("span");
+        span.className = "char " + (idx % 2 === 0 ? "down" : "up");
+        span.style.animationDelay = `${(idx * 0.08).toFixed(2)}s`;
+        span.textContent = ch === " " ? "\u00A0" : ch;
+        container.appendChild(span);
+      });
+    }
+
+    function loadPublicData() {
+      let title = DEFAULT_TITLE;
+      let tagline = DEFAULT_TAGLINE;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return DEFAULT_DATA;
-        const parsed = JSON.parse(raw);
-        return {
-          title: (parsed.title || DEFAULT_DATA.title).trim(),
-          tagline: (parsed.tagline || DEFAULT_DATA.tagline).trim(),
-          about: (parsed.about || DEFAULT_DATA.about).trim(),
-          stats: Array.isArray(parsed.stats) && parsed.stats.length ? parsed.stats : DEFAULT_DATA.stats,
-          dalles: Array.isArray(parsed.dalles) && parsed.dalles.length ? parsed.dalles : DEFAULT_DATA.dalles,
-          projects: Array.isArray(parsed.projects) && parsed.projects.length ? parsed.projects : DEFAULT_DATA.projects,
-          links: Array.isArray(parsed.links) && parsed.links.length ? parsed.links : DEFAULT_DATA.links
-        };
-      } catch (_) {
-        return DEFAULT_DATA;
-      }
-    }
-
-    function renderCardList(container, items) {
-      container.innerHTML = "";
-      items.forEach((item) => {
-        const el = item.url ? document.createElement("a") : document.createElement("div");
-        el.className = "dalle";
-        if (item.url) {
-          el.href = item.url;
-          el.target = "_blank";
-          el.rel = "noopener noreferrer";
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.title === "string" && parsed.title.trim()) {
+            title = parsed.title.trim();
+          }
+          if (parsed && typeof parsed.tagline === "string" && parsed.tagline.trim()) {
+            tagline = parsed.tagline.trim();
+          }
         }
-        el.textContent = item.label;
-        if (item.sub) {
-          const small = document.createElement("small");
-          small.textContent = item.sub;
-          el.appendChild(small);
-        }
-        container.appendChild(el);
-      });
+      } catch (_) {}
+
+      renderAnimatedTitle(title);
+      document.getElementById("creatorLine").textContent = tagline;
+      document.title = title;
     }
 
-    function renderPublic() {
-      const data = loadData();
-      document.title = data.title || "ROI_SANOH_OFFICIEL";
-      document.getElementById("pubTitle").textContent = data.title || "ROI_SANOH_OFFICIEL";
-      document.getElementById("pubTagline").textContent = data.tagline;
-      document.getElementById("pubAbout").textContent = data.about;
-
-      const statsEl = document.getElementById("pubStats");
-      statsEl.innerHTML = "";
-      data.stats.forEach((s) => {
-        const card = document.createElement("div");
-        card.className = "stat-card";
-        card.innerHTML = `<div class="stat-val"></div><div class="stat-lbl"></div>`;
-        card.querySelector(".stat-val").textContent = s.val;
-        card.querySelector(".stat-lbl").textContent = s.lbl;
-        statsEl.appendChild(card);
-      });
-
-      const dallesEl = document.getElementById("pubDalles");
-      dallesEl.innerHTML = "";
-      data.dalles.forEach((label) => {
-        const div = document.createElement("div");
-        div.className = "dalle";
-        div.textContent = label;
-        dallesEl.appendChild(div);
-      });
-
-      renderCardList(document.getElementById("pubProjects"), data.projects);
-      renderCardList(document.getElementById("pubLinks"), data.links);
-    }
-
-    renderPublic();
-    window.addEventListener("storage", renderPublic);
+    loadPublicData();
   </script>
 </body>
 </html>
