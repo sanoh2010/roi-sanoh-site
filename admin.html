@@ -383,204 +383,196 @@
         </div>
         <div class="status-note" id="bg-status-msg"></div>
       </div>
-<!-- ROI_STUDIO_ECLAIRS_ADMIN_START -->
-<div id="roi-studio-eclairs-panel" style="margin:20px auto;max-width:960px;padding:18px;border:1px solid rgba(56,189,248,0.45);border-radius:14px;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px rgba(2,6,23,0.65);">
-  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:10px;">
+<!-- ROI_ADMIN_CONTROLS_INSIDE_START -->
+<style id="roi-admin-inside-style">
+  #roi-admin-inside-box {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 24px;
+    margin-bottom: 40px;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: #0f172a;
+    color: #f8fafc;
+    box-sizing: border-box;
+  }
+</style>
+
+<section id="roi-admin-inside-box" aria-label="Contrôles administrateur intégrés">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:12px;margin-bottom:16px;">
     <div>
-      <h3 style="margin:0;color:#38bdf8;font-size:18px;letter-spacing:0.4px;">⚡ STUDIO ÉCLAIRS ÉLECTRIQUES</h3>
-      <div id="roi-lgt-live-status" style="font-size:12px;color:#94a3b8;margin-top:3px;">Statut : Prêt</div>
+      <h3 style="margin:0;font-size:18px;color:#38bdf8;">CONTRÔLES ADMINISTRATEUR — ROI_SANOH_PANEL</h3>
+      <div id="roi-inside-status" style="font-size:12px;color:#94a3b8;margin-top:4px;">Chargement...</div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" id="roi-lgt-toggle-enabled" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#0284c7;color:#fff;">Activer / Désactiver</button>
-      <button type="button" id="roi-lgt-toggle-pause" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#334155;color:#fff;">Pause / Reprendre</button>
+      <button type="button" id="roi-inside-toggle" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#0284c7;color:#fff;">Activer / Désactiver</button>
+      <button type="button" id="roi-inside-pause" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#334155;color:#fff;">Pause / Reprendre</button>
     </div>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:16px;">
-    <div style="background:#1e293b;padding:12px;border-radius:10px;">
-      <label for="roi-lgt-speed" style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">Vitesse des éclairs : <strong id="roi-lgt-speed-val">5</strong>/10</label>
-      <input id="roi-lgt-speed" type="range" min="1" max="10" step="1" value="5" style="width:100%;" />
-    </div>
-    <div style="background:#1e293b;padding:12px;border-radius:10px;">
-      <label for="roi-lgt-intensity" style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">Intensité lumineuse : <strong id="roi-lgt-intensity-val">80</strong>%</label>
-      <input id="roi-lgt-intensity" type="range" min="10" max="100" step="5" value="80" style="width:100%;" />
-    </div>
-    <div style="background:#1e293b;padding:12px;border-radius:10px;">
-      <label for="roi-lgt-frequency" style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">Fréquence d'apparition : <strong id="roi-lgt-frequency-val">4</strong>/10</label>
-      <input id="roi-lgt-frequency" type="range" min="1" max="10" step="1" value="4" style="width:100%;" />
-    </div>
-    <div style="background:#1e293b;padding:12px;border-radius:10px;">
-      <label for="roi-lgt-duration" style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">Durée de l'animation (0 = infini) : <strong id="roi-lgt-duration-val">0</strong>s</label>
-      <input id="roi-lgt-duration" type="range" min="0" max="120" step="5" value="0" style="width:100%;" />
+
+  <div style="margin-bottom:16px;">
+    <div style="font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:8px;">Ajouter une proposition d'amélioration à valider</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <input type="text" id="roi-inside-input" placeholder="Ex: Ajouter un nouveau contrôle..." style="flex:1;min-width:200px;padding:9px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#1e293b;color:#f8fafc;" />
+      <button type="button" id="roi-inside-add" style="padding:9px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#2563eb;color:#fff;">Ajouter</button>
     </div>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:16px;">
-    <div style="background:#1e293b;padding:12px;border-radius:10px;">
-      <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Couleurs des éclairs</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-        <button type="button" class="roi-lgt-color-preset" data-color="#38bdf8" style="padding:5px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;cursor:pointer;font-size:12px;">Bleu</button>
-        <button type="button" class="roi-lgt-color-preset" data-color="#a855f7" style="padding:5px 10px;border-radius:6px;border:1px solid #a855f7;background:#3b0764;color:#f3e8ff;cursor:pointer;font-size:12px;">Violet</button>
-        <button type="button" class="roi-lgt-color-preset" data-color="#ffffff" style="padding:5px 10px;border-radius:6px;border:1px solid #e2e8f0;background:#334155;color:#ffffff;cursor:pointer;font-size:12px;">Blanc</button>
-        <button type="button" class="roi-lgt-color-preset" data-color="#22d3ee" style="padding:5px 10px;border-radius:6px;border:1px solid #22d3ee;background:#164e63;color:#cffafe;cursor:pointer;font-size:12px;">Cyan</button>
-      </div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#cbd5e1;">
-        <span>Couleur personnalisée :</span>
-        <input id="roi-lgt-color-custom" type="color" value="#38bdf8" style="width:44px;height:28px;border:none;background:transparent;cursor:pointer;" />
-      </label>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+    <div style="background:#1e293b;border-radius:10px;padding:12px;border:1px solid rgba(148,163,184,0.18);">
+      <h4 style="margin:0 0 8px 0;color:#38bdf8;font-size:14px;">Propositions en attente</h4>
+      <div id="roi-inside-pending" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
-    <div style="background:#1e293b;padding:12px;border-radius:10px;">
-      <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Zones de l'écran</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;">
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="roi-lgt-zone" value="top" checked /> Haut</label>
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="roi-lgt-zone" value="bottom" checked /> Bas</label>
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="roi-lgt-zone" value="left" checked /> Gauche</label>
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" class="roi-lgt-zone" value="right" checked /> Droite</label>
-      </div>
-    </div>
-    <div style="background:#1e293b;padding:12px;border-radius:10px;">
-      <label for="roi-lgt-style" style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">Style & effet électrique</label>
-      <select id="roi-lgt-style" style="width:100%;padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:13px;">
-        <option value="jagged">Arcs brisés classiques</option>
-        <option value="branching">Arborescence ramifiée</option>
-        <option value="plasma">Plasma / Halo haute tension</option>
-        <option value="pulse">Impulsions rapides</option>
-      </select>
+    <div style="background:#1e293b;border-radius:10px;padding:12px;border:1px solid rgba(148,163,184,0.18);">
+      <h4 style="margin:0 0 8px 0;color:#38bdf8;font-size:14px;">Historique</h4>
+      <div id="roi-inside-history" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.2);">
-    <div style="display:flex;flex-wrap:wrap;gap:10px;">
-      <button type="button" id="roi-lgt-preview" style="padding:9px 14px;border-radius:8px;border:1px solid #38bdf8;background:rgba(56,189,248,0.14);color:#7dd3fc;font-weight:600;cursor:pointer;">👁 Prévisualiser</button>
-      <button type="button" id="roi-lgt-save" style="padding:9px 16px;border-radius:8px;border:none;background:#16a34a;color:#ffffff;font-weight:700;cursor:pointer;">💾 Enregistrer & Publier</button>
-    </div>
-    <div id="roi-lgt-feedback" style="font-size:12px;color:#86efac;"></div>
-  </div>
-</div>
-<script>
-(function(){
-  const KEY="ROI_SANOH_ECLAIRS_CONFIG_V1", CH="roi_sanoh_eclairs_channel";
-  const DEF={enabled:true,paused:false,speed:5,color:"#38bdf8",intensity:80,frequency:4,zones:["top","bottom","left","right"],duration:0,style:"jagged",updatedAt:Date.now()};
-  let draft=(()=>{try{const r=JSON.parse(localStorage.getItem(KEY)||"{}");return{...DEF,...r,zones:Array.isArray(r.zones)&&r.zones.length?r.zones:[...DEF.zones]};}catch(_){return{...DEF};}})();
-  const g=id=>document.getElementById(id);
-  const zones=Array.from(document.querySelectorAll(".roi-lgt-zone"));
-  const presets=Array.from(document.querySelectorAll(".roi-lgt-color-preset"));
-  function sync(){
-    if(!g("roi-lgt-speed"))return;
-    g("roi-lgt-speed").value=draft.speed; g("roi-lgt-speed-val").textContent=draft.speed;
-    g("roi-lgt-intensity").value=draft.intensity; g("roi-lgt-intensity-val").textContent=draft.intensity;
-    g("roi-lgt-frequency").value=draft.frequency; g("roi-lgt-frequency-val").textContent=draft.frequency;
-    g("roi-lgt-duration").value=draft.duration; g("roi-lgt-duration-val").textContent=draft.duration;
-    g("roi-lgt-color-custom").value=/^#[0-9a-fA-F]{6}$/.test(draft.color)?draft.color:"#38bdf8";
-    g("roi-lgt-style").value=draft.style;
-    zones.forEach(c=>c.checked=draft.zones.includes(c.value));
-    g("roi-lgt-toggle-enabled").textContent=draft.enabled?"Activés (Désactiver)":"Désactivés (Activer)";
-    g("roi-lgt-toggle-pause").textContent=draft.paused?"Reprendre":"Pause";
-    g("roi-lgt-live-status").textContent="Statut : "+(draft.enabled?(draft.paused?"En pause":"Actif"):"Désactivé")+" | Style : "+draft.style;
-  }
-  function collect(){
-    const z=zones.filter(c=>c.checked).map(c=>c.value);
-    draft={...draft,speed:+g("roi-lgt-speed").value||5,intensity:+g("roi-lgt-intensity").value||80,frequency:+g("roi-lgt-frequency").value||4,duration:+g("roi-lgt-duration").value||0,color:g("roi-lgt-color-custom").value||"#38bdf8",style:g("roi-lgt-style").value||"jagged",zones:z.length?z:["top","bottom","left","right"]};
-    sync(); return{...draft};
-  }
-  function pushEngine(cfg){if(window.RoiEclairsEngine&&window.RoiEclairsEngine.applyConfig)window.RoiEclairsEngine.applyConfig(cfg);}
-  g("roi-lgt-toggle-enabled").onclick=()=>{draft.enabled=!draft.enabled;sync();pushEngine(draft);};
-  g("roi-lgt-toggle-pause").onclick=()=>{draft.paused=!draft.paused;sync();pushEngine(draft);};
-  ["roi-lgt-speed","roi-lgt-intensity","roi-lgt-frequency","roi-lgt-duration","roi-lgt-color-custom","roi-lgt-style"].forEach(id=>{
-    const el=g(id); if(!el)return;
-    el.addEventListener("input",()=>pushEngine(collect()));
-    el.addEventListener("change",()=>pushEngine(collect()));
-  });
-  zones.forEach(c=>c.addEventListener("change",()=>pushEngine(collect())));
-  presets.forEach(b=>b.onclick=()=>{g("roi-lgt-color-custom").value=b.getAttribute("data-color");pushEngine(collect());});
-  g("roi-lgt-preview").onclick=()=>{pushEngine(collect());g("roi-lgt-feedback").textContent="Prévisualisation active.";};
-  g("roi-lgt-save").onclick=()=>{
-    const out={...collect(),updatedAt:Date.now()};
-    try{localStorage.setItem(KEY,JSON.stringify(out));}catch(_){}
-    try{if("BroadcastChannel"in window){const bc=new BroadcastChannel(CH);bc.postMessage({type:"ROI_ECLAIRS_UPDATE",config:out});bc.close();}}catch(_){}
-    pushEngine(out); g("roi-lgt-feedback").textContent="Enregistré et appliqué au site public.";
+</section>
+
+<script id="roi-admin-inside-script">
+(function() {
+  var KEY = "ROI_SANOH_ADMIN_INSIDE_V1";
+  var def = {
+    enabled: true,
+    paused: false,
+    pending: [
+      { id: "p-1", text: "Vérifier le contrôle centralisé dans le panneau d'administration." }
+    ],
+    history: []
   };
-  sync();
-})();
-</script>
 
-
-<canvas id="roi-eclairs-canvas" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9990;display:none;"></canvas>
-<script>
-(function(){
-  if(window.RoiEclairsEngine)return;
-  const KEY="ROI_SANOH_ECLAIRS_CONFIG_V1", CH="roi_sanoh_eclairs_channel";
-  const DEF={enabled:true,paused:false,speed:5,color:"#38bdf8",intensity:80,frequency:4,zones:["top","bottom","left","right"],duration:0,style:"jagged",updatedAt:0};
-  function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||"{}");return{...DEF,...r,zones:Array.isArray(r.zones)&&r.zones.length?r.zones:[...DEF.zones]};}catch(_){return{...DEF};}}
-  const cv=document.getElementById("roi-eclairs-canvas"), ctx=cv?cv.getContext("2d"):null;
-  let cfg=load(), bolts=[], acc=0, last=performance.now(), start=performance.now();
-  function resize(){if(!cv)return;cv.width=innerWidth;cv.height=innerHeight;}
-  function pt(z,w,h){
-    if(z==="top")return{x:Math.random()*w,y:Math.random()*h*0.25};
-    if(z==="bottom")return{x:Math.random()*w,y:h-Math.random()*h*0.25};
-    if(z==="left")return{x:Math.random()*w*0.25,y:Math.random()*h};
-    return{x:w-Math.random()*w*0.25,y:Math.random()*h};
-  }
-  function makeBolt(w,h){
-    const zs=cfg.zones&&cfg.zones.length?cfg.zones:["top","bottom","left","right"];
-    const a=pt(zs[Math.floor(Math.random()*zs.length)],w,h), b=pt(zs[Math.floor(Math.random()*zs.length)],w,h);
-    const n=cfg.style==="pulse"?6:(cfg.style==="branching"?12:9), pts=[a], jit=cfg.style==="plasma"?42:28;
-    for(let i=1;i<n;i++){const t=i/n;pts.push({x:a.x+(b.x-a.x)*t+(Math.random()-0.5)*jit*2,y:a.y+(b.y-a.y)*t+(Math.random()-0.5)*jit*2});}
-    pts.push(b);
-    const br=[];
-    if(cfg.style==="branching"&&pts.length>3){
-      const p0=pts[2+Math.floor(Math.random()*(pts.length-3))], sub=[p0];
-      for(let k=1;k<=4;k++)sub.push({x:p0.x+(Math.random()-0.5)*90*(k/4),y:p0.y+(Math.random()-0.5)*90*(k/4)});
-      br.push(sub);
-    }
-    return{pts,br,life:1,decay:1.4+(+cfg.speed||5)*0.35};
-  }
-  function strokeLine(pts,w,al,bl){
-    if(!ctx||pts.length<2)return; ctx.save();
-    ctx.globalAlpha=Math.max(0,Math.min(1,al)); ctx.strokeStyle=cfg.color||"#38bdf8";
-    ctx.lineWidth=w; ctx.lineCap="round"; ctx.lineJoin="round";
-    if(bl>0){ctx.shadowColor=cfg.color||"#38bdf8";ctx.shadowBlur=bl;}
-    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
-    for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
-    ctx.stroke(); ctx.restore();
-  }
-  function tick(now){
-    const dt=Math.min(0.05,(now-last)/1000); last=now;
-    const exp=(+cfg.duration||0)>0&&((now-start)/1000)>=(+cfg.duration||0);
-    if(cv&&ctx){
-      const show=Boolean(cfg.enabled)&&!exp;
-      cv.style.display=show?"block":"none";
-      if(show){
-        ctx.clearRect(0,0,cv.width,cv.height);
-        const ab=Math.max(0.08,Math.min(1,(+cfg.intensity||80)/100));
-        const bl=cfg.style==="plasma"?26*ab:14*ab;
-        if(!cfg.paused){
-          acc+=dt*(0.6+(+cfg.frequency||4)*1.1);
-          while(acc>=1){acc-=1;if(bolts.length<18)bolts.push(makeBolt(cv.width,cv.height));}
-        }
-        bolts=bolts.filter(bolt=>{
-          if(!cfg.paused)bolt.life-=dt*bolt.decay;
-          if(bolt.life>0){
-            const a=bolt.life*ab;
-            strokeLine(bolt.pts,cfg.style==="pulse"?3.2:2.2,a,bl);
-            bolt.br.forEach(s=>strokeLine(s,1.3,a*0.75,bl*0.6));
-            return true;
-          }
-          return false;
-        });
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) {
+        localStorage.setItem(KEY, JSON.stringify(def));
+        return JSON.parse(JSON.stringify(def));
       }
+      var d = JSON.parse(raw);
+      return {
+        enabled: typeof d.enabled === "boolean" ? d.enabled : true,
+        paused: typeof d.paused === "boolean" ? d.paused : false,
+        pending: Array.isArray(d.pending) ? d.pending : [],
+        history: Array.isArray(d.history) ? d.history : []
+      };
+    } catch (e) {
+      return JSON.parse(JSON.stringify(def));
     }
-    requestAnimationFrame(tick);
   }
-  function apply(next){
-    cfg={...DEF,...next,zones:Array.isArray(next.zones)&&next.zones.length?next.zones:[...DEF.zones]};
-    start=performance.now(); bolts=[];
-    if(cv)cv.style.display=cfg.enabled?"block":"none";
+
+  function save(st) {
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
   }
-  window.RoiEclairsEngine={applyConfig:apply,getConfig:()=>({...cfg})};
-  addEventListener("storage",e=>{if(e.key===KEY)apply(load());});
-  try{if("BroadcastChannel"in window){const bc=new BroadcastChannel(CH);bc.onmessage=e=>{if(e.data&&e.data.type==="ROI_ECLAIRS_UPDATE")apply(e.data.config);};}}catch(_){}
-  addEventListener("resize",resize); resize(); requestAnimationFrame(tick);
+
+  function decide(id, label) {
+    var st = load();
+    var idx = st.pending.findIndex(function(x) { return x.id === id; });
+    if (idx === -1) return;
+    var item = st.pending.splice(idx, 1)[0];
+    st.history.unshift({ id: item.id, text: item.text, decision: label, date: new Date().toLocaleString("fr-FR") });
+    save(st);
+    render();
+  }
+
+  function render() {
+    var st = load();
+    var statusEl = document.getElementById("roi-inside-status");
+    var pendingEl = document.getElementById("roi-inside-pending");
+    var historyEl = document.getElementById("roi-inside-history");
+    if (!statusEl || !pendingEl || !historyEl) return;
+
+    var état = !st.enabled ? "Désactivé" : (st.paused ? "En pause" : "Actif");
+    statusEl.textContent = "État : " + état + " | En attente : " + st.pending.length + " | Historique : " + st.history.length;
+
+    pendingEl.innerHTML = "";
+    if (!st.pending.length) {
+      pendingEl.innerHTML = "<div style='font-size:12px;color:#94a3b8;'>Aucune proposition en attente.</div>";
+    } else {
+      st.pending.forEach(function(item) {
+        var box = document.createElement("div");
+        box.style.cssText = "padding:10px;border-radius:8px;background:#0f172a;border:1px solid rgba(148,163,184,0.2);font-size:13px;";
+        var t = document.createElement("div");
+        t.textContent = item.text;
+        t.style.marginBottom = "8px";
+
+        var row = document.createElement("div");
+        row.style.cssText = "display:flex;gap:8px;";
+
+        var ok = document.createElement("button");
+        ok.type = "button";
+        ok.textContent = "Accepter";
+        ok.style.cssText = "padding:5px 10px;border-radius:6px;border:none;cursor:pointer;background:#16a34a;color:#fff;font-size:12px;font-weight:600;";
+        ok.onclick = function() { decide(item.id, "Acceptée"); };
+
+        var no = document.createElement("button");
+        no.type = "button";
+        no.textContent = "Refuser";
+        no.style.cssText = "padding:5px 10px;border-radius:6px;border:none;cursor:pointer;background:#dc2626;color:#fff;font-size:12px;font-weight:600;";
+        no.onclick = function() { decide(item.id, "Refusée"); };
+
+        row.appendChild(ok);
+        row.appendChild(no);
+        box.appendChild(t);
+        box.appendChild(row);
+        pendingEl.appendChild(box);
+      });
+    }
+
+    historyEl.innerHTML = "";
+    if (!st.history.length) {
+      historyEl.innerHTML = "<div style='font-size:12px;color:#94a3b8;'>Aucune décision enregistrée.</div>";
+    } else {
+      st.history.slice(0, 20).forEach(function(h) {
+        var hbox = document.createElement("div");
+        hbox.style.cssText = "padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid rgba(148,163,184,0.15);font-size:12px;";
+        hbox.textContent = "[" + h.decision + " - " + h.date + "] " + h.text;
+        historyEl.appendChild(hbox);
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    render();
+    var bToggle = document.getElementById("roi-inside-toggle");
+    var bPause = document.getElementById("roi-inside-pause");
+    var bAdd = document.getElementById("roi-inside-add");
+    var inp = document.getElementById("roi-inside-input");
+
+    if (bToggle) {
+      bToggle.onclick = function() {
+        var st = load();
+        st.enabled = !st.enabled;
+        save(st);
+        render();
+      };
+    }
+    if (bPause) {
+      bPause.onclick = function() {
+        var st = load();
+        st.paused = !st.paused;
+        save(st);
+        render();
+      };
+    }
+    if (bAdd && inp) {
+      bAdd.onclick = function() {
+        var v = (inp.value || "").trim();
+        if (!v) return;
+        var st = load();
+        st.pending.unshift({ id: "p-" + Date.now(), text: v });
+        inp.value = "";
+        save(st);
+        render();
+      };
+    }
+  });
 })();
 </script>
-<!-- ROI_STUDIO_ECLAIRS_ADMIN_END -->
+<!-- ROI_ADMIN_CONTROLS_INSIDE_END -->
+
+
 <!-- ROI_SANOH_ADMIN_TENDANCE_START -->
 <div id="roi-admin-tendance-controls" style="display:block !important;visibility:visible !important;opacity:1 !important;position:relative;z-index:9999;margin:20px auto;max-width:960px;padding:16px;border:2px solid #f97316;border-radius:12px;background:#18181b;color:#ffffff;font-family:sans-serif;box-shadow:0 4px 14px rgba(0,0,0,0.4);">
   <h3 style="margin:0 0 12px 0;color:#fb923c;font-size:18px;">🔥 Contrôle Mode Tendance & Partage</h3>
@@ -2151,253 +2143,8 @@
 })();
 </script>
 <!-- ROI_ADMIN_SPACE_AND_FORCE_ECLAIRS_END -->
-<!-- ROI_AUTO_IMPROVER_PANEL_START -->
-<section id="roi-auto-improver-panel" style="margin:28px auto 60px auto;max-width:1200px;width:100%;padding:22px;border:1px solid rgba(56,189,248,0.45);border-radius:14px;background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px rgba(2,6,23,0.65);">
-  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:12px;margin-bottom:16px;">
-    <div>
-      <h3 style="margin:0;color:#38bdf8;font-size:18px;">🤖 AMÉLIORATIONS QUOTIDIENNES — ROI_SANOH_PANEL</h3>
-      <div id="roi-imp-status" style="font-size:12px;color:#94a3b8;margin-top:4px;">Chargement...</div>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" id="roi-imp-toggle-enabled" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#0284c7;color:#fff;">Activer / Désactiver</button>
-      <button type="button" id="roi-imp-toggle-pause" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#334155;color:#fff;">Pause / Reprendre</button>
-      <button type="button" id="roi-imp-export" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#059669;color:#fff;">Copier résumé validation</button>
-    </div>
-  </div>
 
-  <div style="margin-bottom:18px;">
-    <div style="font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:8px;">Ajouter une proposition d'amélioration à valider</div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <input type="text" id="roi-imp-input" placeholder="Ex: Optimiser le chargement mobile et les marges..." style="flex:1;min-width:220px;padding:9px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#1e293b;color:#f8fafc;" />
-      <button type="button" id="roi-imp-add" style="padding:9px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#2563eb;color:#fff;">Ajouter proposition</button>
-    </div>
-  </div>
 
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
-    <div style="background:#1e293b;border-radius:10px;padding:14px;border:1px solid rgba(148,163,184,0.18);">
-      <h4 style="margin:0 0 10px 0;color:#38bdf8;font-size:14px;">Modifications proposées (à accepter ou refuser)</h4>
-      <div id="roi-imp-pending-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-
-    <div style="background:#1e293b;border-radius:10px;padding:14px;border:1px solid rgba(148,163,184,0.18);">
-      <h4 style="margin:0 0 10px 0;color:#38bdf8;font-size:14px;">Historique des décisions</h4>
-      <div id="roi-imp-history-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </div>
-</section>
-
-<script id="roi-auto-improver-script">
-(function() {
-  var STORAGE_KEY = "ROI_SANOH_AUTO_IMPROVER_V1";
-  var defaultState = {
-    enabled: true,
-    paused: false,
-    pending: [
-      { id: "prop-1", text: "Vérifier l'affichage responsive sur Android, iPhone et ordinateur sans modifier l'identité ROI_SANOH_OFFICIEL." },
-      { id: "prop-2", text: "Contrôler la rapidité de chargement des médias et l'absence d'erreurs console sur la page publique." }
-    ],
-    history: []
-  };
-
-  function loadState() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultState));
-        return JSON.parse(JSON.stringify(defaultState));
-      }
-      var parsed = JSON.parse(raw);
-      return {
-        enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : true,
-        paused: typeof parsed.paused === "boolean" ? parsed.paused : false,
-        pending: Array.isArray(parsed.pending) ? parsed.pending : [],
-        history: Array.isArray(parsed.history) ? parsed.history : []
-      };
-    } catch (e) {
-      return JSON.parse(JSON.stringify(defaultState));
-    }
-  }
-
-  function saveState(st) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-    } catch (e) {}
-  }
-
-  function render() {
-    var st = loadState();
-    var statusEl = document.getElementById("roi-imp-status");
-    var pendingEl = document.getElementById("roi-imp-pending-list");
-    var historyEl = document.getElementById("roi-imp-history-list");
-    if (!statusEl || !pendingEl || !historyEl) return;
-
-    var modeLabel = !st.enabled ? "Désactivé" : (st.paused ? "En pause" : "Actif");
-    statusEl.textContent = "État : " + modeLabel + " | En attente : " + st.pending.length + " | Historique : " + st.history.length;
-
-    pendingEl.innerHTML = "";
-    if (st.pending.length === 0) {
-      pendingEl.innerHTML = "<div style='font-size:12px;color:#94a3b8;'>Aucune proposition en attente.</div>";
-    } else {
-      st.pending.forEach(function(item) {
-        var row = document.createElement("div");
-        row.style.cssText = "padding:10px;border-radius:8px;background:#0f172a;border:1px solid rgba(148,163,184,0.2);font-size:13px;";
-        var txt = document.createElement("div");
-        txt.textContent = item.text;
-        txt.style.marginBottom = "8px";
-
-        var btns = document.createElement("div");
-        btns.style.cssText = "display:flex;gap:8px;";
-
-        var btnAccept = document.createElement("button");
-        btnAccept.type = "button";
-        btnAccept.textContent = "Accepter";
-        btnAccept.style.cssText = "padding:5px 10px;border-radius:6px;border:none;cursor:pointer;background:#16a34a;color:#fff;font-weight:600;font-size:12px;";
-        btnAccept.onclick = function() { decide(item.id, "Acceptée"); };
-
-        var btnReject = document.createElement("button");
-        btnReject.type = "button";
-        btnReject.textContent = "Refuser";
-        btnReject.style.cssText = "padding:5px 10px;border-radius:6px;border:none;cursor:pointer;background:#dc2626;color:#fff;font-weight:600;font-size:12px;";
-        btnReject.onclick = function() { decide(item.id, "Refusée"); };
-
-        btns.appendChild(btnAccept);
-        btns.appendChild(btnReject);
-        row.appendChild(txt);
-        row.appendChild(btns);
-        pendingEl.appendChild(row);
-      });
-    }
-
-    historyEl.innerHTML = "";
-    if (st.history.length === 0) {
-      historyEl.innerHTML = "<div style='font-size:12px;color:#94a3b8;'>Aucune décision enregistrée pour le moment.</div>";
-    } else {
-      st.history.slice(0, 20).forEach(function(h) {
-        var hRow = document.createElement("div");
-        hRow.style.cssText = "padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid rgba(148,163,184,0.15);font-size:12px;";
-        hRow.textContent = "[" + h.decision + " - " + h.date + "] " + h.text;
-        historyEl.appendChild(hRow);
-      });
-    }
-  }
-
-  function decide(id, decision) {
-    var st = loadState();
-    var idx = st.pending.findIndex(function(x) { return x.id === id; });
-    if (idx === -1) return;
-    var item = st.pending.splice(idx, 1)[0];
-    st.history.unshift({
-      id: item.id,
-      text: item.text,
-      decision: decision,
-      date: new Date().toLocaleString("fr-FR")
-    });
-    saveState(st);
-    render();
-  }
-
-  document.addEventListener("DOMContentLoaded", function() {
-    render();
-    var tEnabled = document.getElementById("roi-imp-toggle-enabled");
-    var tPause = document.getElementById("roi-imp-toggle-pause");
-    var btnAdd = document.getElementById("roi-imp-add");
-    var inp = document.getElementById("roi-imp-input");
-    var btnExp = document.getElementById("roi-imp-export");
-
-    if (tEnabled) {
-      tEnabled.onclick = function() {
-        var st = loadState();
-        st.enabled = !st.enabled;
-        saveState(st);
-        render();
-      };
-    }
-    if (tPause) {
-      tPause.onclick = function() {
-        var st = loadState();
-        st.paused = !st.paused;
-        saveState(st);
-        render();
-      };
-    }
-    if (btnAdd && inp) {
-      btnAdd.onclick = function() {
-        var val = (inp.value || "").trim();
-        if (!val) return;
-        var st = loadState();
-        st.pending.unshift({ id: "prop-" + Date.now(), text: val });
-        inp.value = "";
-        saveState(st);
-        render();
-      };
-    }
-    if (btnExp) {
-      btnExp.onclick = function() {
-        var st = loadState();
-        var accepted = st.history.filter(function(h) { return h.decision === "Acceptée"; }).map(function(h) { return "- " + h.text; });
-        var summary = "ROI_SANOH — Modifications acceptées :
-" + (accepted.length ? accepted.join("
-") : "- Aucune");
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(summary).catch(function() {});
-        }
-        alert(summary);
-      };
-    }
-  });
-})();
-</script>
-<!-- ROI_AUTO_IMPROVER_PANEL_END -->
-<!-- ROI_ADMIN_EXPANDED_SPACE_START -->
-<style id="roi-admin-expanded-space-style">
-  body,
-  .admin-wrap,
-  .admin-panel,
-  .admin-container,
-  .panel-wrap,
-  main.admin-main {
-    max-width: 1440px !important;
-    width: 98% !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    padding-left: 18px !important;
-    padding-right: 18px !important;
-    padding-bottom: 180px !important;
-    min-height: 120vh !important;
-    overflow: visible !important;
-  }
-  .admin-card,
-  .admin-section,
-  .panel-card,
-  .card {
-    max-width: 100% !important;
-    padding: 20px !important;
-    margin-bottom: 24px !important;
-    overflow: visible !important;
-  }
-  #roi-admin-controls-hub {
-    max-width: 1380px !important;
-    width: 100% !important;
-    margin: 28px auto 80px auto !important;
-    padding: 22px !important;
-    border-radius: 14px;
-    border: 1px solid rgba(148, 163, 184, 0.35);
-    background: rgba(15, 23, 42, 0.92);
-    color: #f8fafc;
-    box-sizing: border-box;
-  }
-</style>
-
-<section id="roi-admin-controls-hub" aria-label="Espace de contrôles administrateur">
-  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:12px;margin-bottom:14px;">
-    <div>
-      <h3 style="margin:0;font-size:18px;color:#38bdf8;">Espace de contrôles administrateur</h3>
-      <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Zone élargie prête pour ajouter de nouveaux contrôles sans toucher au public sans validation.</div>
-    </div>
-  </div>
-  <div id="roi-admin-dynamic-controls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;"></div>
-</section>
-<!-- ROI_ADMIN_EXPANDED_SPACE_END -->
 </body>
 </html>
 
