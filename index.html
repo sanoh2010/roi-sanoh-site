@@ -219,5 +219,60 @@
 })();
 </script>
 
+
+<div id="badge-public-box" style="max-width: 420px; padding: 16px; border: 1px solid #3f3f46; border-radius: 10px; background: #18181b; color: #fff; font-family: sans-serif; margin: 16px 0;">
+  <h3 style="margin-top: 0;">Créer mon badge public</h3>
+
+  <label style="display: block; margin-bottom: 6px; font-size: 14px;">Ton pseudo ou prénom :</label>
+  <input id="input-pseudo" type="text" placeholder="Ex. : Moussa" style="width: 100%; padding: 8px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #52525b; background: #27272a; color: #fff; box-sizing: border-box;">
+
+  <label style="display: block; margin-bottom: 6px; font-size: 14px;">Couleur du badge :</label>
+  <select id="select-couleur" style="width: 100%; padding: 8px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #52525b; background: #27272a; color: #fff; box-sizing: border-box;">
+    <option value="#ef172a">Rouge (#ef172a)</option>
+    <option value="#1d4ed8">Bleu (#1d4ed8)</option>
+    <option value="#9333ea">Violet (#9333ea)</option>
+    <option value="#db2777">Rose (#db2777)</option>
+  </select>
+
+  <button type="button" onclick="genererBadge()" style="padding: 8px 14px; border: none; border-radius: 6px; background: #22c55e; color: #000; font-weight: bold; cursor: pointer;">
+    Générer mon badge
+  </button>
+
+  <div id="apercu-badge" style="margin-top: 16px; padding: 14px; border-radius: 8px; background: #ef172a; color: #fff; display: none;">
+    <div style="font-size: 12px; opacity: 0.9;">MEMBRE OFFICIEL</div>
+    <div id="badge-nom" style="font-size: 20px; font-weight: bold; margin: 4px 0;"></div>
+    <div style="font-size: 12px;">Rejoins-nous sur sanoh2010.github.io</div>
+    <button type="button" onclick="partagerBadge()" style="margin-top: 10px; padding: 6px 12px; border: none; border-radius: 6px; background: rgba(0,0,0,0.35); color: #fff; cursor: pointer;">
+      Partager le lien
+    </button>
+  </div>
+</div>
+
+<script>
+  function genererBadge() {
+    const pseudo = document.getElementById("input-pseudo").value.trim() || "Visiteur";
+    const couleur = document.getElementById("select-couleur").value;
+    const apercu = document.getElementById("apercu-badge");
+    const nomEl = document.getElementById("badge-nom");
+
+    nomEl.textContent = pseudo;
+    apercu.style.backgroundColor = couleur;
+    apercu.style.display = "block";
+  }
+
+  function partagerBadge() {
+    const pseudo = document.getElementById("badge-nom").textContent || "un membre";
+    const texte = `Découvre cette page avec moi ! Badge créé par ${pseudo} : ${window.location.href}`;
+
+    if (navigator.share) {
+      navigator.share({ title: "Badge Public", text: texte, url: window.location.href }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(texte).then(() => {
+        alert("Message de partage copié !");
+      });
+    }
+  }
+</script>
+
 </body>
 </html>
