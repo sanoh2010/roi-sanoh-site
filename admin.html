@@ -458,5 +458,34 @@
 })();
 </script>
 
+
+<div id="admin-statut-box" style="padding: 16px; border: 1px solid #444; border-radius: 8px; color: #fff; background: #18181b; margin: 16px 0;">
+  <h3 style="margin-top: 0;">Statut &amp; Statistiques</h3>
+  <p>Statut : <strong id="statut-texte" style="color: #22c55e;">En ligne</strong></p>
+  <p>Visites (cet appareil) : <strong id="nb-visites">0</strong></p>
+  <button type="button" onclick="resetVisites()">Réinitialiser le compteur</button>
+</div>
+
+<script>
+  (function () {
+    const cleVisites = "sanoh_admin_visites";
+    let visites = Number(localStorage.getItem(cleVisites) || "0") + 1;
+    localStorage.setItem(cleVisites, String(visites));
+
+    const elVisites = document.getElementById("nb-visites");
+    if (elVisites) {
+      elVisites.textContent = visites;
+    }
+  })();
+
+  function resetVisites() {
+    localStorage.setItem("sanoh_admin_visites", "0");
+    const elVisites = document.getElementById("nb-visites");
+    if (elVisites) {
+      elVisites.textContent = "0";
+    }
+  }
+</script>
+
 </body>
 </html>
