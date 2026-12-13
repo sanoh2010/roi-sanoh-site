@@ -62,6 +62,20 @@
       background: #121216;
       padding: 20px 16px;
       font-weight: 600;
+      display: block;
+      color: #f4f4f5;
+      text-decoration: none;
+    }
+    a.dalle:hover {
+      border-color: #ffffff;
+      background: #18181d;
+    }
+    .dalle small {
+      display: block;
+      color: #a1a1aa;
+      font-weight: 400;
+      margin-top: 6px;
+      font-size: 0.85rem;
     }
   </style>
 </head>
@@ -74,29 +88,42 @@
 
     <header class="hero">
       <h1 id="pubTitle" class="site-title">ROI_SANOH_OFFICIEL</h1>
-      <p id="pubTagline" class="subtitle">Créateur, développeur &amp; projets numériques.</p>
+      <p id="pubTagline" class="subtitle"></p>
     </header>
 
     <h2 class="section-title">À propos</h2>
     <div class="hero">
-      <p id="pubAbout" class="subtitle">Présentation en cours de structuration.</p>
+      <p id="pubAbout" class="subtitle"></p>
     </div>
 
     <h2 class="section-title">Blocs &amp; Compétences</h2>
     <div id="pubDalles" class="grid-dalles"></div>
+
+    <h2 class="section-title">Réseaux &amp; Contact</h2>
+    <div id="pubLinks" class="grid-dalles"></div>
   </div>
 
   <script>
     const STORAGE_KEY = "roi_sanoh_site_data_v1";
     const DEFAULT_DATA = {
       title: "ROI_SANOH_OFFICIEL",
-      tagline: "Créateur, développeur & projets numériques.",
-      about: "Présentation en cours de structuration.",
+      tagline: "Mohamed Sanoh — Créateur, développeur & projets numériques.",
+      about: "Bienvenue sur l'espace officiel de ROI_SANOH_OFFICIEL.",
       dalles: [
         "Développement Web",
         "Bots & Automatisation",
         "Création & Médias",
         "Projets & Outils"
+      ],
+      links: [
+        { label: "Chaîne WhatsApp", sub: "SITE OFFICIEL ROI SANOH", url: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" },
+        { label: "WhatsApp Direct", sub: "+224 627301956", url: "https://wa.me/224627301956" },
+        { label: "TikTok", sub: "@roisanoh6", url: "https://www.tiktok.com/@roisanoh6" },
+        { label: "Instagram", sub: "PRO_SANOH5", url: "https://www.instagram.com/PRO_SANOH5" },
+        { label: "YouTube", sub: "prosanoh5", url: "https://www.youtube.com/@prosanoh5" },
+        { label: "Snapchat", sub: "lepatronat224", url: "https://www.snapchat.com/add/lepatronat224" },
+        { label: "Facebook", sub: "Mohamed Sanoh", url: "https://www.facebook.com" },
+        { label: "Email", sub: "sanoh611954207@gmail.com", url: "mailto:sanoh611954207@gmail.com" }
       ]
     };
 
@@ -107,9 +134,10 @@
         const parsed = JSON.parse(raw);
         return {
           title: (parsed.title || DEFAULT_DATA.title).trim(),
-          tagline: (parsed.tagline || "").trim(),
-          about: (parsed.about || "").trim(),
-          dalles: Array.isArray(parsed.dalles) && parsed.dalles.length ? parsed.dalles : DEFAULT_DATA.dalles
+          tagline: (parsed.tagline || DEFAULT_DATA.tagline).trim(),
+          about: (parsed.about || DEFAULT_DATA.about).trim(),
+          dalles: Array.isArray(parsed.dalles) && parsed.dalles.length ? parsed.dalles : DEFAULT_DATA.dalles,
+          links: Array.isArray(parsed.links) && parsed.links.length ? parsed.links : DEFAULT_DATA.links
         };
       } catch (_) {
         return DEFAULT_DATA;
@@ -123,13 +151,30 @@
       document.getElementById("pubTagline").textContent = data.tagline;
       document.getElementById("pubAbout").textContent = data.about;
 
-      const container = document.getElementById("pubDalles");
-      container.innerHTML = "";
+      const dallesEl = document.getElementById("pubDalles");
+      dallesEl.innerHTML = "";
       data.dalles.forEach((label) => {
         const div = document.createElement("div");
         div.className = "dalle";
         div.textContent = label;
-        container.appendChild(div);
+        dallesEl.appendChild(div);
+      });
+
+      const linksEl = document.getElementById("pubLinks");
+      linksEl.innerHTML = "";
+      data.links.forEach((item) => {
+        const a = document.createElement("a");
+        a.className = "dalle";
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = item.label;
+        if (item.sub) {
+          const small = document.createElement("small");
+          small.textContent = item.sub;
+          a.appendChild(small);
+        }
+        linksEl.appendChild(a);
       });
     }
 

@@ -111,7 +111,7 @@
     <section id="dashView" class="hidden">
       <div class="box">
         <h1>ROI_SANOH_OFFICIEL — Tableau de bord</h1>
-        <p class="muted">Modifie l'identité, la présentation et les blocs/dalles du site public.</p>
+        <p class="muted">Modifie l'identité, la présentation, les dalles et les liens officiels.</p>
         <div class="grid-dalles">
           <div class="dalle">Présentation &amp; Identité</div>
           <div class="dalle">Sections &amp; Blocs</div>
@@ -121,7 +121,7 @@
       </div>
 
       <form id="editorForm" class="box">
-        <h2 class="section-title">Identité &amp; Présentation</h2>
+        <h2 class="section-title">Configuration du site</h2>
 
         <div class="field">
           <label for="titleInput">Nom du site</label>
@@ -143,6 +143,11 @@
           <textarea id="dallesInput"></textarea>
         </div>
 
+        <div class="field">
+          <label for="linksInput">Liens &amp; Réseaux (format : Titre | Sous-texte | URL)</label>
+          <textarea id="linksInput" style="min-height: 150px;"></textarea>
+        </div>
+
         <div id="saveMsg" class="ok"></div>
         <button class="btn btn-primary" type="submit">Enregistrer sur le site</button>
       </form>
@@ -156,13 +161,23 @@
 
     const DEFAULT_DATA = {
       title: "ROI_SANOH_OFFICIEL",
-      tagline: "Créateur, développeur & projets numériques.",
-      about: "Présentation en cours de structuration.",
+      tagline: "Mohamed Sanoh — Créateur, développeur & projets numériques.",
+      about: "Bienvenue sur l'espace officiel de ROI_SANOH_OFFICIEL.",
       dalles: [
         "Développement Web",
         "Bots & Automatisation",
         "Création & Médias",
         "Projets & Outils"
+      ],
+      links: [
+        { label: "Chaîne WhatsApp", sub: "SITE OFFICIEL ROI SANOH", url: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" },
+        { label: "WhatsApp Direct", sub: "+224 627301956", url: "https://wa.me/224627301956" },
+        { label: "TikTok", sub: "@roisanoh6", url: "https://www.tiktok.com/@roisanoh6" },
+        { label: "Instagram", sub: "PRO_SANOH5", url: "https://www.instagram.com/PRO_SANOH5" },
+        { label: "YouTube", sub: "prosanoh5", url: "https://www.youtube.com/@prosanoh5" },
+        { label: "Snapchat", sub: "lepatronat224", url: "https://www.snapchat.com/add/lepatronat224" },
+        { label: "Facebook", sub: "Mohamed Sanoh", url: "https://www.facebook.com" },
+        { label: "Email", sub: "sanoh611954207@gmail.com", url: "mailto:sanoh611954207@gmail.com" }
       ]
     };
 
@@ -177,6 +192,7 @@
     const taglineInput = document.getElementById("taglineInput");
     const aboutInput = document.getElementById("aboutInput");
     const dallesInput = document.getElementById("dallesInput");
+    const linksInput = document.getElementById("linksInput");
     const saveMsg = document.getElementById("saveMsg");
 
     async function sha256(text) {
@@ -191,9 +207,10 @@
         const parsed = JSON.parse(raw);
         return {
           title: (parsed.title || DEFAULT_DATA.title).trim(),
-          tagline: (parsed.tagline || "").trim(),
-          about: (parsed.about || "").trim(),
-          dalles: Array.isArray(parsed.dalles) && parsed.dalles.length ? parsed.dalles : DEFAULT_DATA.dalles
+          tagline: (parsed.tagline || DEFAULT_DATA.tagline).trim(),
+          about: (parsed.about || DEFAULT_DATA.about).trim(),
+          dalles: Array.isArray(parsed.dalles) && parsed.dalles.length ? parsed.dalles : DEFAULT_DATA.dalles,
+          links: Array.isArray(parsed.links) && parsed.links.length ? parsed.links : DEFAULT_DATA.links
         };
       } catch (_) {
         return DEFAULT_DATA;
@@ -206,6 +223,7 @@
       taglineInput.value = data.tagline;
       aboutInput.value = data.about;
       dallesInput.value = data.dalles.join("\n");
+      linksInput.value = data.links.map((l) => `${l.label} | ${l.sub || ""} | ${l.url}`).join("\n");
     }
 
     function setAuthenticated(authed) {
@@ -237,16 +255,23 @@
 
     editorForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const lines = dallesInput.value
+      const dalles = dallesInput.value
         .split("\n")
         .map((l) => l.trim())
         .filter(Boolean);
+
+      const links = linksInput.value
+        .split("\n")
+        .map((line) => line.split("|").map((p) => p.trim()))
+        .filter((parts) => parts.length >= 3 && parts[0] && parts[2])
+        .map(([label, sub, url]) => ({ label, sub, url }));
 
       const payload = {
         title: titleInput.value.trim() || "ROI_SANOH_OFFICIEL",
         tagline: taglineInput.value.trim(),
         about: aboutInput.value.trim(),
-        dalles: lines.length ? lines : DEFAULT_DATA.dalles
+        dalles: dalles.length ? dalles : DEFAULT_DATA.dalles,
+        links: links.length ? links : DEFAULT_DATA.links
       };
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
