@@ -3,190 +3,155 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin — ROI_SANOH_OFFICIEL</title>
+  <title>Administration — ROI SANOH</title>
   <style>
-    :root {
-      --bg: #0b0b0e;
-      --card: #141419;
-      --text: #f5f5f7;
-      --muted: #a1a1aa;
-      --border: #26262d;
-      --accent: #ffffff;
-      --danger: #f87171;
-      --ok: #4ade80;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 20px;
+      background: #090909;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 1rem;
     }
-    .wrap {
-      max-width: 560px;
-      margin: 0 auto;
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid #222222;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
     }
-    .back {
-      display: inline-block;
-      color: var(--muted);
-      text-decoration: none;
-      margin-bottom: 18px;
-      font-size: 0.95rem;
+    .topbar-title {
+      font-size: 1.05rem;
+      font-weight: 700;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-    }
-    h1 {
-      font-size: 1.35rem;
-      margin-bottom: 14px;
-    }
-    label {
-      display: block;
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-top: 12px;
-      margin-bottom: 6px;
-    }
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0d0d11;
-      color: var(--text);
-      font-size: 1rem;
+    .topbar-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
     }
     .btn {
-      margin-top: 14px;
-      padding: 11px 16px;
-      border-radius: 10px;
-      border: none;
-      background: var(--accent);
-      color: #0b0b0e;
-      font-weight: 700;
+      background: #161616;
+      color: #ffffff;
+      border: 1px solid #383838;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.85rem;
       cursor: pointer;
-      font-size: 0.95rem;
+      text-decoration: none;
     }
-    .btn-secondary {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      margin-left: 8px;
+    .btn-primary {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 700;
     }
-    .err { color: var(--danger); margin-top: 10px; font-size: 0.9rem; }
-    .ok { color: var(--ok); margin-top: 10px; font-size: 0.9rem; }
-    .hidden { display: none; }
+    .squares-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .feature-square {
+      aspect-ratio: 1 / 1;
+      background: #121212;
+      border: 1px solid #2c2c2c;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: auto;
+    }
+    .square-header {
+      font-size: 0.8rem;
+      color: #9a9a9a;
+      border-bottom: 1px solid #202020;
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+    .square-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: #d4d4d4;
+    }
+    .square-empty {
+      margin: auto;
+      color: #666666;
+      font-size: 0.8rem;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <a class="back" href="index.html">← Retour au site</a>
-
-    <div id="loginBox" class="card">
-      <h1>Accès administrateur</h1>
-      <form id="loginForm">
-        <label for="passInput">Mot de passe</label>
-        <input id="passInput" type="password" autocomplete="current-password" required />
-        <button class="btn" type="submit">Déverrouiller</button>
-        <p id="loginMsg" class="err"></p>
-      </form>
+  <div class="topbar">
+    <div class="topbar-title">Administration</div>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-primary" id="addSquareBtn">+ Carré</button>
+      <a href="index.html" class="btn" id="backPublic">Retour public</a>
     </div>
+  </div>
 
-    <div id="panelBox" class="card hidden">
-      <h1>Paramètres du site</h1>
-      <form id="saveForm">
-        <label for="titleInput">Nom principal</label>
-        <input id="titleInput" type="text" required />
-
-        <label for="taglineInput">Ligne créateur</label>
-        <input id="taglineInput" type="text" required />
-
-        <button class="btn" type="submit">Enregistrer</button>
-        <button id="logoutBtn" class="btn btn-secondary" type="button">Verrouiller</button>
-        <p id="saveMsg" class="ok"></p>
-      </form>
+  <div class="squares-grid" id="squaresGrid">
+    <div class="feature-square" data-slot="1">
+      <div class="square-header">Carré 1</div>
+      <div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div>
+    </div>
+    <div class="feature-square" data-slot="2">
+      <div class="square-header">Carré 2</div>
+      <div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div>
+    </div>
+    <div class="feature-square" data-slot="3">
+      <div class="square-header">Carré 3</div>
+      <div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div>
+    </div>
+    <div class="feature-square" data-slot="4">
+      <div class="square-header">Carré 4</div>
+      <div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div>
     </div>
   </div>
 
   <script>
-    const ADMIN_PASS = "Sanoh2010";
-    const STORAGE_KEY = "roi_sanoh_site_data_v1";
-    const SESSION_KEY = "roi_sanoh_admin_auth_v1";
-    const DEFAULT_DATA = {
-      title: "ROI_SANOH_OFFICIEL",
-      tagline: "Mohamed Sanoh — Créateur, développeur & projets numériques"
-    };
-
-    const loginBox = document.getElementById("loginBox");
-    const panelBox = document.getElementById("panelBox");
-    const loginForm = document.getElementById("loginForm");
-    const passInput = document.getElementById("passInput");
-    const loginMsg = document.getElementById("loginMsg");
-    const saveForm = document.getElementById("saveForm");
-    const titleInput = document.getElementById("titleInput");
-    const taglineInput = document.getElementById("taglineInput");
-    const saveMsg = document.getElementById("saveMsg");
-    const logoutBtn = document.getElementById("logoutBtn");
-
-    function loadStored() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            title: (parsed && parsed.title) || DEFAULT_DATA.title,
-            tagline: (parsed && parsed.tagline) || DEFAULT_DATA.tagline
-          };
-        }
-      } catch (_) {}
-      return { ...DEFAULT_DATA };
+    if (sessionStorage.getItem("roi_sanoh_admin_auth") !== "1") {
+      window.location.href = "index.html";
     }
 
-    function setAuthed(ok) {
-      if (ok) {
-        sessionStorage.setItem(SESSION_KEY, "1");
-        loginBox.classList.add("hidden");
-        panelBox.classList.remove("hidden");
-        const data = loadStored();
-        titleInput.value = data.title;
-        taglineInput.value = data.tagline;
-        loginMsg.textContent = "";
-      } else {
-        sessionStorage.removeItem(SESSION_KEY);
-        panelBox.classList.add("hidden");
-        loginBox.classList.remove("hidden");
-        passInput.value = "";
+    document.getElementById("backPublic").addEventListener("click", () => {
+      sessionStorage.removeItem("roi_sanoh_admin_auth");
+    });
+
+    const squaresGrid = document.getElementById("squaresGrid");
+    const addSquareBtn = document.getElementById("addSquareBtn");
+
+    function renderExtraSquares(count) {
+      document.querySelectorAll(".feature-square[data-extra='1']").forEach((el) => el.remove());
+      for (let i = 1; i <= count; i++) {
+        const num = 4 + i;
+        const box = document.createElement("div");
+        box.className = "feature-square";
+        box.dataset.slot = String(num);
+        box.dataset.extra = "1";
+        box.innerHTML = `<div class="square-header">Carré ${num}</div><div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div>`;
+        squaresGrid.appendChild(box);
       }
     }
 
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (passInput.value.trim() === ADMIN_PASS) {
-        setAuthed(true);
-      } else {
-        loginMsg.textContent = "Mot de passe incorrect.";
-      }
+    let extraCount = Number(localStorage.getItem("roi_sanoh_extra_squares") || "0");
+    if (extraCount > 0) renderExtraSquares(extraCount);
+
+    addSquareBtn.addEventListener("click", () => {
+      extraCount += 1;
+      localStorage.setItem("roi_sanoh_extra_squares", String(extraCount));
+      renderExtraSquares(extraCount);
     });
-
-    saveForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const payload = {
-        title: titleInput.value.trim() || DEFAULT_DATA.title,
-        tagline: taglineInput.value.trim() || DEFAULT_DATA.tagline
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      saveMsg.textContent = "Enregistré.";
-    });
-
-    logoutBtn.addEventListener("click", () => setAuthed(false));
-
-    if (sessionStorage.getItem(SESSION_KEY) === "1") {
-      setAuthed(true);
-    }
   </script>
 </body>
 </html>
