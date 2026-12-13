@@ -13,6 +13,22 @@
       padding: 24px 16px 64px;
     }
     .wrap { max-width: 920px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid #3f3f46;
+      padding: 8px 14px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
     .hero {
       border: 1px solid #27272a;
       background: #111114;
@@ -25,7 +41,7 @@
       letter-spacing: 0.05em;
       margin-bottom: 10px;
     }
-    .subtitle { color: #a1a1aa; font-size: 0.98rem; line-height: 1.5; }
+    .subtitle { color: #a1a1aa; font-size: 0.98rem; line-height: 1.55; }
     .section-title {
       font-size: 1.1rem;
       font-weight: 700;
@@ -51,23 +67,74 @@
 </head>
 <body>
   <div class="wrap">
+    <div class="topbar">
+      <span class="subtitle">Espace officiel</span>
+      <a class="btn" href="admin.html">Admin</a>
+    </div>
+
     <header class="hero">
-      <h1 class="site-title">ROI_SANOH_OFFICIEL</h1>
-      <p class="subtitle">Créateur, développeur &amp; projets numériques.</p>
+      <h1 id="pubTitle" class="site-title">ROI_SANOH_OFFICIEL</h1>
+      <p id="pubTagline" class="subtitle">Créateur, développeur &amp; projets numériques.</p>
     </header>
 
     <h2 class="section-title">À propos</h2>
     <div class="hero">
-      <p class="subtitle">Présentation en cours de structuration.</p>
+      <p id="pubAbout" class="subtitle">Présentation en cours de structuration.</p>
     </div>
 
     <h2 class="section-title">Blocs &amp; Compétences</h2>
-    <div class="grid-dalles">
-      <div class="dalle">Développement Web</div>
-      <div class="dalle">Bots &amp; Automatisation</div>
-      <div class="dalle">Création &amp; Médias</div>
-      <div class="dalle">Projets &amp; Outils</div>
-    </div>
+    <div id="pubDalles" class="grid-dalles"></div>
   </div>
+
+  <script>
+    const STORAGE_KEY = "roi_sanoh_site_data_v1";
+    const DEFAULT_DATA = {
+      title: "ROI_SANOH_OFFICIEL",
+      tagline: "Créateur, développeur & projets numériques.",
+      about: "Présentation en cours de structuration.",
+      dalles: [
+        "Développement Web",
+        "Bots & Automatisation",
+        "Création & Médias",
+        "Projets & Outils"
+      ]
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return DEFAULT_DATA;
+        const parsed = JSON.parse(raw);
+        return {
+          title: (parsed.title || DEFAULT_DATA.title).trim(),
+          tagline: (parsed.tagline || "").trim(),
+          about: (parsed.about || "").trim(),
+          dalles: Array.isArray(parsed.dalles) && parsed.dalles.length ? parsed.dalles : DEFAULT_DATA.dalles
+        };
+      } catch (_) {
+        return DEFAULT_DATA;
+      }
+    }
+
+    function renderPublic() {
+      const data = loadData();
+      document.title = data.title || "ROI_SANOH_OFFICIEL";
+      document.getElementById("pubTitle").textContent = data.title || "ROI_SANOH_OFFICIEL";
+      document.getElementById("pubTagline").textContent = data.tagline;
+      document.getElementById("pubAbout").textContent = data.about;
+
+      const container = document.getElementById("pubDalles");
+      container.innerHTML = "";
+      data.dalles.forEach((label) => {
+        const div = document.createElement("div");
+        div.className = "dalle";
+        div.textContent = label;
+        container.appendChild(div);
+      });
+    }
+
+    renderPublic();
+    window.addEventListener("storage", renderPublic);
+  </script>
 </body>
 </html>

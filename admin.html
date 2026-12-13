@@ -35,6 +35,7 @@
       background: #ffffff;
       color: #09090b;
       border-color: #ffffff;
+      margin-top: 14px;
     }
     .box {
       border: 1px solid #27272a;
@@ -47,16 +48,31 @@
       font-weight: 800;
       letter-spacing: 0.05em;
     }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #e4e4e7;
+      margin-bottom: 12px;
+      border-left: 3px solid #ffffff;
+      padding-left: 10px;
+    }
     .muted { color: #a1a1aa; font-size: 0.95rem; margin-top: 8px; }
-    .field { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
-    input {
+    .ok { color: #4ade80; font-size: 0.92rem; margin-top: 10px; min-height: 20px; }
+    .err { color: #f87171; font-size: 0.92rem; margin-top: 10px; min-height: 20px; }
+    .field { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.9rem; color: #d4d4d8; font-weight: 600; }
+    input, textarea {
       background: #09090b;
       color: #ffffff;
       border: 1px solid #3f3f46;
       padding: 12px 14px;
-      font-size: 1rem;
+      font-size: 0.98rem;
+      font-family: inherit;
+      width: 100%;
     }
-    .err { color: #f87171; font-size: 0.9rem; margin-top: 10px; min-height: 20px; }
+    textarea { min-height: 96px; resize: vertical; }
     .grid-dalles {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -95,7 +111,7 @@
     <section id="dashView" class="hidden">
       <div class="box">
         <h1>ROI_SANOH_OFFICIEL — Tableau de bord</h1>
-        <p class="muted">Base prête pour structurer tes blocs et outils d'administration.</p>
+        <p class="muted">Modifie l'identité, la présentation et les blocs/dalles du site public.</p>
         <div class="grid-dalles">
           <div class="dalle">Présentation &amp; Identité</div>
           <div class="dalle">Sections &amp; Blocs</div>
@@ -103,12 +119,52 @@
           <div class="dalle">Paramètres du site</div>
         </div>
       </div>
+
+      <form id="editorForm" class="box">
+        <h2 class="section-title">Identité &amp; Présentation</h2>
+
+        <div class="field">
+          <label for="titleInput">Nom du site</label>
+          <input id="titleInput" type="text" required />
+        </div>
+
+        <div class="field">
+          <label for="taglineInput">Sous-titre / Accroche</label>
+          <input id="taglineInput" type="text" />
+        </div>
+
+        <div class="field">
+          <label for="aboutInput">Présentation (À propos)</label>
+          <textarea id="aboutInput"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="dallesInput">Blocs / Dalles (un bloc par ligne)</label>
+          <textarea id="dallesInput"></textarea>
+        </div>
+
+        <div id="saveMsg" class="ok"></div>
+        <button class="btn btn-primary" type="submit">Enregistrer sur le site</button>
+      </form>
     </section>
   </div>
 
   <script>
     const PASS_HASH = "8224f0c510a28f0081c6ab1151fb2cb606eb83b2191bbbdbe9963f0e06a2c721";
     const SESSION_KEY = "roi_sanoh_admin_auth";
+    const STORAGE_KEY = "roi_sanoh_site_data_v1";
+
+    const DEFAULT_DATA = {
+      title: "ROI_SANOH_OFFICIEL",
+      tagline: "Créateur, développeur & projets numériques.",
+      about: "Présentation en cours de structuration.",
+      dalles: [
+        "Développement Web",
+        "Bots & Automatisation",
+        "Création & Médias",
+        "Projets & Outils"
+      ]
+    };
 
     const loginView = document.getElementById("loginView");
     const dashView = document.getElementById("dashView");
@@ -116,10 +172,40 @@
     const passInput = document.getElementById("passInput");
     const errMsg = document.getElementById("errMsg");
     const logoutBtn = document.getElementById("logoutBtn");
+    const editorForm = document.getElementById("editorForm");
+    const titleInput = document.getElementById("titleInput");
+    const taglineInput = document.getElementById("taglineInput");
+    const aboutInput = document.getElementById("aboutInput");
+    const dallesInput = document.getElementById("dallesInput");
+    const saveMsg = document.getElementById("saveMsg");
 
     async function sha256(text) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return DEFAULT_DATA;
+        const parsed = JSON.parse(raw);
+        return {
+          title: (parsed.title || DEFAULT_DATA.title).trim(),
+          tagline: (parsed.tagline || "").trim(),
+          about: (parsed.about || "").trim(),
+          dalles: Array.isArray(parsed.dalles) && parsed.dalles.length ? parsed.dalles : DEFAULT_DATA.dalles
+        };
+      } catch (_) {
+        return DEFAULT_DATA;
+      }
+    }
+
+    function fillEditor() {
+      const data = loadData();
+      titleInput.value = data.title;
+      taglineInput.value = data.tagline;
+      aboutInput.value = data.about;
+      dallesInput.value = data.dalles.join("\n");
     }
 
     function setAuthenticated(authed) {
@@ -128,6 +214,7 @@
         loginView.classList.add("hidden");
         dashView.classList.remove("hidden");
         logoutBtn.classList.remove("hidden");
+        fillEditor();
       } else {
         sessionStorage.removeItem(SESSION_KEY);
         dashView.classList.add("hidden");
@@ -146,6 +233,24 @@
       } else {
         errMsg.textContent = "Mot de passe incorrect.";
       }
+    });
+
+    editorForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const lines = dallesInput.value
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const payload = {
+        title: titleInput.value.trim() || "ROI_SANOH_OFFICIEL",
+        tagline: taglineInput.value.trim(),
+        about: aboutInput.value.trim(),
+        dalles: lines.length ? lines : DEFAULT_DATA.dalles
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      saveMsg.textContent = "Modifications enregistrées. Clique sur ← Retour au site pour voir le résultat.";
     });
 
     logoutBtn.addEventListener("click", () => setAuthenticated(false));
