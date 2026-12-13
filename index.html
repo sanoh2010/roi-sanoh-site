@@ -26,6 +26,7 @@
     align-items: center;
     justify-content: flex-start;
     padding-top: 64px;
+    padding-bottom: 60px;
     overflow-x: hidden;
     transition: background 0.5s ease;
   }
@@ -34,13 +35,16 @@
     background-size: 400% 400%;
     animation: gradientMove 12s ease infinite;
   }
+  body.is-paused,
+  body.is-paused * {
+    animation-play-state: paused !important;
+  }
   @keyframes gradientMove {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
   }
 
-  /* Barre supérieure discrète */
   .top-bar {
     position: fixed;
     top: 14px;
@@ -49,13 +53,19 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    z-index: 100;
+    z-index: 200;
     font-size: 0.78rem;
-    color: rgba(255,255,255,0.65);
+    color: rgba(255,255,255,0.75);
   }
+  .top-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .pause-btn,
   .admin-trigger {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(17, 17, 25, 0.85);
+    border: 1px solid rgba(255,255,255,0.22);
     color: #fff;
     padding: 6px 12px;
     border-radius: 0;
@@ -64,15 +74,16 @@
     font-size: 0.75rem;
   }
 
-  /* Zone d'affichage public positionnée en haut */
   .hero-container {
     text-align: center;
-    padding: 20px 16px 32px;
-    background: rgba(0, 0, 0, 0.35);
+    padding: 20px 16px 26px;
+    background: rgba(0, 0, 0, 0.42);
     border-radius: 18px;
     backdrop-filter: blur(4px);
     max-width: 95%;
     margin-top: 8px;
+    position: relative;
+    z-index: 20;
   }
   .site-title {
     font-size: clamp(1.7rem, 6vw, 3rem);
@@ -88,7 +99,6 @@
     display: inline-block;
   }
 
-  /* Animation des lettres : chute -> remontée + changement de couleur */
   .drop-letter {
     display: inline-block;
     animation: letterDropCycle 3.4s infinite ease-in-out;
@@ -117,7 +127,108 @@
     }
   }
 
-  /* Panneau d'administration carré (100% contrôle public) */
+  .floating-apps-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+    overflow: hidden;
+  }
+  .floating-app-card {
+    position: fixed;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(15, 15, 24, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .floating-app-logo {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    color: #08080c;
+    font-weight: 900;
+    font-size: 0.9rem;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .floating-app-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .public-modules {
+    position: relative;
+    z-index: 20;
+    width: 92%;
+    max-width: 480px;
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pub-card {
+    background: rgba(13, 13, 20, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 14px;
+    backdrop-filter: blur(6px);
+  }
+  .pub-card-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #b8bfd4;
+    margin-bottom: 10px;
+  }
+  .social-link-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 11px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .status-text {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: #ffffff;
+  }
+  .media-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: #050508;
+  }
+  .reactions-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .react-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
   .admin-overlay {
     display: none;
     position: fixed;
@@ -135,7 +246,7 @@
     border-radius: 0 !important;
   }
   .admin-box {
-    max-width: 480px;
+    max-width: 500px;
     margin: 20px auto;
     background: #111119;
     border: 1px solid #262636;
@@ -174,7 +285,11 @@
     border: 1px solid #2d2d40;
     background: #181824;
     color: #fff;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+  }
+  .form-control:last-child {
+    margin-bottom: 0;
   }
   .btn-row {
     display: flex;
@@ -209,8 +324,13 @@
 
   <div class="top-bar">
     <span>Espace officiel</span>
-    <button class="admin-trigger" onclick="openAdmin()">⚙️ Contrôle</button>
+    <div class="top-actions">
+      <button class="pause-btn" id="publicPauseBtn" onclick="togglePublicPause()">⏸ Pause</button>
+      <button class="admin-trigger" onclick="openAdmin()">⚙️ Contrôle</button>
+    </div>
   </div>
+
+  <div class="floating-apps-layer" id="floatingAppsLayer"></div>
 
   <main class="hero-container">
     <h1 class="site-title" id="publicTitle">ROI_SANOH_OFFICIEL</h1>
@@ -218,7 +338,35 @@
     <p class="site-subtitle" id="publicSubtitle">Mohamed Sanoh – Créateur, développeur & projets numériques</p>
   </main>
 
-  <!-- Panneau d'administration réservé uniquement au contrôle du site public -->
+  <section class="public-modules">
+    <div class="pub-card" id="statusCard">
+      <div class="pub-card-title">Statut & Annonce</div>
+      <p class="status-text" id="publicStatusText">Bienvenue sur ROI_SANOH_OFFICIEL – Nouveautés et projets en direct.</p>
+    </div>
+
+    <div class="pub-card" id="fbCard">
+      <div class="pub-card-title">Réseau officiel</div>
+      <a class="social-link-btn" id="publicFbLink" href="https://www.facebook.com/share/1ESdMcKQSc/" target="_blank" rel="noopener noreferrer">
+        <span>Facebook – Mohamed Sanoh</span>
+        <span>↗</span>
+      </a>
+    </div>
+
+    <div class="pub-card" id="mediaCard">
+      <div class="pub-card-title">Vidéo & Direct</div>
+      <iframe class="media-frame" id="publicMediaFrame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+
+    <div class="pub-card" id="reactionsCard">
+      <div class="pub-card-title">Réactions des visiteurs</div>
+      <div class="reactions-row">
+        <button class="react-btn" onclick="addReaction('fire')">🔥 <span id="cntFire">0</span></button>
+        <button class="react-btn" onclick="addReaction('like')">👍 <span id="cntLike">0</span></button>
+        <button class="react-btn" onclick="addReaction('heart')">❤️ <span id="cntHeart">0</span></button>
+      </div>
+    </div>
+  </section>
+
   <div class="admin-overlay" id="adminPanel">
     <div class="admin-box">
       <div class="admin-header">
@@ -226,7 +374,6 @@
         <strong>Paramètres du site</strong>
       </div>
 
-      <!-- Écran de verrouillage -->
       <div id="authSection">
         <div class="form-group">
           <label>Mot de passe administrateur</label>
@@ -235,7 +382,6 @@
         <button class="btn-save" style="width:100%" onclick="unlockAdmin()">Déverrouiller</button>
       </div>
 
-      <!-- Contrôles du site public -->
       <div id="controlsSection" style="display:none;">
         <div class="form-group">
           <label>Nom principal</label>
@@ -245,6 +391,63 @@
         <div class="form-group">
           <label>Ligne créateur</label>
           <input type="text" id="cfgSubtitle" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label>État d'animation & lecture du site public</label>
+          <select id="cfgPaused" class="form-control">
+            <option value="false">En cours (Actif)</option>
+            <option value="true">En pause (Arrêté)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Logos & Liens d'applications flottants</label>
+          <select id="cfgShowFloatingApps" class="form-control">
+            <option value="true">Afficher et faire flotter les applications</option>
+            <option value="false">Masquer les applications flottantes</option>
+          </select>
+          <input type="text" id="cfgApp1Name" class="form-control" placeholder="Nom App 1">
+          <input type="text" id="cfgApp1Logo" class="form-control" placeholder="Logo App 1 (Emoji ou URL image https://...)">
+          <input type="url" id="cfgApp1Url" class="form-control" placeholder="Lien App 1 https://...">
+          <input type="text" id="cfgApp2Name" class="form-control" placeholder="Nom App 2">
+          <input type="text" id="cfgApp2Logo" class="form-control" placeholder="Logo App 2 (Emoji ou URL image https://...)">
+          <input type="url" id="cfgApp2Url" class="form-control" placeholder="Lien App 2 https://...">
+        </div>
+
+        <div class="form-group">
+          <label>Statut / Annonce publique</label>
+          <select id="cfgShowStatus" class="form-control">
+            <option value="true">Afficher le statut</option>
+            <option value="false">Masquer le statut</option>
+          </select>
+          <input type="text" id="cfgStatusText" class="form-control" placeholder="Texte du statut public">
+        </div>
+
+        <div class="form-group">
+          <label>Bloc lien Facebook public</label>
+          <select id="cfgShowFb" class="form-control">
+            <option value="true">Afficher sur le site public</option>
+            <option value="false">Masquer sur le site public</option>
+          </select>
+          <input type="url" id="cfgFbUrl" class="form-control" placeholder="https://www.facebook.com/...">
+        </div>
+
+        <div class="form-group">
+          <label>Lecteur vidéo / Matchs (lien embed)</label>
+          <select id="cfgShowMedia" class="form-control">
+            <option value="false">Masquer le lecteur vidéo</option>
+            <option value="true">Afficher le lecteur vidéo</option>
+          </select>
+          <input type="url" id="cfgMediaUrl" class="form-control" placeholder="Lien embed https://www.youtube.com/embed/...">
+        </div>
+
+        <div class="form-group">
+          <label>Réactions visiteurs</label>
+          <select id="cfgShowReactions" class="form-control">
+            <option value="true">Afficher les réactions</option>
+            <option value="false">Masquer les réactions</option>
+          </select>
         </div>
 
         <div class="form-group">
@@ -263,7 +466,7 @@
 
         <div class="form-group" id="imageBgGroup" style="display:none;">
           <label>Image de fond (Importer depuis le téléphone ou coller un lien)</label>
-          <input type="file" id="cfgBgFile" accept="image/*" class="form-control" style="margin-bottom:8px;" onchange="handleImageUpload(event)">
+          <input type="file" id="cfgBgFile" accept="image/*" class="form-control" onchange="handleImageUpload(event)">
           <input type="text" id="cfgBgUrl" class="form-control" placeholder="Ou lien https://... de votre image">
         </div>
 
@@ -283,9 +486,25 @@
     '#1de9b6', '#c6ff00', '#ffffff'
   ];
 
+  const DEFAULT_FB_URL = 'https://www.facebook.com/share/1ESdMcKQSc/';
+
   const DEFAULT_CONFIG = {
     title: 'ROI_SANOH_OFFICIEL',
     subtitle: 'Mohamed Sanoh – Créateur, développeur & projets numériques',
+    paused: false,
+    showFloatingApps: true,
+    apps: [
+      { name: 'ROI_SANOH', logo: '🚀', url: 'https://sanoh2010.github.io/roi-sanoh-site/' },
+      { name: 'Facebook', logo: '📘', url: DEFAULT_FB_URL }
+    ],
+    showStatus: true,
+    statusText: 'Bienvenue sur ROI_SANOH_OFFICIEL – Nouveautés et projets en direct.',
+    showFb: true,
+    fbUrl: DEFAULT_FB_URL,
+    showMedia: false,
+    mediaUrl: '',
+    showReactions: true,
+    reactions: { fire: 0, like: 0, heart: 0 },
     bgMode: 'single',
     singleColor: '#08080c',
     bgImage: ''
@@ -294,10 +513,34 @@
   function getConfig() {
     try {
       const saved = JSON.parse(localStorage.getItem('roi_sanoh_cfg'));
-      return { ...DEFAULT_CONFIG, ...saved };
+      return {
+        ...DEFAULT_CONFIG,
+        ...saved,
+        apps: Array.isArray(saved && saved.apps) && saved.apps.length ? saved.apps : DEFAULT_CONFIG.apps,
+        reactions: { ...DEFAULT_CONFIG.reactions, ...(saved && saved.reactions) }
+      };
     } catch {
       return DEFAULT_CONFIG;
     }
+  }
+
+  function applyPauseState(paused) {
+    document.body.classList.toggle('is-paused', Boolean(paused));
+    const btn = document.getElementById('publicPauseBtn');
+    if (btn) {
+      btn.textContent = paused ? '▶ Reprendre' : '⏸ Pause';
+    }
+  }
+
+  function togglePublicPause() {
+    const current = getConfig();
+    const nextPaused = !current.paused;
+    localStorage.setItem('roi_sanoh_cfg', JSON.stringify({ ...current, paused: nextPaused }));
+    const selectEl = document.getElementById('cfgPaused');
+    if (selectEl) {
+      selectEl.value = String(nextPaused);
+    }
+    applyPauseState(nextPaused);
   }
 
   function renderAnimatedText(elementId, text, baseDelay = 0) {
@@ -321,8 +564,9 @@
     });
   }
 
-  // Rotation continue des couleurs sur chaque lettre
   setInterval(() => {
+    const cfg = getConfig();
+    if (cfg.paused) return;
     const letters = document.querySelectorAll('.drop-letter');
     const shift = Math.floor(Date.now() / 350);
     letters.forEach((span, idx) => {
@@ -330,10 +574,110 @@
     });
   }, 350);
 
+  let floaters = [];
+  function buildFloatingApps(cfg) {
+    const layer = document.getElementById('floatingAppsLayer');
+    layer.innerHTML = '';
+    floaters = [];
+
+    if (!cfg.showFloatingApps) return;
+
+    const vw = Math.max(window.innerWidth, 320);
+    const vh = Math.max(window.innerHeight, 480);
+
+    cfg.apps.forEach((app, i) => {
+      if (!app || !app.url) return;
+      const a = document.createElement('a');
+      a.className = 'floating-app-card';
+      a.href = app.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+
+      const logoBox = document.createElement('span');
+      logoBox.className = 'floating-app-logo';
+      if (app.logo && /^https?:\/\//i.test(app.logo.trim())) {
+        const img = document.createElement('img');
+        img.src = app.logo.trim();
+        img.alt = app.name || 'App';
+        logoBox.appendChild(img);
+      } else {
+        logoBox.textContent = (app.logo && app.logo.trim()) || '📱';
+      }
+
+      const label = document.createElement('span');
+      label.textContent = app.name || `App ${i + 1}`;
+
+      a.appendChild(logoBox);
+      a.appendChild(label);
+      layer.appendChild(a);
+
+      floaters.push({
+        el: a,
+        x: ((vw - 170) * ((i + 1) / (cfg.apps.length + 1))),
+        y: 120 + i * 110,
+        vx: (i % 2 === 0 ? 1 : -1) * 1.1,
+        vy: (i % 2 === 0 ? 1.25 : -1.15)
+      });
+    });
+  }
+
+  function stepFloaters() {
+    const cfg = getConfig();
+    if (!cfg.paused && cfg.showFloatingApps && floaters.length > 0) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      floaters.forEach(item => {
+        const rect = item.el.getBoundingClientRect();
+        const w = rect.width || 130;
+        const h = rect.height || 44;
+
+        item.x += item.vx;
+        item.y += item.vy;
+
+        if (item.x <= 8) { item.x = 8; item.vx = Math.abs(item.vx); }
+        if (item.x + w >= vw - 8) { item.x = Math.max(8, vw - w - 8); item.vx = -Math.abs(item.vx); }
+        if (item.y <= 54) { item.y = 54; item.vy = Math.abs(item.vy); }
+        if (item.y + h >= vh - 12) { item.y = Math.max(54, vh - h - 12); item.vy = -Math.abs(item.vy); }
+
+        item.el.style.left = `${item.x}px`;
+        item.el.style.top = `${item.y}px`;
+      });
+    }
+    requestAnimationFrame(stepFloaters);
+  }
+  requestAnimationFrame(stepFloaters);
+
+  function addReaction(type) {
+    const current = getConfig();
+    current.reactions[type] = (current.reactions[type] || 0) + 1;
+    localStorage.setItem('roi_sanoh_cfg', JSON.stringify(current));
+    renderReactions(current.reactions);
+  }
+
+  function renderReactions(reactions) {
+    document.getElementById('cntFire').textContent = reactions.fire || 0;
+    document.getElementById('cntLike').textContent = reactions.like || 0;
+    document.getElementById('cntHeart').textContent = reactions.heart || 0;
+  }
+
   function applyConfig() {
     const cfg = getConfig();
     renderAnimatedText('publicTitle', cfg.title, 0);
     renderAnimatedText('publicSubtitle', cfg.subtitle, 0.3);
+
+    document.getElementById('statusCard').style.display = cfg.showStatus ? 'block' : 'none';
+    document.getElementById('publicStatusText').textContent = cfg.statusText || DEFAULT_CONFIG.statusText;
+
+    document.getElementById('fbCard').style.display = cfg.showFb ? 'block' : 'none';
+    document.getElementById('publicFbLink').href = cfg.fbUrl || DEFAULT_FB_URL;
+
+    document.getElementById('mediaCard').style.display = cfg.showMedia ? 'block' : 'none';
+    document.getElementById('publicMediaFrame').src = cfg.showMedia && cfg.mediaUrl ? cfg.mediaUrl : '';
+
+    document.getElementById('reactionsCard').style.display = cfg.showReactions ? 'block' : 'none';
+    renderReactions(cfg.reactions);
+
+    buildFloatingApps(cfg);
 
     document.body.classList.remove('bg-multicolor');
     document.body.style.backgroundImage = '';
@@ -345,9 +689,10 @@
     } else {
       document.body.style.background = cfg.singleColor;
     }
+
+    applyPauseState(cfg.paused);
   }
 
-  // Contrôles Administrateur
   let isUnlocked = false;
 
   function openAdmin() {
@@ -355,6 +700,29 @@
     const cfg = getConfig();
     document.getElementById('cfgTitle').value = cfg.title;
     document.getElementById('cfgSubtitle').value = cfg.subtitle;
+    document.getElementById('cfgPaused').value = String(Boolean(cfg.paused));
+
+    document.getElementById('cfgShowFloatingApps').value = String(Boolean(cfg.showFloatingApps));
+    const app1 = cfg.apps[0] || {};
+    const app2 = cfg.apps[1] || {};
+    document.getElementById('cfgApp1Name').value = app1.name || '';
+    document.getElementById('cfgApp1Logo').value = app1.logo || '';
+    document.getElementById('cfgApp1Url').value = app1.url || '';
+    document.getElementById('cfgApp2Name').value = app2.name || '';
+    document.getElementById('cfgApp2Logo').value = app2.logo || '';
+    document.getElementById('cfgApp2Url').value = app2.url || '';
+
+    document.getElementById('cfgShowStatus').value = String(Boolean(cfg.showStatus));
+    document.getElementById('cfgStatusText').value = cfg.statusText || '';
+
+    document.getElementById('cfgShowFb').value = String(Boolean(cfg.showFb));
+    document.getElementById('cfgFbUrl').value = cfg.fbUrl || DEFAULT_FB_URL;
+
+    document.getElementById('cfgShowMedia').value = String(Boolean(cfg.showMedia));
+    document.getElementById('cfgMediaUrl').value = cfg.mediaUrl || '';
+
+    document.getElementById('cfgShowReactions').value = String(Boolean(cfg.showReactions));
+
     document.getElementById('cfgBgMode').value = cfg.bgMode;
     document.getElementById('cfgSingleColor').value = cfg.singleColor;
     document.getElementById('cfgBgUrl').value = cfg.bgImage.startsWith('data:') ? '' : cfg.bgImage;
@@ -402,6 +770,7 @@
     const current = getConfig();
     const mode = document.getElementById('cfgBgMode').value;
     const urlInput = document.getElementById('cfgBgUrl').value.trim();
+    const fbInput = document.getElementById('cfgFbUrl').value.trim();
 
     let finalImg = current.bgImage;
     if (uploadedImageBase64) {
@@ -410,9 +779,33 @@
       finalImg = urlInput;
     }
 
+    const appsList = [
+      {
+        name: document.getElementById('cfgApp1Name').value.trim(),
+        logo: document.getElementById('cfgApp1Logo').value.trim(),
+        url: document.getElementById('cfgApp1Url').value.trim()
+      },
+      {
+        name: document.getElementById('cfgApp2Name').value.trim(),
+        logo: document.getElementById('cfgApp2Logo').value.trim(),
+        url: document.getElementById('cfgApp2Url').value.trim()
+      }
+    ].filter(a => a.url);
+
     const updated = {
+      ...current,
       title: document.getElementById('cfgTitle').value.trim() || DEFAULT_CONFIG.title,
       subtitle: document.getElementById('cfgSubtitle').value.trim() || DEFAULT_CONFIG.subtitle,
+      paused: document.getElementById('cfgPaused').value === 'true',
+      showFloatingApps: document.getElementById('cfgShowFloatingApps').value === 'true',
+      apps: appsList.length ? appsList : DEFAULT_CONFIG.apps,
+      showStatus: document.getElementById('cfgShowStatus').value === 'true',
+      statusText: document.getElementById('cfgStatusText').value.trim() || DEFAULT_CONFIG.statusText,
+      showFb: document.getElementById('cfgShowFb').value === 'true',
+      fbUrl: fbInput || DEFAULT_FB_URL,
+      showMedia: document.getElementById('cfgShowMedia').value === 'true',
+      mediaUrl: document.getElementById('cfgMediaUrl').value.trim(),
+      showReactions: document.getElementById('cfgShowReactions').value === 'true',
       bgMode: mode,
       singleColor: document.getElementById('cfgSingleColor').value,
       bgImage: finalImg
