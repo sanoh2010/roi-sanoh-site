@@ -1,279 +1,445 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🌐 SITE OFFICIEL💻 ROI SANOH 🤖</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; background: #000; font-family: system-ui, sans-serif; overflow: hidden; position: relative; }
-    .bg-layer { position: fixed; inset: 0; z-index: 0; background-color: #000; background-size: cover; background-position: center; background-repeat: no-repeat; transition: background-color 0.6s ease, background-image 0.6s ease; }
-    .bg-layer.dual-images { display: grid; grid-template-columns: repeat(2, 1fr); background-image: none !important; }
-    .bg-half { width: 100%; height: 100%; background-size: cover; background-position: center; background-repeat: no-repeat; }
-    .top-bar { position: fixed; top: 18px; left: 0; width: 100%; display: flex; justify-content: center; padding: 0 10px; z-index: 10; }
-    .site-name { font-size: clamp(1.05rem, 4.2vw, 2.25rem); font-weight: 800; letter-spacing: 0.03em; text-align: center; line-height: 1.3; display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; }
-    .char-item { display: inline-block; white-space: pre; color: #2979ff; transform: translateY(0); }
-    .char-item.animate-drop { animation: charFallRise var(--dur, 1.3s) cubic-bezier(0.35, 0, 0.25, 1) var(--delay, 0s) 1 forwards, charColorStep 2.4s steps(1, end) var(--delay, 0s) 1 forwards; }
-    @keyframes charFallRise { 0% { transform: translateY(0); } 50% { transform: translateY(calc(100vh - 115px)); } 100% { transform: translateY(0); } }
-    @keyframes charColorStep { 0% { color: #2979ff; } 20% { color: #ff2a2a; } 40% { color: #ffd600; } 60% { color: #00e676; } 80% { color: #d500f9; } 100% { color: #ffffff; } }
-    .pc-trigger { background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0 2px; display: inline-block; line-height: inherit; }
-    .poll-box { position: fixed; bottom: 102px; left: 50%; transform: translateX(-50%); max-width: min(92vw, 420px); background: rgba(15, 15, 15, 0.9); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; padding: 0.55rem 0.8rem; font-size: 0.8rem; text-align: center; z-index: 11; display: none; }
-    .poll-box.visible { display: block; }
-    .poll-q { font-weight: 700; margin-bottom: 0.4rem; }
-    .poll-btns { display: flex; gap: 0.4rem; justify-content: center; flex-wrap: wrap; }
-    .poll-btn { background: #1b1b1b; border: 1px solid #444; color: #fff; padding: 0.3rem 0.55rem; font-size: 0.78rem; cursor: pointer; }
-    .links-bar { position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%); max-width: min(94vw, 600px); display: none; gap: 0.45rem; flex-wrap: wrap; justify-content: center; z-index: 11; }
-    .links-bar.visible { display: flex; }
-    .quick-link { background: rgba(18, 18, 18, 0.9); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff; text-decoration: none; padding: 0.4rem 0.7rem; font-size: 0.8rem; font-weight: 600; }
-    .flash-banner { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); max-width: min(92vw, 540px); background: rgba(15, 15, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff; padding: 0.55rem 0.9rem; font-size: 0.88rem; text-align: center; z-index: 12; display: none; }
-    .flash-banner.visible { display: block; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
-    .modal-backdrop.open { display: flex; }
-    .modal-box { width: 100%; max-width: 340px; background: #111; border: 1px solid #2b2b2b; padding: 1.25rem; color: #fff; }
-    .modal-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
-    .modal-input { width: 100%; padding: 0.65rem 0.75rem; background: #000; border: 1px solid #444; color: #fff; font-size: 0.95rem; margin-bottom: 0.75rem; outline: none; }
-    .modal-error { color: #ff5c5c; font-size: 0.85rem; min-height: 1.2rem; margin-bottom: 0.5rem; }
-    .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
-    .btn { padding: 0.55rem 0.9rem; border: 1px solid #444; background: #1c1c1c; color: #fff; font-size: 0.9rem; cursor: pointer; }
-    .btn-primary { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROI_SANOH | Site officiel</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080711;color:#fff;
+ font-family:Arial,sans-serif;overflow-x:hidden;
+}
+header{
+ padding:22px 16px;text-align:center;
+ border-bottom:1px solid #ffffff18;
+ background:#0d0a19;
+}
+.logo{
+ font-size:clamp(30px,8vw,65px);
+ font-weight:900;letter-spacing:5px;
+ color:#fff;text-shadow:0 0 12px #a855f7;
+}
+.logo span{
+ display:inline-block;opacity:0;
+ animation:allume .6s forwards;
+}
+.logo span:nth-child(1){animation-delay:.2s}
+.logo span:nth-child(2){animation-delay:.4s}
+.logo span:nth-child(3){animation-delay:.6s}
+.logo span:nth-child(4){animation-delay:.8s}
+.logo span:nth-child(5){animation-delay:1s}
+.logo span:nth-child(6){animation-delay:1.2s}
+.logo span:nth-child(7){animation-delay:1.4s}
+.logo span:nth-child(8){animation-delay:1.6s}
+@keyframes allume{
+ to{opacity:1;text-shadow:0 0 8px #c084fc,0 0 25px #9333ea,0 0 45px #7e22ce}
+}
+.hero{
+ min-height:440px;padding:85px 20px 65px;
+ text-align:center;display:flex;flex-direction:column;
+ justify-content:center;align-items:center;
+ background:radial-gradient(ellipse at center,#42147755,transparent 65%);
+}
+.hero h1{font-size:clamp(27px,6vw,48px);margin:15px 0}
+.hero p{color:#c9c3d8;line-height:1.8;max-width:650px}
+.tag{
+ color:#d8b4fe;border:1px solid #9333ea;
+ border-radius:30px;padding:9px 17px;font-size:12px;
+ letter-spacing:2px;
+}
+h2{text-align:center;color:#e9d5ff;margin:35px 0 10px}
+.intro{text-align:center;color:#aaa;line-height:1.7;padding:0 18px}
+.features{
+ max-width:1050px;margin:35px auto;padding:0 18px;
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;
+}
+.card{
+ background:linear-gradient(145deg,#211632,#11101d);
+ border:1px solid #7040a0;border-radius:17px;
+ padding:25px;text-align:left;
+ box-shadow:0 8px 25px #0007;
+ transition:.3s;
+}
+.card:hover{transform:translateY(-5px);border-color:#c084fc}
+.card .symbol{font-size:30px}
+.card h3{color:#d8b4fe;margin-bottom:10px}
+.card p{color:#b9b3c8;line-height:1.7;font-size:14px}
+.status{
+ display:inline-block;font-size:10px;color:#d8b4fe;
+ border:1px solid #7542a0;padding:6px 10px;
+ border-radius:20px;letter-spacing:1px;
+}
+.about{
+ max-width:850px;margin:55px auto;padding:30px 22px;
+ text-align:center;background:#171224;border:1px solid #38234f;
+ border-radius:18px;
+}
+.about p{color:#bbb;line-height:1.8}
+footer{
+ margin-top:55px;padding:25px 15px;text-align:center;
+ border-top:1px solid #ffffff18;color:#888;font-size:12px;
+}
+footer strong{color:#c084fc}
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="2eec5c4d-1467-4b93-9e88-7a8250a09118"></script>
 </head>
 <body>
-  <div class="bg-layer" id="bgLayer"></div>
-  <div class="top-bar"><h1 class="site-name" id="siteTitle"></h1></div>
-  <div class="poll-box" id="pollBox"></div>
-  <div class="links-bar" id="linksBar"></div>
-  <div class="flash-banner" id="flashBanner"></div>
-  <div class="modal-backdrop" id="authModal" aria-hidden="true">
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-      <div class="modal-title" id="authTitle">Mot de passe administrateur</div>
-      <form id="authForm">
-        <input type="password" class="modal-input" id="adminPassInput" placeholder="Entrez le mot de passe" autocomplete="current-password" required />
-        <div class="modal-error" id="authError"></div>
-        <div class="modal-actions">
-          <button type="button" class="btn" id="cancelAuth">Annuler</button>
-          <button type="submit" class="btn btn-primary">Valider</button>
-        </div>
-      </form>
-    </div>
-  </div>
-  <script>
-    const BG_STORAGE_KEY = "roi_sanoh_bg_config";
-    const bgLayer = document.getElementById("bgLayer");
-    let cycleTimer = null;
-    function applyBackground() {
-      if (cycleTimer) { clearInterval(cycleTimer); cycleTimer = null; }
-      bgLayer.classList.remove("dual-images"); bgLayer.innerHTML = ""; bgLayer.style.backgroundImage = "none"; bgLayer.style.backgroundColor = "#000";
-      let cfg = null;
-      try { const raw = localStorage.getItem(BG_STORAGE_KEY); if (raw) cfg = JSON.parse(raw); } catch {}
-      if (!cfg) return;
-      if (cfg.mode === "single") {
-        bgLayer.style.backgroundColor = cfg.singleColor || "#000";
-      } else if (cfg.mode === "cycle") {
-        const list = Array.isArray(cfg.cycleColors) && cfg.cycleColors.length ? cfg.cycleColors : ["#000"];
-        let i = 0; bgLayer.style.backgroundColor = list[0];
-        if (list.length > 1) { cycleTimer = setInterval(() => { i = (i + 1) % list.length; bgLayer.style.backgroundColor = list[i]; }, 1600); }
-      } else if (cfg.mode === "multi") {
-        const list = Array.isArray(cfg.multiColors) && cfg.multiColors.length >= 2 ? cfg.multiColors : ["#000", "#111"];
-        bgLayer.style.backgroundImage = `linear-gradient(135deg, ${list.join(", ")})`;
-      } else if (cfg.mode === "images") {
-        const u1 = (cfg.img1 || "").trim(); const u2 = (cfg.img2 || "").trim();
-        if (u1 && u2) {
-          bgLayer.classList.add("dual-images");
-          const h1 = document.createElement("div"); h1.className = "bg-half"; h1.style.backgroundImage = `url("${u1.replace(/"/g, "")}")`;
-          const h2 = document.createElement("div"); h2.className = "bg-half"; h2.style.backgroundImage = `url("${u2.replace(/"/g, "")}")`;
-          bgLayer.appendChild(h1); bgLayer.appendChild(h2);
-        } else if (u1 || u2) {
-          bgLayer.style.backgroundImage = `url("${(u1 || u2).replace(/"/g, "")}")`;
-        }
-      }
-    }
-    applyBackground();
+<header>
+ <div class="logo">
+  <span>R</span><span>O</span><span>I</span><span>_</span><span>S</span><span>A</span><span>N</span><span>O</span><span>H</span>
+ </div>
+</header>
 
-    const FLASH_KEY = "roi_sanoh_flash_config";
-    const flashBanner = document.getElementById("flashBanner");
-    let flashTimer = null;
-    function applyFlash() {
-      if (flashTimer) { clearInterval(flashTimer); flashTimer = null; }
-      flashBanner.classList.remove("visible");
-      flashBanner.textContent = "";
-      let cfg = null;
-      try { const raw = localStorage.getItem(FLASH_KEY); if (raw) cfg = JSON.parse(raw); } catch {}
-      if (!cfg || !cfg.enabled || !Array.isArray(cfg.items) || !cfg.items.length) return;
-      let idx = 0;
-      flashBanner.textContent = cfg.items[0];
-      flashBanner.classList.add("visible");
-      if (cfg.items.length > 1) {
-        flashTimer = setInterval(() => {
-          idx = (idx + 1) % cfg.items.length;
-          flashBanner.textContent = cfg.items[idx];
-        }, 3500);
-      }
-    }
-    applyFlash();
+<section class="hero">
+ <div class="tag">UNIVERS DIGITAL • OFFICIEL</div>
+ <h1>Bienvenue dans l'univers ROI_SANOH</h1>
+ <p>Découvre un projet conçu autour de la motivation, des paroles fortes et de la richesse de la langue française.</p>
+</section>
 
-    window.addEventListener("storage", (e) => {
-      if (e.key === BG_STORAGE_KEY) applyBackground();
-      if (e.key === FLASH_KEY) applyFlash();
-    });
+<h2>Nos fonctionnalités</h2>
+<p class="intro">Explore les différentes catégories proposées par ROI_SANOH.</p>
 
-    const ADMIN_PASS = "Sanoh2010";
-    const siteTitleEl = document.getElementById("siteTitle");
-    const pcTrigger = document.createElement("button");
-    pcTrigger.type = "button"; pcTrigger.className = "pc-trigger char-item"; pcTrigger.id = "pcTrigger"; pcTrigger.setAttribute("aria-label", "Accès administrateur"); pcTrigger.textContent = "💻";
-    const segments = ["🌐", " ", "S", "I", "T", "E", " ", "O", "F", "F", "I", "C", "I", "E", "L", { pc: true }, " ", "R", "O", "I", " ", "S", "A", "N", "O", "H", " ", "🤖"];
-    const items = [];
-    segments.forEach((seg, idx) => {
-      const delaySec = (idx * 0.14).toFixed(2);
-      if (typeof seg === "object" && seg.pc) { pcTrigger.style.setProperty("--delay", `${delaySec}s`); siteTitleEl.appendChild(pcTrigger); items.push(pcTrigger); }
-      else { const span = document.createElement("span"); span.className = "char-item"; span.textContent = seg; span.style.setProperty("--delay", `${delaySec}s`); siteTitleEl.appendChild(span); items.push(span); }
-    });
-    window.addEventListener("load", () => {
-      setTimeout(() => { items.forEach((el) => { el.classList.remove("animate-drop"); void el.offsetWidth; el.classList.add("animate-drop"); }); }, 250);
-    });
-    const authModal = document.getElementById("authModal"); const authForm = document.getElementById("authForm"); const adminPassInput = document.getElementById("adminPassInput"); const authError = document.getElementById("authError"); const cancelAuth = document.getElementById("cancelAuth");
-    function openModal() { authError.textContent = ""; adminPassInput.value = ""; authModal.classList.add("open"); authModal.setAttribute("aria-hidden", "false"); setTimeout(() => adminPassInput.focus(), 50); }
-    function closeModal() { authModal.classList.remove("open"); authModal.setAttribute("aria-hidden", "true"); }
-    pcTrigger.addEventListener("click", openModal); cancelAuth.addEventListener("click", closeModal);
-    authModal.addEventListener("click", (e) => { if (e.target === authModal) closeModal(); });
-    authForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (adminPassInput.value.trim() === ADMIN_PASS) { sessionStorage.setItem("roi_sanoh_admin_auth", "1"); window.location.href = "admin.html"; }
-      else { authError.textContent = "Mot de passe incorrect."; }
-    });
-  
-    const LINKS_KEY = "roi_sanoh_links_config", linksBar = document.getElementById("linksBar");
-    function applyLinks() {
-      linksBar.classList.remove("visible"); linksBar.innerHTML = "";
-      let cfg = null; try { cfg = JSON.parse(localStorage.getItem(LINKS_KEY) || "null"); } catch {}
-      if (!cfg || !cfg.enabled || !Array.isArray(cfg.items)) return;
-      cfg.items.forEach((it) => {
-        if (!it || !it.label || !it.url) return;
-        const a = document.createElement("a"); a.className = "quick-link"; a.textContent = it.label;
-        a.href = /^https?:\/\//i.test(it.url) ? it.url : `https://${it.url}`;
-        a.target = "_blank"; a.rel = "noopener noreferrer"; linksBar.appendChild(a);
-      });
-      if (linksBar.children.length) linksBar.classList.add("visible");
-    }
-    applyLinks();
-    window.addEventListener("storage", (e) => { if (e.key === LINKS_KEY) applyLinks(); });
-    
-  
-    const POLL_KEY = "roi_sanoh_poll_config", pollBox = document.getElementById("pollBox");
-    function applyPoll() {
-      pollBox.classList.remove("visible"); pollBox.innerHTML = "";
-      let cfg = null; try { cfg = JSON.parse(localStorage.getItem(POLL_KEY) || "null"); } catch {}
-      if (!cfg || !cfg.enabled) return;
-      const q = document.createElement("div"); q.className = "poll-q"; q.textContent = cfg.question || "Réactions";
-      const row = document.createElement("div"); row.className = "poll-btns";
-      [["fire", "🔥"], ["heart", "❤️"], ["laugh", "😂"]].forEach(([key, ico]) => {
-        const b = document.createElement("button"); b.type = "button"; b.className = "poll-btn";
-        b.textContent = `${ico} ${Number(cfg[key] || 0)}`;
-        b.onclick = () => {
-          let cur = null; try { cur = JSON.parse(localStorage.getItem(POLL_KEY) || "null"); } catch {}
-          if (!cur) return;
-          cur[key] = Number(cur[key] || 0) + 1;
-          localStorage.setItem(POLL_KEY, JSON.stringify(cur));
-          applyPoll();
-        };
-        row.appendChild(b);
-      });
-      pollBox.append(q, row); pollBox.classList.add("visible");
-    }
-    applyPoll();
-    window.addEventListener("storage", (e) => { if (e.key === POLL_KEY) applyPoll(); });
-    
-  </script>
+<section class="features">
+ <article class="card">
+  <div class="symbol">⚡</div>
+  <h3>Motivation</h3>
+  <p>Des pensées positives, des messages de courage et des paroles pour avancer chaque jour.</p>
+  <span class="status">PRÉSENTATION</span>
+ </article>
 
-<script id="roi-sanoh-real-tracker">
-(function() {
-  const API_BASE = "https://publications-ccd-carl-ministers.trycloudflare.com";
-  let sid = sessionStorage.getItem("roi_sanoh_sid");
-  if (!sid) {
-    sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + "-" + Math.random().toString(36).slice(2));
-    sessionStorage.setItem("roi_sanoh_sid", sid);
-  }
-  fetch(API_BASE + "/api/track", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      session_id: sid,
-      page_path: window.location.pathname + window.location.search,
-      referrer: document.referrer || null,
-      screen_width: window.innerWidth
-    }),
-    keepalive: true
-  }).catch(() => {});
+ <article class="card">
+  <div class="symbol">🎭</div>
+  <h3>Parole de Joker</h3>
+  <p>Des phrases directes, des réflexions et des paroles au caractère affirmé.</p>
+  <span class="status">PRÉSENTATION</span>
+ </article>
 
-  fetch(API_BASE + "/api/public/config", { cache: "no-store" })
-    .then(r => r.ok ? r.json() : null)
-    .then(cfg => {
-      if (!cfg) return;
-      if (cfg.bg) localStorage.setItem("roi_sanoh_bg_config", JSON.stringify(cfg.bg));
-      if (cfg.flash) localStorage.setItem("roi_sanoh_flash_config", JSON.stringify(cfg.flash));
-      if (cfg.links) localStorage.setItem("roi_sanoh_links_config", JSON.stringify(cfg.links));
-      if (cfg.poll) localStorage.setItem("roi_sanoh_poll_config", JSON.stringify(cfg.poll));
-      window.dispatchEvent(new Event("storage"));
-    })
-    .catch(() => {});
-})();
-</script>
+ <article class="card">
+  <div class="symbol">📚</div>
+  <h3>Français</h3>
+  <p>Découvre des mots français, des expressions SMS et des mots courants utilisés dans les messages WhatsApp.</p>
+  <span class="status">PRÉSENTATION</span>
+ </article>
+</section>
+
+<section class="about">
+ <h2>À propos de ROI_SANOH</h2>
+ <p>ROI_SANOH est un projet numérique qui rassemble plusieurs catégories de contenu dans un même univers. Cette page permet aux visiteurs de découvrir le projet et ses fonctionnalités en mode consultation.</p>
+ </section>
 
 
-<div id="badge-public-box" style="max-width: 420px; padding: 16px; border: 1px solid #3f3f46; border-radius: 10px; background: #18181b; color: #fff; font-family: sans-serif; margin: 16px 0;">
-  <h3 style="margin-top: 0;">Créer mon badge public</h3>
-
-  <label style="display: block; margin-bottom: 6px; font-size: 14px;">Ton pseudo ou prénom :</label>
-  <input id="input-pseudo" type="text" placeholder="Ex. : Moussa" style="width: 100%; padding: 8px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #52525b; background: #27272a; color: #fff; box-sizing: border-box;">
-
-  <label style="display: block; margin-bottom: 6px; font-size: 14px;">Couleur du badge :</label>
-  <select id="select-couleur" style="width: 100%; padding: 8px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #52525b; background: #27272a; color: #fff; box-sizing: border-box;">
-    <option value="#ef172a">Rouge (#ef172a)</option>
-    <option value="#1d4ed8">Bleu (#1d4ed8)</option>
-    <option value="#9333ea">Violet (#9333ea)</option>
-    <option value="#db2777">Rose (#db2777)</option>
-  </select>
-
-  <button type="button" onclick="genererBadge()" style="padding: 8px 14px; border: none; border-radius: 6px; background: #22c55e; color: #000; font-weight: bold; cursor: pointer;">
-    Générer mon badge
-  </button>
-
-  <div id="apercu-badge" style="margin-top: 16px; padding: 14px; border-radius: 8px; background: #ef172a; color: #fff; display: none;">
-    <div style="font-size: 12px; opacity: 0.9;">MEMBRE OFFICIEL</div>
-    <div id="badge-nom" style="font-size: 20px; font-weight: bold; margin: 4px 0;"></div>
-    <div style="font-size: 12px;">Rejoins-nous sur sanoh2010.github.io</div>
-    <button type="button" onclick="partagerBadge()" style="margin-top: 10px; padding: 6px 12px; border: none; border-radius: 6px; background: rgba(0,0,0,0.35); color: #fff; cursor: pointer;">
-      Partager le lien
-    </button>
-  </div>
-</div>
+<section class="about" id="publications">
+ <h2>📰 Publications récentes</h2>
+ <div id="liste-publications">
+  <p>Chargement des publications...</p>
+ </div>
+</section>
 
 <script>
-  function genererBadge() {
-    const pseudo = document.getElementById("input-pseudo").value.trim() || "Visiteur";
-    const couleur = document.getElementById("select-couleur").value;
-    const apercu = document.getElementById("apercu-badge");
-    const nomEl = document.getElementById("badge-nom");
+(async function () {
+ const zone = document.getElementById('liste-publications');
+ try {
+  const reponse = await fetch('contenus.json?t=' + Date.now());
+  if (!reponse.ok) throw new Error('Fichier indisponible');
+  const contenus = await reponse.json();
+  zone.textContent = '';
 
-    nomEl.textContent = pseudo;
-    apercu.style.backgroundColor = couleur;
-    apercu.style.display = "block";
+  if (!Array.isArray(contenus) || contenus.length === 0) {
+   zone.textContent = 'Aucune publication pour le moment.';
+   return;
   }
 
-  function partagerBadge() {
-    const pseudo = document.getElementById("badge-nom").textContent || "un membre";
-    const texte = `Découvre cette page avec moi ! Badge créé par ${pseudo} : ${window.location.href}`;
+  contenus.forEach(publication => {
+   const carte = document.createElement('article');
+   carte.className = 'card';
 
-    if (navigator.share) {
-      navigator.share({ title: "Badge Public", text: texte, url: window.location.href }).catch(() => {});
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(texte).then(() => {
-        alert("Message de partage copié !");
+   const titre = document.createElement('h3');
+   titre.textContent = publication.titre || 'Sans titre';
+   carte.appendChild(titre);
+
+   const categorie = document.createElement('p');
+   categorie.textContent = publication.categorie || 'Général';
+   carte.appendChild(categorie);
+
+   const texte = document.createElement('p');
+   texte.textContent = publication.texte || '';
+   carte.appendChild(texte);
+
+   (publication.images || []).forEach(nom => {
+    const img = document.createElement('img');
+    img.src = 'uploads/' + encodeURIComponent(nom);
+    img.alt = publication.titre || 'Image de publication';
+    img.style.cssText = 'width:100%;max-width:420px;border-radius:12px;margin:8px 0';
+    carte.appendChild(img);
+   });
+
+   const date = document.createElement('small');
+   date.textContent = publication.date
+    ? new Date(publication.date).toLocaleDateString('fr-FR')
+    : '';
+   carte.appendChild(date);
+
+   zone.appendChild(carte);
+  });
+ } catch (erreur) {
+  zone.textContent = 'Les publications ne sont pas disponibles pour le moment.';
+ }
+})();
+</script>
+\n
+<!-- ROI_SANOH_DAILY_WHATSAPP_HUB -->
+<section class="about" id="whatsapp-quotidien" style="margin-top:40px;">
+  <div class="tag" style="display:inline-block;margin-bottom:10px;">RENDEZ-VOUS QUOTIDIEN • WHATSAPP & CHAÎNES</div>
+  <h2>📲 Rendez-vous du Jour & Analyseur de Chaînes</h2>
+  <p id="roi-hub-welcome" style="color:#c9c3d8;line-height:1.7;">Revenez chaque jour sur ROI_SANOH, découvrez le rendez-vous du jour, partagez dans vos groupes et amis WhatsApp, et analysez un lien de chaîne (nom, description, abonnés, amis).</p>
+
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px;">
+    <button id="roi-checkin-btn" type="button" style="padding:11px 16px;border-radius:10px;border:none;background:#9333ea;color:#fff;font-weight:bold;cursor:pointer;">✅ Valider ma visite du jour (<span id="roi-streak-count">1</span>j)</button>
+    <a id="roi-share-wa-btn" href="https://wa.me/?text=D%C3%A9couvre%20le%20rendez-vous%20du%20jour%20sur%20ROI_SANOH%20%3A%20https%3A%2F%2Fsanoh2010.github.io%2Froi-sanoh-site%2Findex.html" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 16px;border-radius:10px;background:#16a34a;color:#fff;font-weight:bold;text-decoration:none;">🟢 Partager sur WhatsApp</a>
+    <a id="roi-official-channel-link" href="https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 16px;border-radius:10px;border:1px solid #9333ea;background:#211632;color:#e9d5ff;font-weight:bold;text-decoration:none;">📢 Chaîne Officielle</a>
+  </div>
+  <div id="roi-hub-status-banner" style="font-size:13px;color:#d8b4fe;margin-bottom:18px;"></div>
+
+  <div class="card" style="text-align:left;max-width:740px;margin:0 auto;">
+    <h3>🔎 Analyser une chaîne via un lien</h3>
+    <p style="font-size:13px;color:#b9b3c8;">Collez un lien de chaîne ou de profil/page. Si la source publique n’expose pas directement le nombre d’amis ou d’abonnés, vous pouvez aussi renseigner ou compléter les infos manuellement avant de partager.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <input id="roi-chain-url" type="url" placeholder="https://whatsapp.com/channel/..." style="flex:1;min-width:220px;padding:10px 12px;border-radius:10px;border:1px solid #7040a0;background:#0d0a19;color:#fff;" />
+      <button id="roi-analyze-btn" type="button" style="padding:10px 16px;border-radius:10px;border:none;background:#c026d3;color:#fff;font-weight:bold;cursor:pointer;">Analyser le lien</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px;">
+      <input id="roi-manual-name" type="text" placeholder="Nom (optionnel)" style="padding:8px 10px;border-radius:8px;border:1px solid #4c1d95;background:#0d0a19;color:#fff;font-size:13px;" />
+      <input id="roi-manual-subs" type="text" placeholder="Abonnés (optionnel)" style="padding:8px 10px;border-radius:8px;border:1px solid #4c1d95;background:#0d0a19;color:#fff;font-size:13px;" />
+      <input id="roi-manual-friends" type="text" placeholder="Amis / membres (optionnel)" style="padding:8px 10px;border-radius:8px;border:1px solid #4c1d95;background:#0d0a19;color:#fff;font-size:13px;" />
+    </div>
+
+    <div id="roi-analysis-result" style="margin-top:14px;padding:12px;border-radius:12px;background:#0d0a19;border:1px solid #38234f;font-size:13px;color:#e2e8f0;display:none;"></div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const SITE_URL = "https://sanoh2010.github.io/roi-sanoh-site/index.html";
+  const VID_KEY = "roi_sanoh_visitor_id";
+  const STREAK_KEY = "roi_sanoh_daily_streak";
+
+  let visitorId = localStorage.getItem(VID_KEY);
+  if (!visitorId) {
+    visitorId = "v_" + Math.random().toString(36).slice(2, 12) + "_" + Date.now().toString(36);
+    localStorage.setItem(VID_KEY, visitorId);
+  }
+
+  let hubCfg = {
+    paused: false,
+    channelUrl: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S",
+    apiEndpoint: "",
+    features: { channelAnalyzer: true, whatsappShareGenerator: true, dailyReturnLoop: true },
+    messages: {
+      disabled: "Cette fonctionnalité est momentanément désactivée.",
+      paused: "Cette fonctionnalité est actuellement en pause.",
+      limitReached: "Limite d’utilisation atteinte pour le moment.",
+      welcome: "Revenez chaque jour sur ROI_SANOH et partagez dans vos groupes WhatsApp."
+    },
+    dailyChallenge: {
+      shareTemplate: "Découvre le rendez-vous du jour sur ROI_SANOH : " + SITE_URL
+    }
+  };
+
+  function getApiBase() {
+    if (hubCfg.apiEndpoint) {
+      try {
+        const u = new URL(hubCfg.apiEndpoint);
+        return u.origin;
+      } catch (_) {}
+    }
+    return "";
+  }
+
+  async function postHub(route, payload) {
+    const base = getApiBase();
+    if (!base) return null;
+    try {
+      const r = await fetch(base + route, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-ROI-Visitor": visitorId
+        },
+        body: JSON.stringify({ ...payload, visitorId })
       });
+      return await r.json();
+    } catch (_) {
+      return null;
     }
   }
-</script>
 
-<script src="./roi-whatsapp-hub.js"></script>
+  function loadStreak() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STREAK_KEY) || "{}");
+      return { count: Number(s.count || 1), lastDay: s.lastDay || "" };
+    } catch (_) {
+      return { count: 1, lastDay: "" };
+    }
+  }
+
+  function saveStreak(obj) {
+    localStorage.setItem(STREAK_KEY, JSON.stringify(obj));
+  }
+
+  function updateShareLink(customText) {
+    const btn = document.getElementById("roi-share-wa-btn");
+    if (!btn) return;
+    const msg = customText || hubCfg.dailyChallenge?.shareTemplate || ("Découvre ROI_SANOH : " + SITE_URL);
+    btn.href = "https://wa.me/?text=" + encodeURIComponent(msg);
+  }
+
+  function setBanner(txt, isErr) {
+    const el = document.getElementById("roi-hub-status-banner");
+    if (!el) return;
+    el.textContent = txt || "";
+    el.style.color = isErr ? "#fca5a5" : "#86efac";
+  }
+
+  const streak = loadStreak();
+  const streakEl = document.getElementById("roi-streak-count");
+  if (streakEl) streakEl.textContent = String(streak.count);
+  updateShareLink();
+
+  const base = getApiBase();
+  if (base) {
+    fetch(base + "/api/whatsapp-hub/config")
+      .then(r => r.json())
+      .then(j => {
+        if (j && j.ok) {
+          hubCfg = Object.assign({}, hubCfg, j);
+          if (j.messages?.welcome) {
+            const w = document.getElementById("roi-hub-welcome");
+            if (w) w.textContent = j.messages.welcome;
+          }
+          if (j.channelUrl) {
+            const ch = document.getElementById("roi-official-channel-link");
+            if (ch) ch.href = j.channelUrl;
+          }
+          updateShareLink();
+          if (hubCfg.paused) setBanner(hubCfg.messages.paused, true);
+          else if (hubCfg.features?.channelAnalyzer === false) setBanner(hubCfg.messages.disabled, true);
+        }
+      })
+      .catch(() => {});
+  }
+
+  document.getElementById("roi-checkin-btn")?.addEventListener("click", async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const cur = loadStreak();
+    if (cur.lastDay !== today) {
+      cur.count = Number(cur.count || 0) + 1;
+      cur.lastDay = today;
+      saveStreak(cur);
+    }
+    if (streakEl) streakEl.textContent = String(cur.count);
+    setBanner("Visite du jour enregistrée ! Partagez le lien à vos amis et groupes WhatsApp.", false);
+    await postHub("/api/whatsapp-hub/click", { action: "dailyCheckin" });
+  });
+
+  document.getElementById("roi-share-wa-btn")?.addEventListener("click", () => {
+    postHub("/api/whatsapp-hub/click", { action: "whatsappShare" });
+  });
+
+  document.getElementById("roi-official-channel-link")?.addEventListener("click", () => {
+    postHub("/api/whatsapp-hub/click", { action: "officialChannelOpen" });
+  });
+
+  document.getElementById("roi-analyze-btn")?.addEventListener("click", async () => {
+    if (hubCfg.paused) {
+      setBanner(hubCfg.messages.paused, true);
+      return;
+    }
+    if (hubCfg.features?.channelAnalyzer === false) {
+      setBanner(hubCfg.messages.disabled, true);
+      return;
+    }
+
+    const rawUrl = (document.getElementById("roi-chain-url")?.value || "").trim();
+    if (!rawUrl) {
+      setBanner("Veuillez coller un lien de chaîne ou de page.", true);
+      return;
+    }
+
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(rawUrl);
+    } catch (_) {
+      setBanner("Le lien saisi n’est pas une URL valide.", true);
+      return;
+    }
+
+    await postHub("/api/whatsapp-hub/click", { action: "analyzerRun" });
+
+    let name = (document.getElementById("roi-manual-name")?.value || "").trim();
+    let description = "Description publique non exposée directement par le lien.";
+    let subscribers = (document.getElementById("roi-manual-subs")?.value || "").trim() || "Non exposé publiquement";
+    let friendsCount = (document.getElementById("roi-manual-friends")?.value || "").trim() || "Non exposé publiquement";
+
+    if (!name) {
+      const slug = parsedUrl.pathname.split("/").filter(Boolean).pop() || parsedUrl.hostname;
+      name = decodeURIComponent(slug).replace(/[-_]+/g, " ");
+    }
+
+    if (hubCfg.apiEndpoint) {
+      try {
+        const res = await fetch(hubCfg.apiEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: parsedUrl.href })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            if (data.name) name = String(data.name);
+            if (data.description) description = String(data.description);
+            if (data.subscribers) subscribers = String(data.subscribers);
+            if (data.friendsCount || data.adminsCount || data.members) {
+              friendsCount = String(data.friendsCount || data.adminsCount || data.members);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    const logRes = await postHub("/api/whatsapp-hub/log-analysis", {
+      url: parsedUrl.href,
+      result: { name, description, subscribers, friendsCount }
+    });
+
+    if (logRes && logRes.ok === false) {
+      setBanner(logRes.error || hubCfg.messages.limitReached, true);
+      return;
+    }
+
+    setBanner("Analyse terminée et enregistrée.", false);
+    const box = document.getElementById("roi-analysis-result");
+    if (box) {
+      box.style.display = "block";
+      box.innerHTML =
+        "<div><strong>Nom :</strong> " + name.replace(/</g, "&lt;") + "</div>" +
+        "<div><strong>Description :</strong> " + description.replace(/</g, "&lt;") + "</div>" +
+        "<div><strong>Abonnés :</strong> " + subscribers.replace(/</g, "&lt;") + "</div>" +
+        "<div><strong>Amis / membres :</strong> " + friendsCount.replace(/</g, "&lt;") + "</div>" +
+        "<div style="margin-top:8px;word-break:break-all;color:#94a3b8;"><strong>Lien :</strong> " + parsedUrl.href.replace(/</g, "&lt;") + "</div>";
+    }
+
+    const shareSummary = "Analyse ROI_SANOH — " + name + " | Abonnés : " + subscribers + " | Amis : " + friendsCount + " -> " + SITE_URL;
+    updateShareLink(shareSummary);
+  });
+})();
+</script>
+<!-- /ROI_SANOH_DAILY_WHATSAPP_HUB -->
+
+<footer>
+ <strong>⚡ ROI_SANOH ⚡</strong>
+ <p>Site officiel • Présentation du projet</p>
+</footer>
 </body>
 </html>
