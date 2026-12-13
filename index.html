@@ -3589,5 +3589,85 @@
 </script>
 <!-- ROI_SANOH_TENDANCE_VIRAL_END -->
 
+<!-- ROI_STUDIO_ECLAIRS_PUBLIC_START -->
+<canvas id="roi-eclairs-canvas" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9990;display:none;"></canvas>
+<script>
+(function(){
+  if(window.RoiEclairsEngine)return;
+  const KEY="ROI_SANOH_ECLAIRS_CONFIG_V1", CH="roi_sanoh_eclairs_channel";
+  const DEF={enabled:true,paused:false,speed:5,color:"#38bdf8",intensity:80,frequency:4,zones:["top","bottom","left","right"],duration:0,style:"jagged",updatedAt:0};
+  function load(){try{const r=JSON.parse(localStorage.getItem(KEY)||"{}");return{...DEF,...r,zones:Array.isArray(r.zones)&&r.zones.length?r.zones:[...DEF.zones]};}catch(_){return{...DEF};}}
+  const cv=document.getElementById("roi-eclairs-canvas"), ctx=cv?cv.getContext("2d"):null;
+  let cfg=load(), bolts=[], acc=0, last=performance.now(), start=performance.now();
+  function resize(){if(!cv)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function pt(z,w,h){
+    if(z==="top")return{x:Math.random()*w,y:Math.random()*h*0.25};
+    if(z==="bottom")return{x:Math.random()*w,y:h-Math.random()*h*0.25};
+    if(z==="left")return{x:Math.random()*w*0.25,y:Math.random()*h};
+    return{x:w-Math.random()*w*0.25,y:Math.random()*h};
+  }
+  function makeBolt(w,h){
+    const zs=cfg.zones&&cfg.zones.length?cfg.zones:["top","bottom","left","right"];
+    const a=pt(zs[Math.floor(Math.random()*zs.length)],w,h), b=pt(zs[Math.floor(Math.random()*zs.length)],w,h);
+    const n=cfg.style==="pulse"?6:(cfg.style==="branching"?12:9), pts=[a], jit=cfg.style==="plasma"?42:28;
+    for(let i=1;i<n;i++){const t=i/n;pts.push({x:a.x+(b.x-a.x)*t+(Math.random()-0.5)*jit*2,y:a.y+(b.y-a.y)*t+(Math.random()-0.5)*jit*2});}
+    pts.push(b);
+    const br=[];
+    if(cfg.style==="branching"&&pts.length>3){
+      const p0=pts[2+Math.floor(Math.random()*(pts.length-3))], sub=[p0];
+      for(let k=1;k<=4;k++)sub.push({x:p0.x+(Math.random()-0.5)*90*(k/4),y:p0.y+(Math.random()-0.5)*90*(k/4)});
+      br.push(sub);
+    }
+    return{pts,br,life:1,decay:1.4+(+cfg.speed||5)*0.35};
+  }
+  function strokeLine(pts,w,al,bl){
+    if(!ctx||pts.length<2)return; ctx.save();
+    ctx.globalAlpha=Math.max(0,Math.min(1,al)); ctx.strokeStyle=cfg.color||"#38bdf8";
+    ctx.lineWidth=w; ctx.lineCap="round"; ctx.lineJoin="round";
+    if(bl>0){ctx.shadowColor=cfg.color||"#38bdf8";ctx.shadowBlur=bl;}
+    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
+    ctx.stroke(); ctx.restore();
+  }
+  function tick(now){
+    const dt=Math.min(0.05,(now-last)/1000); last=now;
+    const exp=(+cfg.duration||0)>0&&((now-start)/1000)>=(+cfg.duration||0);
+    if(cv&&ctx){
+      const show=Boolean(cfg.enabled)&&!exp;
+      cv.style.display=show?"block":"none";
+      if(show){
+        ctx.clearRect(0,0,cv.width,cv.height);
+        const ab=Math.max(0.08,Math.min(1,(+cfg.intensity||80)/100));
+        const bl=cfg.style==="plasma"?26*ab:14*ab;
+        if(!cfg.paused){
+          acc+=dt*(0.6+(+cfg.frequency||4)*1.1);
+          while(acc>=1){acc-=1;if(bolts.length<18)bolts.push(makeBolt(cv.width,cv.height));}
+        }
+        bolts=bolts.filter(bolt=>{
+          if(!cfg.paused)bolt.life-=dt*bolt.decay;
+          if(bolt.life>0){
+            const a=bolt.life*ab;
+            strokeLine(bolt.pts,cfg.style==="pulse"?3.2:2.2,a,bl);
+            bolt.br.forEach(s=>strokeLine(s,1.3,a*0.75,bl*0.6));
+            return true;
+          }
+          return false;
+        });
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  function apply(next){
+    cfg={...DEF,...next,zones:Array.isArray(next.zones)&&next.zones.length?next.zones:[...DEF.zones]};
+    start=performance.now(); bolts=[];
+    if(cv)cv.style.display=cfg.enabled?"block":"none";
+  }
+  window.RoiEclairsEngine={applyConfig:apply,getConfig:()=>({...cfg})};
+  addEventListener("storage",e=>{if(e.key===KEY)apply(load());});
+  try{if("BroadcastChannel"in window){const bc=new BroadcastChannel(CH);bc.onmessage=e=>{if(e.data&&e.data.type==="ROI_ECLAIRS_UPDATE")apply(e.data.config);};}}catch(_){}
+  addEventListener("resize",resize); resize(); requestAnimationFrame(tick);
+})();
+</script>
+<!-- ROI_STUDIO_ECLAIRS_PUBLIC_END -->
 </body>
 </html>
