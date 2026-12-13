@@ -111,7 +111,7 @@
     <section id="dashView" class="hidden">
       <div class="box">
         <h1>ROI_SANOH_OFFICIEL — Tableau de bord</h1>
-        <p class="muted">Modifie l'identité, la présentation, les dalles et les liens officiels.</p>
+        <p class="muted">Modifie l'identité, les indicateurs, la présentation, les dalles, les projets et les liens.</p>
         <div class="grid-dalles">
           <div class="dalle">Présentation &amp; Identité</div>
           <div class="dalle">Sections &amp; Blocs</div>
@@ -134,6 +134,11 @@
         </div>
 
         <div class="field">
+          <label for="statsInput">Indicateurs chiffrés (format : Valeur | Libellé)</label>
+          <textarea id="statsInput"></textarea>
+        </div>
+
+        <div class="field">
           <label for="aboutInput">Présentation (À propos)</label>
           <textarea id="aboutInput"></textarea>
         </div>
@@ -141,6 +146,11 @@
         <div class="field">
           <label for="dallesInput">Blocs / Dalles (un bloc par ligne)</label>
           <textarea id="dallesInput"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="projectsInput">Projets &amp; Réalisations (format : Titre | Sous-texte | URL)</label>
+          <textarea id="projectsInput"></textarea>
         </div>
 
         <div class="field">
@@ -163,11 +173,20 @@
       title: "ROI_SANOH_OFFICIEL",
       tagline: "Mohamed Sanoh — Créateur, développeur & projets numériques.",
       about: "Bienvenue sur l'espace officiel de ROI_SANOH_OFFICIEL.",
+      stats: [
+        { val: "24/7", lbl: "Disponibilité" },
+        { val: "100%", lbl: "Actif" },
+        { val: "224", lbl: "Conakry" }
+      ],
       dalles: [
         "Développement Web",
         "Bots & Automatisation",
         "Création & Médias",
         "Projets & Outils"
+      ],
+      projects: [
+        { label: "ROI_SANOH_SITE", sub: "Plateforme & espace créateur", url: "https://sanoh2010.github.io/roi-sanoh-site/" },
+        { label: "Chaîne Officielle", sub: "Annonces & publications", url: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" }
       ],
       links: [
         { label: "Chaîne WhatsApp", sub: "SITE OFFICIEL ROI SANOH", url: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" },
@@ -190,8 +209,10 @@
     const editorForm = document.getElementById("editorForm");
     const titleInput = document.getElementById("titleInput");
     const taglineInput = document.getElementById("taglineInput");
+    const statsInput = document.getElementById("statsInput");
     const aboutInput = document.getElementById("aboutInput");
     const dallesInput = document.getElementById("dallesInput");
+    const projectsInput = document.getElementById("projectsInput");
     const linksInput = document.getElementById("linksInput");
     const saveMsg = document.getElementById("saveMsg");
 
@@ -209,7 +230,9 @@
           title: (parsed.title || DEFAULT_DATA.title).trim(),
           tagline: (parsed.tagline || DEFAULT_DATA.tagline).trim(),
           about: (parsed.about || DEFAULT_DATA.about).trim(),
+          stats: Array.isArray(parsed.stats) && parsed.stats.length ? parsed.stats : DEFAULT_DATA.stats,
           dalles: Array.isArray(parsed.dalles) && parsed.dalles.length ? parsed.dalles : DEFAULT_DATA.dalles,
+          projects: Array.isArray(parsed.projects) && parsed.projects.length ? parsed.projects : DEFAULT_DATA.projects,
           links: Array.isArray(parsed.links) && parsed.links.length ? parsed.links : DEFAULT_DATA.links
         };
       } catch (_) {
@@ -217,13 +240,23 @@
       }
     }
 
+    function parseCardLines(rawText) {
+      return rawText
+        .split("\n")
+        .map((line) => line.split("|").map((p) => p.trim()))
+        .filter((parts) => parts.length >= 2 && parts[0])
+        .map(([label, sub, url]) => ({ label, sub: sub || "", url: url || "" }));
+    }
+
     function fillEditor() {
       const data = loadData();
       titleInput.value = data.title;
       taglineInput.value = data.tagline;
+      statsInput.value = data.stats.map((s) => `${s.val} | ${s.lbl}`).join("\n");
       aboutInput.value = data.about;
       dallesInput.value = data.dalles.join("\n");
-      linksInput.value = data.links.map((l) => `${l.label} | ${l.sub || ""} | ${l.url}`).join("\n");
+      projectsInput.value = data.projects.map((p) => `${p.label} | ${p.sub || ""} | ${p.url || ""}`).join("\n");
+      linksInput.value = data.links.map((l) => `${l.label} | ${l.sub || ""} | ${l.url || ""}`).join("\n");
     }
 
     function setAuthenticated(authed) {
@@ -255,22 +288,27 @@
 
     editorForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      const stats = statsInput.value
+        .split("\n")
+        .map((line) => line.split("|").map((p) => p.trim()))
+        .filter((parts) => parts.length >= 2 && parts[0] && parts[1])
+        .map(([val, lbl]) => ({ val, lbl }));
+
       const dalles = dallesInput.value
         .split("\n")
         .map((l) => l.trim())
         .filter(Boolean);
 
-      const links = linksInput.value
-        .split("\n")
-        .map((line) => line.split("|").map((p) => p.trim()))
-        .filter((parts) => parts.length >= 3 && parts[0] && parts[2])
-        .map(([label, sub, url]) => ({ label, sub, url }));
+      const projects = parseCardLines(projectsInput.value);
+      const links = parseCardLines(linksInput.value);
 
       const payload = {
         title: titleInput.value.trim() || "ROI_SANOH_OFFICIEL",
         tagline: taglineInput.value.trim(),
         about: aboutInput.value.trim(),
+        stats: stats.length ? stats : DEFAULT_DATA.stats,
         dalles: dalles.length ? dalles : DEFAULT_DATA.dalles,
+        projects: projects.length ? projects : DEFAULT_DATA.projects,
         links: links.length ? links : DEFAULT_DATA.links
       };
 

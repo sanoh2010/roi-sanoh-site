@@ -52,6 +52,26 @@
       border-left: 3px solid #ffffff;
       padding-left: 10px;
     }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      border: 1px solid #27272a;
+      background: #121216;
+      padding: 18px 14px;
+    }
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .stat-lbl {
+      font-size: 0.85rem;
+      color: #a1a1aa;
+    }
     .grid-dalles {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -91,6 +111,9 @@
       <p id="pubTagline" class="subtitle"></p>
     </header>
 
+    <h2 class="section-title">Indicateurs</h2>
+    <div id="pubStats" class="grid-stats"></div>
+
     <h2 class="section-title">À propos</h2>
     <div class="hero">
       <p id="pubAbout" class="subtitle"></p>
@@ -98,6 +121,9 @@
 
     <h2 class="section-title">Blocs &amp; Compétences</h2>
     <div id="pubDalles" class="grid-dalles"></div>
+
+    <h2 class="section-title">Projets &amp; Réalisations</h2>
+    <div id="pubProjects" class="grid-dalles"></div>
 
     <h2 class="section-title">Réseaux &amp; Contact</h2>
     <div id="pubLinks" class="grid-dalles"></div>
@@ -109,11 +135,20 @@
       title: "ROI_SANOH_OFFICIEL",
       tagline: "Mohamed Sanoh — Créateur, développeur & projets numériques.",
       about: "Bienvenue sur l'espace officiel de ROI_SANOH_OFFICIEL.",
+      stats: [
+        { val: "24/7", lbl: "Disponibilité" },
+        { val: "100%", lbl: "Actif" },
+        { val: "224", lbl: "Conakry" }
+      ],
       dalles: [
         "Développement Web",
         "Bots & Automatisation",
         "Création & Médias",
         "Projets & Outils"
+      ],
+      projects: [
+        { label: "ROI_SANOH_SITE", sub: "Plateforme & espace créateur", url: "https://sanoh2010.github.io/roi-sanoh-site/" },
+        { label: "Chaîne Officielle", sub: "Annonces & publications", url: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" }
       ],
       links: [
         { label: "Chaîne WhatsApp", sub: "SITE OFFICIEL ROI SANOH", url: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" },
@@ -136,12 +171,34 @@
           title: (parsed.title || DEFAULT_DATA.title).trim(),
           tagline: (parsed.tagline || DEFAULT_DATA.tagline).trim(),
           about: (parsed.about || DEFAULT_DATA.about).trim(),
+          stats: Array.isArray(parsed.stats) && parsed.stats.length ? parsed.stats : DEFAULT_DATA.stats,
           dalles: Array.isArray(parsed.dalles) && parsed.dalles.length ? parsed.dalles : DEFAULT_DATA.dalles,
+          projects: Array.isArray(parsed.projects) && parsed.projects.length ? parsed.projects : DEFAULT_DATA.projects,
           links: Array.isArray(parsed.links) && parsed.links.length ? parsed.links : DEFAULT_DATA.links
         };
       } catch (_) {
         return DEFAULT_DATA;
       }
+    }
+
+    function renderCardList(container, items) {
+      container.innerHTML = "";
+      items.forEach((item) => {
+        const el = item.url ? document.createElement("a") : document.createElement("div");
+        el.className = "dalle";
+        if (item.url) {
+          el.href = item.url;
+          el.target = "_blank";
+          el.rel = "noopener noreferrer";
+        }
+        el.textContent = item.label;
+        if (item.sub) {
+          const small = document.createElement("small");
+          small.textContent = item.sub;
+          el.appendChild(small);
+        }
+        container.appendChild(el);
+      });
     }
 
     function renderPublic() {
@@ -150,6 +207,17 @@
       document.getElementById("pubTitle").textContent = data.title || "ROI_SANOH_OFFICIEL";
       document.getElementById("pubTagline").textContent = data.tagline;
       document.getElementById("pubAbout").textContent = data.about;
+
+      const statsEl = document.getElementById("pubStats");
+      statsEl.innerHTML = "";
+      data.stats.forEach((s) => {
+        const card = document.createElement("div");
+        card.className = "stat-card";
+        card.innerHTML = `<div class="stat-val"></div><div class="stat-lbl"></div>`;
+        card.querySelector(".stat-val").textContent = s.val;
+        card.querySelector(".stat-lbl").textContent = s.lbl;
+        statsEl.appendChild(card);
+      });
 
       const dallesEl = document.getElementById("pubDalles");
       dallesEl.innerHTML = "";
@@ -160,22 +228,8 @@
         dallesEl.appendChild(div);
       });
 
-      const linksEl = document.getElementById("pubLinks");
-      linksEl.innerHTML = "";
-      data.links.forEach((item) => {
-        const a = document.createElement("a");
-        a.className = "dalle";
-        a.href = item.url;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.textContent = item.label;
-        if (item.sub) {
-          const small = document.createElement("small");
-          small.textContent = item.sub;
-          a.appendChild(small);
-        }
-        linksEl.appendChild(a);
-      });
+      renderCardList(document.getElementById("pubProjects"), data.projects);
+      renderCardList(document.getElementById("pubLinks"), data.links);
     }
 
     renderPublic();
