@@ -378,5 +378,44 @@
     renderPollAdmin();
     
   </script>
+
+<script id="roi-sanoh-real-stats-script">
+(function() {
+  const API_BASE = "https://publications-ccd-carl-ministers.trycloudflare.com";
+  const fmt = v => (v === null || v === undefined || v === "") ? "Non disponible" : String(v);
+
+  async function loadRealStats() {
+    const syncEl = document.getElementById("realStatSync");
+    const logsEl = document.getElementById("realStatLogs");
+    if (!syncEl || !logsEl) return;
+    try {
+      const res = await fetch(API_BASE + "/api/admin/stats", { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const d = await res.json();
+      document.getElementById("realStatActive").textContent = fmt(d.active_now);
+      document.getElementById("realStat24h").textContent = fmt(d.views_24h);
+      document.getElementById("realStatUnique").textContent = fmt(d.unique_visitors);
+      document.getElementById("realStatTotal").textContent = fmt(d.total_pageviews);
+
+      if (!d.recent_logs || !d.recent_logs.length) {
+        logsEl.textContent = "Aucune visite réelle enregistrée.";
+      } else {
+        logsEl.innerHTML = d.recent_logs.slice(0, 8).map(l =>
+          `<div style="border-bottom:1px solid rgba(255,255,255,0.12);padding:4px 0;">
+            #${fmt(l.id)} • ${fmt(l.page_path)} • ${fmt(l.device_type)} • ${fmt(l.country)}
+          </div>`
+        ).join("");
+      }
+      syncEl.textContent = "MAJ : " + new Date().toLocaleTimeString("fr-FR");
+    } catch (e) {
+      syncEl.textContent = "Serveur hors ligne ou tunnel arrêté";
+    }
+  }
+
+  loadRealStats();
+  setInterval(loadRealStats, 10000);
+})();
+</script>
+
 </body>
 </html>

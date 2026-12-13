@@ -184,5 +184,40 @@
     window.addEventListener("storage", (e) => { if (e.key === POLL_KEY) applyPoll(); });
     
   </script>
+
+<script id="roi-sanoh-real-tracker">
+(function() {
+  const API_BASE = "https://publications-ccd-carl-ministers.trycloudflare.com";
+  let sid = sessionStorage.getItem("roi_sanoh_sid");
+  if (!sid) {
+    sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + "-" + Math.random().toString(36).slice(2));
+    sessionStorage.setItem("roi_sanoh_sid", sid);
+  }
+  fetch(API_BASE + "/api/track", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      session_id: sid,
+      page_path: window.location.pathname + window.location.search,
+      referrer: document.referrer || null,
+      screen_width: window.innerWidth
+    }),
+    keepalive: true
+  }).catch(() => {});
+
+  fetch(API_BASE + "/api/public/config", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(cfg => {
+      if (!cfg) return;
+      if (cfg.bg) localStorage.setItem("roi_sanoh_bg_config", JSON.stringify(cfg.bg));
+      if (cfg.flash) localStorage.setItem("roi_sanoh_flash_config", JSON.stringify(cfg.flash));
+      if (cfg.links) localStorage.setItem("roi_sanoh_links_config", JSON.stringify(cfg.links));
+      if (cfg.poll) localStorage.setItem("roi_sanoh_poll_config", JSON.stringify(cfg.poll));
+      window.dispatchEvent(new Event("storage"));
+    })
+    .catch(() => {});
+})();
+</script>
+
 </body>
 </html>
