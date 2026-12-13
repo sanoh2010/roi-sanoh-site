@@ -24,7 +24,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
+    padding-top: 64px;
     overflow-x: hidden;
     transition: background 0.5s ease;
   }
@@ -63,14 +64,15 @@
     font-size: 0.75rem;
   }
 
-  /* Zone d'affichage public */
+  /* Zone d'affichage public positionnée en haut */
   .hero-container {
     text-align: center;
-    padding: 24px 16px;
+    padding: 20px 16px 32px;
     background: rgba(0, 0, 0, 0.35);
     border-radius: 18px;
     backdrop-filter: blur(4px);
     max-width: 95%;
+    margin-top: 8px;
   }
   .site-title {
     font-size: clamp(1.7rem, 6vw, 3rem);
