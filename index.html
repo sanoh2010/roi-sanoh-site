@@ -18,46 +18,56 @@
       overflow: hidden;
       position: relative;
     }
-    .drop-stage {
+    .top-bar {
       position: fixed;
       top: 18px;
       left: 0;
       width: 100%;
       display: flex;
       justify-content: center;
-      padding: 0 12px;
-      pointer-events: none;
-      animation: fallAndRise 6s ease-in-out infinite;
+      padding: 0 10px;
+      z-index: 10;
     }
-    @keyframes fallAndRise {
+    .site-name {
+      font-size: clamp(1.05rem, 4.2vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-align: center;
+      line-height: 1.3;
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+    .char-item {
+      display: inline-block;
+      white-space: pre;
+      color: var(--c1, #2979ff);
+      transform: translateY(0);
+    }
+    .char-item.animate-drop {
+      animation:
+        charFallRise var(--dur, 1.3s) cubic-bezier(0.35, 0, 0.25, 1) var(--delay, 0s) 1 forwards,
+        charColorStep 2.4s steps(1, end) var(--delay, 0s) 1 forwards;
+    }
+    @keyframes charFallRise {
       0% {
         transform: translateY(0);
       }
       50% {
-        transform: translateY(calc(100vh - 110px));
+        transform: translateY(calc(100vh - 115px));
       }
       100% {
         transform: translateY(0);
       }
     }
-    .site-name {
-      font-size: clamp(1.15rem, 4.6vw, 2.4rem);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-align: center;
-      line-height: 1.3;
-      pointer-events: auto;
-      animation: colorOneByOne 6s steps(1, end) infinite;
-      color: #2979ff;
-    }
-    @keyframes colorOneByOne {
-      0%    { color: #2979ff; } /* Bleu */
-      16.6% { color: #ff2a2a; } /* Rouge */
-      33.2% { color: #ffd600; } /* Jaune */
-      49.8% { color: #00e676; } /* Vert */
-      66.4% { color: #d500f9; } /* Violet */
-      83.0% { color: #00e5ff; } /* Cyan */
-      100%  { color: #2979ff; }
+    @keyframes charColorStep {
+      0%   { color: #2979ff; }
+      20%  { color: #ff2a2a; }
+      40%  { color: #ffd600; }
+      60%  { color: #00e676; }
+      80%  { color: #d500f9; }
+      100% { color: #ffffff; }
     }
     .pc-trigger {
       background: none;
@@ -66,7 +76,8 @@
       font: inherit;
       cursor: pointer;
       padding: 0 2px;
-      display: inline;
+      display: inline-block;
+      line-height: inherit;
     }
     .modal-backdrop {
       position: fixed;
@@ -132,8 +143,8 @@
   </style>
 </head>
 <body>
-  <div class="drop-stage">
-    <h1 class="site-name">🌐 SITE OFFICIEL<button type="button" class="pc-trigger" id="pcTrigger" aria-label="Accès administrateur">💻</button> ROI SANOH 🤖</h1>
+  <div class="top-bar">
+    <h1 class="site-name" id="siteTitle"></h1>
   </div>
 
   <div class="modal-backdrop" id="authModal" aria-hidden="true">
@@ -152,7 +163,49 @@
 
   <script>
     const ADMIN_PASS = "Sanoh2010";
-    const pcTrigger = document.getElementById("pcTrigger");
+    const siteTitleEl = document.getElementById("siteTitle");
+    const pcTrigger = document.createElement("button");
+    pcTrigger.type = "button";
+    pcTrigger.className = "pc-trigger char-item";
+    pcTrigger.id = "pcTrigger";
+    pcTrigger.setAttribute("aria-label", "Accès administrateur");
+    pcTrigger.textContent = "💻";
+
+    const segments = [
+      "🌐", " ", "S", "I", "T", "E", " ", "O", "F", "F", "I", "C", "I", "E", "L",
+      { pc: true },
+      " ", "R", "O", "I", " ", "S", "A", "N", "O", "H", " ", "🤖"
+    ];
+
+    const items = [];
+    segments.forEach((seg, idx) => {
+      const delaySec = (idx * 0.14).toFixed(2);
+      if (typeof seg === "object" && seg.pc) {
+        pcTrigger.style.setProperty("--delay", `${delaySec}s`);
+        siteTitleEl.appendChild(pcTrigger);
+        items.push(pcTrigger);
+      } else {
+        const span = document.createElement("span");
+        span.className = "char-item";
+        span.textContent = seg;
+        span.style.setProperty("--delay", `${delaySec}s`);
+        siteTitleEl.appendChild(span);
+        items.push(span);
+      }
+    });
+
+    function runSequenceOnce() {
+      items.forEach((el) => {
+        el.classList.remove("animate-drop");
+        void el.offsetWidth;
+        el.classList.add("animate-drop");
+      });
+    }
+
+    window.addEventListener("load", () => {
+      setTimeout(runSequenceOnce, 250);
+    });
+
     const authModal = document.getElementById("authModal");
     const authForm = document.getElementById("authForm");
     const adminPassInput = document.getElementById("adminPassInput");
