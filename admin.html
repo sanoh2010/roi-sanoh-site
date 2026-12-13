@@ -383,373 +383,6 @@
         </div>
         <div class="status-note" id="bg-status-msg"></div>
       </div>
-<!-- ROI_ADMIN_CONTROLS_INSIDE_START -->
-<style id="roi-admin-restart-style">
-  #roi-admin-restart-box {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 24px 0 48px 0 !important;
-    padding: 20px !important;
-    border-radius: 14px !important;
-    border: 1px solid rgba(56, 189, 248, 0.5) !important;
-    background: #0f172a !important;
-    color: #f8fafc !important;
-    box-sizing: border-box !important;
-    position: relative !important;
-    z-index: 10 !important;
-  }
-</style>
-
-<div id="roi-admin-restart-box" aria-label="Panneau de contrôle redémarré">
-  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:12px;margin-bottom:16px;">
-    <div>
-      <h3 style="margin:0;font-size:18px;color:#38bdf8;">CONTRÔLES ADMINISTRATEUR — ROI_SANOH_PANEL</h3>
-      <div id="roi-restart-status" style="font-size:12px;color:#94a3b8;margin-top:4px;">Initialisation...</div>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <button type="button" id="roi-restart-btn" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#0ea5e9;color:#fff;">Redémarrer le panneau</button>
-      <button type="button" id="roi-restart-toggle" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#0284c7;color:#fff;">Activer / Désactiver</button>
-      <button type="button" id="roi-restart-pause" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#334155;color:#fff;">Pause / Reprendre</button>
-    </div>
-  </div>
-
-  <div style="margin-bottom:16px;">
-    <div style="font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:8px;">Ajouter une proposition ou un contrôle à valider</div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <input type="text" id="roi-restart-input" placeholder="Ex: Ajouter un nouveau contrôle..." style="flex:1;min-width:200px;padding:9px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#1e293b;color:#f8fafc;" />
-      <button type="button" id="roi-restart-add" style="padding:9px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#2563eb;color:#fff;">Ajouter</button>
-    </div>
-  </div>
-
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
-    <div style="background:#1e293b;border-radius:10px;padding:12px;border:1px solid rgba(148,163,184,0.18);">
-      <h4 style="margin:0 0 8px 0;color:#38bdf8;font-size:14px;">Propositions en attente</h4>
-      <div id="roi-restart-pending" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-    <div style="background:#1e293b;border-radius:10px;padding:12px;border:1px solid rgba(148,163,184,0.18);">
-      <h4 style="margin:0 0 8px 0;color:#38bdf8;font-size:14px;">Historique</h4>
-      <div id="roi-restart-history" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </div>
-</div>
-
-<script id="roi-admin-restart-script">
-(function() {
-  var KEY = "ROI_SANOH_ADMIN_RESTART_V1";
-  var def = {
-    enabled: true,
-    paused: false,
-    restarts: 0,
-    pending: [
-      { id: "p-1", text: "Contrôle centralisé prêt dans le panneau d'administration." }
-    ],
-    history: []
-  };
-
-  function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (!raw) {
-        localStorage.setItem(KEY, JSON.stringify(def));
-        return JSON.parse(JSON.stringify(def));
-      }
-      var d = JSON.parse(raw);
-      return {
-        enabled: typeof d.enabled === "boolean" ? d.enabled : true,
-        paused: typeof d.paused === "boolean" ? d.paused : false,
-        restarts: typeof d.restarts === "number" ? d.restarts : 0,
-        pending: Array.isArray(d.pending) ? d.pending : [],
-        history: Array.isArray(d.history) ? d.history : []
-      };
-    } catch (e) {
-      return JSON.parse(JSON.stringify(def));
-    }
-  }
-
-  function save(st) {
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
-  }
-
-  function decide(id, label) {
-    var st = load();
-    var idx = st.pending.findIndex(function(x) { return x.id === id; });
-    if (idx === -1) return;
-    var item = st.pending.splice(idx, 1)[0];
-    st.history.unshift({ id: item.id, text: item.text, decision: label, date: new Date().toLocaleString("fr-FR") });
-    save(st);
-    render();
-  }
-
-  function forceEnsureVisible() {
-    var box = document.getElementById("roi-admin-restart-box");
-    if (!box) return;
-    box.style.setProperty("display", "block", "important");
-    box.style.setProperty("visibility", "visible", "important");
-    box.style.setProperty("opacity", "1", "important");
-
-    // S'assurer que les parents immédiats ne masquent pas le bloc
-    var parent = box.parentElement;
-    while (parent && parent !== document.body && parent !== document.documentElement) {
-      var cs = window.getComputedStyle(parent);
-      if (cs.display === "none") {
-        parent.style.setProperty("display", "block", "important");
-      }
-      if (cs.visibility === "hidden") {
-        parent.style.setProperty("visibility", "visible", "important");
-      }
-      parent = parent.parentElement;
-    }
-  }
-
-  function render() {
-    forceEnsureVisible();
-    var st = load();
-    var statusEl = document.getElementById("roi-restart-status");
-    var pendingEl = document.getElementById("roi-restart-pending");
-    var historyEl = document.getElementById("roi-restart-history");
-    if (!statusEl || !pendingEl || !historyEl) return;
-
-    var état = !st.enabled ? "Désactivé" : (st.paused ? "En pause" : "Actif");
-    statusEl.textContent = "État : " + état + " | Redémarrages : " + st.restarts + " | En attente : " + st.pending.length + " | Historique : " + st.history.length;
-
-    pendingEl.innerHTML = "";
-    if (!st.pending.length) {
-      pendingEl.innerHTML = "<div style='font-size:12px;color:#94a3b8;'>Aucune proposition en attente.</div>";
-    } else {
-      st.pending.forEach(function(item) {
-        var box = document.createElement("div");
-        box.style.cssText = "padding:10px;border-radius:8px;background:#0f172a;border:1px solid rgba(148,163,184,0.2);font-size:13px;";
-        var t = document.createElement("div");
-        t.textContent = item.text;
-        t.style.marginBottom = "8px";
-
-        var row = document.createElement("div");
-        row.style.cssText = "display:flex;gap:8px;";
-
-        var ok = document.createElement("button");
-        ok.type = "button";
-        ok.textContent = "Accepter";
-        ok.style.cssText = "padding:5px 10px;border-radius:6px;border:none;cursor:pointer;background:#16a34a;color:#fff;font-size:12px;font-weight:600;";
-        ok.onclick = function() { decide(item.id, "Acceptée"); };
-
-        var no = document.createElement("button");
-        no.type = "button";
-        no.textContent = "Refuser";
-        no.style.cssText = "padding:5px 10px;border-radius:6px;border:none;cursor:pointer;background:#dc2626;color:#fff;font-size:12px;font-weight:600;";
-        no.onclick = function() { decide(item.id, "Refusée"); };
-
-        row.appendChild(ok);
-        row.appendChild(no);
-        box.appendChild(t);
-        box.appendChild(row);
-        pendingEl.appendChild(box);
-      });
-    }
-
-    historyEl.innerHTML = "";
-    if (!st.history.length) {
-      historyEl.innerHTML = "<div style='font-size:12px;color:#94a3b8;'>Aucune décision enregistrée.</div>";
-    } else {
-      st.history.slice(0, 20).forEach(function(h) {
-        var hbox = document.createElement("div");
-        hbox.style.cssText = "padding:8px 10px;border-radius:8px;background:#0f172a;border:1px solid rgba(148,163,184,0.15);font-size:12px;";
-        hbox.textContent = "[" + h.decision + " - " + h.date + "] " + h.text;
-        historyEl.appendChild(hbox);
-      });
-    }
-  }
-
-  function bindEvents() {
-    var bRestart = document.getElementById("roi-restart-btn");
-    var bToggle = document.getElementById("roi-restart-toggle");
-    var bPause = document.getElementById("roi-restart-pause");
-    var bAdd = document.getElementById("roi-restart-add");
-    var inp = document.getElementById("roi-restart-input");
-
-    if (bRestart) {
-      bRestart.onclick = function() {
-        var st = load();
-        st.restarts = (st.restarts || 0) + 1;
-        save(st);
-        forceEnsureVisible();
-        render();
-      };
-    }
-    if (bToggle) {
-      bToggle.onclick = function() {
-        var st = load();
-        st.enabled = !st.enabled;
-        save(st);
-        render();
-      };
-    }
-    if (bPause) {
-      bPause.onclick = function() {
-        var st = load();
-        st.paused = !st.paused;
-        save(st);
-        render();
-      };
-    }
-    if (bAdd && inp) {
-      bAdd.onclick = function() {
-        var v = (inp.value || "").trim();
-        if (!v) return;
-        var st = load();
-        st.pending.unshift({ id: "p-" + Date.now(), text: v });
-        inp.value = "";
-        save(st);
-        render();
-      };
-    }
-  }
-
-  function boot() {
-    bindEvents();
-    render();
-    setTimeout(render, 400);
-    setTimeout(render, 1200);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
-  }
-  window.addEventListener("load", render);
-  document.addEventListener("click", function() {
-    setTimeout(forceEnsureVisible, 150);
-  });
-})();
-</script>
-<!-- ROI_ADMIN_ACCOUNT_CTRL_START -->
-<div id="roi-account-control-card" style="margin-top:18px;padding:16px;border-radius:12px;background:#1e293b;border:1px solid rgba(56,189,248,0.35);color:#f8fafc;">
-  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-    <div>
-      <h4 style="margin:0;font-size:15px;color:#38bdf8;">Contrôle du compte créateur (brouillon admin)</h4>
-      <div id="roi-account-status" style="font-size:12px;color:#94a3b8;margin-top:3px;">Compte : ROI_SANOH_OFFICIEL | Mode : Brouillon local</div>
-    </div>
-    <button type="button" id="roi-account-toggle-lock" style="padding:7px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#0284c7;color:#fff;">Verrouiller / Déverrouiller l'option</button>
-  </div>
-
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px;">
-    <input type="text" id="roi-account-label" placeholder="Nom ou libellé de l'option compte (ex: Badge vérifié / Lien profil)" style="padding:9px 11px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#0f172a;color:#f8fafc;" />
-    <input type="text" id="roi-account-value" placeholder="Valeur ou lien associé (ex: https://...)" style="padding:9px 11px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#0f172a;color:#f8fafc;" />
-  </div>
-
-  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-    <button type="button" id="roi-account-save" style="padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#2563eb;color:#fff;">Enregistrer dans l'admin</button>
-    <button type="button" id="roi-account-clear" style="padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600;background:#334155;color:#fff;">Effacer le brouillon</button>
-  </div>
-
-  <div id="roi-account-preview" style="padding:10px 12px;border-radius:8px;background:#0f172a;border:1px solid rgba(148,163,184,0.18);font-size:12px;color:#cbd5e1;">
-    Aucune option de compte enregistrée pour le moment.
-  </div>
-</div>
-
-<script id="roi-account-control-script">
-(function() {
-  var KEY = "ROI_SANOH_ACCOUNT_CTRL_V1";
-  var def = { locked: false, label: "", value: "", updatedAt: "" };
-
-  function loadAcc() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (!raw) return Object.assign({}, def);
-      var d = JSON.parse(raw);
-      return {
-        locked: Boolean(d.locked),
-        label: typeof d.label === "string" ? d.label : "",
-        value: typeof d.value === "string" ? d.value : "",
-        updatedAt: typeof d.updatedAt === "string" ? d.updatedAt : ""
-      };
-    } catch (e) {
-      return Object.assign({}, def);
-    }
-  }
-
-  function saveAcc(d) {
-    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
-  }
-
-  function renderAcc() {
-    var d = loadAcc();
-    var stEl = document.getElementById("roi-account-status");
-    var prevEl = document.getElementById("roi-account-preview");
-    var lblInp = document.getElementById("roi-account-label");
-    var valInp = document.getElementById("roi-account-value");
-    if (!stEl || !prevEl) return;
-
-    stEl.textContent = "Compte : ROI_SANOH_OFFICIEL | État : " + (d.locked ? "Verrouillé" : "Modifiable");
-    if (lblInp && !lblInp.value && d.label) lblInp.value = d.label;
-    if (valInp && !valInp.value && d.value) valInp.value = d.value;
-
-    if (!d.label && !d.value) {
-      prevEl.textContent = "Aucune option de compte enregistrée pour le moment.";
-    } else {
-      prevEl.textContent = "Option : " + (d.label || "(sans nom)") + " | Valeur : " + (d.value || "(vide)") + (d.updatedAt ? " | MAJ : " + d.updatedAt : "");
-    }
-  }
-
-  function initAcc() {
-    var host = document.getElementById("roi-admin-restart-box") || document.getElementById("roi-admin-dynamic-controls");
-    var card = document.getElementById("roi-account-control-card");
-    if (host && card && card.parentElement !== host) {
-      host.appendChild(card);
-    }
-
-    var bLock = document.getElementById("roi-account-toggle-lock");
-    var bSave = document.getElementById("roi-account-save");
-    var bClear = document.getElementById("roi-account-clear");
-    var lblInp = document.getElementById("roi-account-label");
-    var valInp = document.getElementById("roi-account-value");
-
-    if (bLock) {
-      bLock.onclick = function() {
-        var d = loadAcc();
-        d.locked = !d.locked;
-        saveAcc(d);
-        renderAcc();
-      };
-    }
-    if (bSave) {
-      bSave.onclick = function() {
-        var d = loadAcc();
-        if (d.locked) return;
-        d.label = lblInp ? (lblInp.value || "").trim() : "";
-        d.value = valInp ? (valInp.value || "").trim() : "";
-        d.updatedAt = new Date().toLocaleString("fr-FR");
-        saveAcc(d);
-        renderAcc();
-      };
-    }
-    if (bClear) {
-      bClear.onclick = function() {
-        var d = loadAcc();
-        if (d.locked) return;
-        if (lblInp) lblInp.value = "";
-        if (valInp) valInp.value = "";
-        saveAcc(Object.assign({}, def));
-        renderAcc();
-      };
-    }
-    renderAcc();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initAcc);
-  } else {
-    initAcc();
-  }
-  setTimeout(initAcc, 500);
-})();
-</script>
-<!-- ROI_ADMIN_ACCOUNT_CTRL_END -->
-<!-- ROI_ADMIN_CONTROLS_INSIDE_END -->
-
 
 
 
@@ -2325,6 +1958,352 @@
 <!-- ROI_ADMIN_SPACE_AND_FORCE_ECLAIRS_END -->
 
 
+
+<!-- ROI_ADMIN_UNIFIED_START -->
+<style id="roi-admin-unified-style">
+  #roi-admin-unified-panel {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 20px 0 48px 0 !important;
+    padding: 18px !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(56, 189, 248, 0.45) !important;
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    z-index: 10 !important;
+    clear: both !important;
+  }
+  #roi-admin-unified-panel .roi-card {
+    background: #1e293b;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 14px;
+  }
+  #roi-admin-unified-panel .roi-btn {
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    color: #ffffff;
+  }
+  #roi-admin-unified-panel .roi-input {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+</style>
+
+<div id="roi-admin-unified-panel" aria-label="Panneau de contrôle unifié">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(148,163,184,0.2);">
+    <div>
+      <h3 style="margin:0;font-size:17px;color:#38bdf8;">CONTRÔLE ADMINISTRATEUR CENTRAL — ROI_SANOH_PANEL</h3>
+      <div id="roi-unified-status" style="font-size:12px;color:#94a3b8;margin-top:4px;">Prêt</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <button type="button" id="roi-u-restart" class="roi-btn" style="background:#0ea5e9;">Redémarrer</button>
+      <button type="button" id="roi-u-toggle" class="roi-btn" style="background:#0284c7;">Activer / Désactiver</button>
+      <button type="button" id="roi-u-pause" class="roi-btn" style="background:#475569;">Pause / Reprendre</button>
+    </div>
+  </div>
+
+  <div class="roi-card">
+    <div style="font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:8px;">Ajouter un contrôle ou une note</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <input type="text" id="roi-u-input" class="roi-input" style="flex:1;min-width:200px;" placeholder="Ex: Nouvelle action à vérifier..." />
+      <button type="button" id="roi-u-add" class="roi-btn" style="background:#2563eb;">Ajouter</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+      <div style="background:#0f172a;border:1px solid rgba(148,163,184,0.18);border-radius:10px;padding:10px;">
+        <div style="font-size:13px;font-weight:600;color:#38bdf8;margin-bottom:8px;">En attente</div>
+        <div id="roi-u-pending" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div style="background:#0f172a;border:1px solid rgba(148,163,184,0.18);border-radius:10px;padding:10px;">
+        <div style="font-size:13px;font-weight:600;color:#38bdf8;margin-bottom:8px;">Historique</div>
+        <div id="roi-u-history" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="roi-card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <div>
+        <div style="font-size:14px;font-weight:600;color:#38bdf8;">Contrôle du compte créateur</div>
+        <div id="roi-u-acc-meta" style="font-size:12px;color:#94a3b8;margin-top:2px;">Compte : ROI_SANOH_OFFICIEL</div>
+      </div>
+      <button type="button" id="roi-u-acc-lock" class="roi-btn" style="background:#0284c7;">Verrouiller / Déverrouiller</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:10px;">
+      <input type="text" id="roi-u-acc-label" class="roi-input" placeholder="Nom de l'option (ex: Profil / Badge)" />
+      <input type="text" id="roi-u-acc-val" class="roi-input" placeholder="Valeur ou lien (ex: https://...)" />
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <button type="button" id="roi-u-acc-save" class="roi-btn" style="background:#2563eb;">Enregistrer</button>
+      <button type="button" id="roi-u-acc-clear" class="roi-btn" style="background:#334155;">Effacer</button>
+    </div>
+
+    <div id="roi-u-acc-preview" style="padding:10px;border-radius:8px;background:#0f172a;border:1px solid rgba(148,163,184,0.18);font-size:12px;color:#cbd5e1;">
+      Aucune donnée de compte enregistrée.
+    </div>
+  </div>
+</div>
+
+<script id="roi-admin-unified-script">
+(function() {
+  try {
+    var PANEL_KEY = "ROI_SANOH_UNIFIED_PANEL_V1";
+    var ACC_KEY = "ROI_SANOH_UNIFIED_ACC_V1";
+
+    var defPanel = {
+      enabled: true,
+      paused: false,
+      restarts: 0,
+      pending: [{ id: "init-1", text: "Panneau réinitialisé proprement." }],
+      history: []
+    };
+    var defAcc = { locked: false, label: "", value: "", updatedAt: "" };
+
+    function readJson(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        if (!raw) return JSON.parse(JSON.stringify(fallback));
+        return Object.assign(JSON.parse(JSON.stringify(fallback)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function writeJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function ensureVisible() {
+      var el = document.getElementById("roi-admin-unified-panel");
+      if (!el) return;
+      el.style.setProperty("display", "block", "important");
+      el.style.setProperty("visibility", "visible", "important");
+      el.style.setProperty("opacity", "1", "important");
+      var cur = el.parentElement;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        var st = window.getComputedStyle(cur);
+        if (st.display === "none") cur.style.setProperty("display", "block", "important");
+        if (st.visibility === "hidden") cur.style.setProperty("visibility", "visible", "important");
+        cur = cur.parentElement;
+      }
+    }
+
+    function decide(id, decision) {
+      var st = readJson(PANEL_KEY, defPanel);
+      var idx = st.pending.findIndex(function(x) { return x.id === id; });
+      if (idx === -1) return;
+      var item = st.pending.splice(idx, 1)[0];
+      st.history.unshift({
+        id: item.id,
+        text: item.text,
+        decision: decision,
+        date: new Date().toLocaleString("fr-FR")
+      });
+      writeJson(PANEL_KEY, st);
+      renderAll();
+    }
+
+    function renderPanel() {
+      var st = readJson(PANEL_KEY, defPanel);
+      var statusEl = document.getElementById("roi-unified-status");
+      var pendEl = document.getElementById("roi-u-pending");
+      var histEl = document.getElementById("roi-u-history");
+      if (!statusEl || !pendEl || !histEl) return;
+
+      var mode = !st.enabled ? "Désactivé" : (st.paused ? "En pause" : "Actif");
+      statusEl.textContent = "État : " + mode + " | Redémarrages : " + st.restarts + " | En attente : " + st.pending.length;
+
+      pendEl.innerHTML = "";
+      if (!st.pending.length) {
+        pendEl.innerHTML = "<div style='font-size:12px;color:#94a3b8;'>Rien en attente.</div>";
+      } else {
+        st.pending.forEach(function(item) {
+          var row = document.createElement("div");
+          row.style.cssText = "padding:8px;border-radius:8px;background:#1e293b;border:1px solid rgba(148,163,184,0.18);font-size:12px;";
+          var txt = document.createElement("div");
+          txt.textContent = item.text;
+          txt.style.marginBottom = "6px";
+
+          var btns = document.createElement("div");
+          btns.style.cssText = "display:flex;gap:6px;";
+
+          var bOk = document.createElement("button");
+          bOk.type = "button";
+          bOk.textContent = "Valider";
+          bOk.style.cssText = "padding:4px 9px;border-radius:6px;border:none;cursor:pointer;background:#16a34a;color:#fff;font-size:11px;font-weight:600;";
+          bOk.onclick = function() { decide(item.id, "Validé"); };
+
+          var bNo = document.createElement("button");
+          bNo.type = "button";
+          bNo.textContent = "Retirer";
+          bNo.style.cssText = "padding:4px 9px;border-radius:6px;border:none;cursor:pointer;background:#dc2626;color:#fff;font-size:11px;font-weight:600;";
+          bNo.onclick = function() { decide(item.id, "Retiré"); };
+
+          btns.appendChild(bOk);
+          btns.appendChild(bNo);
+          row.appendChild(txt);
+          row.appendChild(btns);
+          pendEl.appendChild(row);
+        });
+      }
+
+      histEl.innerHTML = "";
+      if (!st.history.length) {
+        histEl.innerHTML = "<div style='font-size:12px;color:#94a3b8;'>Aucun historique.</div>";
+      } else {
+        st.history.slice(0, 15).forEach(function(h) {
+          var itemDiv = document.createElement("div");
+          itemDiv.style.cssText = "padding:8px;border-radius:8px;background:#1e293b;border:1px solid rgba(148,163,184,0.14);font-size:12px;";
+          itemDiv.textContent = "[" + h.decision + "] " + h.text + " (" + h.date + ")";
+          histEl.appendChild(itemDiv);
+        });
+      }
+    }
+
+    function renderAcc() {
+      var acc = readJson(ACC_KEY, defAcc);
+      var metaEl = document.getElementById("roi-u-acc-meta");
+      var prevEl = document.getElementById("roi-u-acc-preview");
+      var lblEl = document.getElementById("roi-u-acc-label");
+      var valEl = document.getElementById("roi-u-acc-val");
+      if (!metaEl || !prevEl) return;
+
+      metaEl.textContent = "Compte : ROI_SANOH_OFFICIEL | " + (acc.locked ? "Verrouillé" : "Modifiable");
+      if (lblEl && !lblEl.value && acc.label) lblEl.value = acc.label;
+      if (valEl && !valEl.value && acc.value) valEl.value = acc.value;
+
+      if (!acc.label && !acc.value) {
+        prevEl.textContent = "Aucune donnée de compte enregistrée.";
+      } else {
+        prevEl.textContent = (acc.label || "Option") + " : " + (acc.value || "-") + (acc.updatedAt ? " (" + acc.updatedAt + ")" : "");
+      }
+    }
+
+    function renderAll() {
+      ensureVisible();
+      renderPanel();
+      renderAcc();
+    }
+
+    function bind() {
+      var bRestart = document.getElementById("roi-u-restart");
+      var bToggle = document.getElementById("roi-u-toggle");
+      var bPause = document.getElementById("roi-u-pause");
+      var bAdd = document.getElementById("roi-u-add");
+      var inp = document.getElementById("roi-u-input");
+
+      var bLock = document.getElementById("roi-u-acc-lock");
+      var bSave = document.getElementById("roi-u-acc-save");
+      var bClear = document.getElementById("roi-u-acc-clear");
+      var lblEl = document.getElementById("roi-u-acc-label");
+      var valEl = document.getElementById("roi-u-acc-val");
+
+      if (bRestart) {
+        bRestart.onclick = function() {
+          var st = readJson(PANEL_KEY, defPanel);
+          st.restarts = (st.restarts || 0) + 1;
+          writeJson(PANEL_KEY, st);
+          renderAll();
+        };
+      }
+      if (bToggle) {
+        bToggle.onclick = function() {
+          var st = readJson(PANEL_KEY, defPanel);
+          st.enabled = !st.enabled;
+          writeJson(PANEL_KEY, st);
+          renderAll();
+        };
+      }
+      if (bPause) {
+        bPause.onclick = function() {
+          var st = readJson(PANEL_KEY, defPanel);
+          st.paused = !st.paused;
+          writeJson(PANEL_KEY, st);
+          renderAll();
+        };
+      }
+      if (bAdd && inp) {
+        bAdd.onclick = function() {
+          var v = (inp.value || "").trim();
+          if (!v) return;
+          var st = readJson(PANEL_KEY, defPanel);
+          st.pending.unshift({ id: "p-" + Date.now(), text: v });
+          inp.value = "";
+          writeJson(PANEL_KEY, st);
+          renderAll();
+        };
+      }
+      if (bLock) {
+        bLock.onclick = function() {
+          var acc = readJson(ACC_KEY, defAcc);
+          acc.locked = !acc.locked;
+          writeJson(ACC_KEY, acc);
+          renderAll();
+        };
+      }
+      if (bSave) {
+        bSave.onclick = function() {
+          var acc = readJson(ACC_KEY, defAcc);
+          if (acc.locked) return;
+          acc.label = lblEl ? (lblEl.value || "").trim() : "";
+          acc.value = valEl ? (valEl.value || "").trim() : "";
+          acc.updatedAt = new Date().toLocaleString("fr-FR");
+          writeJson(ACC_KEY, acc);
+          renderAll();
+        };
+      }
+      if (bClear) {
+        bClear.onclick = function() {
+          var acc = readJson(ACC_KEY, defAcc);
+          if (acc.locked) return;
+          if (lblEl) lblEl.value = "";
+          if (valEl) valEl.value = "";
+          writeJson(ACC_KEY, JSON.parse(JSON.stringify(defAcc)));
+          renderAll();
+        };
+      }
+    }
+
+    function boot() {
+      bind();
+      renderAll();
+      setTimeout(renderAll, 300);
+      setTimeout(renderAll, 1000);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+    window.addEventListener("load", renderAll);
+    document.addEventListener("click", function() {
+      setTimeout(ensureVisible, 120);
+    });
+  } catch (err) {
+    // Évite tout blocage de page en cas d'erreur
+  }
+})();
+</script>
+<!-- ROI_ADMIN_UNIFIED_END -->
 </body>
 </html>
 
