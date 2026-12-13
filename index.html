@@ -58,7 +58,7 @@
     border: 1px solid rgba(255,255,255,0.18);
     color: #fff;
     padding: 6px 12px;
-    border-radius: 20px;
+    border-radius: 0;
     cursor: pointer;
     backdrop-filter: blur(6px);
     font-size: 0.75rem;
@@ -117,7 +117,7 @@
     }
   }
 
-  /* Panneau d'administration (100% contrôle public) */
+  /* Panneau d'administration carré (100% contrôle public) */
   .admin-overlay {
     display: none;
     position: fixed;
@@ -130,12 +130,15 @@
   .admin-overlay.active {
     display: block;
   }
+  .admin-box,
+  .admin-box * {
+    border-radius: 0 !important;
+  }
   .admin-box {
     max-width: 480px;
     margin: 20px auto;
     background: #111119;
     border: 1px solid #262636;
-    border-radius: 16px;
     padding: 20px;
   }
   .admin-header {
@@ -155,6 +158,9 @@
   }
   .form-group {
     margin-bottom: 16px;
+    padding: 12px;
+    background: #0d0d14;
+    border: 1px solid #1e1e2c;
   }
   .form-group label {
     display: block;
@@ -165,7 +171,6 @@
   .form-control {
     width: 100%;
     padding: 10px 12px;
-    border-radius: 10px;
     border: 1px solid #2d2d40;
     background: #181824;
     color: #fff;
@@ -182,7 +187,6 @@
     color: #000000;
     border: none;
     padding: 11px;
-    border-radius: 10px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -191,7 +195,6 @@
     color: #fff;
     border: 1px solid #35354a;
     padding: 11px 16px;
-    border-radius: 10px;
     cursor: pointer;
   }
   .save-msg {
