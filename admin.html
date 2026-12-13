@@ -145,6 +145,49 @@
       try { const raw = localStorage.getItem(BG_STORAGE_KEY); return raw ? { ...structuredClone(defaultBgConfig), ...JSON.parse(raw) } : structuredClone(defaultBgConfig); }
       catch { return structuredClone(defaultBgConfig); }
     }
+    let adminCycleTimer = null;
+    function applyBgToAdmin(cfg) {
+      if (adminCycleTimer) { clearInterval(adminCycleTimer); adminCycleTimer = null; }
+      const b = document.body;
+      if (!b || !cfg) return;
+      b.style.backgroundAttachment = "fixed";
+      b.style.backgroundSize = "cover";
+      b.style.backgroundPosition = "center";
+      b.style.backgroundRepeat = "no-repeat";
+      if (cfg.mode === "single") {
+        b.style.backgroundImage = "none";
+        b.style.backgroundColor = cfg.singleColor || "#000000";
+      } else if (cfg.mode === "cycle") {
+        const colors = Array.isArray(cfg.cycleColors) && cfg.cycleColors.length ? cfg.cycleColors : ["#000000"];
+        let idx = 0;
+        b.style.backgroundImage = "none";
+        b.style.backgroundColor = colors[0];
+        if (colors.length > 1) {
+          adminCycleTimer = setInterval(() => {
+            idx = (idx + 1) % colors.length;
+            b.style.backgroundColor = colors[idx];
+          }, 2000);
+        }
+      } else if (cfg.mode === "multi") {
+        const colors = Array.isArray(cfg.multiColors) && cfg.multiColors.length ? cfg.multiColors : ["#0f172a", "#1d4ed8"];
+        b.style.backgroundColor = colors[0];
+        b.style.backgroundImage = `linear-gradient(135deg, ${colors.join(", ")})`;
+      } else if (cfg.mode === "images") {
+        const imgs = [cfg.img1, cfg.img2].map(s => (s || "").trim()).filter(Boolean);
+        if (imgs.length === 1) {
+          b.style.backgroundColor = "#000000";
+          b.style.backgroundImage = `url("${imgs[0]}")`;
+        } else if (imgs.length >= 2) {
+          b.style.backgroundColor = "#000000";
+          b.style.backgroundImage = `url("${imgs[0]}"), url("${imgs[1]}")`;
+          b.style.backgroundSize = "50% 100%, 50% 100%";
+          b.style.backgroundPosition = "left center, right center";
+        } else {
+          b.style.backgroundImage = "none";
+          b.style.backgroundColor = "#000000";
+        }
+      }
+    }
     let bgCfg = loadBgConfig();
     const bgModeSelect = document.getElementById("bgModeSelect");
     const singleColorPicker = document.getElementById("singleColorPicker");
@@ -237,13 +280,15 @@
       bgCfg.img1 = bgImg1Input.value.trim(); bgCfg.img2 = bgImg2Input.value.trim();
       if (!bgCfg.cycleColors.length) bgCfg.cycleColors = ["#000000"];
       if (!bgCfg.multiColors.length) bgCfg.multiColors = ["#000000", "#111111"];
-      try { localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgCfg)); setStatus(bgStatus, "Arrière-plan enregistré."); }
+      try { localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgCfg)); applyBgToAdmin(bgCfg); setStatus(bgStatus, "Arrière-plan enregistré."); }
       catch { setStatus(bgStatus, "Image trop lourde pour le stockage local.", true); }
     });
     resetBgBtn.addEventListener("click", () => {
       bgCfg = structuredClone(defaultBgConfig);
       localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgCfg));
       populateForm();
+    applyBgToAdmin(bgCfg);
+      applyBgToAdmin(bgCfg);
       setStatus(bgStatus, "Réinitialisé sur noir.");
     });
     populateForm();
