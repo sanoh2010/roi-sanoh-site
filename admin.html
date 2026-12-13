@@ -121,7 +121,7 @@
       </div>
     </div>
 
-    <div class="feature-square" data-slot="3"><div class="square-header">Carré 3</div><div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div></div>
+    <div class="feature-square" data-slot="3"><div class="square-header">Carré 3 — Liens rapides</div><div class="square-body"><label class="toggle-row"><input type="checkbox" id="linksEnabledChk" /><span>Afficher sur le site public</span></label><input type="text" class="ctrl-input" id="linkLabelInput" placeholder="Nom du bouton" /><div class="color-row"><input type="url" class="ctrl-input" id="linkUrlInput" placeholder="https://..." style="flex:1;" /><button type="button" class="btn btn-primary" id="addLinkBtn">+ Lien</button></div><div class="flash-list" id="linksAdminList"></div><div class="status-note" id="linksStatus"></div></div></div>
     <div class="feature-square" data-slot="4"><div class="square-header">Carré 4</div><div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div></div>
   </div>
   <script>
@@ -308,6 +308,25 @@
       setStatus(flashStatus, "Message ajouté.");
     });
     renderFlashAdmin();
+  
+    const LINKS_KEY = "roi_sanoh_links_config";
+    const defaultLinks = { enabled: false, items: [{ label: "Chaîne WhatsApp", url: "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S" }] };
+    let linksCfg = (() => { try { return { ...structuredClone(defaultLinks), ...JSON.parse(localStorage.getItem(LINKS_KEY) || "{}") }; } catch { return structuredClone(defaultLinks); } })();
+    const linksEnabledChk = document.getElementById("linksEnabledChk"), linkLabelInput = document.getElementById("linkLabelInput"), linkUrlInput = document.getElementById("linkUrlInput"), addLinkBtn = document.getElementById("addLinkBtn"), linksAdminList = document.getElementById("linksAdminList"), linksStatus = document.getElementById("linksStatus");
+    function renderLinksAdmin() {
+      linksEnabledChk.checked = Boolean(linksCfg.enabled); linksAdminList.innerHTML = "";
+      linksCfg.items.forEach((it, i) => {
+        const r = document.createElement("div"); r.className = "flash-item";
+        const s = document.createElement("span"); s.textContent = `${it.label} — ${it.url}`;
+        const d = document.createElement("button"); d.type = "button"; d.className = "chip-del"; d.textContent = "×";
+        d.onclick = () => { linksCfg.items.splice(i, 1); localStorage.setItem(LINKS_KEY, JSON.stringify(linksCfg)); renderLinksAdmin(); setStatus(linksStatus, "Lien retiré."); };
+        r.append(s, d); linksAdminList.appendChild(r);
+      });
+    }
+    linksEnabledChk.onchange = () => { linksCfg.enabled = linksEnabledChk.checked; localStorage.setItem(LINKS_KEY, JSON.stringify(linksCfg)); setStatus(linksStatus, linksCfg.enabled ? "Visible sur le site public." : "Masqué sur le site public."); };
+    addLinkBtn.onclick = () => { const label = linkLabelInput.value.trim(), url = linkUrlInput.value.trim(); if (!label || !url) return; linksCfg.items.push({ label, url }); linkLabelInput.value = ""; linkUrlInput.value = ""; localStorage.setItem(LINKS_KEY, JSON.stringify(linksCfg)); renderLinksAdmin(); setStatus(linksStatus, "Lien ajouté."); };
+    renderLinksAdmin();
+    
   </script>
 </body>
 </html>

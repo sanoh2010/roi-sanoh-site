@@ -17,6 +17,9 @@
     @keyframes charFallRise { 0% { transform: translateY(0); } 50% { transform: translateY(calc(100vh - 115px)); } 100% { transform: translateY(0); } }
     @keyframes charColorStep { 0% { color: #2979ff; } 20% { color: #ff2a2a; } 40% { color: #ffd600; } 60% { color: #00e676; } 80% { color: #d500f9; } 100% { color: #ffffff; } }
     .pc-trigger { background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0 2px; display: inline-block; line-height: inherit; }
+    .links-bar { position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%); max-width: min(94vw, 600px); display: none; gap: 0.45rem; flex-wrap: wrap; justify-content: center; z-index: 11; }
+    .links-bar.visible { display: flex; }
+    .quick-link { background: rgba(18, 18, 18, 0.9); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff; text-decoration: none; padding: 0.4rem 0.7rem; font-size: 0.8rem; font-weight: 600; }
     .flash-banner { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); max-width: min(92vw, 540px); background: rgba(15, 15, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff; padding: 0.55rem 0.9rem; font-size: 0.88rem; text-align: center; z-index: 12; display: none; }
     .flash-banner.visible { display: block; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
@@ -33,6 +36,7 @@
 <body>
   <div class="bg-layer" id="bgLayer"></div>
   <div class="top-bar"><h1 class="site-name" id="siteTitle"></h1></div>
+  <div class="links-bar" id="linksBar"></div>
   <div class="flash-banner" id="flashBanner"></div>
   <div class="modal-backdrop" id="authModal" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -131,6 +135,23 @@
       if (adminPassInput.value.trim() === ADMIN_PASS) { sessionStorage.setItem("roi_sanoh_admin_auth", "1"); window.location.href = "admin.html"; }
       else { authError.textContent = "Mot de passe incorrect."; }
     });
+  
+    const LINKS_KEY = "roi_sanoh_links_config", linksBar = document.getElementById("linksBar");
+    function applyLinks() {
+      linksBar.classList.remove("visible"); linksBar.innerHTML = "";
+      let cfg = null; try { cfg = JSON.parse(localStorage.getItem(LINKS_KEY) || "null"); } catch {}
+      if (!cfg || !cfg.enabled || !Array.isArray(cfg.items)) return;
+      cfg.items.forEach((it) => {
+        if (!it || !it.label || !it.url) return;
+        const a = document.createElement("a"); a.className = "quick-link"; a.textContent = it.label;
+        a.href = /^https?:\/\//i.test(it.url) ? it.url : `https://${it.url}`;
+        a.target = "_blank"; a.rel = "noopener noreferrer"; linksBar.appendChild(a);
+      });
+      if (linksBar.children.length) linksBar.classList.add("visible");
+    }
+    applyLinks();
+    window.addEventListener("storage", (e) => { if (e.key === LINKS_KEY) applyLinks(); });
+    
   </script>
 </body>
 </html>
