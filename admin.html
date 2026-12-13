@@ -417,5 +417,46 @@
 })();
 </script>
 
+
+<script id="roi-sanoh-config-sync">
+(function() {
+  const API_BASE = "https://publications-ccd-carl-ministers.trycloudflare.com";
+  const ADMIN_PASS = "Sanoh2010";
+  const keys = {
+    bg: "roi_sanoh_bg_config",
+    flash: "roi_sanoh_flash_config",
+    links: "roi_sanoh_links_config",
+    poll: "roi_sanoh_poll_config"
+  };
+
+  function pushConfig() {
+    const payload = {};
+    for (const [k, storageKey] of Object.entries(keys)) {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) payload[k] = JSON.parse(raw);
+      } catch {}
+    }
+    fetch(API_BASE + "/api/public/config", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-pass": ADMIN_PASS
+      },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(key, value) {
+    origSetItem(key, value);
+    if (Object.values(keys).includes(key)) {
+      clearTimeout(window.__roiSyncTimer);
+      window.__roiSyncTimer = setTimeout(pushConfig, 250);
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
