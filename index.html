@@ -14,20 +14,50 @@
       width: 100%;
       height: 100%;
       background: #000000;
-      color: #ffffff;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       overflow: hidden;
+      position: relative;
+    }
+    .drop-stage {
+      position: fixed;
+      top: 18px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      pointer-events: none;
+      animation: fallAndRise 6s ease-in-out infinite;
+    }
+    @keyframes fallAndRise {
+      0% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(calc(100vh - 110px));
+      }
+      100% {
+        transform: translateY(0);
+      }
     }
     .site-name {
-      font-size: clamp(1.3rem, 5vw, 2.6rem);
+      font-size: clamp(1.15rem, 4.6vw, 2.4rem);
       font-weight: 800;
       letter-spacing: 0.04em;
       text-align: center;
-      padding: 1rem;
       line-height: 1.3;
+      pointer-events: auto;
+      animation: colorOneByOne 6s steps(1, end) infinite;
+      color: #2979ff;
+    }
+    @keyframes colorOneByOne {
+      0%    { color: #2979ff; } /* Bleu */
+      16.6% { color: #ff2a2a; } /* Rouge */
+      33.2% { color: #ffd600; } /* Jaune */
+      49.8% { color: #00e676; } /* Vert */
+      66.4% { color: #d500f9; } /* Violet */
+      83.0% { color: #00e5ff; } /* Cyan */
+      100%  { color: #2979ff; }
     }
     .pc-trigger {
       background: none;
@@ -41,7 +71,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
@@ -102,7 +132,9 @@
   </style>
 </head>
 <body>
-  <h1 class="site-name">🌐 SITE OFFICIEL<button type="button" class="pc-trigger" id="pcTrigger" aria-label="Accès administrateur">💻</button> ROI SANOH 🤖</h1>
+  <div class="drop-stage">
+    <h1 class="site-name">🌐 SITE OFFICIEL<button type="button" class="pc-trigger" id="pcTrigger" aria-label="Accès administrateur">💻</button> ROI SANOH 🤖</h1>
+  </div>
 
   <div class="modal-backdrop" id="authModal" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -119,21 +151,13 @@
   </div>
 
   <script>
-    const ADMIN_PASS_SHA256 = "be817ea9b5ba2fa3e39589df18fe68e93df6b8f55be96e52ef807b154c958176";
+    const ADMIN_PASS = "Sanoh2010";
     const pcTrigger = document.getElementById("pcTrigger");
     const authModal = document.getElementById("authModal");
     const authForm = document.getElementById("authForm");
     const adminPassInput = document.getElementById("adminPassInput");
     const authError = document.getElementById("authError");
     const cancelAuth = document.getElementById("cancelAuth");
-
-    async function sha256Hex(text) {
-      const data = new TextEncoder().encode(text);
-      const digest = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(digest))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
 
     function openModal() {
       authError.textContent = "";
@@ -154,10 +178,9 @@
       if (e.target === authModal) closeModal();
     });
 
-    authForm.addEventListener("submit", async (e) => {
+    authForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const hash = await sha256Hex(adminPassInput.value);
-      if (hash === ADMIN_PASS_SHA256) {
+      if (adminPassInput.value.trim() === ADMIN_PASS) {
         sessionStorage.setItem("roi_sanoh_admin_auth", "1");
         window.location.href = "admin.html";
       } else {
