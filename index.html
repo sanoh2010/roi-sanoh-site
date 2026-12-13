@@ -17,6 +17,11 @@
     @keyframes charFallRise { 0% { transform: translateY(0); } 50% { transform: translateY(calc(100vh - 115px)); } 100% { transform: translateY(0); } }
     @keyframes charColorStep { 0% { color: #2979ff; } 20% { color: #ff2a2a; } 40% { color: #ffd600; } 60% { color: #00e676; } 80% { color: #d500f9; } 100% { color: #ffffff; } }
     .pc-trigger { background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0 2px; display: inline-block; line-height: inherit; }
+    .poll-box { position: fixed; bottom: 102px; left: 50%; transform: translateX(-50%); max-width: min(92vw, 420px); background: rgba(15, 15, 15, 0.9); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; padding: 0.55rem 0.8rem; font-size: 0.8rem; text-align: center; z-index: 11; display: none; }
+    .poll-box.visible { display: block; }
+    .poll-q { font-weight: 700; margin-bottom: 0.4rem; }
+    .poll-btns { display: flex; gap: 0.4rem; justify-content: center; flex-wrap: wrap; }
+    .poll-btn { background: #1b1b1b; border: 1px solid #444; color: #fff; padding: 0.3rem 0.55rem; font-size: 0.78rem; cursor: pointer; }
     .links-bar { position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%); max-width: min(94vw, 600px); display: none; gap: 0.45rem; flex-wrap: wrap; justify-content: center; z-index: 11; }
     .links-bar.visible { display: flex; }
     .quick-link { background: rgba(18, 18, 18, 0.9); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff; text-decoration: none; padding: 0.4rem 0.7rem; font-size: 0.8rem; font-weight: 600; }
@@ -36,6 +41,7 @@
 <body>
   <div class="bg-layer" id="bgLayer"></div>
   <div class="top-bar"><h1 class="site-name" id="siteTitle"></h1></div>
+  <div class="poll-box" id="pollBox"></div>
   <div class="links-bar" id="linksBar"></div>
   <div class="flash-banner" id="flashBanner"></div>
   <div class="modal-backdrop" id="authModal" aria-hidden="true">
@@ -151,6 +157,31 @@
     }
     applyLinks();
     window.addEventListener("storage", (e) => { if (e.key === LINKS_KEY) applyLinks(); });
+    
+  
+    const POLL_KEY = "roi_sanoh_poll_config", pollBox = document.getElementById("pollBox");
+    function applyPoll() {
+      pollBox.classList.remove("visible"); pollBox.innerHTML = "";
+      let cfg = null; try { cfg = JSON.parse(localStorage.getItem(POLL_KEY) || "null"); } catch {}
+      if (!cfg || !cfg.enabled) return;
+      const q = document.createElement("div"); q.className = "poll-q"; q.textContent = cfg.question || "Réactions";
+      const row = document.createElement("div"); row.className = "poll-btns";
+      [["fire", "🔥"], ["heart", "❤️"], ["laugh", "😂"]].forEach(([key, ico]) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "poll-btn";
+        b.textContent = `${ico} ${Number(cfg[key] || 0)}`;
+        b.onclick = () => {
+          let cur = null; try { cur = JSON.parse(localStorage.getItem(POLL_KEY) || "null"); } catch {}
+          if (!cur) return;
+          cur[key] = Number(cur[key] || 0) + 1;
+          localStorage.setItem(POLL_KEY, JSON.stringify(cur));
+          applyPoll();
+        };
+        row.appendChild(b);
+      });
+      pollBox.append(q, row); pollBox.classList.add("visible");
+    }
+    applyPoll();
+    window.addEventListener("storage", (e) => { if (e.key === POLL_KEY) applyPoll(); });
     
   </script>
 </body>

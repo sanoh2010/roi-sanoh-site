@@ -122,7 +122,7 @@
     </div>
 
     <div class="feature-square" data-slot="3"><div class="square-header">Carré 3 — Liens rapides</div><div class="square-body"><label class="toggle-row"><input type="checkbox" id="linksEnabledChk" /><span>Afficher sur le site public</span></label><input type="text" class="ctrl-input" id="linkLabelInput" placeholder="Nom du bouton" /><div class="color-row"><input type="url" class="ctrl-input" id="linkUrlInput" placeholder="https://..." style="flex:1;" /><button type="button" class="btn btn-primary" id="addLinkBtn">+ Lien</button></div><div class="flash-list" id="linksAdminList"></div><div class="status-note" id="linksStatus"></div></div></div>
-    <div class="feature-square" data-slot="4"><div class="square-header">Carré 4</div><div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div></div>
+    <div class="feature-square" data-slot="4"><div class="square-header">Carré 4 — Réactions & Sondage</div><div class="square-body"><label class="toggle-row"><input type="checkbox" id="pollEnabledChk" /><span>Afficher sur le site public</span></label><input type="text" class="ctrl-input" id="pollQuestionInput" placeholder="Question du sondage..." /><div class="color-row"><button type="button" class="btn btn-primary" id="savePollBtn">Enregistrer</button><button type="button" class="btn" id="resetPollBtn">Zéro</button></div><div class="status-note" id="pollStatsNote"></div><div class="status-note" id="pollStatus"></div></div></div>
   </div>
   <script>
     if (sessionStorage.getItem("roi_sanoh_admin_auth") !== "1") window.location.href = "index.html";
@@ -326,6 +326,21 @@
     linksEnabledChk.onchange = () => { linksCfg.enabled = linksEnabledChk.checked; localStorage.setItem(LINKS_KEY, JSON.stringify(linksCfg)); setStatus(linksStatus, linksCfg.enabled ? "Visible sur le site public." : "Masqué sur le site public."); };
     addLinkBtn.onclick = () => { const label = linkLabelInput.value.trim(), url = linkUrlInput.value.trim(); if (!label || !url) return; linksCfg.items.push({ label, url }); linkLabelInput.value = ""; linkUrlInput.value = ""; localStorage.setItem(LINKS_KEY, JSON.stringify(linksCfg)); renderLinksAdmin(); setStatus(linksStatus, "Lien ajouté."); };
     renderLinksAdmin();
+    
+  
+    const POLL_KEY = "roi_sanoh_poll_config";
+    const defaultPoll = { enabled: false, question: "Tu aimes le site ROI SANOH ?", fire: 0, heart: 0, laugh: 0 };
+    let pollCfg = (() => { try { return { ...structuredClone(defaultPoll), ...JSON.parse(localStorage.getItem(POLL_KEY) || "{}") }; } catch { return structuredClone(defaultPoll); } })();
+    const pollEnabledChk = document.getElementById("pollEnabledChk"), pollQuestionInput = document.getElementById("pollQuestionInput"), savePollBtn = document.getElementById("savePollBtn"), resetPollBtn = document.getElementById("resetPollBtn"), pollStatsNote = document.getElementById("pollStatsNote"), pollStatus = document.getElementById("pollStatus");
+    function renderPollAdmin() {
+      pollEnabledChk.checked = Boolean(pollCfg.enabled);
+      pollQuestionInput.value = pollCfg.question || "";
+      pollStatsNote.textContent = `🔥 ${pollCfg.fire || 0} | ❤️ ${pollCfg.heart || 0} | 😂 ${pollCfg.laugh || 0}`;
+    }
+    pollEnabledChk.onchange = () => { pollCfg.enabled = pollEnabledChk.checked; localStorage.setItem(POLL_KEY, JSON.stringify(pollCfg)); setStatus(pollStatus, pollCfg.enabled ? "Visible sur le site public." : "Masqué sur le site public."); };
+    savePollBtn.onclick = () => { const q = pollQuestionInput.value.trim(); if (q) pollCfg.question = q; localStorage.setItem(POLL_KEY, JSON.stringify(pollCfg)); renderPollAdmin(); setStatus(pollStatus, "Sondage enregistré."); };
+    resetPollBtn.onclick = () => { pollCfg.fire = 0; pollCfg.heart = 0; pollCfg.laugh = 0; localStorage.setItem(POLL_KEY, JSON.stringify(pollCfg)); renderPollAdmin(); setStatus(pollStatus, "Compteurs remis à zéro."); };
+    renderPollAdmin();
     
   </script>
 </body>
