@@ -29,6 +29,10 @@
     .file-input { display: none; }
     .img-box { display: flex; gap: 0.35rem; align-items: center; }
     .img-thumb { width: 32px; height: 32px; object-fit: cover; border: 1px solid #3a3a3a; background: #090909; }
+    .flash-list { display: flex; flex-direction: column; gap: 0.3rem; max-height: 110px; overflow: auto; }
+    .flash-item { display: flex; justify-content: space-between; align-items: center; gap: 0.35rem; background: #191919; border: 1px solid #2e2e2e; padding: 0.3rem 0.45rem; font-size: 0.72rem; }
+    .flash-item span { word-break: break-word; }
+    .toggle-row { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; }
     .status-note { font-size: 0.72rem; color: #4ade80; min-height: 0.95rem; }
     .status-err { color: #ff6b6b; }
   </style>
@@ -100,7 +104,23 @@
         <div class="status-note" id="bgStatus"></div>
       </div>
     </div>
-    <div class="feature-square" data-slot="2"><div class="square-header">Carré 2</div><div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div></div>
+
+    <div class="feature-square" data-slot="2">
+      <div class="square-header">Carré 2 — Statuts flash</div>
+      <div class="square-body">
+        <label class="toggle-row">
+          <input type="checkbox" id="flashEnabledChk" />
+          <span>Afficher sur le site public</span>
+        </label>
+        <div class="color-row">
+          <input type="text" class="ctrl-input" id="flashTextInput" placeholder="Nouveau message flash..." style="flex:1;" />
+          <button type="button" class="btn btn-primary" id="addFlashBtn">+ Ajouter</button>
+        </div>
+        <div class="flash-list" id="flashAdminList"></div>
+        <div class="status-note" id="flashStatus"></div>
+      </div>
+    </div>
+
     <div class="feature-square" data-slot="3"><div class="square-header">Carré 3</div><div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div></div>
     <div class="feature-square" data-slot="4"><div class="square-header">Carré 4</div><div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div></div>
   </div>
@@ -128,6 +148,7 @@
       localStorage.setItem("roi_sanoh_extra_squares", String(extraCount));
       renderExtraSquares(extraCount);
     });
+
     const BG_STORAGE_KEY = "roi_sanoh_bg_config";
     const defaultBgConfig = { mode: "single", singleColor: "#000000", cycleColors: ["#2979ff", "#ff2a2a", "#ffd600", "#00e676"], multiColors: ["#0f172a", "#1d4ed8", "#9333ea", "#db2777"], img1: "", img2: "" };
     function loadBgConfig() {
@@ -155,10 +176,10 @@
     const saveBgBtn = document.getElementById("saveBgBtn");
     const resetBgBtn = document.getElementById("resetBgBtn");
     const bgStatus = document.getElementById("bgStatus");
-    function setStatus(msg, isErr = false) {
-      bgStatus.textContent = msg;
-      bgStatus.classList.toggle("status-err", isErr);
-      setTimeout(() => { bgStatus.textContent = ""; bgStatus.classList.remove("status-err"); }, 2500);
+    function setStatus(el, msg, isErr = false) {
+      el.textContent = msg;
+      el.classList.toggle("status-err", isErr);
+      setTimeout(() => { el.textContent = ""; el.classList.remove("status-err"); }, 2500);
     }
     function syncThumbs() {
       thumbImg1.src = bgImg1Input.value.trim() || "";
@@ -206,7 +227,7 @@
         textInput.value = dataUrl;
         bgCfg[propName] = dataUrl;
         syncThumbs();
-        setStatus("Image chargée depuis la galerie.");
+        setStatus(bgStatus, "Image chargée depuis la galerie.");
       };
       reader.readAsDataURL(file);
     }
@@ -222,26 +243,71 @@
     addCycleColorBtn.addEventListener("click", () => { bgCfg.cycleColors.push(cycleColorPicker.value); populateForm(); });
     addMultiColorBtn.addEventListener("click", () => { bgCfg.multiColors.push(multiColorPicker.value); populateForm(); });
     saveBgBtn.addEventListener("click", () => {
-      bgCfg.mode = bgModeSelect.value;
-      bgCfg.singleColor = singleColorPicker.value;
-      bgCfg.img1 = bgImg1Input.value.trim();
-      bgCfg.img2 = bgImg2Input.value.trim();
+      bgCfg.mode = bgModeSelect.value; bgCfg.singleColor = singleColorPicker.value;
+      bgCfg.img1 = bgImg1Input.value.trim(); bgCfg.img2 = bgImg2Input.value.trim();
       if (!bgCfg.cycleColors.length) bgCfg.cycleColors = ["#000000"];
       if (!bgCfg.multiColors.length) bgCfg.multiColors = ["#000000", "#111111"];
-      try {
-        localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgCfg));
-        setStatus("Arrière-plan enregistré.");
-      } catch {
-        setStatus("Image trop lourde pour le stockage local.", true);
-      }
+      try { localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgCfg)); setStatus(bgStatus, "Arrière-plan enregistré."); }
+      catch { setStatus(bgStatus, "Image trop lourde pour le stockage local.", true); }
     });
     resetBgBtn.addEventListener("click", () => {
       bgCfg = structuredClone(defaultBgConfig);
       localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgCfg));
       populateForm();
-      setStatus("Réinitialisé sur noir.");
+      setStatus(bgStatus, "Réinitialisé sur noir.");
     });
     populateForm();
+
+    const FLASH_KEY = "roi_sanoh_flash_config";
+    const defaultFlash = { enabled: false, items: ["Bienvenue sur le site officiel ROI SANOH !"] };
+    function loadFlash() {
+      try { const raw = localStorage.getItem(FLASH_KEY); return raw ? { ...structuredClone(defaultFlash), ...JSON.parse(raw) } : structuredClone(defaultFlash); }
+      catch { return structuredClone(defaultFlash); }
+    }
+    let flashCfg = loadFlash();
+    const flashEnabledChk = document.getElementById("flashEnabledChk");
+    const flashTextInput = document.getElementById("flashTextInput");
+    const addFlashBtn = document.getElementById("addFlashBtn");
+    const flashAdminList = document.getElementById("flashAdminList");
+    const flashStatus = document.getElementById("flashStatus");
+    function saveFlash() {
+      localStorage.setItem(FLASH_KEY, JSON.stringify(flashCfg));
+    }
+    function renderFlashAdmin() {
+      flashEnabledChk.checked = Boolean(flashCfg.enabled);
+      flashAdminList.innerHTML = "";
+      flashCfg.items.forEach((txt, idx) => {
+        const row = document.createElement("div");
+        row.className = "flash-item";
+        const span = document.createElement("span");
+        span.textContent = txt;
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "chip-del"; del.textContent = "×";
+        del.addEventListener("click", () => {
+          flashCfg.items.splice(idx, 1);
+          saveFlash();
+          renderFlashAdmin();
+          setStatus(flashStatus, "Message retiré.");
+        });
+        row.appendChild(span); row.appendChild(del);
+        flashAdminList.appendChild(row);
+      });
+    }
+    flashEnabledChk.addEventListener("change", () => {
+      flashCfg.enabled = flashEnabledChk.checked;
+      saveFlash();
+      setStatus(flashStatus, flashCfg.enabled ? "Visible sur le site public." : "Masqué sur le site public.");
+    });
+    addFlashBtn.addEventListener("click", () => {
+      const val = flashTextInput.value.trim();
+      if (!val) return;
+      flashCfg.items.push(val);
+      flashTextInput.value = "";
+      saveFlash();
+      renderFlashAdmin();
+      setStatus(flashStatus, "Message ajouté.");
+    });
+    renderFlashAdmin();
   </script>
 </body>
 </html>

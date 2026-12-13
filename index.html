@@ -17,6 +17,8 @@
     @keyframes charFallRise { 0% { transform: translateY(0); } 50% { transform: translateY(calc(100vh - 115px)); } 100% { transform: translateY(0); } }
     @keyframes charColorStep { 0% { color: #2979ff; } 20% { color: #ff2a2a; } 40% { color: #ffd600; } 60% { color: #00e676; } 80% { color: #d500f9; } 100% { color: #ffffff; } }
     .pc-trigger { background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0 2px; display: inline-block; line-height: inherit; }
+    .flash-banner { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); max-width: min(92vw, 540px); background: rgba(15, 15, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff; padding: 0.55rem 0.9rem; font-size: 0.88rem; text-align: center; z-index: 12; display: none; }
+    .flash-banner.visible { display: block; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
     .modal-backdrop.open { display: flex; }
     .modal-box { width: 100%; max-width: 340px; background: #111; border: 1px solid #2b2b2b; padding: 1.25rem; color: #fff; }
@@ -31,6 +33,7 @@
 <body>
   <div class="bg-layer" id="bgLayer"></div>
   <div class="top-bar"><h1 class="site-name" id="siteTitle"></h1></div>
+  <div class="flash-banner" id="flashBanner"></div>
   <div class="modal-backdrop" id="authModal" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
       <div class="modal-title" id="authTitle">Mot de passe administrateur</div>
@@ -76,7 +79,34 @@
       }
     }
     applyBackground();
-    window.addEventListener("storage", (e) => { if (e.key === BG_STORAGE_KEY) applyBackground(); });
+
+    const FLASH_KEY = "roi_sanoh_flash_config";
+    const flashBanner = document.getElementById("flashBanner");
+    let flashTimer = null;
+    function applyFlash() {
+      if (flashTimer) { clearInterval(flashTimer); flashTimer = null; }
+      flashBanner.classList.remove("visible");
+      flashBanner.textContent = "";
+      let cfg = null;
+      try { const raw = localStorage.getItem(FLASH_KEY); if (raw) cfg = JSON.parse(raw); } catch {}
+      if (!cfg || !cfg.enabled || !Array.isArray(cfg.items) || !cfg.items.length) return;
+      let idx = 0;
+      flashBanner.textContent = cfg.items[0];
+      flashBanner.classList.add("visible");
+      if (cfg.items.length > 1) {
+        flashTimer = setInterval(() => {
+          idx = (idx + 1) % cfg.items.length;
+          flashBanner.textContent = cfg.items[idx];
+        }, 3500);
+      }
+    }
+    applyFlash();
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === BG_STORAGE_KEY) applyBackground();
+      if (e.key === FLASH_KEY) applyFlash();
+    });
+
     const ADMIN_PASS = "Sanoh2010";
     const siteTitleEl = document.getElementById("siteTitle");
     const pcTrigger = document.createElement("button");
