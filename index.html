@@ -1,146 +1,427 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROI_SANOH_OFFICIEL</title>
-  <style>
-    :root {
-      --bg: #0b0b0e;
-      --text: #f5f5f7;
-      --muted: #a1a1aa;
-      --border: #26262d;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROI_SANOH_OFFICIEL</title>
+<style>
+  :root {
+    --bg-style: #08080c;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    min-height: 100vh;
+    background: var(--bg-style);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #ffffff;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    transition: background 0.5s ease;
+  }
+  body.bg-multicolor {
+    background: linear-gradient(125deg, #ff0055, #ff7b00, #ffd500, #00e676, #00b0ff, #7c4dff, #ff0055);
+    background-size: 400% 400%;
+    animation: gradientMove 12s ease infinite;
+  }
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Barre supérieure discrète */
+  .top-bar {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.65);
+  }
+  .admin-trigger {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    font-size: 0.75rem;
+  }
+
+  /* Zone d'affichage public */
+  .hero-container {
+    text-align: center;
+    padding: 24px 16px;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 18px;
+    backdrop-filter: blur(4px);
+    max-width: 95%;
+  }
+  .site-title {
+    font-size: clamp(1.7rem, 6vw, 3rem);
+    font-weight: 900;
+    letter-spacing: 3px;
+    margin-bottom: 14px;
+    display: inline-block;
+  }
+  .site-subtitle {
+    font-size: clamp(0.85rem, 3.2vw, 1.15rem);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    display: inline-block;
+  }
+
+  /* Animation des lettres : chute -> remontée + changement de couleur */
+  .drop-letter {
+    display: inline-block;
+    animation: letterDropCycle 3.4s infinite ease-in-out;
+  }
+  .drop-space {
+    display: inline-block;
+    width: 0.35em;
+  }
+
+  @keyframes letterDropCycle {
+    0%, 100% {
+      transform: translateY(0) scale(1);
+      opacity: 1;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 20px;
-      overflow-x: hidden;
+    25% {
+      transform: translateY(28px) scale(0.95);
+      opacity: 0.85;
     }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-      color: var(--muted);
+    50% {
+      transform: translateY(36px) scale(0.9);
+      opacity: 0.7;
     }
-    .admin-btn {
-      text-decoration: none;
-      font-size: 1.35rem;
-      line-height: 1;
-      padding: 6px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #141419;
-      transition: transform 0.15s ease, border-color 0.2s ease;
+    75% {
+      transform: translateY(-6px) scale(1.05);
+      opacity: 1;
     }
-    .admin-btn:hover {
-      transform: scale(1.06);
-      border-color: #52525b;
-    }
-    .hero {
-      margin: auto 0;
-      padding: 40px 8px;
-      text-align: center;
-    }
-    .site-title {
-      font-size: clamp(1.9rem, 7vw, 3.4rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 2px;
-    }
-    .char {
-      display: inline-block;
-      animation-duration: 2.8s;
-      animation-timing-function: ease-in-out;
-      animation-iteration-count: infinite;
-      animation-direction: alternate;
-      will-change: transform;
-    }
-    .char.down {
-      animation-name: fallAndRise;
-    }
-    .char.up {
-      animation-name: riseAndFall;
-    }
-    @keyframes fallAndRise {
-      0%   { transform: translateY(-28px); }
-      100% { transform: translateY(22px); }
-    }
-    @keyframes riseAndFall {
-      0%   { transform: translateY(22px); }
-      100% { transform: translateY(-28px); }
-    }
-    .creator-line {
-      margin-top: 26px;
-      font-size: 1rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-  </style>
+  }
+
+  /* Panneau d'administration (100% contrôle public) */
+  .admin-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #07070b;
+    z-index: 999;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .admin-overlay.active {
+    display: block;
+  }
+  .admin-box {
+    max-width: 480px;
+    margin: 20px auto;
+    background: #111119;
+    border: 1px solid #262636;
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #222230;
+  }
+  .btn-back {
+    background: transparent;
+    border: none;
+    color: #9aa0b4;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.82rem;
+    color: #b0b6c8;
+    margin-bottom: 6px;
+  }
+  .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #2d2d40;
+    background: #181824;
+    color: #fff;
+    font-size: 0.92rem;
+  }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .btn-save {
+    flex: 1;
+    background: #ffffff;
+    color: #000000;
+    border: none;
+    padding: 11px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-lock {
+    background: #242434;
+    color: #fff;
+    border: 1px solid #35354a;
+    padding: 11px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .save-msg {
+    color: #00e676;
+    font-size: 0.82rem;
+    margin-top: 8px;
+    display: none;
+  }
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <span>Espace officiel</span>
-    <a class="admin-btn" href="admin.html" aria-label="Administration">🖕🏻</a>
-  </header>
 
-  <main class="hero">
-    <h1 class="site-title" id="animatedTitle">ROI_SANOH_OFFICIEL</h1>
-    <p class="creator-line" id="creatorLine">Mohamed Sanoh — Créateur, développeur &amp; projets numériques</p>
+  <div class="top-bar">
+    <span>Espace officiel</span>
+    <button class="admin-trigger" onclick="openAdmin()">⚙️ Contrôle</button>
+  </div>
+
+  <main class="hero-container">
+    <h1 class="site-title" id="publicTitle">ROI_SANOH_OFFICIEL</h1>
+    <br>
+    <p class="site-subtitle" id="publicSubtitle">Mohamed Sanoh – Créateur, développeur & projets numériques</p>
   </main>
 
-  <footer></footer>
+  <!-- Panneau d'administration réservé uniquement au contrôle du site public -->
+  <div class="admin-overlay" id="adminPanel">
+    <div class="admin-box">
+      <div class="admin-header">
+        <button class="btn-back" onclick="closeAdmin()">← Retour au site</button>
+        <strong>Paramètres du site</strong>
+      </div>
 
-  <script>
-    const STORAGE_KEY = "roi_sanoh_site_data_v1";
-    const DEFAULT_TITLE = "ROI_SANOH_OFFICIEL";
-    const DEFAULT_TAGLINE = "Mohamed Sanoh — Créateur, développeur & projets numériques";
+      <!-- Écran de verrouillage -->
+      <div id="authSection">
+        <div class="form-group">
+          <label>Mot de passe administrateur</label>
+          <input type="password" id="adminPassInput" class="form-control" placeholder="Entrez votre mot de passe">
+        </div>
+        <button class="btn-save" style="width:100%" onclick="unlockAdmin()">Déverrouiller</button>
+      </div>
 
-    function renderAnimatedTitle(text) {
-      const container = document.getElementById("animatedTitle");
-      container.innerHTML = "";
-      [...text].forEach((ch, idx) => {
-        const span = document.createElement("span");
-        span.className = "char " + (idx % 2 === 0 ? "down" : "up");
-        span.style.animationDelay = `${(idx * 0.08).toFixed(2)}s`;
-        span.textContent = ch === " " ? "\u00A0" : ch;
-        container.appendChild(span);
-      });
+      <!-- Contrôles du site public -->
+      <div id="controlsSection" style="display:none;">
+        <div class="form-group">
+          <label>Nom principal</label>
+          <input type="text" id="cfgTitle" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label>Ligne créateur</label>
+          <input type="text" id="cfgSubtitle" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label>Mode d'arrière-plan public</label>
+          <select id="cfgBgMode" class="form-control" onchange="toggleBgFields()">
+            <option value="single">Une seule couleur</option>
+            <option value="multi">Plusieurs couleurs (Multicolore animé)</option>
+            <option value="image">Mon image personnalisée</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="singleColorGroup">
+          <label>Choisir la couleur unique</label>
+          <input type="color" id="cfgSingleColor" class="form-control" style="height:44px; padding:4px;" value="#08080c">
+        </div>
+
+        <div class="form-group" id="imageBgGroup" style="display:none;">
+          <label>Image de fond (Importer depuis le téléphone ou coller un lien)</label>
+          <input type="file" id="cfgBgFile" accept="image/*" class="form-control" style="margin-bottom:8px;" onchange="handleImageUpload(event)">
+          <input type="text" id="cfgBgUrl" class="form-control" placeholder="Ou lien https://... de votre image">
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-save" onclick="saveSettings()">Enregistrer</button>
+          <button class="btn-lock" onclick="lockAdmin()">Verrouiller</button>
+        </div>
+        <div class="save-msg" id="saveStatus">Enregistré avec succès !</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const PALETTE = [
+    '#ff1744', '#ff9100', '#ffea00', '#00e676',
+    '#00e5ff', '#2979ff', '#d500f9', '#ff4081',
+    '#1de9b6', '#c6ff00', '#ffffff'
+  ];
+
+  const DEFAULT_CONFIG = {
+    title: 'ROI_SANOH_OFFICIEL',
+    subtitle: 'Mohamed Sanoh – Créateur, développeur & projets numériques',
+    bgMode: 'single',
+    singleColor: '#08080c',
+    bgImage: ''
+  };
+
+  function getConfig() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('roi_sanoh_cfg'));
+      return { ...DEFAULT_CONFIG, ...saved };
+    } catch {
+      return DEFAULT_CONFIG;
+    }
+  }
+
+  function renderAnimatedText(elementId, text, baseDelay = 0) {
+    const el = document.getElementById(elementId);
+    el.innerHTML = '';
+    const chars = Array.from(text);
+    chars.forEach((char, index) => {
+      if (char === ' ') {
+        const space = document.createElement('span');
+        space.className = 'drop-space';
+        space.innerHTML = '&nbsp;';
+        el.appendChild(space);
+      } else {
+        const span = document.createElement('span');
+        span.className = 'drop-letter';
+        span.textContent = char;
+        span.style.animationDelay = `${baseDelay + index * 0.08}s`;
+        span.style.color = PALETTE[index % PALETTE.length];
+        el.appendChild(span);
+      }
+    });
+  }
+
+  // Rotation continue des couleurs sur chaque lettre
+  setInterval(() => {
+    const letters = document.querySelectorAll('.drop-letter');
+    const shift = Math.floor(Date.now() / 350);
+    letters.forEach((span, idx) => {
+      span.style.color = PALETTE[(idx + shift) % PALETTE.length];
+    });
+  }, 350);
+
+  function applyConfig() {
+    const cfg = getConfig();
+    renderAnimatedText('publicTitle', cfg.title, 0);
+    renderAnimatedText('publicSubtitle', cfg.subtitle, 0.3);
+
+    document.body.classList.remove('bg-multicolor');
+    document.body.style.backgroundImage = '';
+
+    if (cfg.bgMode === 'multi') {
+      document.body.classList.add('bg-multicolor');
+    } else if (cfg.bgMode === 'image' && cfg.bgImage) {
+      document.body.style.backgroundImage = `url('${cfg.bgImage}')`;
+    } else {
+      document.body.style.background = cfg.singleColor;
+    }
+  }
+
+  // Contrôles Administrateur
+  let isUnlocked = false;
+
+  function openAdmin() {
+    document.getElementById('adminPanel').classList.add('active');
+    const cfg = getConfig();
+    document.getElementById('cfgTitle').value = cfg.title;
+    document.getElementById('cfgSubtitle').value = cfg.subtitle;
+    document.getElementById('cfgBgMode').value = cfg.bgMode;
+    document.getElementById('cfgSingleColor').value = cfg.singleColor;
+    document.getElementById('cfgBgUrl').value = cfg.bgImage.startsWith('data:') ? '' : cfg.bgImage;
+    toggleBgFields();
+  }
+
+  function closeAdmin() {
+    document.getElementById('adminPanel').classList.remove('active');
+  }
+
+  function unlockAdmin() {
+    const val = document.getElementById('adminPassInput').value.trim();
+    if (val.length > 0) {
+      isUnlocked = true;
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('controlsSection').style.display = 'block';
+    }
+  }
+
+  function lockAdmin() {
+    isUnlocked = false;
+    document.getElementById('adminPassInput').value = '';
+    document.getElementById('authSection').style.display = 'block';
+    document.getElementById('controlsSection').style.display = 'none';
+  }
+
+  function toggleBgFields() {
+    const mode = document.getElementById('cfgBgMode').value;
+    document.getElementById('singleColorGroup').style.display = (mode === 'single') ? 'block' : 'none';
+    document.getElementById('imageBgGroup').style.display = (mode === 'image') ? 'block' : 'none';
+  }
+
+  let uploadedImageBase64 = '';
+  function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      uploadedImageBase64 = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveSettings() {
+    const current = getConfig();
+    const mode = document.getElementById('cfgBgMode').value;
+    const urlInput = document.getElementById('cfgBgUrl').value.trim();
+
+    let finalImg = current.bgImage;
+    if (uploadedImageBase64) {
+      finalImg = uploadedImageBase64;
+    } else if (urlInput) {
+      finalImg = urlInput;
     }
 
-    function loadPublicData() {
-      let title = DEFAULT_TITLE;
-      let tagline = DEFAULT_TAGLINE;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.title === "string" && parsed.title.trim()) {
-            title = parsed.title.trim();
-          }
-          if (parsed && typeof parsed.tagline === "string" && parsed.tagline.trim()) {
-            tagline = parsed.tagline.trim();
-          }
-        }
-      } catch (_) {}
+    const updated = {
+      title: document.getElementById('cfgTitle').value.trim() || DEFAULT_CONFIG.title,
+      subtitle: document.getElementById('cfgSubtitle').value.trim() || DEFAULT_CONFIG.subtitle,
+      bgMode: mode,
+      singleColor: document.getElementById('cfgSingleColor').value,
+      bgImage: finalImg
+    };
 
-      renderAnimatedTitle(title);
-      document.getElementById("creatorLine").textContent = tagline;
-      document.title = title;
-    }
+    localStorage.setItem('roi_sanoh_cfg', JSON.stringify(updated));
+    applyConfig();
 
-    loadPublicData();
-  </script>
+    const msg = document.getElementById('saveStatus');
+    msg.style.display = 'block';
+    setTimeout(() => { msg.style.display = 'none'; }, 2500);
+  }
+
+  applyConfig();
+</script>
 </body>
 </html>
