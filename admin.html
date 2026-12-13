@@ -5,90 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Administration — ROI SANOH</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      min-height: 100vh;
-      background: #090909;
-      color: #ffffff;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 1rem;
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      border-bottom: 1px solid #222222;
-      padding-bottom: 0.85rem;
-      margin-bottom: 1.25rem;
-      flex-wrap: wrap;
-    }
-    .topbar-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-    .topbar-actions {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-    .btn {
-      background: #161616;
-      color: #ffffff;
-      border: 1px solid #383838;
-      padding: 0.45rem 0.75rem;
-      font-size: 0.85rem;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .btn-primary {
-      background: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
-      font-weight: 700;
-    }
-    .squares-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-      max-width: 900px;
-      margin: 0 auto;
-    }
-    .feature-square {
-      aspect-ratio: 1 / 1;
-      background: #121212;
-      border: 1px solid #2c2c2c;
-      padding: 0.9rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: auto;
-    }
-    .square-header {
-      font-size: 0.8rem;
-      color: #9a9a9a;
-      border-bottom: 1px solid #202020;
-      padding-bottom: 0.4rem;
-      margin-bottom: 0.5rem;
-    }
-    .square-body {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      font-size: 0.85rem;
-      color: #d4d4d4;
-    }
-    .square-empty {
-      margin: auto;
-      color: #666666;
-      font-size: 0.8rem;
-      text-align: center;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; background: #090909; color: #fff; font-family: system-ui, sans-serif; padding: 1rem; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; border-bottom: 1px solid #222; padding-bottom: 0.85rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .topbar-title { font-size: 1.05rem; font-weight: 700; }
+    .topbar-actions { display: flex; gap: 0.5rem; align-items: center; }
+    .btn { background: #161616; color: #fff; border: 1px solid #383838; padding: 0.45rem 0.75rem; font-size: 0.82rem; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
+    .squares-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 960px; margin: 0 auto; }
+    .feature-square { aspect-ratio: 1 / 1; background: #121212; border: 1px solid #2c2c2c; padding: 0.75rem; display: flex; flex-direction: column; justify-content: space-between; overflow: auto; }
+    .square-header { font-size: 0.78rem; color: #9a9a9a; border-bottom: 1px solid #202020; padding-bottom: 0.35rem; margin-bottom: 0.45rem; }
+    .square-body { flex: 1; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.78rem; color: #e4e4e4; }
+    .square-empty { margin: auto; color: #666; font-size: 0.78rem; text-align: center; }
+    .ctrl-label { font-size: 0.72rem; color: #b5b5b5; margin-bottom: 0.15rem; }
+    .ctrl-select, .ctrl-input { width: 100%; background: #090909; color: #fff; border: 1px solid #363636; padding: 0.35rem 0.45rem; font-size: 0.76rem; }
+    .color-row { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; }
+    .color-picker { width: 34px; height: 28px; border: 1px solid #444; background: transparent; padding: 0; cursor: pointer; }
+    .color-chip { display: inline-flex; align-items: center; gap: 0.25rem; background: #1c1c1c; border: 1px solid #333; padding: 0.15rem 0.35rem; font-size: 0.7rem; }
+    .chip-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .chip-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 0.75rem; padding: 0 2px; }
+    .mode-panel { display: none; flex-direction: column; gap: 0.35rem; }
+    .mode-panel.active { display: flex; }
+    .status-note { font-size: 0.72rem; color: #4ade80; min-height: 0.95rem; }
   </style>
 </head>
 <body>
@@ -99,38 +37,64 @@
       <a href="index.html" class="btn" id="backPublic">Retour public</a>
     </div>
   </div>
-
   <div class="squares-grid" id="squaresGrid">
     <div class="feature-square" data-slot="1">
-      <div class="square-header">Carré 1</div>
-      <div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div>
+      <div class="square-header">Carré 1 — Arrière-plan</div>
+      <div class="square-body">
+        <div>
+          <div class="ctrl-label">Mode d'arrière-plan</div>
+          <select class="ctrl-select" id="bgModeSelect">
+            <option value="single">Une seule couleur</option>
+            <option value="cycle">Plusieurs couleurs (qui passent)</option>
+            <option value="multi">Plusieurs couleurs (en même temps)</option>
+            <option value="images">Images (1 ou 2 images)</option>
+          </select>
+        </div>
+        <div class="mode-panel" id="panel-single">
+          <div class="ctrl-label">Couleur unique</div>
+          <div class="color-row">
+            <input type="color" class="color-picker" id="singleColorPicker" value="#000000" />
+            <input type="text" class="ctrl-input" id="singleColorHex" value="#000000" style="width:auto;flex:1;" />
+          </div>
+        </div>
+        <div class="mode-panel" id="panel-cycle">
+          <div class="ctrl-label">Couleurs qui défilent une par une</div>
+          <div class="color-row">
+            <input type="color" class="color-picker" id="cycleColorPicker" value="#2979ff" />
+            <button type="button" class="btn" id="addCycleColorBtn">+ Couleur</button>
+          </div>
+          <div class="color-row" id="cycleColorList"></div>
+        </div>
+        <div class="mode-panel" id="panel-multi">
+          <div class="ctrl-label">Couleurs affichées en même temps</div>
+          <div class="color-row">
+            <input type="color" class="color-picker" id="multiColorPicker" value="#ff2a2a" />
+            <button type="button" class="btn" id="addMultiColorBtn">+ Couleur</button>
+          </div>
+          <div class="color-row" id="multiColorList"></div>
+        </div>
+        <div class="mode-panel" id="panel-images">
+          <div class="ctrl-label">Image 1 (URL ou chemin)</div>
+          <input type="text" class="ctrl-input" id="bgImg1Input" placeholder="https://.../image1.jpg" />
+          <div class="ctrl-label">Image 2 (optionnelle, 2e image)</div>
+          <input type="text" class="ctrl-input" id="bgImg2Input" placeholder="https://.../image2.jpg" />
+        </div>
+        <div class="color-row" style="margin-top:auto;">
+          <button type="button" class="btn btn-primary" id="saveBgBtn">Appliquer</button>
+          <button type="button" class="btn" id="resetBgBtn">Réinitialiser</button>
+        </div>
+        <div class="status-note" id="bgStatus"></div>
+      </div>
     </div>
-    <div class="feature-square" data-slot="2">
-      <div class="square-header">Carré 2</div>
-      <div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div>
-    </div>
-    <div class="feature-square" data-slot="3">
-      <div class="square-header">Carré 3</div>
-      <div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div>
-    </div>
-    <div class="feature-square" data-slot="4">
-      <div class="square-header">Carré 4</div>
-      <div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div>
-    </div>
+    <div class="feature-square" data-slot="2"><div class="square-header">Carré 2</div><div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div></div>
+    <div class="feature-square" data-slot="3"><div class="square-header">Carré 3</div><div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div></div>
+    <div class="feature-square" data-slot="4"><div class="square-header">Carré 4</div><div class="square-body"><div class="square-empty">Vide — prêt pour fonctionnalité</div></div></div>
   </div>
-
   <script>
-    if (sessionStorage.getItem("roi_sanoh_admin_auth") !== "1") {
-      window.location.href = "index.html";
-    }
-
-    document.getElementById("backPublic").addEventListener("click", () => {
-      sessionStorage.removeItem("roi_sanoh_admin_auth");
-    });
-
+    if (sessionStorage.getItem("roi_sanoh_admin_auth") !== "1") window.location.href = "index.html";
+    document.getElementById("backPublic").addEventListener("click", () => sessionStorage.removeItem("roi_sanoh_admin_auth"));
     const squaresGrid = document.getElementById("squaresGrid");
     const addSquareBtn = document.getElementById("addSquareBtn");
-
     function renderExtraSquares(count) {
       document.querySelectorAll(".feature-square[data-extra='1']").forEach((el) => el.remove());
       for (let i = 1; i <= count; i++) {
@@ -143,15 +107,86 @@
         squaresGrid.appendChild(box);
       }
     }
-
     let extraCount = Number(localStorage.getItem("roi_sanoh_extra_squares") || "0");
     if (extraCount > 0) renderExtraSquares(extraCount);
-
     addSquareBtn.addEventListener("click", () => {
       extraCount += 1;
       localStorage.setItem("roi_sanoh_extra_squares", String(extraCount));
       renderExtraSquares(extraCount);
     });
+    const BG_STORAGE_KEY = "roi_sanoh_bg_config";
+    const defaultBgConfig = { mode: "single", singleColor: "#000000", cycleColors: ["#2979ff", "#ff2a2a", "#ffd600", "#00e676"], multiColors: ["#0f172a", "#1d4ed8", "#9333ea", "#db2777"], img1: "", img2: "" };
+    function loadBgConfig() {
+      try { const raw = localStorage.getItem(BG_STORAGE_KEY); return raw ? { ...structuredClone(defaultBgConfig), ...JSON.parse(raw) } : structuredClone(defaultBgConfig); }
+      catch { return structuredClone(defaultBgConfig); }
+    }
+    let bgCfg = loadBgConfig();
+    const bgModeSelect = document.getElementById("bgModeSelect");
+    const singleColorPicker = document.getElementById("singleColorPicker");
+    const singleColorHex = document.getElementById("singleColorHex");
+    const cycleColorPicker = document.getElementById("cycleColorPicker");
+    const addCycleColorBtn = document.getElementById("addCycleColorBtn");
+    const cycleColorList = document.getElementById("cycleColorList");
+    const multiColorPicker = document.getElementById("multiColorPicker");
+    const addMultiColorBtn = document.getElementById("addMultiColorBtn");
+    const multiColorList = document.getElementById("multiColorList");
+    const bgImg1Input = document.getElementById("bgImg1Input");
+    const bgImg2Input = document.getElementById("bgImg2Input");
+    const saveBgBtn = document.getElementById("saveBgBtn");
+    const resetBgBtn = document.getElementById("resetBgBtn");
+    const bgStatus = document.getElementById("bgStatus");
+    function syncModePanels(mode) {
+      document.querySelectorAll(".mode-panel").forEach((p) => p.classList.remove("active"));
+      const target = document.getElementById(`panel-${mode}`);
+      if (target) target.classList.add("active");
+    }
+    function renderColorChips(container, list, onRemove) {
+      container.innerHTML = "";
+      list.forEach((col, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "color-chip";
+        chip.innerHTML = `<span class="chip-dot" style="background:${col}"></span><span>${col}</span>`;
+        if (list.length > 1) {
+          const del = document.createElement("button");
+          del.type = "button"; del.className = "chip-del"; del.textContent = "×";
+          del.addEventListener("click", () => onRemove(idx));
+          chip.appendChild(del);
+        }
+        container.appendChild(chip);
+      });
+    }
+    function populateForm() {
+      bgModeSelect.value = bgCfg.mode;
+      singleColorPicker.value = bgCfg.singleColor;
+      singleColorHex.value = bgCfg.singleColor;
+      bgImg1Input.value = bgCfg.img1 || "";
+      bgImg2Input.value = bgCfg.img2 || "";
+      syncModePanels(bgCfg.mode);
+      renderColorChips(cycleColorList, bgCfg.cycleColors, (idx) => { bgCfg.cycleColors.splice(idx, 1); populateForm(); });
+      renderColorChips(multiColorList, bgCfg.multiColors, (idx) => { bgCfg.multiColors.splice(idx, 1); populateForm(); });
+    }
+    bgModeSelect.addEventListener("change", () => { bgCfg.mode = bgModeSelect.value; syncModePanels(bgCfg.mode); });
+    singleColorPicker.addEventListener("input", () => { bgCfg.singleColor = singleColorPicker.value; singleColorHex.value = singleColorPicker.value; });
+    singleColorHex.addEventListener("change", () => { if (/^#[0-9a-fA-F]{6}$/.test(singleColorHex.value.trim())) { bgCfg.singleColor = singleColorHex.value.trim(); singleColorPicker.value = bgCfg.singleColor; } });
+    addCycleColorBtn.addEventListener("click", () => { bgCfg.cycleColors.push(cycleColorPicker.value); populateForm(); });
+    addMultiColorBtn.addEventListener("click", () => { bgCfg.multiColors.push(multiColorPicker.value); populateForm(); });
+    saveBgBtn.addEventListener("click", () => {
+      bgCfg.mode = bgModeSelect.value; bgCfg.singleColor = singleColorPicker.value;
+      bgCfg.img1 = bgImg1Input.value.trim(); bgCfg.img2 = bgImg2Input.value.trim();
+      if (!bgCfg.cycleColors.length) bgCfg.cycleColors = ["#000000"];
+      if (!bgCfg.multiColors.length) bgCfg.multiColors = ["#000000", "#111111"];
+      localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgCfg));
+      bgStatus.textContent = "Arrière-plan enregistré.";
+      setTimeout(() => { bgStatus.textContent = ""; }, 2000);
+    });
+    resetBgBtn.addEventListener("click", () => {
+      bgCfg = structuredClone(defaultBgConfig);
+      localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgCfg));
+      populateForm();
+      bgStatus.textContent = "Réinitialisé sur noir.";
+      setTimeout(() => { bgStatus.textContent = ""; }, 2000);
+    });
+    populateForm();
   </script>
 </body>
 </html>

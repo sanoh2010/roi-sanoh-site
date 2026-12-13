@@ -5,148 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>🌐 SITE OFFICIEL💻 ROI SANOH 🤖</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #000000;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
-      position: relative;
-    }
-    .top-bar {
-      position: fixed;
-      top: 18px;
-      left: 0;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      padding: 0 10px;
-      z-index: 10;
-    }
-    .site-name {
-      font-size: clamp(1.05rem, 4.2vw, 2.25rem);
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      text-align: center;
-      line-height: 1.3;
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-    }
-    .char-item {
-      display: inline-block;
-      white-space: pre;
-      color: var(--c1, #2979ff);
-      transform: translateY(0);
-    }
-    .char-item.animate-drop {
-      animation:
-        charFallRise var(--dur, 1.3s) cubic-bezier(0.35, 0, 0.25, 1) var(--delay, 0s) 1 forwards,
-        charColorStep 2.4s steps(1, end) var(--delay, 0s) 1 forwards;
-    }
-    @keyframes charFallRise {
-      0% {
-        transform: translateY(0);
-      }
-      50% {
-        transform: translateY(calc(100vh - 115px));
-      }
-      100% {
-        transform: translateY(0);
-      }
-    }
-    @keyframes charColorStep {
-      0%   { color: #2979ff; }
-      20%  { color: #ff2a2a; }
-      40%  { color: #ffd600; }
-      60%  { color: #00e676; }
-      80%  { color: #d500f9; }
-      100% { color: #ffffff; }
-    }
-    .pc-trigger {
-      background: none;
-      border: none;
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-      padding: 0 2px;
-      display: inline-block;
-      line-height: inherit;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 50;
-    }
-    .modal-backdrop.open {
-      display: flex;
-    }
-    .modal-box {
-      width: 100%;
-      max-width: 340px;
-      background: #111111;
-      border: 1px solid #2b2b2b;
-      padding: 1.25rem;
-      color: #ffffff;
-    }
-    .modal-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
-    }
-    .modal-input {
-      width: 100%;
-      padding: 0.65rem 0.75rem;
-      background: #000000;
-      border: 1px solid #444444;
-      color: #ffffff;
-      font-size: 0.95rem;
-      margin-bottom: 0.75rem;
-      outline: none;
-    }
-    .modal-error {
-      color: #ff5c5c;
-      font-size: 0.85rem;
-      min-height: 1.2rem;
-      margin-bottom: 0.5rem;
-    }
-    .modal-actions {
-      display: flex;
-      gap: 0.5rem;
-      justify-content: flex-end;
-    }
-    .btn {
-      padding: 0.55rem 0.9rem;
-      border: 1px solid #444444;
-      background: #1c1c1c;
-      color: #ffffff;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .btn-primary {
-      background: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
-      font-weight: 700;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #000; font-family: system-ui, sans-serif; overflow: hidden; position: relative; }
+    .bg-layer { position: fixed; inset: 0; z-index: 0; background-color: #000; background-size: cover; background-position: center; background-repeat: no-repeat; transition: background-color 0.6s ease, background-image 0.6s ease; }
+    .bg-layer.dual-images { display: grid; grid-template-columns: repeat(2, 1fr); background-image: none !important; }
+    .bg-half { width: 100%; height: 100%; background-size: cover; background-position: center; background-repeat: no-repeat; }
+    .top-bar { position: fixed; top: 18px; left: 0; width: 100%; display: flex; justify-content: center; padding: 0 10px; z-index: 10; }
+    .site-name { font-size: clamp(1.05rem, 4.2vw, 2.25rem); font-weight: 800; letter-spacing: 0.03em; text-align: center; line-height: 1.3; display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+    .char-item { display: inline-block; white-space: pre; color: #2979ff; transform: translateY(0); }
+    .char-item.animate-drop { animation: charFallRise var(--dur, 1.3s) cubic-bezier(0.35, 0, 0.25, 1) var(--delay, 0s) 1 forwards, charColorStep 2.4s steps(1, end) var(--delay, 0s) 1 forwards; }
+    @keyframes charFallRise { 0% { transform: translateY(0); } 50% { transform: translateY(calc(100vh - 115px)); } 100% { transform: translateY(0); } }
+    @keyframes charColorStep { 0% { color: #2979ff; } 20% { color: #ff2a2a; } 40% { color: #ffd600; } 60% { color: #00e676; } 80% { color: #d500f9; } 100% { color: #ffffff; } }
+    .pc-trigger { background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0 2px; display: inline-block; line-height: inherit; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 340px; background: #111; border: 1px solid #2b2b2b; padding: 1.25rem; color: #fff; }
+    .modal-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .modal-input { width: 100%; padding: 0.65rem 0.75rem; background: #000; border: 1px solid #444; color: #fff; font-size: 0.95rem; margin-bottom: 0.75rem; outline: none; }
+    .modal-error { color: #ff5c5c; font-size: 0.85rem; min-height: 1.2rem; margin-bottom: 0.5rem; }
+    .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
+    .btn { padding: 0.55rem 0.9rem; border: 1px solid #444; background: #1c1c1c; color: #fff; font-size: 0.9rem; cursor: pointer; }
+    .btn-primary { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <h1 class="site-name" id="siteTitle"></h1>
-  </div>
-
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="top-bar"><h1 class="site-name" id="siteTitle"></h1></div>
   <div class="modal-backdrop" id="authModal" aria-hidden="true">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
       <div class="modal-title" id="authTitle">Mot de passe administrateur</div>
@@ -160,85 +44,62 @@
       </form>
     </div>
   </div>
-
   <script>
+    const BG_STORAGE_KEY = "roi_sanoh_bg_config";
+    const bgLayer = document.getElementById("bgLayer");
+    let cycleTimer = null;
+    function applyBackground() {
+      if (cycleTimer) { clearInterval(cycleTimer); cycleTimer = null; }
+      bgLayer.classList.remove("dual-images"); bgLayer.innerHTML = ""; bgLayer.style.backgroundImage = "none"; bgLayer.style.backgroundColor = "#000";
+      let cfg = null;
+      try { const raw = localStorage.getItem(BG_STORAGE_KEY); if (raw) cfg = JSON.parse(raw); } catch {}
+      if (!cfg) return;
+      if (cfg.mode === "single") {
+        bgLayer.style.backgroundColor = cfg.singleColor || "#000";
+      } else if (cfg.mode === "cycle") {
+        const list = Array.isArray(cfg.cycleColors) && cfg.cycleColors.length ? cfg.cycleColors : ["#000"];
+        let i = 0; bgLayer.style.backgroundColor = list[0];
+        if (list.length > 1) { cycleTimer = setInterval(() => { i = (i + 1) % list.length; bgLayer.style.backgroundColor = list[i]; }, 1600); }
+      } else if (cfg.mode === "multi") {
+        const list = Array.isArray(cfg.multiColors) && cfg.multiColors.length >= 2 ? cfg.multiColors : ["#000", "#111"];
+        bgLayer.style.backgroundImage = `linear-gradient(135deg, ${list.join(", ")})`;
+      } else if (cfg.mode === "images") {
+        const u1 = (cfg.img1 || "").trim(); const u2 = (cfg.img2 || "").trim();
+        if (u1 && u2) {
+          bgLayer.classList.add("dual-images");
+          const h1 = document.createElement("div"); h1.className = "bg-half"; h1.style.backgroundImage = `url("${u1.replace(/"/g, "")}")`;
+          const h2 = document.createElement("div"); h2.className = "bg-half"; h2.style.backgroundImage = `url("${u2.replace(/"/g, "")}")`;
+          bgLayer.appendChild(h1); bgLayer.appendChild(h2);
+        } else if (u1 || u2) {
+          bgLayer.style.backgroundImage = `url("${(u1 || u2).replace(/"/g, "")}")`;
+        }
+      }
+    }
+    applyBackground();
+    window.addEventListener("storage", (e) => { if (e.key === BG_STORAGE_KEY) applyBackground(); });
     const ADMIN_PASS = "Sanoh2010";
     const siteTitleEl = document.getElementById("siteTitle");
     const pcTrigger = document.createElement("button");
-    pcTrigger.type = "button";
-    pcTrigger.className = "pc-trigger char-item";
-    pcTrigger.id = "pcTrigger";
-    pcTrigger.setAttribute("aria-label", "Accès administrateur");
-    pcTrigger.textContent = "💻";
-
-    const segments = [
-      "🌐", " ", "S", "I", "T", "E", " ", "O", "F", "F", "I", "C", "I", "E", "L",
-      { pc: true },
-      " ", "R", "O", "I", " ", "S", "A", "N", "O", "H", " ", "🤖"
-    ];
-
+    pcTrigger.type = "button"; pcTrigger.className = "pc-trigger char-item"; pcTrigger.id = "pcTrigger"; pcTrigger.setAttribute("aria-label", "Accès administrateur"); pcTrigger.textContent = "💻";
+    const segments = ["🌐", " ", "S", "I", "T", "E", " ", "O", "F", "F", "I", "C", "I", "E", "L", { pc: true }, " ", "R", "O", "I", " ", "S", "A", "N", "O", "H", " ", "🤖"];
     const items = [];
     segments.forEach((seg, idx) => {
       const delaySec = (idx * 0.14).toFixed(2);
-      if (typeof seg === "object" && seg.pc) {
-        pcTrigger.style.setProperty("--delay", `${delaySec}s`);
-        siteTitleEl.appendChild(pcTrigger);
-        items.push(pcTrigger);
-      } else {
-        const span = document.createElement("span");
-        span.className = "char-item";
-        span.textContent = seg;
-        span.style.setProperty("--delay", `${delaySec}s`);
-        siteTitleEl.appendChild(span);
-        items.push(span);
-      }
+      if (typeof seg === "object" && seg.pc) { pcTrigger.style.setProperty("--delay", `${delaySec}s`); siteTitleEl.appendChild(pcTrigger); items.push(pcTrigger); }
+      else { const span = document.createElement("span"); span.className = "char-item"; span.textContent = seg; span.style.setProperty("--delay", `${delaySec}s`); siteTitleEl.appendChild(span); items.push(span); }
     });
-
-    function runSequenceOnce() {
-      items.forEach((el) => {
-        el.classList.remove("animate-drop");
-        void el.offsetWidth;
-        el.classList.add("animate-drop");
-      });
-    }
-
     window.addEventListener("load", () => {
-      setTimeout(runSequenceOnce, 250);
+      setTimeout(() => { items.forEach((el) => { el.classList.remove("animate-drop"); void el.offsetWidth; el.classList.add("animate-drop"); }); }, 250);
     });
-
-    const authModal = document.getElementById("authModal");
-    const authForm = document.getElementById("authForm");
-    const adminPassInput = document.getElementById("adminPassInput");
-    const authError = document.getElementById("authError");
-    const cancelAuth = document.getElementById("cancelAuth");
-
-    function openModal() {
-      authError.textContent = "";
-      adminPassInput.value = "";
-      authModal.classList.add("open");
-      authModal.setAttribute("aria-hidden", "false");
-      setTimeout(() => adminPassInput.focus(), 50);
-    }
-
-    function closeModal() {
-      authModal.classList.remove("open");
-      authModal.setAttribute("aria-hidden", "true");
-    }
-
-    pcTrigger.addEventListener("click", openModal);
-    cancelAuth.addEventListener("click", closeModal);
-    authModal.addEventListener("click", (e) => {
-      if (e.target === authModal) closeModal();
-    });
-
+    const authModal = document.getElementById("authModal"); const authForm = document.getElementById("authForm"); const adminPassInput = document.getElementById("adminPassInput"); const authError = document.getElementById("authError"); const cancelAuth = document.getElementById("cancelAuth");
+    function openModal() { authError.textContent = ""; adminPassInput.value = ""; authModal.classList.add("open"); authModal.setAttribute("aria-hidden", "false"); setTimeout(() => adminPassInput.focus(), 50); }
+    function closeModal() { authModal.classList.remove("open"); authModal.setAttribute("aria-hidden", "true"); }
+    pcTrigger.addEventListener("click", openModal); cancelAuth.addEventListener("click", closeModal);
+    authModal.addEventListener("click", (e) => { if (e.target === authModal) closeModal(); });
     authForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (adminPassInput.value.trim() === ADMIN_PASS) {
-        sessionStorage.setItem("roi_sanoh_admin_auth", "1");
-        window.location.href = "admin.html";
-      } else {
-        authError.textContent = "Mot de passe incorrect.";
-      }
+      if (adminPassInput.value.trim() === ADMIN_PASS) { sessionStorage.setItem("roi_sanoh_admin_auth", "1"); window.location.href = "admin.html"; }
+      else { authError.textContent = "Mot de passe incorrect."; }
     });
   </script>
 </body>
