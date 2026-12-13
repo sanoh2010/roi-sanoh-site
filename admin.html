@@ -10,7 +10,7 @@
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; border-bottom: 1px solid #222; padding-bottom: 0.85rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
     .topbar-title { font-size: 1.05rem; font-weight: 700; }
     .topbar-actions { display: flex; gap: 0.5rem; align-items: center; }
-    .btn { background: #161616; color: #fff; border: 1px solid #383838; padding: 0.45rem 0.75rem; font-size: 0.82rem; cursor: pointer; text-decoration: none; }
+    .btn { background: #161616; color: #fff; border: 1px solid #383838; padding: 0.45rem 0.75rem; font-size: 0.82rem; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn-primary { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
     .squares-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 960px; margin: 0 auto; }
     .feature-square { aspect-ratio: 1 / 1; background: #121212; border: 1px solid #2c2c2c; padding: 0.75rem; display: flex; flex-direction: column; justify-content: space-between; overflow: auto; }
@@ -26,7 +26,11 @@
     .chip-del { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 0.75rem; padding: 0 2px; }
     .mode-panel { display: none; flex-direction: column; gap: 0.35rem; }
     .mode-panel.active { display: flex; }
+    .file-input { display: none; }
+    .img-box { display: flex; gap: 0.35rem; align-items: center; }
+    .img-thumb { width: 32px; height: 32px; object-fit: cover; border: 1px solid #3a3a3a; background: #090909; }
     .status-note { font-size: 0.72rem; color: #4ade80; min-height: 0.95rem; }
+    .status-err { color: #ff6b6b; }
   </style>
 </head>
 <body>
@@ -74,10 +78,20 @@
           <div class="color-row" id="multiColorList"></div>
         </div>
         <div class="mode-panel" id="panel-images">
-          <div class="ctrl-label">Image 1 (URL ou chemin)</div>
-          <input type="text" class="ctrl-input" id="bgImg1Input" placeholder="https://.../image1.jpg" />
-          <div class="ctrl-label">Image 2 (optionnelle, 2e image)</div>
-          <input type="text" class="ctrl-input" id="bgImg2Input" placeholder="https://.../image2.jpg" />
+          <div class="ctrl-label">Image 1 (galerie ou lien)</div>
+          <div class="img-box">
+            <input type="file" accept="image/*" class="file-input" id="fileImg1" />
+            <button type="button" class="btn" id="pickImg1Btn">Galerie 1</button>
+            <input type="text" class="ctrl-input" id="bgImg1Input" placeholder="Lien ou galerie..." style="flex:1;" />
+            <img class="img-thumb" id="thumbImg1" alt="" />
+          </div>
+          <div class="ctrl-label">Image 2 (galerie ou lien, optionnelle)</div>
+          <div class="img-box">
+            <input type="file" accept="image/*" class="file-input" id="fileImg2" />
+            <button type="button" class="btn" id="pickImg2Btn">Galerie 2</button>
+            <input type="text" class="ctrl-input" id="bgImg2Input" placeholder="Lien ou galerie..." style="flex:1;" />
+            <img class="img-thumb" id="thumbImg2" alt="" />
+          </div>
         </div>
         <div class="color-row" style="margin-top:auto;">
           <button type="button" class="btn btn-primary" id="saveBgBtn">Appliquer</button>
@@ -130,11 +144,28 @@
     const multiColorPicker = document.getElementById("multiColorPicker");
     const addMultiColorBtn = document.getElementById("addMultiColorBtn");
     const multiColorList = document.getElementById("multiColorList");
+    const fileImg1 = document.getElementById("fileImg1");
+    const fileImg2 = document.getElementById("fileImg2");
+    const pickImg1Btn = document.getElementById("pickImg1Btn");
+    const pickImg2Btn = document.getElementById("pickImg2Btn");
     const bgImg1Input = document.getElementById("bgImg1Input");
     const bgImg2Input = document.getElementById("bgImg2Input");
+    const thumbImg1 = document.getElementById("thumbImg1");
+    const thumbImg2 = document.getElementById("thumbImg2");
     const saveBgBtn = document.getElementById("saveBgBtn");
     const resetBgBtn = document.getElementById("resetBgBtn");
     const bgStatus = document.getElementById("bgStatus");
+    function setStatus(msg, isErr = false) {
+      bgStatus.textContent = msg;
+      bgStatus.classList.toggle("status-err", isErr);
+      setTimeout(() => { bgStatus.textContent = ""; bgStatus.classList.remove("status-err"); }, 2500);
+    }
+    function syncThumbs() {
+      thumbImg1.src = bgImg1Input.value.trim() || "";
+      thumbImg2.src = bgImg2Input.value.trim() || "";
+      thumbImg1.style.visibility = bgImg1Input.value.trim() ? "visible" : "hidden";
+      thumbImg2.style.visibility = bgImg2Input.value.trim() ? "visible" : "hidden";
+    }
     function syncModePanels(mode) {
       document.querySelectorAll(".mode-panel").forEach((p) => p.classList.remove("active"));
       const target = document.getElementById(`panel-${mode}`);
@@ -161,30 +192,54 @@
       singleColorHex.value = bgCfg.singleColor;
       bgImg1Input.value = bgCfg.img1 || "";
       bgImg2Input.value = bgCfg.img2 || "";
+      syncThumbs();
       syncModePanels(bgCfg.mode);
       renderColorChips(cycleColorList, bgCfg.cycleColors, (idx) => { bgCfg.cycleColors.splice(idx, 1); populateForm(); });
       renderColorChips(multiColorList, bgCfg.multiColors, (idx) => { bgCfg.multiColors.splice(idx, 1); populateForm(); });
     }
+    function handleGalleryFile(fileInput, textInput, propName) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        textInput.value = dataUrl;
+        bgCfg[propName] = dataUrl;
+        syncThumbs();
+        setStatus("Image chargée depuis la galerie.");
+      };
+      reader.readAsDataURL(file);
+    }
+    pickImg1Btn.addEventListener("click", () => fileImg1.click());
+    pickImg2Btn.addEventListener("click", () => fileImg2.click());
+    fileImg1.addEventListener("change", () => handleGalleryFile(fileImg1, bgImg1Input, "img1"));
+    fileImg2.addEventListener("change", () => handleGalleryFile(fileImg2, bgImg2Input, "img2"));
+    bgImg1Input.addEventListener("input", () => { bgCfg.img1 = bgImg1Input.value.trim(); syncThumbs(); });
+    bgImg2Input.addEventListener("input", () => { bgCfg.img2 = bgImg2Input.value.trim(); syncThumbs(); });
     bgModeSelect.addEventListener("change", () => { bgCfg.mode = bgModeSelect.value; syncModePanels(bgCfg.mode); });
     singleColorPicker.addEventListener("input", () => { bgCfg.singleColor = singleColorPicker.value; singleColorHex.value = singleColorPicker.value; });
     singleColorHex.addEventListener("change", () => { if (/^#[0-9a-fA-F]{6}$/.test(singleColorHex.value.trim())) { bgCfg.singleColor = singleColorHex.value.trim(); singleColorPicker.value = bgCfg.singleColor; } });
     addCycleColorBtn.addEventListener("click", () => { bgCfg.cycleColors.push(cycleColorPicker.value); populateForm(); });
     addMultiColorBtn.addEventListener("click", () => { bgCfg.multiColors.push(multiColorPicker.value); populateForm(); });
     saveBgBtn.addEventListener("click", () => {
-      bgCfg.mode = bgModeSelect.value; bgCfg.singleColor = singleColorPicker.value;
-      bgCfg.img1 = bgImg1Input.value.trim(); bgCfg.img2 = bgImg2Input.value.trim();
+      bgCfg.mode = bgModeSelect.value;
+      bgCfg.singleColor = singleColorPicker.value;
+      bgCfg.img1 = bgImg1Input.value.trim();
+      bgCfg.img2 = bgImg2Input.value.trim();
       if (!bgCfg.cycleColors.length) bgCfg.cycleColors = ["#000000"];
       if (!bgCfg.multiColors.length) bgCfg.multiColors = ["#000000", "#111111"];
-      localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgCfg));
-      bgStatus.textContent = "Arrière-plan enregistré.";
-      setTimeout(() => { bgStatus.textContent = ""; }, 2000);
+      try {
+        localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgCfg));
+        setStatus("Arrière-plan enregistré.");
+      } catch {
+        setStatus("Image trop lourde pour le stockage local.", true);
+      }
     });
     resetBgBtn.addEventListener("click", () => {
       bgCfg = structuredClone(defaultBgConfig);
       localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(bgCfg));
       populateForm();
-      bgStatus.textContent = "Réinitialisé sur noir.";
-      setTimeout(() => { bgStatus.textContent = ""; }, 2000);
+      setStatus("Réinitialisé sur noir.");
     });
     populateForm();
   </script>
