@@ -10,7 +10,8 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      align-items: center;
+      align-items: flex-start;
+      padding-top: 24px;
       background-color: #000000;
       font-family: sans-serif;
       overflow-x: hidden;
@@ -21,14 +22,14 @@
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
-      font-size: clamp(1.3rem, 5vw, 2.8rem);
+      font-size: clamp(1rem, 4.2vw, 2.2rem);
       font-weight: bold;
-      padding: 16px;
+      padding: 10px 16px;
       text-align: center;
     }
 
     .espace {
-      width: 0.45em;
+      width: 0.4em;
       display: inline-block;
     }
 
@@ -74,12 +75,7 @@
           span.classList.add("emoji-ordi");
           span.title = "Accès administrateur";
           span.addEventListener("click", () => {
-            const mdp = prompt("Entrez le mot de passe administrateur :");
-            if (mdp === "Sanoh2010") {
-              window.location.href = "admin.html";
-            } else if (mdp !== null) {
-              alert("Mot de passe incorrect !");
-            }
+            window.location.href = "admin.html";
           });
         }
       }
