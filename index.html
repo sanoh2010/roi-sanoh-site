@@ -1,139 +1,66 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SITE OFFICIEL ROI SANOH</title>
-  <style>
-    :root {
-      --bg-mode: solid;
-      --bg-color1: #000000;
-      --bg-color2: #ffdd00;
-      --bg-color3: #ff0055;
-    }
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ROI SANOH</title><style>body{margin:0;background:#fff;}</style></head><body>
+<script id="ROI_SANOH_OFFICIAL_BG_VIEWER">
+(function() {
+  const DEFAULTS = {
+    mode: "single",
+    singleColor: "#080711",
+    cycleColors: ["#2979ff", "#ff2a2a", "#ffd600", "#00e676"],
+    multiColors: ["#0f172a", "#1d4ed8", "#9333ea", "#db2777"],
+    img1: "",
+    img2: "",
+    animationEnabled: true
+  };
+  let timer = null;
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding-top: 24px;
-      background-color: var(--bg-color1);
-      font-family: sans-serif;
-      overflow-x: hidden;
-      transition: background 0.4s ease, background-color 0.4s ease;
-    }
+  function applyReadonlyBg(cfg) {
+    if (!cfg || !document.body) return;
+    if (timer) { clearInterval(timer); timer = null; }
+    const b = document.body;
+    b.style.backgroundAttachment = "fixed";
+    b.style.backgroundRepeat = "no-repeat";
+    b.style.backgroundSize = "cover";
+    b.style.backgroundPosition = "center";
 
-    body.mode-gradient {
-      background: linear-gradient(135deg, var(--bg-color1), var(--bg-color2), var(--bg-color3));
-      background-attachment: fixed;
-    }
-
-    body.mode-cycle {
-      background: linear-gradient(-45deg, var(--bg-color1), var(--bg-color2), var(--bg-color3), #00d4ff);
-      background-size: 300% 300%;
-      animation: fondAnime 8s ease infinite;
-    }
-
-    @keyframes fondAnime {
-      0%   { background-position: 0% 50%; }
-      50%  { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .titre-container {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      font-size: clamp(1rem, 4.2vw, 2.2rem);
-      font-weight: bold;
-      padding: 10px 16px;
-      text-align: center;
-      position: relative;
-      z-index: 2;
-    }
-
-    .espace {
-      width: 0.4em;
-      display: inline-block;
-    }
-
-    .lettre {
-      display: inline-block;
-      animation: arcEnCiel 5s linear infinite;
-      animation-delay: calc(var(--i) * -0.15s);
-    }
-
-    .emoji-ordi {
-      cursor: pointer;
-    }
-
-    @keyframes arcEnCiel {
-      0%   { color: #ff0055; text-shadow: 0 0 15px #ff0055, 0 0 30px #ff0055; }
-      20%  { color: #ff9900; text-shadow: 0 0 15px #ff9900, 0 0 30px #ff9900; }
-      40%  { color: #00ff88; text-shadow: 0 0 15px #00ff88, 0 0 30px #00ff88; }
-      60%  { color: #00d4ff; text-shadow: 0 0 15px #00d4ff, 0 0 30px #00d4ff; }
-      80%  { color: #d400ff; text-shadow: 0 0 15px #d400ff, 0 0 30px #d400ff; }
-      100% { color: #ff0055; text-shadow: 0 0 15px #ff0055, 0 0 30px #ff0055; }
-    }
-  </style>
-</head>
-<body>
-
-  <h1 class="titre-container" id="titre"></h1>
-
-  <script>
-    // Applique l'arriere-plan sauvegarde depuis le panneau admin
-    (function appliquerArrierePlan() {
-      const saved = JSON.parse(localStorage.getItem("roiSanohBgConfig") || "null");
-      if (!saved) return;
-
-      const root = document.documentElement;
-      const body = document.body;
-
-      root.style.setProperty("--bg-color1", saved.c1 || "#000000");
-      root.style.setProperty("--bg-color2", saved.c2 || "#ffdd00");
-      root.style.setProperty("--bg-color3", saved.c3 || "#ff0055");
-
-      body.classList.remove("mode-gradient", "mode-cycle");
-      body.style.backgroundColor = saved.c1 || "#000000";
-      body.style.background = "";
-
-      if (saved.mode === "gradient") {
-        body.classList.add("mode-gradient");
-      } else if (saved.mode === "cycle") {
-        body.classList.add("mode-cycle");
-      } else {
-        body.style.backgroundColor = saved.c1 || "#000000";
+    if (cfg.mode === "single") {
+      b.style.backgroundImage = "none";
+      b.style.backgroundColor = cfg.singleColor || "#080711";
+    } else if (cfg.mode === "cycle") {
+      const colors = Array.isArray(cfg.cycleColors) && cfg.cycleColors.length ? cfg.cycleColors : ["#080711"];
+      b.style.backgroundImage = "none";
+      b.style.backgroundColor = colors[0];
+      if (cfg.animationEnabled !== false && colors.length > 1) {
+        let i = 0;
+        timer = setInterval(() => {
+          i = (i + 1) % colors.length;
+          b.style.backgroundColor = colors[i];
+        }, 2000);
       }
-    })();
-
-    const texte = "🌐 SITE OFFICIEL💻 ROI SANOH 🤖";
-    const conteneur = document.getElementById("titre");
-    const caracteres = Array.from(texte);
-
-    caracteres.forEach((char, index) => {
-      const span = document.createElement("span");
-      if (char === " ") {
-        span.className = "espace";
-      } else {
-        span.className = "lettre";
-        span.textContent = char;
-        span.style.setProperty("--i", index);
-
-        if (char === "💻") {
-          span.classList.add("emoji-ordi");
-          span.title = "Accès administrateur";
-          span.addEventListener("click", () => {
-            window.location.href = "admin.html";
-          });
-        }
+    } else if (cfg.mode === "multi") {
+      const colors = Array.isArray(cfg.multiColors) && cfg.multiColors.length ? cfg.multiColors : ["#0f172a", "#1d4ed8"];
+      b.style.backgroundColor = colors[0];
+      b.style.backgroundImage = "linear-gradient(135deg, " + colors.join(", ") + ")";
+    } else if (cfg.mode === "images") {
+      const imgs = [cfg.img1, cfg.img2].map(s => (s || "").trim()).filter(Boolean);
+      if (imgs.length === 1) {
+        b.style.backgroundColor = "#000000";
+        b.style.backgroundImage = "url("" + imgs[0].replace(/"/g, "") + "")";
+      } else if (imgs.length >= 2) {
+        b.style.backgroundColor = "#000000";
+        b.style.backgroundImage = "url("" + imgs[0].replace(/"/g, "") + ""), url("" + imgs[1].replace(/"/g, "") + "")";
+        b.style.backgroundSize = "50% 100%, 50% 100%";
+        b.style.backgroundPosition = "left center, right center";
       }
-      conteneur.appendChild(span);
-    });
-  </script>
+    }
+  }
 
-</body>
-</html>
+  fetch("roi-bg-config.json?v=2215&t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      if (j && j.mode) applyReadonlyBg({ ...DEFAULTS, ...j });
+      else applyReadonlyBg(DEFAULTS);
+    })
+    .catch(() => applyReadonlyBg(DEFAULTS));
+})();
+</script>
+
+</body></html>
