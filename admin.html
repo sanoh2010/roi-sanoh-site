@@ -6,25 +6,106 @@
   <title>Admin - ROI SANOH</title>
   <style>
     body {
-      background-color: #000000;
+      background-color: #0b0b0b;
       color: #ffffff;
       font-family: sans-serif;
-      text-align: center;
-      padding: 60px 20px;
       margin: 0;
+      padding: 30px 16px;
     }
     .carte {
-      max-width: 500px;
+      max-width: 540px;
       margin: auto;
-      border: 1px solid #333;
-      border-radius: 12px;
-      padding: 30px;
-      background: #111;
+      border: 1px solid #2b2b2b;
+      border-radius: 14px;
+      padding: 24px;
+      background: #151515;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+    .section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #262626;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    select, input[type="color"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #383838;
+      background: #1f1f1f;
+      color: #fff;
+      box-sizing: border-box;
+    }
+    input[type="color"] {
+      height: 44px;
+      padding: 2px;
+      cursor: pointer;
+    }
+    .couleurs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .apercu {
+      margin-top: 16px;
+      height: 90px;
+      border-radius: 10px;
+      border: 1px solid #444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    button {
+      flex: 1;
+      min-width: 130px;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-jaune {
+      background: #ffdd00;
+      color: #000;
+    }
+    .btn-save {
+      background: #00ff88;
+      color: #000;
+    }
+    .btn-reset {
+      background: #333;
+      color: #fff;
+    }
+    .msg {
+      margin-top: 12px;
+      color: #00ff88;
+      text-align: center;
+      min-height: 20px;
+      font-size: 0.9rem;
     }
     .btn-retour {
-      display: inline-block;
-      margin-top: 25px;
-      padding: 12px 22px;
+      display: block;
+      text-align: center;
+      margin-top: 22px;
+      padding: 12px 20px;
       background-color: #00d4ff;
       color: #000000;
       text-decoration: none;
@@ -35,8 +116,42 @@
 </head>
 <body>
   <div class="carte" id="contenu-admin" style="display: none;">
-    <h1>👑 ESPACE ADMINISTRATEUR</h1>
-    <p>Bienvenue ROI SANOH, tu es connecté.</p>
+    <h1>👑 PANNEAU ADMINISTRATEUR</h1>
+    <p style="text-align:center; color:#bbb;">Gestion des arrière-plans du site ROI SANOH</p>
+
+    <div class="section">
+      <label for="mode-bg">Type d'arrière-plan</label>
+      <select id="mode-bg">
+        <option value="solid">Couleur unie (1 couleur)</option>
+        <option value="gradient">Plusieurs couleurs en dégradé</option>
+        <option value="cycle">Plusieurs couleurs animées</option>
+      </select>
+
+      <div class="couleurs-grid">
+        <div>
+          <label for="c1">Couleur 1</label>
+          <input type="color" id="c1" value="#000000">
+        </div>
+        <div>
+          <label for="c2">Couleur 2</label>
+          <input type="color" id="c2" value="#ffdd00">
+        </div>
+        <div>
+          <label for="c3">Couleur 3</label>
+          <input type="color" id="c3" value="#ff0055">
+        </div>
+      </div>
+
+      <div class="apercu" id="apercu-box">Aperçu de l'arrière-plan</div>
+
+      <div class="actions">
+        <button type="button" class="btn-jaune" id="btn-jaune">🟡 Passer en Jaune</button>
+        <button type="button" class="btn-save" id="btn-save">💾 Enregistrer</button>
+        <button type="button" class="btn-reset" id="btn-reset">⚫ Noir par défaut</button>
+      </div>
+      <div class="msg" id="msg-statut"></div>
+    </div>
+
     <a href="index.html" class="btn-retour">⬅ Retour sur le site public</a>
   </div>
 
@@ -48,6 +163,79 @@
       alert("Mot de passe incorrect !");
       window.location.href = "index.html";
     }
+
+    const modeEl = document.getElementById("mode-bg");
+    const c1El = document.getElementById("c1");
+    const c2El = document.getElementById("c2");
+    const c3El = document.getElementById("c3");
+    const apercuEl = document.getElementById("apercu-box");
+    const msgEl = document.getElementById("msg-statut");
+
+    function chargerConfig() {
+      const saved = JSON.parse(localStorage.getItem("roiSanohBgConfig") || "null");
+      if (saved) {
+        modeEl.value = saved.mode || "solid";
+        c1El.value = saved.c1 || "#000000";
+        c2El.value = saved.c2 || "#ffdd00";
+        c3El.value = saved.c3 || "#ff0055";
+      }
+      mettreAJourApercu();
+    }
+
+    function mettreAJourApercu() {
+      const mode = modeEl.value;
+      const c1 = c1El.value;
+      const c2 = c2El.value;
+      const c3 = c3El.value;
+
+      apercuEl.style.background = "";
+      apercuEl.style.backgroundColor = "";
+
+      if (mode === "gradient") {
+        apercuEl.style.background = `linear-gradient(135deg, ${c1}, ${c2}, ${c3})`;
+      } else if (mode === "cycle") {
+        apercuEl.style.background = `linear-gradient(90deg, ${c1}, ${c2}, ${c3}, #00d4ff)`;
+      } else {
+        apercuEl.style.backgroundColor = c1;
+      }
+    }
+
+    function sauvegarderConfig(texteConfirmation) {
+      const config = {
+        mode: modeEl.value,
+        c1: c1El.value,
+        c2: c2El.value,
+        c3: c3El.value
+      };
+      localStorage.setItem("roiSanohBgConfig", JSON.stringify(config));
+      mettreAJourApercu();
+      msgEl.textContent = texteConfirmation || "Arrière-plan enregistré !";
+    }
+
+    [modeEl, c1El, c2El, c3El].forEach(el => {
+      el.addEventListener("input", mettreAJourApercu);
+      el.addEventListener("change", mettreAJourApercu);
+    });
+
+    document.getElementById("btn-jaune").addEventListener("click", () => {
+      modeEl.value = "solid";
+      c1El.value = "#ffdd00";
+      sauvegarderConfig("Arrière-plan passé en jaune !");
+    });
+
+    document.getElementById("btn-save").addEventListener("click", () => {
+      sauvegarderConfig("Nouvel arrière-plan enregistré !");
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      modeEl.value = "solid";
+      c1El.value = "#000000";
+      c2El.value = "#ffdd00";
+      c3El.value = "#ff0055";
+      sauvegarderConfig("Réinitialisé en noir !");
+    });
+
+    chargerConfig();
   </script>
 </body>
 </html>
