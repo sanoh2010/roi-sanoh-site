@@ -3,73 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Site Officiel Roi Sanoh</title>
+  <title>SITE OFFICIEL ROI SANOH</title>
   <style>
     body {
       margin: 0;
-      padding: 0;
-      background-color: #050505;
-      color: #ffffff;
-      font-family: 'Arial Black', Impact, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
       min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #000000;
+      font-family: sans-serif;
       overflow-x: hidden;
     }
 
     .titre-container {
-      margin-top: 30px;
-      font-size: clamp(1.3rem, 4vw, 3rem);
-      font-weight: 900;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 4px;
+      align-items: center;
+      font-size: clamp(1.3rem, 5vw, 2.8rem);
+      font-weight: bold;
+      padding: 16px;
       text-align: center;
-      padding: 0 15px;
+    }
+
+    .espace {
+      width: 0.45em;
+      display: inline-block;
     }
 
     .lettre {
       display: inline-block;
-      animation: vagueMulticolore 2.6s ease-in-out forwards,
-                 lumiereContinue 4s linear 2.6s infinite;
-      animation-delay: calc(var(--i) * 0.08s);
+      animation: arcEnCiel 5s linear infinite;
+      animation-delay: calc(var(--i) * -0.15s);
     }
 
-    .espace {
-      width: 15px;
+    .emoji-ordi {
+      cursor: pointer;
     }
 
-    @keyframes vagueMulticolore {
-      0% {
-        transform: translateY(-80px);
-        color: #ff0055;
-        text-shadow: 0 0 15px #ff0055, 0 0 30px #ff0055;
-      }
-      25% {
-        transform: translateY(120px);
-        color: #ffdd00;
-        text-shadow: 0 0 15px #ffdd00, 0 0 30px #ffdd00;
-      }
-      50% {
-        transform: translateY(20px);
-        color: #00ff88;
-        text-shadow: 0 0 15px #00ff88, 0 0 30px #00ff88;
-      }
-      75% {
-        transform: translateY(100px);
-        color: #00d4ff;
-        text-shadow: 0 0 15px #00d4ff, 0 0 30px #00d4ff;
-      }
-      100% {
-        transform: translateY(0px);
-        color: #d400ff;
-        text-shadow: 0 0 15px #d400ff, 0 0 30px #d400ff;
-      }
-    }
-
-    @keyframes lumiereContinue {
+    @keyframes arcEnCiel {
       0%   { color: #ff0055; text-shadow: 0 0 15px #ff0055, 0 0 30px #ff0055; }
       20%  { color: #ff9900; text-shadow: 0 0 15px #ff9900, 0 0 30px #ff9900; }
       40%  { color: #00ff88; text-shadow: 0 0 15px #00ff88, 0 0 30px #00ff88; }
@@ -86,7 +59,6 @@
   <script>
     const texte = "🌐 SITE OFFICIEL💻 ROI SANOH 🤖";
     const conteneur = document.getElementById("titre");
-
     const caracteres = Array.from(texte);
 
     caracteres.forEach((char, index) => {
@@ -97,6 +69,19 @@
         span.className = "lettre";
         span.textContent = char;
         span.style.setProperty("--i", index);
+
+        if (char === "💻") {
+          span.classList.add("emoji-ordi");
+          span.title = "Accès administrateur";
+          span.addEventListener("click", () => {
+            const mdp = prompt("Entrez le mot de passe administrateur :");
+            if (mdp === "Sanoh2010") {
+              window.location.href = "admin.html";
+            } else if (mdp !== null) {
+              alert("Mot de passe incorrect !");
+            }
+          });
+        }
       }
       conteneur.appendChild(span);
     });
