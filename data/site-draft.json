@@ -1,7 +1,7 @@
 {
-  "updateVersion": 3,
+  "updateVersion": 4,
   "updateTitle": "Mise à jour Globale • Nouvelle Identité & Arrière-Plan",
-  "updatedAt": "2026-12-06T19:46:53.866Z",
+  "updatedAt": "2026-12-07T22:53:35.150Z",
   "brand": {
     "name": "ROI_SANOH",
     "tagline": "UNIVERS DIGITAL • OFFICIEL",
@@ -10,11 +10,11 @@
   },
   "theme": {
     "accentColor": "#9333ea",
-    "secondaryColor": "#06b6d4",
+    "secondaryColor": "#00ff00",
     "bgColor": "#07060d",
     "cardBg": "#171226",
     "backgroundImage": "",
-    "backgroundOverlay": 0.65,
+    "backgroundOverlay": 0.5,
     "backgroundPosition": "center center",
     "backgroundSize": "cover",
     "enableGlow": true,

@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PANEL_DIR = __dirname;
-const GH_DIR = path.join(process.env.HOME || '/data/data/com.termux/files/home', 'gh-pages-site');
+const GH_DIR = path.join(process.env.HOME || '/data/data/com.termux/files/home', 'roi-sanoh-site');
 
 function readJsonSafe(filePath, fallback) {
   try {

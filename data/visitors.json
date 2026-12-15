@@ -1,3 +1,18 @@
 {
-  "events": []
+  "events": [
+    {
+      "visitorId": "admin-session",
+      "type": "visit",
+      "path": "/publications",
+      "isPrivate": true,
+      "at": "2026-12-07T22:53:41.186Z"
+    },
+    {
+      "visitorId": "public-web",
+      "type": "visit",
+      "path": "/settings",
+      "isPrivate": false,
+      "at": "2026-12-07T22:53:44.995Z"
+    }
+  ]
 }

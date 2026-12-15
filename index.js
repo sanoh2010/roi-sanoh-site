@@ -263,41 +263,23 @@ app.get('/login', (req, res) => {
 </html>`);
 });
 
-app.post('/login', express.urlencoded({ extended: true }), express.json(), (req, res) => {
+app.post('/login', express.urlencoded({ extended: true }), (req, res) => {
   const pwd = String((req.body && req.body.password) || '');
-  const expected = String(process.env.ADMIN_PASSWORD || process.env.PANEL_PASSWORD || process.env.PASS || "Sanoh2010").trim();
-    if (pwd && (pwd === expected || pwd === "Sanoh2010")) {
-    if (!req.session) req.session = {};
-    req.session.isAdmin = true;
-    req.session.role = 'admin';
-    return res.redirect('/admin');
+
+  if (!pwd || !roiVerifyAdminCredentials(pwd)) {
+    return res.redirect('/login?error=1');
   }
-  return res.redirect('/login?error=1');
-});
 
-app.get('/admin', requireSanohAdmin, (req, res) => {
-  if (!proteger(req, res)) return;
+  req.session.regenerate((err) => {
+    if (err) return res.status(500).send('Erreur de session');
 
-  res.send(page('Tableau de bord', `
-    <span class="top-badge">✦ NOUVELLE INTERFACE • ROI_SANOH</span>
-    <h1>⚡ ROI_SANOH PANEL</h1>
-    <p>Espace de pilotage • 𝑹𝒐𝒊 𝑺𝒂𝒏𝒐𝒉 &amp; 𝐌𝐞́𝐝𝐢𝐚+𝟐𝟐𝟒</p>
-    <h2>Modules du panneau</h2>
+    req.session.isAdmin = true;
+    req.session.admin = true;
+    req.session.authenticated = true;
+    req.session.role = 'admin';
 
-    <div class="grid">
-      <a class="card" href="/bot"><h3>🛰️ WhatsApp Bot</h3><p>État de connexion, session et contrôle du bot</p></a>
-      <a class="card" href="/commands"><h3>🎛️ Commandes</h3><p>Explorer et consulter le catalogue de commandes</p></a>
-      <a class="card" href="/users"><h3>🛡️ Utilisateurs</h3><p>Accès, rôles et gestion des comptes</p></a>
-      <a class="card" href="/statistiques"><h3>📈 Statistiques</h3><p>Audience, visites et activité du site</p></a>
-      <a class="card" href="/settings"><h3>Sliders &amp; Réglages</h3><p>Paramètres généraux et préférences du panel</p></a>
-      <a class="card" href="/publications"><h3>🗂️ Publications</h3><p>Créer, publier et gérer les actus et photos</p></a>
-      <a class="card" href="/mise-a-jour"><h3>🎨 Mise à jour &amp; Photo fond</h3><p>Changer les couleurs, photo d'arrière-plan et publier</p></a>
-    </div>
-
-    <form method="POST" action="/logout">
-      <button class="btn-danger">Déconnexion</button>
-    </form>
-  `));
+    return res.redirect('/admin');
+  });
 });
 
 app.get('/bot', async (req, res) => {
@@ -1151,6 +1133,15 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+
+try {
+  const { registerWhatsappHubRoutes } = require("./routes/whatsappHub");
+  const adminGuard = typeof requirePanelAdmin === "function" ? requirePanelAdmin : (typeof requireSanohAdmin === "function" ? requireSanohAdmin : ((req, res, next) => next()));
+  registerWhatsappHubRoutes(app, adminGuard);
+} catch (err) {
+  console.error("Erreur chargement whatsappHub:", err.message);
+}
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`ROI_SANOH PANEL disponible sur http://127.0.0.1:${PORT}`);

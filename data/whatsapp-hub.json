@@ -1,0 +1,25 @@
+{
+  "channelUrl": "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S",
+  "channelTitle": "🌐 SITE OFFICIEL💻 ROI SANOH 🤖",
+  "apiEndpoint": "http://127.0.0.1:3000/api/analyze",
+  "limits": {
+    "dailyChannelAnalysesPerVisitor": 15
+  },
+  "features": {
+    "channelAnalyzer": true,
+    "whatsappShareGenerator": true,
+    "botCommandsShowcase": true,
+    "whatsappIdeasBox": true,
+    "whatsappStatusCards": true
+  },
+  "clicks": {
+    "analyzerRun": 0,
+    "whatsappShare": 0,
+    "officialChannelOpen": 0,
+    "botCommandCopy": 0,
+    "ideaSubmit": 0,
+    "statusCardCreate": 0
+  },
+  "analyzedLinks": [],
+  "ideas": []
+}
