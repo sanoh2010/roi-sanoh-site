@@ -3,8 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title></title>
-<style>html,body{margin:0;width:100%;min-height:100%;background:#000}</style>
+<title>ROI SANOH OFFICIEL</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;width:100%;background:#000}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#nom{display:flex;justify-content:center;flex-wrap:wrap;padding:15px;font-family:Arial,sans-serif;font-size:clamp(25px,7vw,65px);font-weight:900;letter-spacing:2px;text-align:center}
+#nom span{display:inline-block;white-space:pre;color:hsl(var(--hue),100%,60%);text-shadow:0 0 8px currentColor,0 0 22px currentColor;opacity:0;transform:translateY(20px);animation:apparition .7s ease forwards,arcenciel 4s linear infinite;animation-delay:var(--delay),0s}
+@keyframes apparition{to{opacity:1;transform:translateY(0)}}
+@keyframes arcenciel{to{filter:hue-rotate(360deg)}}
+</style>
 </head>
-<body></body>
+<body>
+<div id="nom" aria-label="ROI SANOH OFFICIEL"></div>
+<script>
+const texte="ROI SANOH OFFICIEL";
+const zone=document.getElementById("nom");
+[...texte].forEach((lettre,i)=>{
+ const span=document.createElement("span");
+ span.textContent=lettre;
+ span.style.setProperty("--delay",`${i*0.16}s`);
+ span.style.setProperty("--hue",`${i*35}`);
+ zone.appendChild(span);
+});
+</script>
+</body>
 </html>
