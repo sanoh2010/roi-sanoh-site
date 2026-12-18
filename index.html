@@ -373,7 +373,19 @@
       <p id="closed-detail" class="app-sub"></p>
       <p id="live-clock" class="status-msg"></p>
     </section>
-  </main>
+
+<section id="clash-public" class="panel-card" style="width:100%;max-width:760px;margin:24px auto;padding:20px;background:#160d24;border:1px solid #a855f7;border-radius:16px;color:white;">
+<h2 style="color:#d8b4fe;text-align:center;">⚡ CLASH MANAGER ⚡</h2>
+<p style="text-align:center;">Des répliques rapides, drôles et intelligentes.</p>
+<div id="clash-public-content">
+<select id="clash-category" style="width:100%;padding:12px;background:#090611;color:white;border:1px solid #a855f7;border-radius:8px;margin:10px 0;"></select>
+<div id="clash-phrase" style="padding:22px;margin:12px 0;background:#241832;border-radius:12px;text-align:center;font-size:18px;min-height:90px;display:flex;align-items:center;justify-content:center;">Chargement des répliques...</div>
+<button id="clash-next" type="button" style="width:100%;padding:13px;background:#9333ea;color:white;border:0;border-radius:9px;font-weight:bold;">🎲 Nouvelle réplique</button>
+</div>
+<p id="clash-public-status" style="text-align:center;color:#c4b5fd;font-size:12px;"></p>
+</section>
+
+</main>
   <section id="roi-dev-matrix-section" aria-label="Matrice de circuit de base du développeur">
   <div class="roi-dm-top">
     <div>
@@ -453,7 +465,7 @@
     </div>
     <div class="admin-section"><h3>Applications débloquées & limite de clics</h3><div class="control-grid"><div class="field"><label for="new-app-name">Nom de l'application</label><input id="new-app-name" type="text" placeholder="Ex : LITEAPKS" /></div><div class="field"><label for="new-app-url">Lien de l'application</label><input id="new-app-url" type="text" placeholder="https://liteapks.com" /></div><div class="field"><label for="new-app-limit">Limite de clics (app)</label><input id="new-app-limit" type="number" min="1" value="100" /></div><div class="field"><label>&nbsp;</label><button id="add-app-btn" class="btn" type="button">Ajouter l'application</button></div></div><div id="admin-apps-list"></div></div>
     <div class="admin-section"><h3>Contrôle, pause, limite globale de clics et limite d'analyses</h3><div class="control-grid"><div class="field"><label for="max-analyses-input">Limite d'analyses</label><input id="max-analyses-input" type="number" min="0" value="50" /></div><div class="field"><label for="max-clicks-input">Limite globale de clics</label><input id="max-clicks-input" type="number" min="0" value="200" /></div><div class="field"><label>État de l'outil public</label><button id="toggle-pause-btn" class="btn" type="button">Actif</button></div><div class="field"><label>Compteurs</label><button id="reset-counters-btn" class="btn btn-danger" type="button">Réinitialiser compteurs</button></div></div><div class="stats-row"><div class="stat-card"><div>Analyses effectuées</div><div id="stat-analyses" class="stat-value">0</div></div><div class="stat-card"><div>Clics enregistrés</div><div id="stat-clicks" class="stat-value">0</div></div><div class="stat-card"><div>Statut</div><div id="stat-pause" class="stat-value">Actif</div></div></div></div>
-    
+
 <div class="control-grid">
     <div class="field">
       <label></div>
@@ -471,6 +483,23 @@
 </div>
 <div class="admin-section"><h3>Statistiques du public</h3><div class="stats-row"><div class="stat-card"><div>Visites enregistrées</div><div id="stat-visits" class="stat-value">0</div></div><div class="stat-card"><div>Utilisateurs / Sessions uniques</div><div id="stat-users" class="stat-value">0</div></div><div class="stat-card"><div>Personnes ayant utilisé les outils</div><div id="stat-active-users" class="stat-value">0</div></div><div class="stat-card"><div>Pays / Zone détectée</div><div id="stat-country" class="stat-value">-</div></div></div><div id="visitor-logs" class="log-box"></div><p class="hint-note">Note : sur site statique sans backend, l'IP exacte n'est pas exposée côté client ; session, fuseau/langue et actions sont enregistrés localement.</p></div>
     <div class="admin-section"><h3>Arrière-plan (10 à 20 couleurs, auto ou image)</h3><div class="control-grid"><div class="field"><label for="color-count-input">Nombre de couleurs (10 à 20)</label><input id="color-count-input" type="number" min="10" max="20" value="12" /></div><div class="field"><label for="auto-rotate-toggle">Changement automatique</label><button id="auto-rotate-btn" class="btn btn-secondary" type="button">Auto : Désactivé</button></div><div class="field"><label for="bg-image-input">Importer une image</label><input id="bg-image-input" type="file" accept="image/*" /></div><div class="field"><label>Mode d'affichage</label><button id="clear-image-btn" class="btn btn-secondary" type="button">Utiliser couleurs</button></div></div><div id="colors-container" class="colors-list"></div></div>
+
+<div class="admin-section" id="clash-admin">
+<h3 style="color:#d8b4fe;">⚡ CLASH MANAGER — Gestion des répliques</h3>
+<p class="hint-note">Gère les catégories et les phrases du générateur public.</p>
+<label for="clash-admin-category">Catégorie</label>
+<select id="clash-admin-category" style="width:100%;padding:10px;">
+<option>Humour</option><option>Intelligence</option><option>Réponse directe</option>
+</select>
+<label for="clash-admin-phrase">Nouvelle réplique</label>
+<textarea id="clash-admin-phrase" placeholder="Écris une réplique..."></textarea>
+<button type="button" id="clash-add">Ajouter la réplique</button>
+<button type="button" id="clash-enabled">Chargement...</button>
+<button type="button" id="clash-export">Exporter clash-data.json</button>
+<p id="clash-admin-status" class="hint-note"></p>
+<div id="clash-admin-list"></div>
+</div>
+
   </div></section>
   <script>
     const ADMIN_PASSWORD = "Sanoh2010", STORAGE_KEY = "roi_sanoh_admin_state_v4";
@@ -3592,6 +3621,115 @@
 })();
 </script>
 <!-- ROI_SANOH_TENDANCE_VIRAL_END -->
+
+
+<script id="roi-clash-manager-v1">
+(function(){
+"use strict";
+const FILE="clash-data.json";
+const KEY="roi_clash_manager_draft_v1";
+const defaults={
+ enabled:true,
+ title:"CLASH MANAGER",
+ description:"Des répliques rapides, drôles et intelligentes.",
+ categories:["Humour","Intelligence","Réponse directe"],
+ phrases:[
+  {id:1,category:"Humour",text:"Même mon silence a plus d'arguments que ton discours.",published:true},
+  {id:2,category:"Intelligence",text:"Je préfère réfléchir avant de parler, essaie un jour.",published:true},
+  {id:3,category:"Réponse directe",text:"On peut discuter, mais il faut aussi des arguments.",published:true}
+ ],
+ design:{background:"#160d24",color:"#ffffff",accent:"#a855f7"}
+};
+let data=defaults;
+const $=id=>document.getElementById(id);
+const safe=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function loadDraft(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d&&Array.isArray(d.phrases)) data=d;
+ }catch(e){}
+}
+function saveDraft(){localStorage.setItem(KEY,JSON.stringify(data));}
+async function loadFile(){
+ try{
+  const r=await fetch(FILE+"?v="+Date.now(),{cache:"no-store"});
+  if(r.ok){
+   const d=await r.json();
+   if(d&&Array.isArray(d.phrases)){data=d;return;}
+  }
+ }catch(e){}
+ loadDraft();
+}
+function visiblePhrases(){
+ return (data.phrases||[]).filter(x=>x.published!==false&&x.text);
+}
+function showRandom(){
+ const box=$("clash-phrase"),cat=$("clash-category");
+ if(!box)return;
+ if(!data.enabled){box.textContent="Le générateur est momentanément désactivé.";return;}
+ const selected=cat?cat.value:"Toutes";
+ let list=visiblePhrases();
+ if(selected!=="Toutes")list=list.filter(x=>x.category===selected);
+ if(!list.length){box.textContent="Aucune réplique disponible dans cette catégorie.";return;}
+ const item=list[Math.floor(Math.random()*list.length)];
+ box.textContent=item.text;
+}
+function renderPublic(){
+ const cat=$("clash-category");
+ if(!cat)return;
+ cat.innerHTML='<option value="Toutes">Toutes les catégories</option>'+
+ (data.categories||[]).map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join("");
+ $("clash-public").style.display=data.enabled?"block":"none";
+ showRandom();
+}
+function renderAdmin(){
+ const list=$("clash-admin-list");
+ if(!list)return;
+ $("clash-enabled").textContent=data.enabled?"Générateur : ACTIVÉ":"Générateur : DÉSACTIVÉ";
+ list.innerHTML=(data.phrases||[]).map((x,i)=>
+  '<div style="padding:12px;margin:8px 0;background:#160d24;border:1px solid #49305f;border-radius:9px;">'+
+  '<b>'+safe(x.category)+'</b><p>'+safe(x.text)+'</p>'+
+  '<button type="button" data-clash-delete="'+i+'" style="background:#7f1d1d;">Supprimer</button></div>'
+ ).join("")||"<p>Aucune réplique.</p>";
+}
+function exportFile(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=FILE;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $("clash-admin-status").textContent="Fichier exporté. Remplace ensuite clash-data.json dans le dépôt Termux pour publier les changements.";
+}
+document.addEventListener("DOMContentLoaded",async()=>{
+ await loadFile();
+ renderPublic();renderAdmin();
+ if($("clash-next"))$("clash-next").addEventListener("click",showRandom);
+ if($("clash-category"))$("clash-category").addEventListener("change",showRandom);
+ if($("clash-add"))$("clash-add").addEventListener("click",()=>{
+  const text=$("clash-admin-phrase").value.trim();
+  const category=$("clash-admin-category").value;
+  if(!text){$("clash-admin-status").textContent="Écris d'abord une réplique.";return;}
+  data.phrases.push({id:Date.now(),category,text,published:true});
+  if(!data.categories.includes(category))data.categories.push(category);
+  saveDraft();$("clash-admin-phrase").value="";
+  renderAdmin();$("clash-admin-status").textContent="Réplique ajoutée au brouillon local. Exporte le fichier pour la publier.";
+ });
+ if($("clash-enabled"))$("clash-enabled").addEventListener("click",()=>{
+  data.enabled=!data.enabled;saveDraft();renderAdmin();renderPublic();
+  $("clash-admin-status").textContent="État modifié dans le brouillon local. Exporte pour publier.";
+ });
+ if($("clash-export"))$("clash-export").addEventListener("click",exportFile);
+ if($("clash-admin-list"))$("clash-admin-list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-clash-delete]");
+  if(!b)return;
+  const i=Number(b.dataset.clashDelete);
+  if(!Number.isInteger(i)||!data.phrases[i])return;
+  data.phrases.splice(i,1);saveDraft();renderAdmin();
+  $("clash-admin-status").textContent="Réplique supprimée du brouillon. Exporte pour publier.";
+ });
+});
+})();
+</script>
 
 </body>
 </html>

@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "title": "CLASH MANAGER",
+  "description": "Des répliques rapides, drôles et intelligentes.",
+  "categories": ["Humour", "Intelligence", "Réponse directe"],
+  "phrases": [
+    {"id": 1, "category": "Humour", "text": "Même mon silence a plus d'arguments que ton discours.", "published": true},
+    {"id": 2, "category": "Intelligence", "text": "Je préfère réfléchir avant de parler, essaie un jour.", "published": true},
+    {"id": 3, "category": "Réponse directe", "text": "On peut discuter, mais il faut aussi des arguments.", "published": true}
+  ],
+  "design": {
+    "background": "#160d24",
+    "color": "#ffffff",
+    "accent": "#a855f7"
+  }
+}
