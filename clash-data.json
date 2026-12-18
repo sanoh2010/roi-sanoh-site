@@ -2,11 +2,61 @@
   "enabled": true,
   "title": "CLASH MANAGER",
   "description": "Des répliques rapides, drôles et intelligentes.",
-  "categories": ["Humour", "Intelligence", "Réponse directe"],
+  "categories": [
+    "Humour",
+    "Intelligence",
+    "Réponse directe",
+    "💕 Drague & Séduction"
+  ],
   "phrases": [
-    {"id": 1, "category": "Humour", "text": "Même mon silence a plus d'arguments que ton discours.", "published": true},
-    {"id": 2, "category": "Intelligence", "text": "Je préfère réfléchir avant de parler, essaie un jour.", "published": true},
-    {"id": 3, "category": "Réponse directe", "text": "On peut discuter, mais il faut aussi des arguments.", "published": true}
+    {
+      "id": 1,
+      "category": "Humour",
+      "text": "Même mon silence a plus d'arguments que ton discours.",
+      "published": true
+    },
+    {
+      "id": 2,
+      "category": "Intelligence",
+      "text": "Je préfère réfléchir avant de parler, essaie un jour.",
+      "published": true
+    },
+    {
+      "id": 3,
+      "category": "Réponse directe",
+      "text": "On peut discuter, mais il faut aussi des arguments.",
+      "published": true
+    },
+    {
+      "id": 4,
+      "category": "💕 Drague & Séduction",
+      "text": "Ton sourire a le don de rendre une journée plus belle.",
+      "published": true
+    },
+    {
+      "id": 5,
+      "category": "💕 Drague & Séduction",
+      "text": "J'aime bien ta façon de voir les choses.",
+      "published": true
+    },
+    {
+      "id": 6,
+      "category": "💕 Drague & Séduction",
+      "text": "Si tu es d'accord, j'aimerais apprendre à mieux te connaître.",
+      "published": true
+    },
+    {
+      "id": 7,
+      "category": "💕 Drague & Séduction",
+      "text": "Tu as une énergie vraiment agréable.",
+      "published": true
+    },
+    {
+      "id": 8,
+      "category": "💕 Drague & Séduction",
+      "text": "Parler avec toi met de la bonne humeur dans ma journée.",
+      "published": true
+    }
   ],
   "design": {
     "background": "#160d24",

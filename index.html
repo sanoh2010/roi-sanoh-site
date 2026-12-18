@@ -385,6 +385,15 @@
 <p id="clash-public-status" style="text-align:center;color:#c4b5fd;font-size:12px;"></p>
 </section>
 
+
+<!-- ROI_BLOG_PUBLIC_START -->
+<section id="roi-blog-public" style="max-width:1100px;margin:35px auto;padding:24px;background:#130d20;color:white;border:1px solid #663399;border-radius:18px;">
+  <h2 style="color:#d8b4fe;">📝 BLOG ROI SANOH</h2>
+  <p>Actualités, idées, conseils et publications.</p>
+  <div id="roi-blog-posts"><p>Chargement des articles...</p></div>
+</section>
+<!-- ROI_BLOG_PUBLIC_END -->
+
 </main>
   <section id="roi-dev-matrix-section" aria-label="Matrice de circuit de base du développeur">
   <div class="roi-dm-top">
@@ -489,7 +498,7 @@
 <p class="hint-note">Gère les catégories et les phrases du générateur public.</p>
 <label for="clash-admin-category">Catégorie</label>
 <select id="clash-admin-category" style="width:100%;padding:10px;">
-<option>Humour</option><option>Intelligence</option><option>Réponse directe</option>
+<option>Humour</option><option>Intelligence</option><option>Réponse directe</option><option>💕 Drague &amp; Séduction</option>
 </select>
 <label for="clash-admin-phrase">Nouvelle réplique</label>
 <textarea id="clash-admin-phrase" placeholder="Écris une réplique..."></textarea>
@@ -499,6 +508,24 @@
 <p id="clash-admin-status" class="hint-note"></p>
 <div id="clash-admin-list"></div>
 </div>
+
+
+<!-- ROI_BLOG_ADMIN_START -->
+<div class="admin-section" id="roi-blog-admin">
+  <h3 style="color:#d8b4fe;">📝 BLOG — Gestion des articles</h3>
+  <p class="hint-note">Rédige tes articles, vérifie leur aperçu et exporte le fichier pour les publier sur le site.</p>
+  <label for="roi-blog-title">Titre de l'article</label>
+  <input id="roi-blog-title" type="text" placeholder="Titre de ton article">
+  <label for="roi-blog-category">Catégorie</label>
+  <input id="roi-blog-category" type="text" placeholder="Ex. Actualités, Motivation, Technologie">
+  <label for="roi-blog-content">Contenu de l'article</label>
+  <textarea id="roi-blog-content" rows="8" placeholder="Écris ton article ici..."></textarea>
+  <button type="button" id="roi-blog-add">Ajouter l'article</button>
+  <button type="button" id="roi-blog-export">Exporter blog-data.json</button>
+  <p id="roi-blog-status" class="hint-note"></p>
+  <div id="roi-blog-preview"></div>
+</div>
+<!-- ROI_BLOG_ADMIN_END -->
 
   </div></section>
   <script>
@@ -3772,6 +3799,98 @@ document.addEventListener("DOMContentLoaded",async()=>{
   restartCycle();
   $("clash-admin-status").textContent="Réplique supprimée du brouillon. Exporte pour publier.";
  });
+});
+})();
+</script>
+
+
+<script id="roi-blog-manager-v1">
+(function(){
+"use strict";
+const FILE="blog-data.json";
+const KEY="roi_blog_draft_v1";
+const $=id=>document.getElementById(id);
+const safe=x=>String(x||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let posts=[];
+
+function renderPublic(){
+ const box=$("roi-blog-posts");
+ if(!box)return;
+ const published=posts.filter(p=>p.published!==false);
+ box.innerHTML=published.length?published.slice().reverse().map(p=>
+  '<article style="padding:16px;margin:14px 0;background:#211431;border-radius:12px;border:1px solid #593477;">'+
+  '<small style="color:#c4a5fd;">'+safe(p.category)+' · '+safe(p.date)+'</small>'+
+  '<h3>'+safe(p.title)+'</h3>'+
+  '<p style="white-space:pre-wrap;line-height:1.7;">'+safe(p.content)+'</p></article>'
+ ).join(""):"<p>Aucun article publié pour le moment.</p>";
+}
+
+function renderAdmin(){
+ const box=$("roi-blog-preview");
+ if(!box)return;
+ box.innerHTML=posts.length?posts.slice().reverse().map((p,i)=>
+  '<article style="padding:12px;margin:10px 0;background:#211431;border-radius:10px;">'+
+  '<b>'+safe(p.title)+'</b><p>'+safe(p.category)+' · '+safe(p.date)+'</p>'+
+  '<p style="white-space:pre-wrap;">'+safe(p.content)+'</p></article>'
+ ).join(""):"<p>Aucun article ajouté.</p>";
+}
+
+function saveDraft(){
+ try{localStorage.setItem(KEY,JSON.stringify(posts));}catch(e){}
+}
+
+async function loadPosts(){
+ try{
+  const r=await fetch(FILE+"?v="+Date.now(),{cache:"no-store"});
+  if(r.ok){
+   const d=await r.json();
+   if(Array.isArray(d.posts)){posts=d.posts;return;}
+  }
+ }catch(e){}
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d&&Array.isArray(d.posts))posts=d.posts;
+  else if(Array.isArray(d))posts=d;
+ }catch(e){}
+}
+
+function exportFile(){
+ const blob=new Blob([JSON.stringify({posts:posts},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=FILE;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $("roi-blog-status").textContent="Fichier exporté. Remplace blog-data.json dans le dépôt puis publie sur GitHub.";
+}
+
+document.addEventListener("DOMContentLoaded",async()=>{
+ await loadPosts();
+ renderPublic();
+ renderAdmin();
+
+ $("roi-blog-add").addEventListener("click",()=>{
+  const title=$("roi-blog-title").value.trim();
+  const category=$("roi-blog-category").value.trim()||"Général";
+  const content=$("roi-blog-content").value.trim();
+  if(!title||!content){
+   $("roi-blog-status").textContent="Ajoute un titre et un contenu avant de continuer.";
+   return;
+  }
+  posts.push({
+   id:Date.now(),
+   title:title,
+   category:category,
+   content:content,
+   date:new Date().toLocaleDateString("fr-FR"),
+   published:true
+  });
+  saveDraft();
+  renderAdmin();
+  $("roi-blog-title").value="";
+  $("roi-blog-content").value="";
+  $("roi-blog-status").textContent="Article ajouté au brouillon local. Exporte le fichier pour le publier.";
+ });
+ $("roi-blog-export").addEventListener("click",exportFile);
 });
 })();
 </script>
