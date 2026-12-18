@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script id="roi-copy-contenus-bridge">
+window.roiCopyText=async function(text,label){
+ const t=String(text||"").trim();if(!t)return false;
+ let ok=false;
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(t);ok=true;}}catch(e){}
+ if(!ok){try{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");document.body.removeChild(ta);}catch(e){}}
+ if(ok){try{const k="roi_sanoh_copied_words_v1",arr=JSON.parse(localStorage.getItem(k)||"[]");arr.push(t);localStorage.setItem(k,JSON.stringify(arr.slice(-200)));}catch(e){}}
+ return ok;
+};
+fetch("contenus.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d)window.ROI_CONTENUS=d;}).catch(()=>{});
+</script>
 <script id="roi-err-trap">
 (function(){
   function showErr(msg){
@@ -1203,7 +1214,7 @@
     box.innerHTML =
       "<h4>Contrôles Matrice & Limite (Anneau, Fils, Cartes)</h4>" +
       "<div class='roi-dm-ctrl-row'>" +
-      "<button id="ai-video-open-btn" data-url="https://www.capcut.com/" type='button' id='roi-dm-ctrl-spin' class='roi-dm-ctrl-btn'>Anneau : Tournant</button>" +
+      '<button id="ai-video-open-btn" data-url="https://www.capcut.com/" type="button" class="roi-dm-ctrl-btn">Anneau : Tournant</button>' +
       "<button type='button' id='roi-dm-ctrl-wires' class='roi-dm-ctrl-btn'>Fils circuit : Actifs</button>" +
       "<button type='button' id='roi-dm-ctrl-lock-cards' class='roi-dm-ctrl-btn'>Cartes bas : Débloquées</button>" +
       "</div>" +
@@ -1318,7 +1329,7 @@
 (function(){
   const URL_TARGET = "https://www.capcut.com/";
   function openAiVideo(e){
-    const el = e.target && e.target.closest ? e.target.closest("button, a, [role="button"], div, span") : null;
+    const el = e.target && e.target.closest ? e.target.closest('button, a, [role="button"], div, span') : null;
     if (!el) return;
     const text = (el.innerText || el.textContent || "").trim();
     if (!/^ouvrir$/i.test(text) && !/ouvrir/i.test(text)) return;
@@ -1767,8 +1778,7 @@
       const val = (el.value || el.textContent || "").trim();
       if (!val || val.length > 90) return;
       if (/LITEAPKS|Cr[ée]er une vid[ée]o avec l/i.test(val)) {
-        names.add(val.split("
-")[0].trim());
+        names.add(val.split("\n")[0].trim());
       }
     });
     const savedMap = getBlockedMap();

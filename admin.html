@@ -22,7 +22,6 @@ small,.muted{color:#b9a9ca}.grid{display:grid;grid-template-columns:repeat(auto-
 <section id="login">
 <h2>Connexion administrateur</h2>
 <p class="muted">La connexion sécurisée doit être reliée à un serveur avant toute mise en production.</p>
-<label>Email administrateur</label><input id="email" type="email" placeholder="Email administrateur">
 <label>Mot de passe</label><input id="password" type="password" placeholder="Mot de passe">
 <button onclick="login()">Accéder au panneau</button>
 <p id="loginmsg" class="muted"></p>
@@ -56,13 +55,27 @@ small,.muted{color:#b9a9ca}.grid{display:grid;grid-template-columns:repeat(auto-
 <button onclick="save()">Enregistrer les brouillons</button>
 <button onclick="exportData()">Exporter les réglages</button>
 <p id="saveMsg" class="muted"></p>
+<hr style="border:0;border-top:1px solid #2c2438;margin:16px 0">
+<h3>Mots, citations &amp; synchronisation contenus.json</h3>
+<div class="grid">
+  <select id="roiContentType"><option value="citations">Citation</option><option value="mots">Mot</option><option value="categories">Catégorie</option></select>
+  <input id="roiContentText" placeholder="Texte ou nom de catégorie">
+  <button type="button" onclick="roiAddContent()">Ajouter / Enregistrer</button>
+</div>
+<div id="roiContentList" class="muted" style="margin-top:8px"></div>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+  <button type="button" onclick="roiExportContenusJson()">Exporter contenus.json</button>
+  <label style="width:auto;cursor:pointer">Importer JSON <input id="roiImportFile" type="file" accept="application/json" style="display:none" onchange="roiImportJson(this)"></label>
+</div>
+<h3 style="margin-top:14px">Mots copiés (local)</h3>
+<div id="roiCopiedList" class="muted"></div>
 </section>
 </div>
 </main>
 <script>
 const KEY="roi_sanoh_admin_drafts_v1";
 const systemNames=["Motivation","Parole de Joker","Français","Publications","Arrière-plan","Rendez-vous quotidien","Analyseur de chaînes","Publicités","Vidéos"];
-function login(){document.getElementById("loginmsg").textContent="Connexion non activée : aucun serveur d'authentification n'est configuré. Aucun mot de passe n'est accepté par cette page."; }
+function login(){document.getElementById("loginmsg").textContent="Connexion sécurisée non configurée. Le panneau reste verrouillé."; }
 function read(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}}
 function save(){
  const data=read();data.fields={...(data.fields||{})};
@@ -76,6 +89,68 @@ function addPublication(){
  if(!title||!body){alert("Ajoute un titre et un contenu.");return}
  const data=read();data.publications=data.publications||[];data.publications.push({title,body,date:new Date().toISOString()});
  localStorage.setItem(KEY,JSON.stringify(data));renderPublications();
+const CONTENT_KEY="roi_sanoh_contents_v1";
+const COPIED_KEY="roi_sanoh_copied_words_v1";
+let roiEditIdx=null;
+function roiReadContents(){try{const d=JSON.parse(localStorage.getItem(CONTENT_KEY)||"{}");return{citations:d.citations||[],mots:d.mots||[],categories:d.categories||[]}}catch(e){return{citations:[],mots:[],categories:[]}}}
+function roiSaveContents(d){localStorage.setItem(CONTENT_KEY,JSON.stringify(d));roiRenderContents();}
+function roiAddContent(){
+ const type=document.getElementById("roiContentType").value,val=document.getElementById("roiContentText").value.trim();
+ if(!val)return;
+ const d=roiReadContents();
+ if(roiEditIdx!==null&&roiEditIdx.type===type&&d[type][roiEditIdx.idx]!==undefined){d[type][roiEditIdx.idx]=val;roiEditIdx=null;}
+ else{d[type].push(val);}
+ document.getElementById("roiContentText").value="";
+ roiSaveContents(d);
+}
+function roiEditContent(type,idx){
+ const d=roiReadContents();
+ if(d[type]&&d[type][idx]!==undefined){document.getElementById("roiContentType").value=type;document.getElementById("roiContentText").value=d[type][idx];roiEditIdx={type,idx};}
+}
+function roiDelContent(type,idx){
+ const d=roiReadContents();
+ if(d[type]){d[type].splice(idx,1);roiSaveContents(d);}
+}
+function roiRenderContents(){
+ const d=roiReadContents(),box=document.getElementById("roiContentList");
+ if(!box)return;
+ const rows=[];
+ ["citations","mots","categories"].forEach(t=>(d[t]||[]).forEach((v,i)=>{
+  const p=document.createElement("p");
+  const b=document.createElement("b");b.textContent="["+t+"] ";
+  const sp=document.createElement("span");sp.textContent=v+" ";
+  const eb=document.createElement("button");eb.type="button";eb.textContent="Modifier";eb.onclick=()=>roiEditContent(t,i);
+  const db=document.createElement("button");db.type="button";db.textContent="Supprimer";db.onclick=()=>roiDelContent(t,i);
+  p.append(b,sp,eb," ",db);rows.push(p);
+ }));
+ box.replaceChildren(...(rows.length?rows:[Object.assign(document.createElement("p"),{textContent:"Aucun contenu personnalisé."})]));
+}
+function roiExportContenusJson(){
+ const payload={...roiReadContents(),publications:(read().publications||[]),updatedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="contenus.json";a.click();URL.revokeObjectURL(a.href);
+}
+function roiImportJson(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const imp=JSON.parse(r.result);
+   const d=roiReadContents();
+   ["citations","mots","categories"].forEach(t=>{if(Array.isArray(imp[t]))d[t]=Array.from(new Set([...d[t],...imp[t]]));});
+   roiSaveContents(d);
+   if(imp.fields||imp.publications){const cur=read();cur.fields={...(cur.fields||{}),...(imp.fields||{})};if(Array.isArray(imp.publications))cur.publications=[...(cur.publications||[]),...imp.publications];localStorage.setItem(KEY,JSON.stringify(cur));renderPublications();}
+   document.getElementById("saveMsg").textContent="Import JSON fusionné avec succès.";
+  }catch(e){document.getElementById("saveMsg").textContent="JSON invalide.";}
+  input.value="";
+ };
+ r.readAsText(f);
+}
+function roiRenderCopied(){
+ const box=document.getElementById("roiCopiedList");if(!box)return;
+ try{const arr=JSON.parse(localStorage.getItem(COPIED_KEY)||"[]");box.innerHTML=arr.length?arr.slice(-20).reverse().map(x=>"<p>"+esc(x)+"</p>").join(""):"Aucun mot copié enregistré.";}catch(e){box.textContent="";}
+}
+roiRenderContents();roiRenderCopied();
  document.getElementById("pubtitle").value="";document.getElementById("pubbody").value="";
 }
 function renderPublications(){
