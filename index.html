@@ -1992,10 +1992,12 @@
   100% { filter: hue-rotate(360deg); }
 }
 @keyframes roiLetterDance {
-  0%, 100% { transform: translateY(0px) scale(1); }
-  25% { transform: translateY(-6px) scale(1.12); }
-  50% { transform: translateY(0px) scale(1); }
-  75% { transform: translateY(5px) scale(0.94); }
+  0% { opacity: 0; transform: translateY(22px); }
+  15% { opacity: 1; transform: translateY(0); }
+  35% { opacity: 1; transform: translateY(-5px) scale(1.08); }
+  65% { opacity: 1; transform: translateY(0) scale(1); }
+  85% { opacity: 1; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 .roi-rainbow-title-box {
   display: inline-block !important;
@@ -2004,7 +2006,7 @@
 }
 .roi-anim-letter {
   display: inline-block !important;
-  animation: roiLetterDance 1.2s ease-in-out infinite !important;
+  animation: roiLetterDance 1.2s ease-out forwards !important;
   will-change: transform;
 }
 </style>
@@ -2017,7 +2019,7 @@
       const txt = (el.textContent || "").trim();
       const r = el.getBoundingClientRect();
       return r.top >= -15 && r.top < 200 && r.height >= 14 && r.height <= 95 &&
-        (/ROI.?SANOH/i.test(txt) || /SITE OFFICIEL/i.test(txt)) &&
+        (el.classList.contains("site-title") || /ROI.?SANOH/i.test(txt) || /SITE OFFICIEL/i.test(txt)) &&
         txt.length <= 80;
     });
 
