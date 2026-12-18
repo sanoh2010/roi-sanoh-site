@@ -3628,6 +3628,7 @@
 "use strict";
 const FILE="clash-data.json";
 const KEY="roi_clash_manager_draft_v1";
+const DELAY=4500;
 const defaults={
  enabled:true,
  title:"CLASH MANAGER",
@@ -3641,15 +3642,20 @@ const defaults={
  design:{background:"#160d24",color:"#ffffff",accent:"#a855f7"}
 };
 let data=defaults;
+let sequence=[];
+let position=0;
+let timer=null;
 const $=id=>document.getElementById(id);
 const safe=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function loadDraft(){
  try{
   const d=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(d&&Array.isArray(d.phrases)) data=d;
+  if(d&&Array.isArray(d.phrases))data=d;
  }catch(e){}
 }
-function saveDraft(){localStorage.setItem(KEY,JSON.stringify(data));}
+function saveDraft(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+}
 async function loadFile(){
  try{
   const r=await fetch(FILE+"?v="+Date.now(),{cache:"no-store"});
@@ -3661,18 +3667,48 @@ async function loadFile(){
  loadDraft();
 }
 function visiblePhrases(){
- return (data.phrases||[]).filter(x=>x.published!==false&&x.text);
+ return (data.phrases||[]).filter(x=>x.published!==false&&String(x.text||"").trim());
 }
-function showRandom(){
- const box=$("clash-phrase"),cat=$("clash-category");
- if(!box)return;
- if(!data.enabled){box.textContent="Le générateur est momentanément désactivé.";return;}
+function selectedPhrases(){
+ const cat=$("clash-category");
  const selected=cat?cat.value:"Toutes";
  let list=visiblePhrases();
  if(selected!=="Toutes")list=list.filter(x=>x.category===selected);
- if(!list.length){box.textContent="Aucune réplique disponible dans cette catégorie.";return;}
- const item=list[Math.floor(Math.random()*list.length)];
- box.textContent=item.text;
+ return list;
+}
+function stopAuto(){
+ if(timer){clearInterval(timer);timer=null;}
+}
+function displayPhrase(index){
+ const box=$("clash-phrase");
+ if(!box)return;
+ const list=selectedPhrases();
+ if(!data.enabled){
+  box.textContent="Le générateur est momentanément désactivé.";
+  return;
+ }
+ if(!list.length){
+  box.textContent="Aucune réplique disponible dans cette catégorie.";
+  return;
+ }
+ const item=list[index];
+ box.textContent="Réplique "+(index+1)+"/"+list.length+" — "+item.text;
+}
+function nextPhrase(){
+ const list=selectedPhrases();
+ if(!list.length){
+  displayPhrase(0);
+  return;
+ }
+ if(position>=list.length)position=0;
+ displayPhrase(position);
+ position++;
+}
+function restartCycle(){
+ stopAuto();
+ position=0;
+ nextPhrase();
+ timer=setInterval(nextPhrase,DELAY);
 }
 function renderPublic(){
  const cat=$("clash-category");
@@ -3680,7 +3716,7 @@ function renderPublic(){
  cat.innerHTML='<option value="Toutes">Toutes les catégories</option>'+
  (data.categories||[]).map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join("");
  $("clash-public").style.display=data.enabled?"block":"none";
- showRandom();
+ restartCycle();
 }
 function renderAdmin(){
  const list=$("clash-admin-list");
@@ -3688,7 +3724,7 @@ function renderAdmin(){
  $("clash-enabled").textContent=data.enabled?"Générateur : ACTIVÉ":"Générateur : DÉSACTIVÉ";
  list.innerHTML=(data.phrases||[]).map((x,i)=>
   '<div style="padding:12px;margin:8px 0;background:#160d24;border:1px solid #49305f;border-radius:9px;">'+
-  '<b>'+safe(x.category)+'</b><p>'+safe(x.text)+'</p>'+
+  '<b>Réplique '+(i+1)+' — '+safe(x.category)+'</b><p>'+safe(x.text)+'</p>'+
   '<button type="button" data-clash-delete="'+i+'" style="background:#7f1d1d;">Supprimer</button></div>'
  ).join("")||"<p>Aucune réplique.</p>";
 }
@@ -3698,33 +3734,42 @@ function exportFile(){
  const a=document.createElement("a");
  a.href=url;a.download=FILE;a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
- $("clash-admin-status").textContent="Fichier exporté. Remplace ensuite clash-data.json dans le dépôt Termux pour publier les changements.";
+ $("clash-admin-status").textContent="Fichier exporté. Remplace clash-data.json dans Termux pour publier les changements.";
 }
 document.addEventListener("DOMContentLoaded",async()=>{
  await loadFile();
- renderPublic();renderAdmin();
- if($("clash-next"))$("clash-next").addEventListener("click",showRandom);
- if($("clash-category"))$("clash-category").addEventListener("change",showRandom);
+ renderPublic();
+ renderAdmin();
+ if($("clash-next"))$("clash-next").addEventListener("click",nextPhrase);
+ if($("clash-category"))$("clash-category").addEventListener("change",restartCycle);
  if($("clash-add"))$("clash-add").addEventListener("click",()=>{
   const text=$("clash-admin-phrase").value.trim();
   const category=$("clash-admin-category").value;
   if(!text){$("clash-admin-status").textContent="Écris d'abord une réplique.";return;}
   data.phrases.push({id:Date.now(),category,text,published:true});
   if(!data.categories.includes(category))data.categories.push(category);
-  saveDraft();$("clash-admin-phrase").value="";
-  renderAdmin();$("clash-admin-status").textContent="Réplique ajoutée au brouillon local. Exporte le fichier pour la publier.";
+  saveDraft();
+  $("clash-admin-phrase").value="";
+  renderAdmin();
+  $("clash-admin-status").textContent="Réplique ajoutée au brouillon local. Exporte le fichier pour la publier.";
  });
  if($("clash-enabled"))$("clash-enabled").addEventListener("click",()=>{
-  data.enabled=!data.enabled;saveDraft();renderAdmin();renderPublic();
+  data.enabled=!data.enabled;
+  saveDraft();
+  renderAdmin();
+  renderPublic();
   $("clash-admin-status").textContent="État modifié dans le brouillon local. Exporte pour publier.";
  });
  if($("clash-export"))$("clash-export").addEventListener("click",exportFile);
  if($("clash-admin-list"))$("clash-admin-list").addEventListener("click",e=>{
-  const b=e.target.closest("[data-clash-delete]");
-  if(!b)return;
-  const i=Number(b.dataset.clashDelete);
+  const button=e.target.closest("[data-clash-delete]");
+  if(!button)return;
+  const i=Number(button.dataset.clashDelete);
   if(!Number.isInteger(i)||!data.phrases[i])return;
-  data.phrases.splice(i,1);saveDraft();renderAdmin();
+  data.phrases.splice(i,1);
+  saveDraft();
+  renderAdmin();
+  restartCycle();
   $("clash-admin-status").textContent="Réplique supprimée du brouillon. Exporte pour publier.";
  });
 });
