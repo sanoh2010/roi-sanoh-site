@@ -17,6 +17,25 @@
       align-items: center;
       padding: 18px 48px 24px;
       position: relative;
+      overflow-x: hidden;
+    }
+    #roi-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background: #0b0f17;
+      transition: background 0.6s ease;
+    }
+    #roi-bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      pointer-events: none;
+      display: none;
     }
     #adminTrigger {
       position: fixed;
@@ -34,15 +53,8 @@
       pointer-events: none;
       transition: opacity 0.4s ease, background 0.2s ease, transform 0.2s ease;
     }
-    #adminTrigger.show {
-      opacity: 0.72;
-      pointer-events: auto;
-    }
-    #adminTrigger:hover {
-      opacity: 1;
-      background: rgba(255, 255, 255, 0.08);
-      transform: scale(1.08);
-    }
+    #adminTrigger.show { opacity: 0.72; pointer-events: auto; }
+    #adminTrigger:hover { opacity: 1; background: rgba(255, 255, 255, 0.08); transform: scale(1.08); }
     #title {
       margin: 0;
       font-size: clamp(1.5rem, 5.5vw, 2.75rem);
@@ -57,9 +69,7 @@
       transform: translateY(60px);
       animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards, colorGlow 2.4s linear infinite;
     }
-    @keyframes riseIn {
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes riseIn { to { opacity: 1; transform: translateY(0); } }
     @keyframes colorGlow {
       0%   { color: #ff3b3b; text-shadow: 0 0 10px #ff3b3b; }
       20%  { color: #ffb703; text-shadow: 0 0 10px #ffb703; }
@@ -71,6 +81,9 @@
   </style>
 </head>
 <body>
+  <div id="roi-bg-layer"></div>
+  <video id="roi-bg-video" autoplay muted loop playsinline></video>
+
   <button id="adminTrigger" title="Connexion administrateur" aria-label="Connexion administrateur">☪️</button>
   <h1 id="title" aria-label="❗ 𝐑𝐎𝐈 𝐒𝐀𝐍𝐎𝐇❤️‍🩹"></h1>
 
@@ -79,10 +92,10 @@
     const titleEl = document.getElementById("title");
     const trigger = document.getElementById("adminTrigger");
     const PASS = "Sanoh2010";
+    const STORAGE_KEY = "roi_sanoh_bg_config_v1";
 
     const chars = Array.from(fullText);
     const delayStep = 140;
-
     chars.forEach((ch, i) => {
       const span = document.createElement("span");
       span.className = "char";
@@ -90,10 +103,7 @@
       span.style.animationDelay = `${i * delayStep}ms, ${i * 180}ms`;
       titleEl.appendChild(span);
     });
-
-    setTimeout(() => {
-      trigger.classList.add("show");
-    }, chars.length * delayStep + 600);
+    setTimeout(() => trigger.classList.add("show"), chars.length * delayStep + 600);
 
     trigger.addEventListener("click", () => {
       const input = prompt("Mot de passe administrateur :");
@@ -104,6 +114,50 @@
       } else {
         alert("Mot de passe incorrect.");
       }
+    });
+
+    const bgLayer = document.getElementById("roi-bg-layer");
+    const bgVideo = document.getElementById("roi-bg-video");
+    let cycleTimer = null;
+
+    function applyPublicBg() {
+      if (cycleTimer) { clearInterval(cycleTimer); cycleTimer = null; }
+      bgVideo.style.display = "none";
+      bgLayer.style.backgroundImage = "none";
+      bgLayer.style.backgroundColor = "#0b0f17";
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        const colors = cfg.colors && cfg.colors.length ? cfg.colors : ["#0b0f17"];
+
+        if (cfg.mode === "single") {
+          bgLayer.style.backgroundColor = colors[0];
+        } else if (cfg.mode === "multi") {
+          bgLayer.style.backgroundImage = `linear-gradient(135deg, ${colors.join(", ")})`;
+        } else if (cfg.mode === "cycle") {
+          let idx = 0;
+          bgLayer.style.backgroundColor = colors[0];
+          cycleTimer = setInterval(() => {
+            idx = (idx + 1) % colors.length;
+            bgLayer.style.backgroundColor = colors[idx];
+          }, 1800);
+        } else if (cfg.mode === "image" && cfg.url) {
+          bgLayer.style.backgroundImage = `url("${cfg.url.replace(/"/g, "")}")`;
+          bgLayer.style.backgroundSize = "cover";
+          bgLayer.style.backgroundPosition = "center";
+        } else if (cfg.mode === "video" && cfg.url) {
+          bgVideo.src = cfg.url;
+          bgVideo.style.display = "block";
+          bgVideo.play().catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    applyPublicBg();
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY) applyPublicBg();
     });
   </script>
 </body>

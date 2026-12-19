@@ -13,6 +13,26 @@
       color: #e2e8f0;
       font-family: system-ui, sans-serif;
       padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    #roi-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background: #020617;
+      transition: background 0.6s ease;
+    }
+    #roi-bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      pointer-events: none;
+      display: none;
     }
     .top {
       display: flex;
@@ -21,36 +41,92 @@
       gap: 12px;
       margin-bottom: 24px;
     }
-    .back-btn {
-      display: inline-block;
+    .back-btn, button {
       padding: 10px 16px;
       border-radius: 10px;
       border: 1px solid #38bdf8;
-      background: #0f172a;
+      background: rgba(15, 23, 42, 0.88);
       color: #fff;
       text-decoration: none;
       font-weight: 600;
+      cursor: pointer;
     }
     .box {
-      border: 1px solid #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.35);
       border-radius: 12px;
       padding: 20px;
-      background: #0f172a;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(6px);
+      max-width: 780px;
     }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin: 14px 0;
+    }
+    input[type="text"], select {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      min-width: 240px;
+    }
+    .hint { color: #cbd5e1; font-size: 0.9rem; margin: 6px 0 0; }
+    .status { margin-top: 12px; color: #38bdf8; font-weight: 600; }
   </style>
 </head>
 <body>
+  <div id="roi-bg-layer"></div>
+  <video id="roi-bg-video" autoplay muted loop playsinline></video>
+
   <div class="top">
     <a class="back-btn" href="./index.html" id="backBtn">← Retour sur le site</a>
     <span>☪️ Admin</span>
   </div>
+
   <div class="box" id="adminContent">
-    <h2>Panneau Administrateur</h2>
-    <p>Page séparée prête pour tes nouvelles fonctionnalités.</p>
+    <h2>Panneau Administrateur — Arrière-plan</h2>
+    <p class="hint">Modifie l'arrière-plan du site public (<code>index.html</code>) et de cette page admin.</p>
+
+    <div class="row">
+      <label for="bgMode">Mode :</label>
+      <select id="bgMode">
+        <option value="single">Une seule couleur</option>
+        <option value="multi">Plusieurs couleurs (dégradé simultané)</option>
+        <option value="cycle">Plusieurs couleurs (une par une)</option>
+        <option value="image">Image (URL)</option>
+        <option value="video">Vidéo (URL .mp4 / .webm)</option>
+      </select>
+    </div>
+
+    <div class="row" id="colorControls">
+      <label>Couleurs :</label>
+      <input type="color" id="c1" value="#0b0f17" />
+      <input type="color" id="c2" value="#1d4ed8" />
+      <input type="color" id="c3" value="#7e22ce" />
+    </div>
+
+    <div class="row" id="mediaControls" style="display:none;">
+      <label for="mediaUrl">Lien image / vidéo :</label>
+      <input type="text" id="mediaUrl" placeholder="https://exemple.com/fond.jpg ou .mp4" />
+    </div>
+
+    <div class="row">
+      <button type="button" id="applyBg">Appliquer à Public + Admin</button>
+      <button type="button" id="resetBg">Réinitialiser</button>
+    </div>
+
+    <div class="status" id="bgStatus"></div>
   </div>
+
   <script>
+    const PASS = "Sanoh2010";
+    const STORAGE_KEY = "roi_sanoh_bg_config_v1";
+
     if (sessionStorage.getItem("roi_admin_auth") !== "1") {
-      const PASS = "Sanoh2010";
       const input = prompt("Mot de passe administrateur :");
       if (input === PASS) {
         sessionStorage.setItem("roi_admin_auth", "1");
@@ -58,9 +134,101 @@
         window.location.replace("./index.html");
       }
     }
+
     document.getElementById("backBtn").addEventListener("click", () => {
       sessionStorage.removeItem("roi_admin_auth");
     });
+
+    const bgMode = document.getElementById("bgMode");
+    const colorControls = document.getElementById("colorControls");
+    const mediaControls = document.getElementById("mediaControls");
+    const c1 = document.getElementById("c1");
+    const c2 = document.getElementById("c2");
+    const c3 = document.getElementById("c3");
+    const mediaUrl = document.getElementById("mediaUrl");
+    const bgStatus = document.getElementById("bgStatus");
+    const bgLayer = document.getElementById("roi-bg-layer");
+    const bgVideo = document.getElementById("roi-bg-video");
+
+    let cycleTimer = null;
+
+    function syncControls() {
+      const m = bgMode.value;
+      const isMedia = m === "image" || m === "video";
+      colorControls.style.display = isMedia ? "none" : "flex";
+      mediaControls.style.display = isMedia ? "flex" : "none";
+    }
+
+    function applyConfigToPage(cfg) {
+      if (cycleTimer) { clearInterval(cycleTimer); cycleTimer = null; }
+      bgVideo.style.display = "none";
+      bgVideo.removeAttribute("src");
+      bgLayer.style.backgroundImage = "none";
+      bgLayer.style.backgroundColor = "#020617";
+
+      if (!cfg) return;
+      const colors = cfg.colors && cfg.colors.length ? cfg.colors : ["#020617"];
+
+      if (cfg.mode === "single") {
+        bgLayer.style.backgroundColor = colors[0];
+      } else if (cfg.mode === "multi") {
+        bgLayer.style.backgroundImage = `linear-gradient(135deg, ${colors.join(", ")})`;
+      } else if (cfg.mode === "cycle") {
+        let idx = 0;
+        bgLayer.style.backgroundColor = colors[0];
+        cycleTimer = setInterval(() => {
+          idx = (idx + 1) % colors.length;
+          bgLayer.style.backgroundColor = colors[idx];
+        }, 1800);
+      } else if (cfg.mode === "image" && cfg.url) {
+        bgLayer.style.backgroundImage = `url("${cfg.url.replace(/"/g, "")}")`;
+        bgLayer.style.backgroundSize = "cover";
+        bgLayer.style.backgroundPosition = "center";
+      } else if (cfg.mode === "video" && cfg.url) {
+        bgVideo.src = cfg.url;
+        bgVideo.style.display = "block";
+        bgVideo.play().catch(() => {});
+      }
+    }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        bgMode.value = cfg.mode || "single";
+        if (Array.isArray(cfg.colors)) {
+          c1.value = cfg.colors[0] || "#0b0f17";
+          c2.value = cfg.colors[1] || "#1d4ed8";
+          c3.value = cfg.colors[2] || "#7e22ce";
+        }
+        mediaUrl.value = cfg.url || "";
+        syncControls();
+        applyConfigToPage(cfg);
+      } catch (_) {}
+    }
+
+    bgMode.addEventListener("change", syncControls);
+
+    document.getElementById("applyBg").addEventListener("click", () => {
+      const cfg = {
+        mode: bgMode.value,
+        colors: [c1.value, c2.value, c3.value],
+        url: mediaUrl.value.trim(),
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      applyConfigToPage(cfg);
+      bgStatus.textContent = "Arrière-plan enregistré pour l'admin et le public (même navigateur).";
+    });
+
+    document.getElementById("resetBg").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      applyConfigToPage(null);
+      bgStatus.textContent = "Arrière-plan réinitialisé.";
+    });
+
+    loadSaved();
   </script>
 </body>
 </html>
