@@ -3812,6 +3812,74 @@ document.addEventListener("DOMContentLoaded",async()=>{
 });
 })();
 </script>
+<script id="roi-clash-auto-copy-v1">
+(function(){
+"use strict";
+const PREFIXES={
+ "Humour":["Version rapide : ","Mode détendu : ","À balancer : "],
+ "Intelligence":["Lucidité : ","Sans détour : ","Fait simple : "],
+ "Réponse directe":["Net et précis : ","Point clé : ","Direct : "],
+ "💕 Drague & Séduction":["Douceur : ","Avec le sourire : ","Message prêt : "]
+};
+const SUFFIXES=[" — ROI SANOH","."," !"," — à envoyer direct."];
+let lastRaw="";
+function currentCategory(){
+ const sel=document.getElementById("clash-category");
+ return sel?sel.value:"Toutes";
+}
+function buildAutoText(raw){
+ const clean=raw.replace(/^Réplique \d+\/\d+\s*—\s*/,"").trim();
+ if(!clean)return "";
+ const cat=currentCategory();
+ const pList=PREFIXES[cat]||["Auto : ","Réplique : ","Option : "];
+ const p=pList[Math.floor(Math.random()*pList.length)];
+ const s=SUFFIXES[Math.floor(Math.random()*SUFFIXES.length)];
+ return (p+clean+s).replace(/\.\./g,".");
+}
+function ensureUi(){
+ const box=document.getElementById("clash-phrase");
+ const pub=document.getElementById("clash-public");
+ if(!box||!pub)return;
+ if(!document.getElementById("clash-auto-btn")){
+  const bar=document.createElement("div");
+  bar.id="clash-auto-bar";
+  bar.style.cssText="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;";
+  bar.innerHTML='<button type="button" id="clash-auto-btn">Générer auto</button>'+
+    '<button type="button" id="clash-copy-btn">Copier le message</button>'+
+    '<span id="clash-copy-status" style="font-size:0.9em;opacity:0.85;"></span>';
+  box.insertAdjacentElement("afterend",bar);
+  document.getElementById("clash-auto-btn").addEventListener("click",()=>{
+   const txt=buildAutoText(box.textContent||"");
+   if(txt){box.textContent=txt;lastRaw=txt;}
+  });
+  document.getElementById("clash-copy-btn").addEventListener("click",async()=>{
+   const txt=(box.textContent||"").trim();
+   const st=document.getElementById("clash-copy-status");
+   if(!txt)return;
+   try{
+    await navigator.clipboard.writeText(txt);
+    if(st)st.textContent="Copié !";
+   }catch(_){
+    const ta=document.createElement("textarea");
+    ta.value=txt;document.body.appendChild(ta);ta.select();
+    document.execCommand("copy");ta.remove();
+    if(st)st.textContent="Copié !";
+   }
+  });
+ }
+ const cur=(box.textContent||"").trim();
+ if(cur && cur!==lastRaw && /^Réplique \d+\/\d+\s*—\s*/.test(cur)){
+  const auto=buildAutoText(cur);
+  box.textContent=auto;
+  lastRaw=auto;
+ }
+}
+document.addEventListener("DOMContentLoaded",()=>{
+ ensureUi();
+ setInterval(ensureUi,1200);
+});
+})();
+</script>
 
 
 <script id="roi-blog-manager-v1">
