@@ -3,17 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin - ROI SANOH</title>
+  <title>Admin - ❗ 𝐑𝐎𝐈 𝐒𝐀𝐍𝐎𝐇❤️‍🩹</title>
   <style>
-    body{margin:0;font-family:system-ui,sans-serif;background:#020617;color:#e2e8f0;padding:24px}
-    h2{margin:0 0 12px}
-    .box{border:1px solid #1e293b;border-radius:10px;padding:16px;background:#0f172a}
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #020617;
+      color: #e2e8f0;
+      font-family: system-ui, sans-serif;
+      padding: 24px;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .back-btn {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid #38bdf8;
+      background: #0f172a;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .box {
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 20px;
+      background: #0f172a;
+    }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>Panneau Administrateur</h2>
-    <p>Base neuve prête pour les nouvelles fonctionnalités.</p>
+  <div class="top">
+    <a class="back-btn" href="./index.html" id="backBtn">← Retour sur le site</a>
+    <span>☪️ Admin</span>
   </div>
+  <div class="box" id="adminContent">
+    <h2>Panneau Administrateur</h2>
+    <p>Page séparée prête pour tes nouvelles fonctionnalités.</p>
+  </div>
+  <script>
+    if (sessionStorage.getItem("roi_admin_auth") !== "1") {
+      const PASS = "Sanoh2010";
+      const input = prompt("Mot de passe administrateur :");
+      if (input === PASS) {
+        sessionStorage.setItem("roi_admin_auth", "1");
+      } else {
+        window.location.replace("./index.html");
+      }
+    }
+    document.getElementById("backBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("roi_admin_auth");
+    });
+  </script>
 </body>
 </html>

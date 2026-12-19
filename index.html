@@ -3,26 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROI SANOH</title>
+  <title>❗ 𝐑𝐎𝐈 𝐒𝐀𝐍𝐎𝐇❤️‍🩹</title>
   <style>
-    body{margin:0;font-family:system-ui,sans-serif;background:#0b0f17;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
-    h1{margin:0;font-size:2rem;letter-spacing:1px}
-    .btn{padding:12px 22px;border-radius:10px;border:1px solid #38bdf8;background:#111827;color:#fff;font-size:1rem;cursor:pointer}
-    .panel{display:none;width:min(92vw,720px);height:70vh;border:1px solid #334155;border-radius:12px;overflow:hidden;background:#020617}
-    .panel.open{display:block}
-    iframe{width:100%;height:100%;border:0}
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b0f17;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 48px 24px;
+      position: relative;
+    }
+    #adminTrigger {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      z-index: 20;
+      font-size: 1.25rem;
+      line-height: 1;
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, background 0.2s ease, transform 0.2s ease;
+    }
+    #adminTrigger.show {
+      opacity: 0.72;
+      pointer-events: auto;
+    }
+    #adminTrigger:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.08);
+      transform: scale(1.08);
+    }
+    #title {
+      margin: 0;
+      font-size: clamp(1.5rem, 5.5vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-align: center;
+      min-height: 1.35em;
+    }
+    .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(60px);
+      animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards, colorGlow 2.4s linear infinite;
+    }
+    @keyframes riseIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes colorGlow {
+      0%   { color: #ff3b3b; text-shadow: 0 0 10px #ff3b3b; }
+      20%  { color: #ffb703; text-shadow: 0 0 10px #ffb703; }
+      40%  { color: #00f5d4; text-shadow: 0 0 10px #00f5d4; }
+      60%  { color: #38bdf8; text-shadow: 0 0 10px #38bdf8; }
+      80%  { color: #c084fc; text-shadow: 0 0 10px #c084fc; }
+      100% { color: #ff3b3b; text-shadow: 0 0 10px #ff3b3b; }
+    }
   </style>
 </head>
 <body>
-  <h1>ROI SANOH</h1>
-  <button class="btn" id="toggleAdmin">Panel Administrateur</button>
-  <div class="panel" id="adminBox">
-    <iframe src="./admin.html" title="Panel Administrateur"></iframe>
-  </div>
+  <button id="adminTrigger" title="Connexion administrateur" aria-label="Connexion administrateur">☪️</button>
+  <h1 id="title" aria-label="❗ 𝐑𝐎𝐈 𝐒𝐀𝐍𝐎𝐇❤️‍🩹"></h1>
+
   <script>
-    const btn = document.getElementById('toggleAdmin');
-    const box = document.getElementById('adminBox');
-    btn.addEventListener('click', () => box.classList.toggle('open'));
+    const fullText = "❗ 𝐑𝐎𝐈 𝐒𝐀𝐍𝐎𝐇❤️‍🩹";
+    const titleEl = document.getElementById("title");
+    const trigger = document.getElementById("adminTrigger");
+    const PASS = "Sanoh2010";
+
+    const chars = Array.from(fullText);
+    const delayStep = 140;
+
+    chars.forEach((ch, i) => {
+      const span = document.createElement("span");
+      span.className = "char";
+      span.textContent = ch === " " ? "\u00A0" : ch;
+      span.style.animationDelay = `${i * delayStep}ms, ${i * 180}ms`;
+      titleEl.appendChild(span);
+    });
+
+    setTimeout(() => {
+      trigger.classList.add("show");
+    }, chars.length * delayStep + 600);
+
+    trigger.addEventListener("click", () => {
+      const input = prompt("Mot de passe administrateur :");
+      if (input === null) return;
+      if (input === PASS) {
+        sessionStorage.setItem("roi_admin_auth", "1");
+        window.location.href = "./admin.html";
+      } else {
+        alert("Mot de passe incorrect.");
+      }
+    });
   </script>
 </body>
 </html>
