@@ -21,6 +21,13 @@
     .stat-num { font-size: 1.8rem; font-weight: 800; color: #38bdf8; }
     .danger { border-color: #f87171; }
   </style>
+  <style id="bg-dropdown-style">
+    .bg-dropdown { position: relative; width: 100%; }
+    .bg-trigger { width: 100%; padding: 8px 10px; border-radius: 8px; background: #0f172a; color: #fff; border: 1px solid #334155; text-align: left; cursor: pointer; }
+    .bg-menu { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 90; max-height: 220px; overflow-y: auto; background: #0f172a; border: 1px solid #334155; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,0.55); }
+    .bg-menu button { display: block; width: 100%; padding: 10px 12px; background: transparent; color: #e2e8f0; border: 0; text-align: left; cursor: pointer; }
+    .bg-menu button:hover { background: #1e293b; }
+  </style>
 </head>
 <body>
   <div id="roi-bg-layer"></div>
@@ -33,13 +40,17 @@
     <section class="box" data-module="background">
       <h3>1. Arrière-plan</h3>
       <div class="row">
-        <select id="bgMode">
-          <option value="single">Une seule couleur</option>
-          <option value="multi">Dégradé simultané</option>
-          <option value="cycle">Couleurs une par une</option>
-          <option value="image">Image (URL)</option>
-          <option value="video">Vidéo (URL)</option>
-        </select>
+        <div class="bg-dropdown" id="bgDropdown">
+          <input type="hidden" id="bgMode" value="single" />
+          <button type="button" class="bg-trigger" id="bgTrigger">Une seule couleur</button>
+          <div class="bg-menu" id="bgMenu" hidden>
+            <button type="button" data-value="single">Une seule couleur</button>
+            <button type="button" data-value="multi">Dégradé simultané</button>
+            <button type="button" data-value="cycle">Couleurs une par une</button>
+            <button type="button" data-value="image">Image (URL)</button>
+            <button type="button" data-value="video">Vidéo (URL)</button>
+          </div>
+        </div>
       </div>
       <div class="row" id="colorControls">
         <input type="color" id="c1" value="#0b0f17" />
@@ -439,5 +450,24 @@
 })();
 </script>
 
+<script id="bg-dropdown-script">
+(() => {
+  const dd = document.getElementById("bgDropdown");
+  const inp = document.getElementById("bgMode");
+  const trg = document.getElementById("bgTrigger");
+  const menu = document.getElementById("bgMenu");
+  if (!dd || !inp || !trg || !menu) return;
+  trg.addEventListener("click", (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; });
+  menu.querySelectorAll("button[data-value]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      inp.value = btn.dataset.value;
+      trg.textContent = btn.textContent.trim();
+      menu.hidden = true;
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+  document.addEventListener("click", (e) => { if (!dd.contains(e.target)) menu.hidden = true; });
+})();
+</script>
 </body>
 </html>
