@@ -469,5 +469,95 @@
   document.addEventListener("click", (e) => { if (!dd.contains(e.target)) menu.hidden = true; });
 })();
 </script>
+<!-- ROI_BG_STUDIO_CLEAN -->
+<div id="bg-studio-clean">
+  <label for="bg-mode">Mode de fond</label>
+  <select id="bg-mode">
+    <option value="solid">Couleur unie</option>
+    <option value="gradient">Dégradé</option>
+  </select>
+
+  <div id="solid-controls">
+    <input type="color" id="bg-color-1" value="#1e293b" />
+  </div>
+
+  <div id="gradient-controls" style="display:none;">
+    <input type="color" id="bg-grad-1" value="#0f172a" />
+    <input type="color" id="bg-grad-2" value="#38bdf8" />
+    <select id="bg-grad-angle">
+      <option value="135deg">Diagonal</option>
+      <option value="90deg">Horizontal</option>
+      <option value="180deg">Vertical</option>
+    </select>
+  </div>
+
+  <div id="bg-preview" style="height:90px;border-radius:10px;margin-top:10px;border:1px solid #475569;"></div>
+  <button type="button" id="apply-bg-btn">Appliquer la couleur</button>
+</div>
+
+<script>
+(() => {
+  ["[data-bg-media]", ".bg-media-box", "#publish-public-box", ".publish-public-section"].forEach(sel => {
+    document.querySelectorAll(sel).forEach(el => el.remove());
+  });
+  document.querySelectorAll("button, label, div, p").forEach(el => {
+    const t = (el.textContent || "").trim().toLowerCase();
+    if (t.includes("publier cette image pour tous") || t === "image" || t === "vidéo" || t === "video") {
+      const box = el.closest(".card, .box, .section, .form-group") || el;
+      if (box && !box.closest("#bg-studio-clean")) box.remove();
+    }
+  });
+
+  const modeEl = document.getElementById("bg-mode");
+  const solidBox = document.getElementById("solid-controls");
+  const gradBox = document.getElementById("gradient-controls");
+  const c1 = document.getElementById("bg-color-1");
+  const g1 = document.getElementById("bg-grad-1");
+  const g2 = document.getElementById("bg-grad-2");
+  const angle = document.getElementById("bg-grad-angle");
+  const preview = document.getElementById("bg-preview");
+  const applyBtn = document.getElementById("apply-bg-btn");
+
+  function getBgValue() {
+    if (modeEl.value === "gradient") {
+      return `linear-gradient(${angle.value}, ${g1.value}, ${g2.value})`;
+    }
+    return c1.value;
+  }
+
+  function renderPreview() {
+    const val = getBgValue();
+    solidBox.style.display = modeEl.value === "solid" ? "block" : "none";
+    gradBox.style.display = modeEl.value === "gradient" ? "block" : "none";
+    preview.style.background = val;
+    if (typeof window.applyBgToAdmin === "function") {
+      window.applyBgToAdmin(val);
+    }
+  }
+
+  [modeEl, c1, g1, g2, angle].forEach(el => {
+    el.addEventListener("input", renderPreview);
+    el.addEventListener("change", renderPreview);
+  });
+
+  applyBtn.addEventListener("click", () => {
+    const val = getBgValue();
+    document.body.style.background = val;
+    localStorage.setItem("roi_admin_bg", val);
+    if (typeof window.applyBgToAdmin === "function") {
+      window.applyBgToAdmin(val);
+    }
+  });
+
+  const saved = localStorage.getItem("roi_admin_bg");
+  if (saved) {
+    document.body.style.background = saved;
+    preview.style.background = saved;
+  } else {
+    renderPreview();
+  }
+})();
+</script>
+
 </body>
 </html>
