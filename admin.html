@@ -6,229 +6,124 @@
   <title>Admin - ❗ 𝐑𝐎𝐈 𝐒𝐀𝐍𝐎𝐇❤️‍🩹</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #020617;
-      color: #e2e8f0;
-      font-family: system-ui, sans-serif;
-      padding: 24px;
-      position: relative;
-      overflow-x: hidden;
-    }
-    #roi-bg-layer {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background: #020617;
-      transition: background 0.6s ease;
-    }
-    #roi-bg-video {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: -1;
-      pointer-events: none;
-      display: none;
-    }
-    .top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .back-btn, button {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: 1px solid #38bdf8;
-      background: rgba(15, 23, 42, 0.88);
-      color: #fff;
-      text-decoration: none;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .box {
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 12px;
-      padding: 20px;
-      background: rgba(15, 23, 42, 0.84);
-      backdrop-filter: blur(6px);
-      max-width: 780px;
-    }
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      margin: 14px 0;
-    }
-    input[type="text"], select {
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
-      min-width: 240px;
-    }
-    .hint { color: #cbd5e1; font-size: 0.9rem; margin: 6px 0 0; }
-    .status { margin-top: 12px; color: #38bdf8; font-weight: 600; }
+    body { margin: 0; min-height: 100vh; background: #020617; color: #e2e8f0; font-family: system-ui, sans-serif; padding: 24px; overflow-x: hidden; }
+    #roi-bg-layer { position: fixed; inset: 0; z-index: -2; pointer-events: none; background: #020617; transition: background 0.6s ease; }
+    #roi-bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; pointer-events: none; display: none; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; max-width: 960px; margin-inline: auto; }
+    .back-btn, button { padding: 10px 16px; border-radius: 10px; border: 1px solid #38bdf8; background: rgba(15,23,42,0.9); color: #fff; text-decoration: none; font-weight: 600; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; max-width: 960px; margin-inline: auto; }
+    .box { border: 1px solid rgba(148,163,184,0.35); border-radius: 12px; padding: 20px; background: rgba(15,23,42,0.86); backdrop-filter: blur(6px); }
+    .box h3 { margin: 0 0 8px; font-size: 1.05rem; color: #7dd3fc; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+    input[type="text"], input[type="number"], select { padding: 9px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; min-width: 130px; }
+    .hint { color: #cbd5e1; font-size: 0.88rem; margin: 4px 0 0; }
+    .status { margin-top: 10px; color: #38bdf8; font-weight: 600; font-size: 0.9rem; }
+    .stat-num { font-size: 1.8rem; font-weight: 800; color: #38bdf8; }
+    .danger { border-color: #f87171; }
   </style>
 </head>
 <body>
   <div id="roi-bg-layer"></div>
   <video id="roi-bg-video" autoplay muted loop playsinline></video>
-
   <div class="top">
     <a class="back-btn" href="./index.html" id="backBtn">← Retour sur le site</a>
-    <span>☪️ Admin</span>
+    <span>☪️ Contrôles Admin Séparés</span>
   </div>
-
-  <div class="box" id="adminContent">
-    <h2>Panneau Administrateur — Arrière-plan</h2>
-    <p class="hint">Modifie l'arrière-plan du site public (<code>index.html</code>) et de cette page admin.</p>
-
-    <div class="row">
-      <label for="bgMode">Mode :</label>
-      <select id="bgMode">
-        <option value="single">Une seule couleur</option>
-        <option value="multi">Plusieurs couleurs (dégradé simultané)</option>
-        <option value="cycle">Plusieurs couleurs (une par une)</option>
-        <option value="image">Image (URL)</option>
-        <option value="video">Vidéo (URL .mp4 / .webm)</option>
-      </select>
-    </div>
-
-    <div class="row" id="colorControls">
-      <label>Couleurs :</label>
-      <input type="color" id="c1" value="#0b0f17" />
-      <input type="color" id="c2" value="#1d4ed8" />
-      <input type="color" id="c3" value="#7e22ce" />
-    </div>
-
-    <div class="row" id="mediaControls" style="display:none;">
-      <label for="mediaUrl">Lien image / vidéo :</label>
-      <input type="text" id="mediaUrl" placeholder="https://exemple.com/fond.jpg ou .mp4" />
-    </div>
-
-    <div class="row">
-      <button type="button" id="applyBg">Appliquer à Public + Admin</button>
-      <button type="button" id="resetBg">Réinitialiser</button>
-    </div>
-
-    <div class="status" id="bgStatus"></div>
+  <div class="grid">
+    <section class="box" data-module="background">
+      <h3>1. Arrière-plan</h3>
+      <div class="row">
+        <select id="bgMode">
+          <option value="single">Une seule couleur</option>
+          <option value="multi">Dégradé simultané</option>
+          <option value="cycle">Couleurs une par une</option>
+          <option value="image">Image (URL)</option>
+          <option value="video">Vidéo (URL)</option>
+        </select>
+      </div>
+      <div class="row" id="colorControls">
+        <input type="color" id="c1" value="#0b0f17" />
+        <input type="color" id="c2" value="#1d4ed8" />
+        <input type="color" id="c3" value="#7e22ce" />
+      </div>
+      <div class="row" id="mediaControls" style="display:none;">
+        <input type="text" id="mediaUrl" placeholder="https://.../fond.jpg ou .mp4" />
+      </div>
+      <div class="row">
+        <button type="button" id="applyBg">Appliquer</button>
+        <button type="button" id="resetBg" class="danger">Réinitialiser</button>
+      </div>
+      <div class="status" id="bgStatus"></div>
+    </section>
+    <section class="box" data-module="limits-pause">
+      <h3>2. Pause &amp; Limite de clics</h3>
+      <div class="row"><label><input type="checkbox" id="pausePublic" /> Pause public</label></div>
+      <div class="row"><label>Limite clics : <input type="number" id="clickLimit" min="0" value="0" /></label></div>
+      <div class="row"><input type="text" id="pauseMessage" value="Site momentanément en pause." /></div>
+      <div class="row"><button type="button" id="saveControls">Enregistrer</button></div>
+      <div class="status" id="ctrlStatus"></div>
+    </section>
+    <section class="box" data-module="stats">
+      <h3>3. Nombre de clics</h3>
+      <div class="stat-num" id="clickCountDisplay">0</div>
+      <p class="hint" id="lastClickDisplay">Dernier clic : aucun</p>
+      <div class="row">
+        <button type="button" id="refreshStats">Actualiser</button>
+        <button type="button" id="resetClicks" class="danger">Reset 0</button>
+      </div>
+    </section>
+    <section class="box" data-module="generator">
+      <h3>4. Générateur (Clash / Drague / Humour)</h3>
+      <div class="row"><label><input type="checkbox" id="genEnabled" checked /> Activer</label></div>
+      <div class="row">
+        <label><input type="checkbox" id="catClash" checked /> Clash</label>
+        <label><input type="checkbox" id="catFlirt" checked /> Drague</label>
+        <label><input type="checkbox" id="catHumor" checked /> Humour</label>
+      </div>
+      <div class="row"><label>Limite gén. : <input type="number" id="genLimit" min="0" value="0" /></label></div>
+      <div class="row">
+        <button type="button" id="saveGenConfig">Enregistrer</button>
+        <button type="button" id="resetGenUsage" class="danger">Reset gén.</button>
+      </div>
+      <p class="hint" id="genUsageInfo">Utilisations : 0</p>
+      <div class="status" id="genStatus"></div>
+    </section>
   </div>
-
   <script>
-    const PASS = "Sanoh2010";
-    const STORAGE_KEY = "roi_sanoh_bg_config_v1";
-
+    const PASS = "Sanoh2010", BG_KEY = "roi_sanoh_bg_config_v1", CTRL_KEY = "roi_sanoh_public_controls_v1", STATS_KEY = "roi_sanoh_public_stats_v1", GEN_CFG_KEY = "roi_sanoh_generator_config_v1", GEN_USAGE_KEY = "roi_sanoh_generator_usage_v1";
     if (sessionStorage.getItem("roi_admin_auth") !== "1") {
-      const input = prompt("Mot de passe administrateur :");
-      if (input === PASS) {
-        sessionStorage.setItem("roi_admin_auth", "1");
-      } else {
-        window.location.replace("./index.html");
-      }
+      const p = prompt("Mot de passe administrateur :");
+      if (p === PASS) sessionStorage.setItem("roi_admin_auth", "1"); else window.location.replace("./index.html");
     }
-
-    document.getElementById("backBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("roi_admin_auth");
-    });
-
-    const bgMode = document.getElementById("bgMode");
-    const colorControls = document.getElementById("colorControls");
-    const mediaControls = document.getElementById("mediaControls");
-    const c1 = document.getElementById("c1");
-    const c2 = document.getElementById("c2");
-    const c3 = document.getElementById("c3");
-    const mediaUrl = document.getElementById("mediaUrl");
-    const bgStatus = document.getElementById("bgStatus");
-    const bgLayer = document.getElementById("roi-bg-layer");
-    const bgVideo = document.getElementById("roi-bg-video");
-
+    backBtn.addEventListener("click", () => sessionStorage.removeItem("roi_admin_auth"));
+    const bgLayer = document.getElementById("roi-bg-layer"), bgVideo = document.getElementById("roi-bg-video");
     let cycleTimer = null;
-
-    function syncControls() {
-      const m = bgMode.value;
-      const isMedia = m === "image" || m === "video";
-      colorControls.style.display = isMedia ? "none" : "flex";
-      mediaControls.style.display = isMedia ? "flex" : "none";
-    }
-
-    function applyConfigToPage(cfg) {
+    function syncBg() { const m = bgMode.value === "image" || bgMode.value === "video"; colorControls.style.display = m ? "none" : "flex"; mediaControls.style.display = m ? "flex" : "none"; }
+    function applyBg(cfg) {
       if (cycleTimer) { clearInterval(cycleTimer); cycleTimer = null; }
-      bgVideo.style.display = "none";
-      bgVideo.removeAttribute("src");
-      bgLayer.style.backgroundImage = "none";
-      bgLayer.style.backgroundColor = "#020617";
-
+      bgVideo.style.display = "none"; bgVideo.removeAttribute("src"); bgLayer.style.backgroundImage = "none"; bgLayer.style.backgroundColor = "#020617";
       if (!cfg) return;
-      const colors = cfg.colors && cfg.colors.length ? cfg.colors : ["#020617"];
-
-      if (cfg.mode === "single") {
-        bgLayer.style.backgroundColor = colors[0];
-      } else if (cfg.mode === "multi") {
-        bgLayer.style.backgroundImage = `linear-gradient(135deg, ${colors.join(", ")})`;
-      } else if (cfg.mode === "cycle") {
-        let idx = 0;
-        bgLayer.style.backgroundColor = colors[0];
-        cycleTimer = setInterval(() => {
-          idx = (idx + 1) % colors.length;
-          bgLayer.style.backgroundColor = colors[idx];
-        }, 1800);
-      } else if (cfg.mode === "image" && cfg.url) {
-        bgLayer.style.backgroundImage = `url("${cfg.url.replace(/"/g, "")}")`;
-        bgLayer.style.backgroundSize = "cover";
-        bgLayer.style.backgroundPosition = "center";
-      } else if (cfg.mode === "video" && cfg.url) {
-        bgVideo.src = cfg.url;
-        bgVideo.style.display = "block";
-        bgVideo.play().catch(() => {});
-      }
+      const cols = cfg.colors?.length ? cfg.colors : ["#020617"];
+      if (cfg.mode === "single") bgLayer.style.backgroundColor = cols[0];
+      else if (cfg.mode === "multi") bgLayer.style.backgroundImage = `linear-gradient(135deg, ${cols.join(", ")})`;
+      else if (cfg.mode === "cycle") { let i = 0; bgLayer.style.backgroundColor = cols[0]; cycleTimer = setInterval(() => { i = (i + 1) % cols.length; bgLayer.style.backgroundColor = cols[i]; }, 1800); }
+      else if (cfg.mode === "image" && cfg.url) { bgLayer.style.backgroundImage = `url("${cfg.url.replace(/"/g,"")}")`; bgLayer.style.backgroundSize = "cover"; bgLayer.style.backgroundPosition = "center"; }
+      else if (cfg.mode === "video" && cfg.url) { bgVideo.src = cfg.url; bgVideo.style.display = "block"; bgVideo.play().catch(()=>{}); }
     }
-
-    function loadSaved() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const cfg = JSON.parse(raw);
-        bgMode.value = cfg.mode || "single";
-        if (Array.isArray(cfg.colors)) {
-          c1.value = cfg.colors[0] || "#0b0f17";
-          c2.value = cfg.colors[1] || "#1d4ed8";
-          c3.value = cfg.colors[2] || "#7e22ce";
-        }
-        mediaUrl.value = cfg.url || "";
-        syncControls();
-        applyConfigToPage(cfg);
-      } catch (_) {}
-    }
-
-    bgMode.addEventListener("change", syncControls);
-
-    document.getElementById("applyBg").addEventListener("click", () => {
-      const cfg = {
-        mode: bgMode.value,
-        colors: [c1.value, c2.value, c3.value],
-        url: mediaUrl.value.trim(),
-        updatedAt: Date.now()
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-      applyConfigToPage(cfg);
-      bgStatus.textContent = "Arrière-plan enregistré pour l'admin et le public (même navigateur).";
-    });
-
-    document.getElementById("resetBg").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      applyConfigToPage(null);
-      bgStatus.textContent = "Arrière-plan réinitialisé.";
-    });
-
-    loadSaved();
+    bgMode.addEventListener("change", syncBg);
+    applyBg.addEventListener("click", () => { const cfg = { mode: bgMode.value, colors: [c1.value, c2.value, c3.value], url: mediaUrl.value.trim() }; localStorage.setItem(BG_KEY, JSON.stringify(cfg)); applyBg(cfg); bgStatus.textContent = "Mis à jour."; });
+    resetBg.addEventListener("click", () => { localStorage.removeItem(BG_KEY); applyBg(null); bgStatus.textContent = "Réinitialisé."; });
+    saveControls.addEventListener("click", () => { localStorage.setItem(CTRL_KEY, JSON.stringify({ paused: pausePublic.checked, clickLimit: Math.max(0, +clickLimit.value || 0), pauseMessage: pauseMessage.value.trim() || "Site momentanément en pause." })); ctrlStatus.textContent = "Enregistré."; });
+    function renderStats() { const s = JSON.parse(localStorage.getItem(STATS_KEY) || '{"clicks":0,"lastClick":null}'); clickCountDisplay.textContent = s.clicks || 0; lastClickDisplay.textContent = "Dernier clic : " + (s.lastClick ? new Date(s.lastClick).toLocaleString("fr-FR") : "aucun"); }
+    refreshStats.addEventListener("click", renderStats);
+    resetClicks.addEventListener("click", () => { localStorage.setItem(STATS_KEY, '{"clicks":0,"lastClick":null}'); renderStats(); });
+    function renderGenUsage() { const u = JSON.parse(localStorage.getItem(GEN_USAGE_KEY) || '{"count":0}'); genUsageInfo.textContent = "Utilisations : " + (u.count || 0); }
+    saveGenConfig.addEventListener("click", () => { localStorage.setItem(GEN_CFG_KEY, JSON.stringify({ enabled: genEnabled.checked, categories: { clash: catClash.checked, flirt: catFlirt.checked, humor: catHumor.checked }, limit: Math.max(0, +genLimit.value || 0) })); genStatus.textContent = "Enregistré."; });
+    resetGenUsage.addEventListener("click", () => { localStorage.setItem(GEN_USAGE_KEY, '{"count":0}'); renderGenUsage(); genStatus.textContent = "Reset OK."; });
+    try { const cfg = JSON.parse(localStorage.getItem(BG_KEY) || "null"); if (cfg) { bgMode.value = cfg.mode || "single"; if (cfg.colors) { c1.value = cfg.colors[0] || "#0b0f17"; c2.value = cfg.colors[1] || "#1d4ed8"; c3.value = cfg.colors[2] || "#7e22ce"; } mediaUrl.value = cfg.url || ""; syncBg(); applyBg(cfg); } } catch(_){}
+    try { const c = JSON.parse(localStorage.getItem(CTRL_KEY) || "null"); if (c) { pausePublic.checked = !!c.paused; clickLimit.value = c.clickLimit || 0; pauseMessage.value = c.pauseMessage || "Site momentanément en pause."; } } catch(_){}
+    try { const g = JSON.parse(localStorage.getItem(GEN_CFG_KEY) || "null"); if (g) { genEnabled.checked = g.enabled !== false; catClash.checked = g.categories?.clash !== false; catFlirt.checked = g.categories?.flirt !== false; catHumor.checked = g.categories?.humor !== false; genLimit.value = g.limit || 0; } } catch(_){}
+    renderStats(); renderGenUsage();
   </script>
 </body>
 </html>

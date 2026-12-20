@@ -6,159 +6,98 @@
   <title>❗ 𝐑𝐎𝐈 𝐒𝐀𝐍𝐎𝐇❤️‍🩹</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #0b0f17;
-      color: #fff;
-      font-family: system-ui, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 18px 48px 24px;
-      position: relative;
-      overflow-x: hidden;
-    }
-    #roi-bg-layer {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background: #0b0f17;
-      transition: background 0.6s ease;
-    }
-    #roi-bg-video {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: -1;
-      pointer-events: none;
-      display: none;
-    }
-    #adminTrigger {
-      position: fixed;
-      top: 12px;
-      left: 14px;
-      z-index: 20;
-      font-size: 1.25rem;
-      line-height: 1;
-      background: transparent;
-      border: none;
-      padding: 4px 6px;
-      border-radius: 8px;
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease, background 0.2s ease, transform 0.2s ease;
-    }
+    body { margin: 0; min-height: 100vh; background: #0b0f17; color: #fff; font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; padding: 18px 24px 40px; overflow-x: hidden; }
+    #roi-bg-layer { position: fixed; inset: 0; z-index: -2; pointer-events: none; background: #0b0f17; transition: background 0.6s ease; }
+    #roi-bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; pointer-events: none; display: none; }
+    #adminTrigger { position: fixed; top: 12px; left: 14px; z-index: 20; font-size: 1.25rem; background: transparent; border: none; padding: 4px 6px; border-radius: 8px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
     #adminTrigger.show { opacity: 0.72; pointer-events: auto; }
-    #adminTrigger:hover { opacity: 1; background: rgba(255, 255, 255, 0.08); transform: scale(1.08); }
-    #title {
-      margin: 0;
-      font-size: clamp(1.5rem, 5.5vw, 2.75rem);
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-align: center;
-      min-height: 1.35em;
-    }
-    .char {
-      display: inline-block;
-      opacity: 0;
-      transform: translateY(60px);
-      animation: riseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards, colorGlow 2.4s linear infinite;
-    }
+    #title { margin: 0; font-size: clamp(1.5rem, 5.5vw, 2.75rem); font-weight: 800; letter-spacing: 2px; text-align: center; min-height: 1.35em; }
+    .char { display: inline-block; opacity: 0; transform: translateY(60px); animation: riseIn 0.55s cubic-bezier(0.22,1,0.36,1) forwards, colorGlow 2.4s linear infinite; }
     @keyframes riseIn { to { opacity: 1; transform: translateY(0); } }
-    @keyframes colorGlow {
-      0%   { color: #ff3b3b; text-shadow: 0 0 10px #ff3b3b; }
-      20%  { color: #ffb703; text-shadow: 0 0 10px #ffb703; }
-      40%  { color: #00f5d4; text-shadow: 0 0 10px #00f5d4; }
-      60%  { color: #38bdf8; text-shadow: 0 0 10px #38bdf8; }
-      80%  { color: #c084fc; text-shadow: 0 0 10px #c084fc; }
-      100% { color: #ff3b3b; text-shadow: 0 0 10px #ff3b3b; }
-    }
+    @keyframes colorGlow { 0%,100%{color:#ff3b3b} 20%{color:#ffb703} 40%{color:#00f5d4} 60%{color:#38bdf8} 80%{color:#c084fc} }
+    #publicBanner { margin-top: 20px; padding: 12px 18px; border-radius: 10px; background: rgba(15,23,42,0.82); border: 1px solid rgba(148,163,184,0.3); display: none; max-width: 560px; text-align: center; }
+    #generatorCard { margin-top: 24px; width: min(94vw, 600px); padding: 20px; border-radius: 14px; background: rgba(15,23,42,0.82); border: 1px solid rgba(148,163,184,0.3); }
+    .gen-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    select, button { padding: 10px 14px; border-radius: 10px; border: 1px solid #38bdf8; background: #0f172a; color: #fff; font-weight: 600; cursor: pointer; }
+    #genOutput { min-height: 86px; padding: 14px; border-radius: 10px; background: #020617; border: 1px solid #334155; line-height: 1.5; white-space: pre-line; }
+    .gen-note { margin-top: 8px; font-size: 0.85rem; color: #cbd5e1; }
   </style>
 </head>
 <body>
   <div id="roi-bg-layer"></div>
   <video id="roi-bg-video" autoplay muted loop playsinline></video>
-
-  <button id="adminTrigger" title="Connexion administrateur" aria-label="Connexion administrateur">☪️</button>
-  <h1 id="title" aria-label="❗ 𝐑𝐎𝐈 𝐒𝐀𝐍𝐎𝐇❤️‍🩹"></h1>
-
+  <button id="adminTrigger" title="Connexion administrateur">☪️</button>
+  <h1 id="title"></h1>
+  <div id="publicBanner"></div>
+  <section id="generatorCard">
+    <h2>Générateur — Clash, Drague &amp; Humour</h2>
+    <div class="gen-row">
+      <select id="genCategory">
+        <option value="clash">Mots clash</option>
+        <option value="flirt">Lettres pour draguer les filles</option>
+        <option value="humor">Lettres humour</option>
+      </select>
+      <button type="button" id="genBtn">Générer</button>
+      <button type="button" id="copyBtn">Copier</button>
+    </div>
+    <div id="genOutput">Choisis une catégorie et clique sur « Générer ».</div>
+    <div class="gen-note" id="genStatusPublic"></div>
+  </section>
   <script>
-    const fullText = "❗ 𝐑𝐎𝐈 𝐒𝐀𝐍𝐎𝐇❤️‍🩹";
-    const titleEl = document.getElementById("title");
-    const trigger = document.getElementById("adminTrigger");
-    const PASS = "Sanoh2010";
-    const STORAGE_KEY = "roi_sanoh_bg_config_v1";
-
+    const fullText = "❗ 𝐑𝐎𝐈 𝐒𝐀𝐍𝐎𝐇❤️‍🩹", PASS = "Sanoh2010", BG_KEY = "roi_sanoh_bg_config_v1", CTRL_KEY = "roi_sanoh_public_controls_v1", STATS_KEY = "roi_sanoh_public_stats_v1", GEN_CFG_KEY = "roi_sanoh_generator_config_v1", GEN_USAGE_KEY = "roi_sanoh_generator_usage_v1";
+    const BANK = {
+      clash: ["Tu parles fort pour quelqu'un dont les arguments sont en rupture de stock.", "Ton ego a un budget illimité, mais ta logique est au chômage."],
+      flirt: ["Bonsoir, je ne sais pas si c'est l'heure ou ton sourire, mais tout le monde a ralenti.", "J'écris rarement sans raison, mais ton regard mérite au moins un paragraphe."],
+      humor: ["J'ai voulu faire sérieux aujourd'hui, puis mon estomac a demandé si on rigolait.", "Mon téléphone a d'autres plans pour mon sommeil."]
+    };
     const chars = Array.from(fullText);
-    const delayStep = 140;
-    chars.forEach((ch, i) => {
-      const span = document.createElement("span");
-      span.className = "char";
-      span.textContent = ch === " " ? "\u00A0" : ch;
-      span.style.animationDelay = `${i * delayStep}ms, ${i * 180}ms`;
-      titleEl.appendChild(span);
-    });
-    setTimeout(() => trigger.classList.add("show"), chars.length * delayStep + 600);
-
-    trigger.addEventListener("click", () => {
-      const input = prompt("Mot de passe administrateur :");
-      if (input === null) return;
-      if (input === PASS) {
-        sessionStorage.setItem("roi_admin_auth", "1");
-        window.location.href = "./admin.html";
-      } else {
-        alert("Mot de passe incorrect.");
-      }
-    });
-
-    const bgLayer = document.getElementById("roi-bg-layer");
-    const bgVideo = document.getElementById("roi-bg-video");
-    let cycleTimer = null;
-
-    function applyPublicBg() {
-      if (cycleTimer) { clearInterval(cycleTimer); cycleTimer = null; }
-      bgVideo.style.display = "none";
-      bgLayer.style.backgroundImage = "none";
-      bgLayer.style.backgroundColor = "#0b0f17";
-
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const cfg = JSON.parse(raw);
-        const colors = cfg.colors && cfg.colors.length ? cfg.colors : ["#0b0f17"];
-
-        if (cfg.mode === "single") {
-          bgLayer.style.backgroundColor = colors[0];
-        } else if (cfg.mode === "multi") {
-          bgLayer.style.backgroundImage = `linear-gradient(135deg, ${colors.join(", ")})`;
-        } else if (cfg.mode === "cycle") {
-          let idx = 0;
-          bgLayer.style.backgroundColor = colors[0];
-          cycleTimer = setInterval(() => {
-            idx = (idx + 1) % colors.length;
-            bgLayer.style.backgroundColor = colors[idx];
-          }, 1800);
-        } else if (cfg.mode === "image" && cfg.url) {
-          bgLayer.style.backgroundImage = `url("${cfg.url.replace(/"/g, "")}")`;
-          bgLayer.style.backgroundSize = "cover";
-          bgLayer.style.backgroundPosition = "center";
-        } else if (cfg.mode === "video" && cfg.url) {
-          bgVideo.src = cfg.url;
-          bgVideo.style.display = "block";
-          bgVideo.play().catch(() => {});
-        }
-      } catch (_) {}
+    chars.forEach((ch, i) => { const s = document.createElement("span"); s.className = "char"; s.textContent = ch === " " ? "\u00A0" : ch; s.style.animationDelay = `${i*140}ms, ${i*180}ms`; title.appendChild(s); });
+    setTimeout(() => adminTrigger.classList.add("show"), chars.length * 140 + 600);
+    adminTrigger.addEventListener("click", () => { const p = prompt("Mot de passe administrateur :"); if (p === null) return; if (p === PASS) { sessionStorage.setItem("roi_admin_auth", "1"); location.href = "./admin.html"; } else alert("Mot de passe incorrect."); });
+    const getJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+    function applyState() {
+      const c = getJ(CTRL_KEY, { paused: false, clickLimit: 0, pauseMessage: "Site momentanément en pause." });
+      const s = getJ(STATS_KEY, { clicks: 0 });
+      const g = getJ(GEN_CFG_KEY, { enabled: true, categories: { clash: true, flirt: true, humor: true }, limit: 0 });
+      const u = getJ(GEN_USAGE_KEY, { count: 0 });
+      if (c.paused) { publicBanner.style.display = "block"; publicBanner.textContent = c.pauseMessage; }
+      else if (c.clickLimit > 0 && s.clicks >= c.clickLimit) { publicBanner.style.display = "block"; publicBanner.textContent = "Limite de clics atteinte."; }
+      else publicBanner.style.display = "none";
+      generatorCard.style.display = g.enabled && !c.paused ? "block" : "none";
+      [...genCategory.options].forEach(o => o.disabled = g.categories?.[o.value] === false);
+      if (genCategory.selectedOptions[0]?.disabled) { const ok = [...genCategory.options].find(o => !o.disabled); if (ok) genCategory.value = ok.value; }
+      genStatusPublic.textContent = g.limit > 0 ? `Utilisations : ${u.count || 0} / ${g.limit}` : `Utilisations : ${u.count || 0}`;
     }
-
-    applyPublicBg();
-    window.addEventListener("storage", (e) => {
-      if (e.key === STORAGE_KEY) applyPublicBg();
+    genBtn.addEventListener("click", () => {
+      const c = getJ(CTRL_KEY, {}), g = getJ(GEN_CFG_KEY, { enabled: true, categories: {} }), u = getJ(GEN_USAGE_KEY, { count: 0 });
+      if (c.paused || !g.enabled) return;
+      if (g.limit > 0 && u.count >= g.limit) { genOutput.textContent = "Limite du générateur atteinte."; return; }
+      const list = BANK[genCategory.value] || BANK.humor;
+      genOutput.textContent = list[Math.floor(Math.random() * list.length)];
+      u.count = (u.count || 0) + 1; localStorage.setItem(GEN_USAGE_KEY, JSON.stringify(u)); applyState();
     });
+    copyBtn.addEventListener("click", () => { navigator.clipboard?.writeText(genOutput.textContent.trim()).catch(()=>{}); genStatusPublic.textContent = "Texte copié."; });
+    document.addEventListener("click", e => {
+      if (e.target.closest("#adminTrigger")) return;
+      const c = getJ(CTRL_KEY, {}), s = getJ(STATS_KEY, { clicks: 0 });
+      if (c.paused || (c.clickLimit > 0 && s.clicks >= c.clickLimit)) return;
+      s.clicks = (s.clicks || 0) + 1; s.lastClick = Date.now(); localStorage.setItem(STATS_KEY, JSON.stringify(s)); applyState();
+    });
+    const bgLayer = document.getElementById("roi-bg-layer"), bgVideo = document.getElementById("roi-bg-video");
+    let timer = null;
+    function applyBg() {
+      if (timer) { clearInterval(timer); timer = null; }
+      bgVideo.style.display = "none"; bgLayer.style.backgroundImage = "none"; bgLayer.style.backgroundColor = "#0b0f17";
+      const cfg = getJ(BG_KEY, null); if (!cfg) return;
+      const cols = cfg.colors?.length ? cfg.colors : ["#0b0f17"];
+      if (cfg.mode === "single") bgLayer.style.backgroundColor = cols[0];
+      else if (cfg.mode === "multi") bgLayer.style.backgroundImage = `linear-gradient(135deg, ${cols.join(", ")})`;
+      else if (cfg.mode === "cycle") { let i = 0; bgLayer.style.backgroundColor = cols[0]; timer = setInterval(() => { i = (i + 1) % cols.length; bgLayer.style.backgroundColor = cols[i]; }, 1800); }
+      else if (cfg.mode === "image" && cfg.url) { bgLayer.style.backgroundImage = `url("${cfg.url.replace(/"/g,"")}")`; bgLayer.style.backgroundSize = "cover"; bgLayer.style.backgroundPosition = "center"; }
+      else if (cfg.mode === "video" && cfg.url) { bgVideo.src = cfg.url; bgVideo.style.display = "block"; bgVideo.play().catch(()=>{}); }
+    }
+    applyBg(); applyState();
+    window.addEventListener("storage", e => { if (e.key === BG_KEY) applyBg(); if ([CTRL_KEY, STATS_KEY, GEN_CFG_KEY, GEN_USAGE_KEY].includes(e.key)) applyState(); });
   </script>
 </body>
 </html>
