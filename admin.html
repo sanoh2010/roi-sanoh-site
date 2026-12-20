@@ -154,6 +154,11 @@
       if (!token) { bgStatus.textContent = "Entre un token GitHub (en mémoire)."; return; }
       let file = mediaFile.files?.[0];
       if (!file) { const rec = await getMediaRecord(); if (rec?.blob) file = new File([rec.blob], rec.name || "bg.jpg", { type: rec.mime || "image/jpeg" }); }
+      if (!file && window.__bgBase64DataUrl) {
+        const res = await fetch(window.__bgBase64DataUrl);
+        const blob = await res.blob();
+        file = new File([blob], window.__bgPickedFileName || "bg.jpg", { type: blob.type || "image/jpeg" });
+      }
       if (!file) { bgStatus.textContent = "Choisis d'abord une image sur ton téléphone."; return; }
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
       const targetPath = `assets/bg.${ext}`;
