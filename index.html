@@ -107,8 +107,8 @@
       if (cfg.mode === "single") bgLayer.style.backgroundColor = cols[0];
       else if (cfg.mode === "multi") bgLayer.style.backgroundImage = `linear-gradient(135deg, ${cols.join(", ")})`;
       else if (cfg.mode === "cycle") { let i = 0; bgLayer.style.backgroundColor = cols[0]; timer = setInterval(() => { i = (i + 1) % cols.length; bgLayer.style.backgroundColor = cols[i]; }, 1800); }
-      else if (cfg.mode === "image" && cfg.url) { bgLayer.style.backgroundImage = `url("${cfg.url.replace(/"/g,"")}")`; bgLayer.style.backgroundSize = "cover"; bgLayer.style.backgroundPosition = "center"; }
-      else if (cfg.mode === "video" && cfg.url) { bgVideo.src = cfg.url; bgVideo.style.display = "block"; bgVideo.play().catch(()=>{}); }
+      else if (cfg.mode === "image" && cfg.url) { const rawUrl = cfg.url.replace(/"/g,""); const ver = cfg.updatedAt || Date.now(); const sep = rawUrl.includes("?") ? "&" : "?"; const src = rawUrl.startsWith("data:") ? rawUrl : rawUrl + sep + "v=" + ver; bgLayer.style.backgroundImage = `url("${src}")`; bgLayer.style.backgroundSize = "cover"; bgLayer.style.backgroundPosition = "center"; }
+      else if (cfg.mode === "video" && cfg.url) { const ver = cfg.updatedAt || Date.now(); const sep = cfg.url.includes("?") ? "&" : "?"; bgVideo.src = cfg.url.startsWith("data:") ? cfg.url : cfg.url + sep + "v=" + ver; bgVideo.style.display = "block"; bgVideo.play().catch(()=>{}); }
     }
     loadOnlineBg().then(cfg => { if (cfg && typeof applyConfigToPage === 'function') applyConfigToPage(cfg); applyBg(); }); applyState();
     window.addEventListener("storage", e => { if (e.key === BG_KEY) applyBg(); if ([CTRL_KEY, STATS_KEY, GEN_CFG_KEY, GEN_USAGE_KEY].includes(e.key)) applyState(); });
