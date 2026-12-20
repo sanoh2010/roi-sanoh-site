@@ -1,0 +1,67 @@
+<section id="roi-channel-analyzer" style="max-width:560px;margin:24px auto;padding:18px;border:1px solid #333;border-radius:12px;">
+  <h3>Analyseur de chaîne WhatsApp</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <input id="wa-channel-input" type="url" placeholder="https://whatsapp.com/channel/..." style="flex:1;min-width:220px;padding:10px;border-radius:8px;border:1px solid #555;" />
+    <button id="wa-analyze-btn" type="button" style="padding:10px 16px;border-radius:8px;cursor:pointer;">Analyser</button>
+  </div>
+  <p id="wa-status" style="margin-top:10px;font-size:14px;"></p>
+  <div id="wa-result" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:#111;color:#fff;">
+    <div><strong>Nom :</strong> <span id="wa-name">-</span></div>
+    <div><strong>Description :</strong> <span id="wa-desc">-</span></div>
+    <div><strong>Abonnés :</strong> <span id="wa-subs">-</span></div>
+    <div><strong>Admins :</strong> <span id="wa-admins">Non disponible publiquement</span></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const API_BASE = window.ROI_CHANNEL_API_URL || '';
+  const input = document.getElementById('wa-channel-input');
+  const btn = document.getElementById('wa-analyze-btn');
+  const statusEl = document.getElementById('wa-status');
+  const box = document.getElementById('wa-result');
+
+  btn.addEventListener('click', async () => {
+    const url = input.value.trim();
+    if (!API_BASE) {
+      statusEl.textContent = 'Service non configuré sur le site officiel.';
+      return;
+    }
+    if (!url) {
+      statusEl.textContent = 'Colle un lien de chaîne WhatsApp.';
+      return;
+    }
+
+    btn.disabled = true;
+    statusEl.textContent = 'Analyse en cours...';
+    box.style.display = 'none';
+
+    try {
+      const res = await fetch(`${API_BASE.replace(/\/+$/, '')}/api/channel/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const json = await res.json();
+
+      if (!res.ok || !json.ok) {
+        statusEl.textContent = json.error || 'Analyse impossible pour le moment.';
+        return;
+      }
+
+      document.getElementById('wa-name').textContent = json.data.name || 'Non trouvé';
+      document.getElementById('wa-desc').textContent = json.data.description || 'Aucune description';
+      document.getElementById('wa-subs').textContent =
+        json.data.subscribers !== null ? Number(json.data.subscribers).toLocaleString('fr-FR') : 'Non exposé';
+      document.getElementById('wa-admins').textContent = 'Non disponible publiquement';
+
+      box.style.display = 'block';
+      statusEl.textContent = `Analysé (${json.stats.todayCount}/${json.stats.dailyLimit} aujourd'hui).`;
+    } catch {
+      statusEl.textContent = 'Service indisponible pour le moment.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
