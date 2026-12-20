@@ -1,0 +1,81 @@
+<section id="roi-admin-channel" style="max-width:680px;margin:24px auto;padding:18px;border:1px solid #444;border-radius:12px;">
+  <h3>Contrôle Admin — Chaînes WhatsApp</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+    <input id="admin-api-base" type="url" placeholder="https://votre-endpoint-officiel.example" style="flex:1;min-width:220px;padding:8px;" />
+    <input id="admin-key-input" type="password" placeholder="Clé admin" style="width:180px;padding:8px;" />
+    <button id="admin-load-btn" type="button" style="padding:8px 14px;">Charger</button>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+    <label><input id="admin-paused" type="checkbox" /> Mettre en pause</label>
+    <label>Limite / jour : <input id="admin-limit" type="number" min="0" value="50" style="width:80px;padding:6px;" /></label>
+    <button id="admin-save-btn" type="button" style="padding:8px 14px;">Enregistrer</button>
+    <button id="admin-reset-btn" type="button" style="padding:8px 14px;">Reset compteur jour</button>
+  </div>
+
+  <p id="admin-stats">Total : - | Aujourd'hui : - | État : -</p>
+  <ul id="admin-history" style="max-height:220px;overflow:auto;padding-left:18px;"></ul>
+</section>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  function cfg() {
+    return {
+      base: $('admin-api-base').value.trim().replace(/\/+$/, ''),
+      key: $('admin-key-input').value.trim()
+    };
+  }
+
+  async function loadStatus() {
+    const { base, key } = cfg();
+    if (!base) {
+      $('admin-stats').textContent = 'Renseigne l’URL HTTPS officielle du service.';
+      return;
+    }
+    const res = await fetch(`${base}/api/admin/channel/status`, {
+      headers: { 'x-admin-key': key }
+    });
+    const json = await res.json();
+    if (!res.ok || !json.ok) {
+      $('admin-stats').textContent = json.error || 'Erreur de chargement';
+      return;
+    }
+    const s = json.state;
+    $('admin-paused').checked = Boolean(s.paused);
+    $('admin-limit').value = s.dailyLimit;
+    $('admin-stats').textContent =
+      `Total : ${s.totalAnalyzed} | Aujourd'hui : ${s.todayCount}/${s.dailyLimit} | État : ${s.paused ? 'EN PAUSE' : 'ACTIF'}`;
+
+    $('admin-history').innerHTML = (s.history || [])
+      .slice(0, 25)
+      .map((h) => `<li><code>${h.code}</code> — ${h.name || 'Sans nom'} (${new Date(h.at).toLocaleString('fr-FR')})</li>`)
+      .join('');
+  }
+
+  async function saveConfig(resetToday = false) {
+    const { base, key } = cfg();
+    if (!base) {
+      $('admin-stats').textContent = 'Renseigne l’URL HTTPS officielle du service.';
+      return;
+    }
+    const res = await fetch(`${base}/api/admin/channel/config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+      body: JSON.stringify({
+        paused: $('admin-paused').checked,
+        dailyLimit: Number($('admin-limit').value || 0),
+        resetToday
+      })
+    });
+    const json = await res.json();
+    if (res.ok && json.ok) loadStatus();
+    else $('admin-stats').textContent = json.error || 'Erreur de sauvegarde';
+  }
+
+  $('admin-load-btn').addEventListener('click', loadStatus);
+  $('admin-save-btn').addEventListener('click', () => saveConfig(false));
+  $('admin-reset-btn').addEventListener('click', () => saveConfig(true));
+})();
+</script>
