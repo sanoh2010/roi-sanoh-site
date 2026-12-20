@@ -1,1 +1,8 @@
 *.bak*
+
+# Sauvegardes et scripts locaux
+*.avant_*
+*.backup-*
+api-local/
+clash-check.js
+roi-sanoh-site/
