@@ -83,6 +83,20 @@
       if (c.paused || (c.clickLimit > 0 && s.clicks >= c.clickLimit)) return;
       s.clicks = (s.clicks || 0) + 1; s.lastClick = Date.now(); localStorage.setItem(STATS_KEY, JSON.stringify(s)); applyState();
     });
+    
+    async function loadOnlineBg() {
+      try {
+        const res = await fetch("./config/bg.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return null;
+        const cfg = await res.json();
+        if (cfg && cfg.mode) {
+          localStorage.setItem(BG_KEY, JSON.stringify(cfg));
+          return cfg;
+        }
+      } catch (_) {}
+      return null;
+    }
+
     const bgLayer = document.getElementById("roi-bg-layer"), bgVideo = document.getElementById("roi-bg-video");
     let timer = null;
     function applyBg() {
@@ -96,7 +110,7 @@
       else if (cfg.mode === "image" && cfg.url) { bgLayer.style.backgroundImage = `url("${cfg.url.replace(/"/g,"")}")`; bgLayer.style.backgroundSize = "cover"; bgLayer.style.backgroundPosition = "center"; }
       else if (cfg.mode === "video" && cfg.url) { bgVideo.src = cfg.url; bgVideo.style.display = "block"; bgVideo.play().catch(()=>{}); }
     }
-    applyBg(); applyState();
+    loadOnlineBg().then(cfg => { if (cfg && typeof applyConfigToPage === 'function') applyConfigToPage(cfg); applyBg(); }); applyState();
     window.addEventListener("storage", e => { if (e.key === BG_KEY) applyBg(); if ([CTRL_KEY, STATS_KEY, GEN_CFG_KEY, GEN_USAGE_KEY].includes(e.key)) applyState(); });
   </script>
 </body>

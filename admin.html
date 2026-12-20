@@ -96,6 +96,20 @@
       if (p === PASS) sessionStorage.setItem("roi_admin_auth", "1"); else window.location.replace("./index.html");
     }
     backBtn.addEventListener("click", () => sessionStorage.removeItem("roi_admin_auth"));
+    
+    async function loadOnlineBg() {
+      try {
+        const res = await fetch("./config/bg.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return null;
+        const cfg = await res.json();
+        if (cfg && cfg.mode) {
+          localStorage.setItem(BG_KEY, JSON.stringify(cfg));
+          return cfg;
+        }
+      } catch (_) {}
+      return null;
+    }
+
     const bgLayer = document.getElementById("roi-bg-layer"), bgVideo = document.getElementById("roi-bg-video");
     let cycleTimer = null;
     function syncBg() { const m = bgMode.value === "image" || bgMode.value === "video"; colorControls.style.display = m ? "none" : "flex"; mediaControls.style.display = m ? "flex" : "none"; }
