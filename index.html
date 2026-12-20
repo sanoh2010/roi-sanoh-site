@@ -339,19 +339,19 @@ fetch(API_BASE + "/api/vip/claim", {
   if (!btn || !box || !form) return;
 
   function norm(t){
-    return String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9s]/g," ").replace(/s+/g," ").trim();
+    return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
   }
   function localReply(raw){
     const q = norm(raw);
     if (!q) return "Salut ! Écris ta question.";
     const cleaned = String(raw||"").replace(/,/g,".").trim();
-    if (/^[ds+-*/().]+$/.test(cleaned) && /[+-*/]/.test(cleaned)) {
-      try { const v = Function(""use strict";return("+cleaned+")")(); if (Number.isFinite(v)) return "Résultat : " + cleaned + " = " + v + "."; } catch(_){}
+    if (/^[0-9+\-*/().\s]+$/.test(cleaned) && /[+\-*/]/.test(cleaned)) {
+      try { const v = Function('"use strict";return(' + cleaned + ')')(); if (Number.isFinite(v)) return "Résultat : " + cleaned + " = " + v + "."; } catch(_){}
     }
     const parts = [];
-    if (/(salut|slt|bonjour|bjr|bonsoir|coucou|yo|hi|hello|hey|cc)/.test(q)) parts.push("Salut !");
-    if (/(ca va|cv|comment tu vas)/.test(q)) parts.push("Ça va bien, merci !");
-    if (/(merci|mrc|cool|super|top)/.test(q)) parts.push("Avec plaisir.");
+    if (/\b(salut|slt|bonjour|bjr|bonsoir|coucou|yo|hi|hello|hey|cc)\b/.test(q)) parts.push("Salut !");
+    if (/\b(ca va|cv|comment tu vas)\b/.test(q)) parts.push("Ça va bien, merci !");
+    if (/\b(merci|mrc|cool|super|top)\b/.test(q)) parts.push("Avec plaisir.");
     if (/(qui t a cre|qui ta cre|createur|inventeur|auteur|developpeur|qui es tu|tu es qui|a propos de toi|tes infos)/.test(q)) {
       parts.push("Je suis l'assistant de ce site, créé par " + PROFILE.creator + " (" + PROFILE.role + ").");
     }
