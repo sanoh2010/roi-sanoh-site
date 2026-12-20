@@ -114,5 +114,9 @@
     window.addEventListener("storage", e => { if (e.key === BG_KEY) applyBg(); if ([CTRL_KEY, STATS_KEY, GEN_CFG_KEY, GEN_USAGE_KEY].includes(e.key)) applyState(); });
   </script>
 <script src="./roi-public-bg.js"></script>
+
+<script>
+  window.ROI_CHANNEL_API_URL = window.ROI_CHANNEL_API_URL || "";
+</script>
 </body>
 </html>
