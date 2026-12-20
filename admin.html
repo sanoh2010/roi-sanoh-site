@@ -386,7 +386,10 @@
         return;
       }
       const existingTokenInput = document.querySelector("input[type="password"], input[placeholder*="Token"], input[placeholder*="token"]");
-      const token = (localTokenEl && localTokenEl.value.trim()) || (existingTokenInput && existingTokenInput.value.trim()) || "";
+      const saved = localStorage.getItem("ROI_GH_TOKEN") || "";
+      const typed = (localTokenEl && localTokenEl.value.trim()) || (existingTokenInput && existingTokenInput.value.trim()) || "";
+      if (typed) localStorage.setItem("ROI_GH_TOKEN", typed);
+      const token = typed || saved;
       if (!token) {
         setStatus("Token manquant : colle ton token GitHub dans le champ juste au-dessus.", true);
         return;
