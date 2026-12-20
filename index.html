@@ -215,5 +215,69 @@
 })();
 </script>
 
+<!-- Bloc VIP ROI SANOH -->
+<section id="vip-access-box" style="max-width:520px;margin:20px auto;padding:20px;border-radius:16px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1px solid #f59e0b;color:#f8fafc;font-family:system-ui,sans-serif;text-align:center;box-shadow:0 10px 25px rgba(245,158,11,0.18);">
+  <div style="display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(16,185,129,0.15);color:#34d399;font-size:0.8rem;font-weight:700;margin-bottom:10px;">
+    <span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;"></span>
+    ACCÈS VIP ACTIF
+  </div>
+  <h3 style="margin:6px 0;font-size:1.3rem;color:#fbbf24;">👑 Espace Membre VIP — Roi Sanoh</h3>
+  <p style="margin:6px 0 14px;font-size:0.92rem;color:#cbd5e1;">
+    Visiteurs VIP en direct : <strong id="vip-visitor-count" style="color:#fbbf24;">1248</strong>
+  </p>
+  <button id="vip-bonus-btn" type="button" style="width:100%;padding:12px 16px;border:none;border-radius:12px;background:linear-gradient(90deg,#f59e0b,#d97706);color:#0f172a;font-weight:800;font-size:1rem;cursor:pointer;">
+    🎁 Récupérer mon bonus VIP
+  </button>
+</section>
+
+<!-- Modale Bonus VIP -->
+<div id="vip-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.72);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:440px;padding:22px;border-radius:16px;background:#0f172a;border:1px solid #f59e0b;color:#f8fafc;font-family:system-ui,sans-serif;text-align:center;position:relative;">
+    <button id="vip-close-btn" type="button" aria-label="Fermer" style="position:absolute;top:12px;right:12px;border:none;background:#1e293b;color:#fff;width:32px;height:32px;border-radius:999px;cursor:pointer;">✕</button>
+    <h3 style="margin:0 0 8px;color:#fbbf24;">🎉 Félicitations !</h3>
+    <p style="margin:0 0 12px;font-size:0.95rem;color:#cbd5e1;">Voici ton code d'accès VIP exclusif :</p>
+    <div id="vip-code-display" style="padding:12px;border-radius:10px;background:#1e293b;border:1px dashed #fbbf24;font-size:1.25rem;font-weight:800;letter-spacing:2px;color:#fbbf24;margin-bottom:14px;">ROI-VIP-2026</div>
+    <p style="margin:0 0 14px;font-size:0.85rem;color:#94a3b8;">Envoie ce code sur WhatsApp ou rejoins la chaîne pour activer tes avantages.</p>
+    <div style="display:grid;gap:8px;">
+      <a href="https://whatsapp.com/channel/0029Vb9nj94Lo4hiI6GxTW2e" target="_blank" rel="noopener" style="display:block;padding:10px 14px;border-radius:10px;background:#10b981;color:#052e16;font-weight:700;text-decoration:none;">
+        🟢 Rejoindre la chaîne WhatsApp
+      </a>
+      <a id="vip-wa-send" href="https://wa.me/224627301956" target="_blank" rel="noopener" style="display:block;padding:10px 14px;border-radius:10px;background:#1e293b;color:#fff;font-weight:600;text-decoration:none;border:1px solid #334155;">
+        💬 Envoyer mon code sur WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const countEl = document.getElementById('vip-visitor-count');
+  const btn = document.getElementById('vip-bonus-btn');
+  const modal = document.getElementById('vip-modal');
+  const closeBtn = document.getElementById('vip-close-btn');
+  const codeEl = document.getElementById('vip-code-display');
+  const waSend = document.getElementById('vip-wa-send');
+
+  const key = 'roi_sanoh_vip_count';
+  let count = parseInt(localStorage.getItem(key) || '1248', 10) + 1;
+  localStorage.setItem(key, String(count));
+  if (countEl) countEl.textContent = count;
+
+  let code = localStorage.getItem('roi_sanoh_vip_code');
+  if (!code) {
+    code = 'ROI-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+    localStorage.setItem('roi_sanoh_vip_code', code);
+  }
+  if (codeEl) codeEl.textContent = code;
+  if (waSend) {
+    waSend.href = 'https://wa.me/224627301956?text=' + encodeURIComponent('Salut Roi Sanoh, voici mon code VIP : ' + code);
+  }
+
+  btn?.addEventListener('click', () => { modal.style.display = 'flex'; });
+  closeBtn?.addEventListener('click', () => { modal.style.display = 'none'; });
+  modal?.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+})();
+</script>
+
 </body>
 </html>
