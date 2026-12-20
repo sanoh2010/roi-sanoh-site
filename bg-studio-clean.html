@@ -21,6 +21,7 @@
 
   <div id="bg-preview" style="height:90px;border-radius:10px;margin-top:10px;border:1px solid #475569;"></div>
   <button type="button" id="apply-bg-btn">Appliquer la couleur</button>
+  <small id="bg-status" style="display:block;margin-top:6px;opacity:.85;"></small>
 </div>
 
 <script>
@@ -45,6 +46,7 @@
   const angle = document.getElementById("bg-grad-angle");
   const preview = document.getElementById("bg-preview");
   const applyBtn = document.getElementById("apply-bg-btn");
+  const statusEl = document.getElementById("bg-status");
 
   function getBgValue() {
     if (modeEl.value === "gradient") {
@@ -53,14 +55,35 @@
     return c1.value;
   }
 
+  function paintTargets(val) {
+    let styleTag = document.getElementById("roi-forced-bg-style");
+    if (!styleTag) {
+      styleTag = document.createElement("style");
+      styleTag.id = "roi-forced-bg-style";
+      document.head.appendChild(styleTag);
+    }
+    styleTag.textContent = `
+      html, body, .admin-shell, .admin-container, .dashboard, .main-content, #app {
+        background: ${val} !important;
+        background-image: ${val.includes("gradient") ? val : "none"} !important;
+      }
+    `;
+    [document.documentElement, document.body].forEach(el => {
+      if (el) {
+        el.style.setProperty("background", val, "important");
+        el.style.setProperty("background-image", val.includes("gradient") ? val : "none", "important");
+      }
+    });
+    if (typeof window.applyBgToAdmin === "function") {
+      try { window.applyBgToAdmin(val); } catch (_) {}
+    }
+  }
+
   function renderPreview() {
     const val = getBgValue();
     solidBox.style.display = modeEl.value === "solid" ? "block" : "none";
     gradBox.style.display = modeEl.value === "gradient" ? "block" : "none";
-    preview.style.background = val;
-    if (typeof window.applyBgToAdmin === "function") {
-      window.applyBgToAdmin(val);
-    }
+    preview.style.setProperty("background", val, "important");
   }
 
   [modeEl, c1, g1, g2, angle].forEach(el => {
@@ -70,17 +93,16 @@
 
   applyBtn.addEventListener("click", () => {
     const val = getBgValue();
-    document.body.style.background = val;
+    paintTargets(val);
     localStorage.setItem("roi_admin_bg", val);
-    if (typeof window.applyBgToAdmin === "function") {
-      window.applyBgToAdmin(val);
-    }
+    if (statusEl) statusEl.textContent = "Appliqué : " + val;
   });
 
   const saved = localStorage.getItem("roi_admin_bg");
   if (saved) {
-    document.body.style.background = saved;
-    preview.style.background = saved;
+    paintTargets(saved);
+    preview.style.setProperty("background", saved, "important");
+    if (statusEl) statusEl.textContent = "Chargé : " + saved;
   } else {
     renderPreview();
   }
