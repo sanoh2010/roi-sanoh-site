@@ -177,7 +177,6 @@
             <input id="c5-afile" type="file" accept="image/*" style="display:none;" />
             <button id="c5-aclear-img" type="button" style="background:#334155;color:#fff;border:none;border-radius:7px;padding:8px 10px;font-size:12px;font-weight:700;">Effacer image</button>
           </div>
-          <input id="c5-ai" type="text" placeholder="Image URL ou image du téléphone" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
           <div id="c5-apreview" style="display:none;padding:6px;border-radius:8px;background:#090d1f;border:1px solid #334155;"></div>
           <input id="c5-al" type="url" placeholder="Lien URL" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
           <button type="submit" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:8px;font-weight:700;">Publier Pub</button>
@@ -307,3 +306,4 @@
 
   window.RoiCarre5 = { STORAGE_KEY, loadState, saveState, publishAd, hideAdOnMiniScreen, syncC5 };
 })();
+

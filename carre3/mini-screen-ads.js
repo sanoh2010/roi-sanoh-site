@@ -129,7 +129,6 @@
           <input id="mc2-title" placeholder="Titre de la pub vidéo" style="padding:7px;border-radius:6px;border:1px solid #334155;background:#060916;color:#fff;font-size:12px;" />
           <input id="mc2-url" placeholder="Lien vidéo (MP4 / YouTube)" style="padding:7px;border-radius:6px;border:1px solid #334155;background:#060916;color:#fff;font-size:12px;" />
           <label style="background:#0284c7;color:#fff;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:700;text-align:center;cursor:pointer;">
-            Galerie téléphone (Vidéo)
             <input id="mc2-file" type="file" accept="video/*" style="display:none;" />
           </label>
           <button id="mc2-pub" type="button" style="background:#38bdf8;color:#04131d;border:none;border-radius:6px;padding:8px;font-weight:700;font-size:12px;">Publier Vidéo sur Petit Écran</button>
@@ -162,7 +161,6 @@
           <input id="mc5-txt" placeholder="Texte modifiable de la pub" style="padding:7px;border-radius:6px;border:1px solid #334155;background:#060916;color:#fff;font-size:12px;" />
           <input id="mc5-img" placeholder="Lien/URL image" style="padding:7px;border-radius:6px;border:1px solid #334155;background:#060916;color:#fff;font-size:12px;" />
           <label style="background:#2563eb;color:#fff;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:700;text-align:center;cursor:pointer;">
-            Galerie téléphone (Image)
             <input id="mc5-file" type="file" accept="image/*" style="display:none;" />
           </label>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
@@ -270,3 +268,4 @@
     }, 800);
   });
 })();
+

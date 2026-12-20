@@ -154,7 +154,6 @@
           <strong style="font-size:13px;">Publicité</strong>
           <input id="c3-ah" placeholder="Titre pub" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
           <input id="c3-at" placeholder="Texte pub" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
-          <input id="c3-ai" type="url" placeholder="Image URL" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
           <input id="c3-al" type="url" placeholder="Lien URL" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#090d1f;color:#fff;" />
           <button type="submit" style="background:#22c55e;color:#052e16;border:none;border-radius:8px;padding:8px;font-weight:700;">Publier Pub</button>
         </form>
@@ -202,3 +201,4 @@
   window.addEventListener('DOMContentLoaded', () => { sync(false); setInterval(() => sync(false), 1000); });
   window.RoiCarre3 = { STORAGE_KEY, loadState, saveState, computeLivePosition, publishNow, sync };
 })();
+
