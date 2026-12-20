@@ -113,5 +113,6 @@
     loadOnlineBg().then(cfg => { if (cfg && typeof applyConfigToPage === 'function') applyConfigToPage(cfg); applyBg(); }); applyState();
     window.addEventListener("storage", e => { if (e.key === BG_KEY) applyBg(); if ([CTRL_KEY, STATS_KEY, GEN_CFG_KEY, GEN_USAGE_KEY].includes(e.key)) applyState(); });
   </script>
+<script src="./roi-public-bg.js"></script>
 </body>
 </html>

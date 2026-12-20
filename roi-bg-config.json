@@ -1,4 +1,4 @@
 {
-  "mode": "single",
-  "singleColor": "#111111"
+  "mode": "solid",
+  "background": "#1e293b"
 }

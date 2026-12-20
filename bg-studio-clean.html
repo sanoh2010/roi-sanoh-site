@@ -1,5 +1,5 @@
 <div id="bg-studio-clean">
-  <label for="bg-mode">Mode de fond</label>
+  <label for="bg-mode">Mode de fond (Admin + Public)</label>
   <select id="bg-mode">
     <option value="solid">Couleur unie</option>
     <option value="gradient">Dégradé</option>
@@ -20,7 +20,7 @@
   </div>
 
   <div id="bg-preview" style="height:90px;border-radius:10px;margin-top:10px;border:1px solid #475569;"></div>
-  <button type="button" id="apply-bg-btn">Appliquer la couleur</button>
+  <button type="button" id="apply-bg-btn">Appliquer pour Admin et Public</button>
   <small id="bg-status" style="display:block;margin-top:6px;opacity:.85;"></small>
 </div>
 
@@ -47,6 +47,7 @@
   const preview = document.getElementById("bg-preview");
   const applyBtn = document.getElementById("apply-bg-btn");
   const statusEl = document.getElementById("bg-status");
+  const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("roi_bg_sync") : null;
 
   function getBgValue() {
     if (modeEl.value === "gradient") {
@@ -79,6 +80,13 @@
     }
   }
 
+  function saveConfig(val) {
+    const payload = { mode: modeEl.value, background: val, updatedAt: Date.now() };
+    localStorage.setItem("roi_admin_bg", val);
+    localStorage.setItem("roi_public_bg", JSON.stringify(payload));
+    if (channel) channel.postMessage(payload);
+  }
+
   function renderPreview() {
     const val = getBgValue();
     solidBox.style.display = modeEl.value === "solid" ? "block" : "none";
@@ -94,8 +102,8 @@
   applyBtn.addEventListener("click", () => {
     const val = getBgValue();
     paintTargets(val);
-    localStorage.setItem("roi_admin_bg", val);
-    if (statusEl) statusEl.textContent = "Appliqué : " + val;
+    saveConfig(val);
+    if (statusEl) statusEl.textContent = "Appliqué (Admin + Public) : " + val;
   });
 
   const saved = localStorage.getItem("roi_admin_bg");
