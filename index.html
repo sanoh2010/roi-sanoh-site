@@ -137,5 +137,83 @@
 })();
 </script>
 
+<!-- Bouton 📰 -->
+<button id="open-info-btn" type="button" aria-label="Voir mes informations" style="display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:none;border-radius:999px;background:#111827;color:#f9fafb;font-size:1rem;cursor:pointer;">
+  <span style="font-size:1.25rem;">📰</span>
+  <span>Infos</span>
+</button>
+
+<!-- Fenêtre / Carte de toutes tes informations -->
+<div id="info-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
+  <section style="width:100%;max-width:520px;padding:20px;border-radius:16px;background:#111827;color:#f9fafb;font-family:system-ui,sans-serif;position:relative;max-height:90vh;overflow-y:auto;">
+    <button id="close-info-btn" type="button" aria-label="Fermer" style="position:absolute;top:14px;right:14px;border:none;background:#1f2937;color:#fff;width:34px;height:34px;border-radius:999px;cursor:pointer;">✕</button>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding-right:36px;">
+      <div>
+        <h2 style="margin:0;font-size:1.25rem;">Mohamed Sanoh</h2>
+        <p style="margin:4px 0 0;color:#9ca3af;font-size:0.9rem;">Guinéen · Conakry, Taouyah Petit Lac</p>
+      </div>
+      <span id="auth-point" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#064e3b;color:#6ee7b7;font-size:0.85rem;font-weight:600;white-space:nowrap;">
+        <span id="auth-dot" style="width:9px;height:9px;border-radius:50%;background:#10b981;display:inline-block;"></span>
+        <span id="auth-label">Autorisation active</span>
+      </span>
+    </div>
+
+    <div style="display:grid;gap:10px;margin-top:16px;">
+      <a href="https://whatsapp.com/channel/0029Vb9nj94Lo4hiI6GxTW2e" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#1f2937;color:#fff;text-decoration:none;">
+        <span>🟢</span> <strong>Chaîne WhatsApp :</strong> ❗ 𝐑𝐎𝐈 𝐒𝐀𝐍𝐎𝐇❤️‍🩹
+      </a>
+      <a href="https://wa.me/224627301956" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#1f2937;color:#fff;text-decoration:none;">
+        <span>💬</span> <strong>WhatsApp direct :</strong> +224 627 301 956
+      </a>
+      <a href="tel:+224627301956" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#1f2937;color:#fff;text-decoration:none;">
+        <span>📞</span> <strong>Appel direct :</strong> +224 627 301 956
+      </a>
+      <a href="mailto:sanoh611954207@gmail.com" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#1f2937;color:#fff;text-decoration:none;">
+        <span>✉️</span> <strong>E-mail :</strong> sanoh611954207@gmail.com
+      </a>
+      <a href="https://www.tiktok.com/@roi_sanoh" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#1f2937;color:#fff;text-decoration:none;">
+        <span>🎵</span> <strong>TikTok :</strong> @roi_sanoh
+      </a>
+      <a href="https://www.snapchat.com/add/lepatronat224" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#1f2937;color:#fff;text-decoration:none;">
+        <span>👻</span> <strong>Snapchat :</strong> lepatronat224
+      </a>
+      <a href="https://www.facebook.com/share/1FS7ATQMKD/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#1f2937;color:#fff;text-decoration:none;">
+        <span>📘</span> <strong>Facebook :</strong> Voir le profil
+      </a>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const openBtn = document.getElementById('open-info-btn');
+  const closeBtn = document.getElementById('close-info-btn');
+  const modal = document.getElementById('info-modal');
+
+  openBtn?.addEventListener('click', () => { modal.style.display = 'flex'; });
+  closeBtn?.addEventListener('click', () => { modal.style.display = 'none'; });
+  modal?.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+  (async () => {
+    const dot = document.getElementById('auth-dot');
+    const label = document.getElementById('auth-label');
+    try {
+      const res = await fetch('https://skiing-amongst-you-maintained.trycloudflare.com/api/status', { cache: 'no-store' });
+      if (res.ok) {
+        dot.style.background = '#10b981';
+        label.textContent = 'Autorisation active';
+      } else {
+        dot.style.background = '#f59e0b';
+        label.textContent = 'Vérification limitée';
+      }
+    } catch {
+      dot.style.background = '#ef4444';
+      label.textContent = 'Serveur hors ligne';
+    }
+  })();
+})();
+</script>
+
 </body>
 </html>
