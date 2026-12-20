@@ -323,55 +323,87 @@
 })();
 </script>
 
+
+
 <!-- Bloc Galerie Admin -> Public -->
-<div id="gallery-bg-box" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+<div id="gallery-bg-box" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #263248;border-radius:10px;background:#0f172a;">
   <label for="bgGalleryInput" style="font-size:13px;">Choisir une image dans ma galerie</label>
   <input id="bgGalleryInput" type="file" accept="image/*" />
-  <button type="button" id="publishGalleryBg">Publier cette image pour tous</button>
-  <small id="galleryBgStatus"></small>
+  <input id="bgGhTokenInput" type="password" placeholder="Colle ton token GitHub ici (non enregistré)" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#020617;color:#fff;" />
+  <button type="button" id="publishGalleryBg" style="padding:10px;cursor:pointer;">Publier cette image pour tous</button>
+  <div id="galleryBgStatus" style="font-size:13px;color:#cbd5e1;min-height:18px;">Prêt.</div>
 </div>
 <script>
 (function () {
   const input = document.getElementById("bgGalleryInput");
   const btn = document.getElementById("publishGalleryBg");
   const statusEl = document.getElementById("galleryBgStatus");
-  if (!input || !btn) return;
+  const localTokenEl = document.getElementById("bgGhTokenInput");
+  if (!input || !btn || !statusEl) return;
+
   let selectedBase64 = null;
+  let selectedDataUrl = null;
+
+  function setStatus(msg, isErr) {
+    statusEl.textContent = msg;
+    statusEl.style.color = isErr ? "#f87171" : "#4ade80";
+  }
+
+  function applyPreviewEverywhere(dataUrl) {
+    try {
+      const layer = document.getElementById("roi-bg-layer");
+      if (layer) {
+        layer.style.backgroundImage = "url("" + dataUrl + "")";
+        layer.style.backgroundSize = "cover";
+        layer.style.backgroundPosition = "center";
+      } else {
+        document.body.style.backgroundImage = "url("" + dataUrl + "")";
+        document.body.style.backgroundSize = "cover";
+        document.body.style.backgroundPosition = "center";
+      }
+      if (typeof applyBgToAdmin === "function") applyBgToAdmin(dataUrl);
+    } catch (_) {}
+  }
+
   input.addEventListener("change", () => {
     const file = input.files && input.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const dataUrl = String(reader.result || "");
-      selectedBase64 = dataUrl.split(",")[1] || "";
-      if (typeof applyBgToAdmin === "function") applyBgToAdmin(dataUrl);
-      if (typeof applyBg === "function") applyBg({ mode: "image", url: dataUrl });
-      if (statusEl) statusEl.textContent = "Image chargée : " + file.name;
+      selectedDataUrl = String(reader.result || "");
+      selectedBase64 = selectedDataUrl.split(",")[1] || "";
+      applyPreviewEverywhere(selectedDataUrl);
+      setStatus("Image chargée : " + file.name + " — entre ton token puis clique Publier.", false);
     };
+    reader.onerror = () => setStatus("Impossible de lire le fichier.", true);
     reader.readAsDataURL(file);
   });
+
   btn.addEventListener("click", async () => {
-    if (!selectedBase64) {
-      if (statusEl) statusEl.textContent = "Choisis d'abord une photo dans ta galerie.";
-      return;
-    }
-    const tokenInput = document.querySelector("input[type="password"], input[placeholder*="Token"]");
-    const token = tokenInput ? tokenInput.value.trim() : "";
-    if (!token) {
-      if (statusEl) statusEl.textContent = "Entre ton token GitHub dans le champ prévu.";
-      return;
-    }
-    const repo = "sanoh2010/roi-sanoh-site";
-    const headers = {
-      Authorization: "Bearer " + token,
-      Accept: "application/vnd.github+json",
-      "Content-Type": "application/json"
-    };
     try {
-      if (statusEl) statusEl.textContent = "Publication en cours...";
+      if (!selectedBase64) {
+        setStatus("Choisis d'abord une photo dans ta galerie.", true);
+        return;
+      }
+      const existingTokenInput = document.querySelector("input[type="password"], input[placeholder*="Token"], input[placeholder*="token"]");
+      const token = (localTokenEl && localTokenEl.value.trim()) || (existingTokenInput && existingTokenInput.value.trim()) || "";
+      if (!token) {
+        setStatus("Token manquant : colle ton token GitHub dans le champ juste au-dessus.", true);
+        return;
+      }
+
+      const repo = "sanoh2010/roi-sanoh-site";
+      const headers = {
+        Authorization: "Bearer " + token,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      setStatus("Envoi de l'image sur GitHub...", false);
       let sha;
       const getRes = await fetch("https://api.github.com/repos/" + repo + "/contents/assets/bg.jpg?ref=main", { headers });
       if (getRes.ok) sha = (await getRes.json()).sha;
+
       const putImg = await fetch("https://api.github.com/repos/" + repo + "/contents/assets/bg.jpg", {
         method: "PUT",
         headers,
@@ -382,12 +414,18 @@
           ...(sha ? { sha } : {})
         })
       });
-      if (!putImg.ok) throw new Error("Échec upload image (" + putImg.status + ")");
+      if (!putImg.ok) {
+        const errTxt = await putImg.text();
+        throw new Error("Upload image refusé (" + putImg.status + ") : " + errTxt.slice(0, 120));
+      }
+
+      setStatus("Mise à jour de config/bg.json...", false);
       const cfg = { mode: "image", url: "./assets/bg.jpg", updatedAt: Date.now() };
       const cfgB64 = btoa(unescape(encodeURIComponent(JSON.stringify(cfg, null, 2) + "\n")));
       let cfgSha;
       const cfgGet = await fetch("https://api.github.com/repos/" + repo + "/contents/config/bg.json?ref=main", { headers });
       if (cfgGet.ok) cfgSha = (await cfgGet.json()).sha;
+
       const putCfg = await fetch("https://api.github.com/repos/" + repo + "/contents/config/bg.json", {
         method: "PUT",
         headers,
@@ -398,11 +436,15 @@
           ...(cfgSha ? { sha: cfgSha } : {})
         })
       });
-      if (!putCfg.ok) throw new Error("Échec config/bg.json (" + putCfg.status + ")");
+      if (!putCfg.ok) {
+        const errTxt = await putCfg.text();
+        throw new Error("config/bg.json refusé (" + putCfg.status + ") : " + errTxt.slice(0, 120));
+      }
+
       if (typeof BG_KEY !== "undefined") localStorage.setItem(BG_KEY, JSON.stringify(cfg));
-      if (statusEl) statusEl.textContent = "Publié pour toi et les visiteurs (attends ~1 min GitHub Pages).";
+      setStatus("Publié ! Attends ~1 min GitHub Pages puis vérifie l'accueil.", false);
     } catch (err) {
-      if (statusEl) statusEl.textContent = err.message || "Erreur de publication.";
+      setStatus(err && err.message ? err.message : "Erreur inconnue.", true);
     }
   });
 })();
