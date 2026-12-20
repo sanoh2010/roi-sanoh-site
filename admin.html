@@ -229,7 +229,6 @@
           urlInput.dispatchEvent(new Event("input", { bubbles: true }));
           urlInput.dispatchEvent(new Event("change", { bubbles: true }));
         }
-        if (typeof applyBgToAdmin === "function") applyBgToAdmin(base64);
       };
       img.src = reader.result;
     };
@@ -276,8 +275,6 @@
           urlInput.dispatchEvent(new Event("input", { bubbles: true }));
           urlInput.dispatchEvent(new Event("change", { bubbles: true }));
         }
-        if (typeof applyBgToAdmin === "function") {
-          applyBgToAdmin(dataUrl);
         }
       };
       img.src = reader.result;
@@ -353,7 +350,6 @@
         document.body.style.backgroundSize = "cover";
         document.body.style.backgroundPosition = "center";
       }
-      if (typeof applyBgToAdmin === "function") applyBgToAdmin(dataUrl);
     } catch (_) {}
   }
 
