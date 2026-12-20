@@ -237,5 +237,85 @@
   });
 })();
 </script>
+
+<script>
+(function(){
+  const fileInput = document.getElementById("bgImageFileInput");
+  const fileNameEl = document.getElementById("bgImageFileName");
+  const urlInput = document.querySelector("#bgUrl, input[placeholder*="fond.jpg"], input[type="url"], input[name*="bg"]");
+  const publishBtn = document.querySelector("#publishGithubBgBtn, [data-publish-bg], button[id*="publish" i], button[id*="github" i]");
+
+  if (!fileInput) return;
+
+  window.__bgBase64DataUrl = window.__bgBase64DataUrl || "";
+  window.__bgPickedFileName = window.__bgPickedFileName || "";
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    window.__bgPickedFileName = file.name || "fond.jpg";
+    if (fileNameEl) fileNameEl.textContent = window.__bgPickedFileName;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1280;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        window.__bgBase64DataUrl = dataUrl;
+
+        if (urlInput) {
+          urlInput.value = dataUrl;
+          urlInput.dispatchEvent(new Event("input", { bubbles: true }));
+          urlInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        if (typeof applyBgToAdmin === "function") {
+          applyBgToAdmin(dataUrl);
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }, true);
+
+  if (publishBtn) {
+    publishBtn.addEventListener("click", (e) => {
+      const dataUrl = window.__bgBase64DataUrl || (urlInput && urlInput.value.startsWith("data:image/") ? urlInput.value : "");
+      if (!dataUrl) return;
+
+      const rawBase64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
+      window.__bgRawBase64 = rawBase64;
+
+      if (urlInput && urlInput.value !== dataUrl) {
+        urlInput.value = dataUrl;
+        urlInput.dispatchEvent(new Event("input", { bubbles: true }));
+        urlInput.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      // Si ton script GitHub lit un attribut data-* ou un champ caché :
+      publishBtn.dataset.bgBase64 = rawBase64;
+      publishBtn.dataset.bgFilename = window.__bgPickedFileName || "bg-admin.jpg";
+
+      // Hook optionnel si ta fonction de publication accepte un objet :
+      if (typeof window.publishAdminBgToGitHub === "function") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.publishAdminBgToGitHub({
+          dataUrl,
+          base64: rawBase64,
+          filename: window.__bgPickedFileName || "bg-admin.jpg"
+        });
+      }
+    }, true);
+  }
+})();
+</script>
 </body>
 </html>
