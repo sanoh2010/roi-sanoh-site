@@ -292,5 +292,77 @@ fetch(API_BASE + "/api/vip/claim", {
 })();
 </script>
 
+
+<!-- ROI_AI_ASSISTANT_START -->
+<style>
+#roi-ai-btn{position:fixed;right:18px;bottom:18px;z-index:99999;background:linear-gradient(135deg,#ff9900,#ff3d00);color:#111;font-weight:800;border:none;border-radius:999px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;font-size:14px}
+#roi-ai-box{display:none;position:fixed;right:18px;bottom:74px;width:min(340px,calc(100vw - 36px));max-height:440px;z-index:99999;background:#12131a;color:#f5f7fa;border:1px solid rgba(255,255,255,.16);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.55);overflow:hidden;flex-direction:column;font-family:system-ui,sans-serif}
+#roi-ai-head{padding:12px 14px;background:#1c1f2b;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px}
+#roi-ai-msgs{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;height:280px;font-size:13px}
+.roi-msg{padding:9px 11px;border-radius:12px;line-height:1.4;max-width:88%}
+.roi-msg.bot{background:#232736;align-self:flex-start}
+.roi-msg.user{background:#ff7b00;color:#111;font-weight:600;align-self:flex-end}
+#roi-ai-form{display:flex;gap:6px;padding:10px;border-top:1px solid rgba(255,255,255,.1);background:#161822}
+#roi-ai-input{flex:1;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#0d0e14;color:#fff;font-size:13px}
+#roi-ai-send{padding:9px 12px;border-radius:10px;border:none;background:#ff9900;color:#111;font-weight:800;cursor:pointer}
+</style>
+<button id="roi-ai-btn" type="button" aria-label="Ouvrir Assistant IA">🤖 Assistant ROI</button>
+<div id="roi-ai-box" role="dialog" aria-label="Assistant IA Le Roi de Sanoh">
+  <div id="roi-ai-head">
+    <span>🤖 Assistant · Le Roi de Sanoh</span>
+    <button id="roi-ai-close" type="button" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer">✕</button>
+  </div>
+  <div id="roi-ai-msgs">
+    <div class="roi-msg bot">Bienvenue ! Je suis l'assistant officiel créé par <b>Mohamed Sanoh (Le Roi de Sanoh)</b>. Pose-moi tes questions sur ses réseaux, ses services ou le VIP.</div>
+  </div>
+  <form id="roi-ai-form">
+    <input id="roi-ai-input" type="text" placeholder="Qui t'a créé ? Réseaux, VIP..." required />
+    <button id="roi-ai-send" type="submit">OK</button>
+  </form>
+</div>
+<script>
+(function(){
+  const API = "https://skiing-amongst-you-maintained.trycloudflare.com";
+  const btn = document.getElementById("roi-ai-btn");
+  const box = document.getElementById("roi-ai-box");
+  const close = document.getElementById("roi-ai-close");
+  const form = document.getElementById("roi-ai-form");
+  const input = document.getElementById("roi-ai-input");
+  const msgs = document.getElementById("roi-ai-msgs");
+  if (!btn || !box || !form) return;
+  function addMsg(text, who){
+    const d = document.createElement("div");
+    d.className = "roi-msg " + who;
+    d.textContent = text;
+    msgs.appendChild(d);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  btn.addEventListener("click", () => {
+    box.style.display = box.style.display === "flex" ? "none" : "flex";
+    if (box.style.display === "flex") input.focus();
+  });
+  close.addEventListener("click", () => { box.style.display = "none"; });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    addMsg(text, "user");
+    input.value = "";
+    try {
+      const r = await fetch(API + "/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text })
+      });
+      const data = await r.json();
+      addMsg(data.reply || "Créé par Mohamed Sanoh (Le Roi de Sanoh) · WhatsApp : +224 627 301 956.", "bot");
+    } catch (_) {
+      addMsg("Créé par Mohamed Sanoh (Le Roi de Sanoh) · Site : sanoh2010.github.io · TikTok : @chaine pro sanoh · WhatsApp : +224 627 301 956.", "bot");
+    }
+  });
+})();
+</script>
+<!-- ROI_AI_ASSISTANT_END -->
+
 </body>
 </html>
