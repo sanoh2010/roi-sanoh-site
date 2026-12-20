@@ -53,7 +53,20 @@
   }
   if (codeEl) codeEl.textContent = code;
   if (waSend) {
-    waSend.href = 'https://wa.me/224627301956?text=' + encodeURIComponent('Salut Roi Sanoh, voici mon code VIP : ' + code);
+    
+const API_BASE = "https://skiing-amongst-you-maintained.trycloudflare.com";
+fetch(API_BASE + "/api/vip/claim", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ code })
+}).then(r => r.json()).then(d => {
+  if (!d.ok) return;
+  if (countEl) countEl.textContent = d.totalVisits;
+  if (codeEl && d.entry?.status === "approved") codeEl.textContent = code + " · VIP VALIDÉ";
+  else if (codeEl && d.entry?.status === "revoked") codeEl.textContent = code + " · RÉVOQUÉ";
+}).catch(() => {});
+
+  waSend.href = 'https://wa.me/224627301956?text=' + encodeURIComponent('Salut Roi Sanoh, voici mon code VIP : ' + code);
   }
 
   btn?.addEventListener('click', () => { modal.style.display = 'flex'; });
