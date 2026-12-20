@@ -116,7 +116,7 @@
 <script src="./roi-public-bg.js"></script>
 
 <script>
-  window.ROI_CHANNEL_API_URL = "https://skiing-amongst-you-maintained.trycloudflare.com";
+  window.ROI_CHANNEL_API_URL = "undefined";
 </script>
 
 <div id="roi-public-analyzer-slot"></div>
@@ -199,7 +199,7 @@
     const dot = document.getElementById('auth-dot');
     const label = document.getElementById('auth-label');
     try {
-      const res = await fetch('https://skiing-amongst-you-maintained.trycloudflare.com/api/status', { cache: 'no-store' });
+      const res = await fetch('undefined/api/status', { cache: 'no-store' });
       if (res.ok) {
         dot.style.background = '#10b981';
         label.textContent = 'Autorisation active';
@@ -271,7 +271,7 @@
   if (codeEl) codeEl.textContent = code;
   if (waSend) {
     
-const API_BASE = "https://skiing-amongst-you-maintained.trycloudflare.com";
+const API_BASE = "undefined";
 fetch(API_BASE + "/api/vip/claim", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -322,7 +322,7 @@ fetch(API_BASE + "/api/vip/claim", {
 </div>
 <script>
 (function(){
-  const API = "https://skiing-amongst-you-maintained.trycloudflare.com";
+  const API = "undefined";
   const btn = document.getElementById("roi-ai-btn");
   const box = document.getElementById("roi-ai-box");
   const close = document.getElementById("roi-ai-close");
