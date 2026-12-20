@@ -53,6 +53,10 @@
         <button type="button" id="applyBg">Appliquer</button>
         <button type="button" id="resetBg" class="danger">Réinitialiser</button>
       </div>
+      <div class="row">
+        <input type="password" id="ghToken" placeholder="Token GitHub (non enregistré)" autocomplete="off" />
+        <button type="button" id="publishGitHubBg">Publier pour tous</button>
+      </div>
       <div class="status" id="bgStatus"></div>
     </section>
     <section class="box" data-module="limits-pause">
@@ -126,6 +130,48 @@
     }
     bgMode.addEventListener("change", syncBg);
     applyBg.addEventListener("click", () => { const cfg = { mode: bgMode.value, colors: [c1.value, c2.value, c3.value], url: mediaUrl.value.trim() }; localStorage.setItem(BG_KEY, JSON.stringify(cfg)); applyBg(cfg); bgStatus.textContent = "Mis à jour."; });
+    async function fileToBase64(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result).split(",")[1] || "");
+        r.onerror = () => rej(r.error);
+        r.readAsDataURL(file);
+      });
+    }
+    async function ghPutFile(repo, path, contentB64, message, token) {
+      const api = `https://api.github.com/repos/${repo}/contents/${path}`;
+      const headers = { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" };
+      let sha = null;
+      const check = await fetch(api + "?ref=main", { headers });
+      if (check.ok) { const j = await check.json(); sha = j.sha || null; }
+      const body = { message, content: contentB64, branch: "main" };
+      if (sha) body.sha = sha;
+      const put = await fetch(api, { method: "PUT", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!put.ok) throw new Error("Échec GitHub API (" + put.status + ")");
+    }
+    document.getElementById("publishGitHubBg")?.addEventListener("click", async () => {
+      const token = document.getElementById("ghToken")?.value.trim();
+      if (!token) { bgStatus.textContent = "Entre un token GitHub (en mémoire)."; return; }
+      let file = mediaFile.files?.[0];
+      if (!file) { const rec = await getMediaRecord(); if (rec?.blob) file = new File([rec.blob], rec.name || "bg.jpg", { type: rec.mime || "image/jpeg" }); }
+      if (!file) { bgStatus.textContent = "Choisis d'abord une image sur ton téléphone."; return; }
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const targetPath = `assets/bg.${ext}`;
+      bgStatus.textContent = "Publication en cours...";
+      try {
+        const b64 = await fileToBase64(file);
+        await ghPutFile("sanoh2010/roi-sanoh-site", targetPath, b64, "Update background image from admin", token);
+        const cfg = { mode: "image", url: `./${targetPath}`, colors: [c1.value, c2.value, c3.value], updatedAt: Date.now() };
+        const cfgB64 = btoa(unescape(encodeURIComponent(JSON.stringify(cfg, null, 2))));
+        await ghPutFile("sanoh2010/roi-sanoh-site", "config/bg.json", cfgB64, "Update config/bg.json from admin", token);
+        localStorage.setItem(BG_KEY, JSON.stringify(cfg));
+        await applyBg(cfg);
+        bgStatus.textContent = "Publié pour tous ! Rebuild GitHub Pages en cours.";
+      } catch (err) {
+        bgStatus.textContent = err.message || "Erreur de publication.";
+      }
+    });
+    
     resetBg.addEventListener("click", () => { localStorage.removeItem(BG_KEY); applyBg(null); bgStatus.textContent = "Réinitialisé."; });
     saveControls.addEventListener("click", () => { localStorage.setItem(CTRL_KEY, JSON.stringify({ paused: pausePublic.checked, clickLimit: Math.max(0, +clickLimit.value || 0), pauseMessage: pauseMessage.value.trim() || "Site momentanément en pause." })); ctrlStatus.textContent = "Enregistré."; });
     function renderStats() { const s = JSON.parse(localStorage.getItem(STATS_KEY) || '{"clicks":0,"lastClick":null}'); clickCountDisplay.textContent = s.clicks || 0; lastClickDisplay.textContent = "Dernier clic : " + (s.lastClick ? new Date(s.lastClick).toLocaleString("fr-FR") : "aucun"); }
