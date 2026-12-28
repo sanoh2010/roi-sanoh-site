@@ -23,7 +23,7 @@ function defaultHubData() {
   return {
     channelUrl: 'https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S',
     channelTitle: 'SITE OFFICIEL ROI SANOH',
-    apiEndpoint: 'http://127.0.0.1:3000/api/analyze',
+    apiEndpoint: 'https://TON-API-PUBLIQUE.example.com/api/channel/analyze',
     paused: false,
     dailyChallenge: {
       title: 'Rendez-vous Quotidien ROI_SANOH',

@@ -1,5 +1,5 @@
 (function () {
-  const API_BASE = window.ROI_API_BASE || "http://localhost:3000";
+  const API_BASE = window.ROI_API_BASE || "https://TON-API-PUBLIQUE.example.com";
   const SITE_NAME = "ROI_ SANOH_OFFICIEL";
   let latestState = null;
   let isSeekingBySystem = false;
