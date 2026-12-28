@@ -1,7 +1,7 @@
 (function () {
   const CHANNEL_URL = "https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S";
   const CHANNEL_TITLE = "🌐 SITE OFFICIEL💻 ROI SANOH 🤖";
-  const DEFAULT_API = "https://REMPLACE-PAR-TON-VRAI-LIEN.com/api/channel/analyze";
+  const DEFAULT_API = "https://integration-immediate-dice-gap.trycloudflare.com/api/channel/analyze";
 
   const CMDS = [
     [".menu", "Système", "Menu principal ROI_SANOH (v2.0.0 · 221 cmd)"],

@@ -23,7 +23,7 @@ function defaultHubData() {
   return {
     channelUrl: 'https://whatsapp.com/channel/0029Vb8LGM8JuyA7O0zugL2S',
     channelTitle: 'SITE OFFICIEL ROI SANOH',
-    apiEndpoint: 'https://REMPLACE-PAR-TON-VRAI-LIEN.com/api/channel/analyze',
+    apiEndpoint: 'https://integration-immediate-dice-gap.trycloudflare.com/api/channel/analyze',
     paused: false,
     dailyChallenge: {
       title: 'Rendez-vous Quotidien ROI_SANOH',
